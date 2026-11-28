@@ -6,7 +6,7 @@ Briefly describe what this PR changes and why.
 
 - [ ] The checks in [CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests) pass locally
 - [ ] Relevant backend tests updated or added when touching the API
-- [ ] User-facing strings use i18n (`en-US` + `fr-FR`) when applicable
+- [ ] User-facing strings use i18n in every supported locale when applicable
 - [ ] No secrets or `.env` files included
 - [ ] Linked to an issue when relevant
 

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ editorial: true });
+
 const { open } = useCookieConsent();
 const { t } = useI18n();
 </script>

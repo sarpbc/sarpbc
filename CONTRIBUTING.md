@@ -61,14 +61,14 @@ The `Boot back image` job of `CI` builds the back image and starts it against Po
 
 ## Start here
 
-| You want to…                      | Go to…                                                                                                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Change public UI, pages, or copy  | `apps/front` — read [apps/front/README.md](apps/front/README.md) and [DESIGN.md](apps/front/DESIGN.md)         |
-| Change API, data, or auth         | `apps/back` — read [apps/back/README.md](apps/back/README.md) and [ARCHITECTURE.md](apps/back/ARCHITECTURE.md) |
-| Add or change user-facing strings | `apps/front/i18n/locales/en-US.json` **and** `fr-FR.json` (both required; `pnpm check:i18n` enforces it)       |
-| Staff admin console               | `apps/admin`                                                                                                   |
-| Shared types or utilities         | `packages/types`, `packages/utils` (framework-independent — no Vue/Nuxt imports, `pnpm check:packages`)        |
-| Docs or OSS process               | Root `README.md`, this file                                                                                    |
+| You want to…                      | Go to…                                                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Change public UI, pages, or copy  | `apps/front` — read [apps/front/README.md](apps/front/README.md) and [DESIGN.md](apps/front/DESIGN.md)                    |
+| Change API, data, or auth         | `apps/back` — read [apps/back/README.md](apps/back/README.md) and [ARCHITECTURE.md](apps/back/ARCHITECTURE.md)            |
+| Add or change user-facing strings | every file in the locale folder (`en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE` on the front; `pnpm check:i18n` enforces it) |
+| Staff admin console               | `apps/admin`                                                                                                              |
+| Shared types or utilities         | `packages/types`, `packages/utils` (framework-independent — no Vue/Nuxt imports, `pnpm check:packages`)                   |
+| Docs or OSS process               | Root `README.md`, this file                                                                                               |
 
 ## Project layout
 
@@ -104,7 +104,7 @@ pnpm --filter admin build
 
 This is the list CI runs, minus the Docker-based `pnpm --filter back test:cov`. Run the back commands when you touch the API or shared packages, and the front or admin build for the app you changed.
 
-4. User-facing strings in Nuxt apps must use i18n (`en-US` + `fr-FR`). No hardcoded copy in templates.
+4. User-facing strings in Nuxt apps must use i18n (every locale the app supports). No hardcoded copy in templates.
 5. Backend validation / HTTP errors should be actionable for the UI (what failed + what to do next).
 6. Do not commit `.env`, secrets, or production credentials.
 

@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import {
   NEWS_SEO_DESCRIPTION_MAX_LENGTH,
+  contentLocale,
   excerptFromNewsContent,
   readingTimeMinutes,
-  uiLocale,
 } from "@sarpbc/utils";
 import { newsCoverTransitionName } from "~/utils/news-cover-transition";
 import { NEWS_PROSE_CLASS } from "~/utils/news-prose-class";
 import { resolveNewsType } from "~/utils/news-type-query";
 import { buildNewsArticleJsonLd } from "~/utils/structuredData/news-article";
 
+definePageMeta({ editorial: true });
+
 const { locale, t } = useI18n();
+const contentLang = computed(() => contentLocale(locale.value));
 const { setPageSeo } = useSarpbcSeo();
 const { setJsonLd } = useStructuredData();
 const route = useRoute();
@@ -70,7 +73,7 @@ setJsonLd("ld-json-news-article", () => {
     content: article.value.content,
     createdAt: article.value.createdAt,
     imageUrl: article.value.imageUrl,
-    locale: uiLocale(locale.value),
+    locale: contentLang.value,
     slug: article.value.slug,
     title: article.value.title,
   });
@@ -99,6 +102,7 @@ setJsonLd("ld-json-news-article", () => {
         <div class="flex w-full max-w-2xl flex-col gap-6">
           <div class="flex w-full flex-col gap-2">
             <h1
+              :lang="contentLang"
               class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl text-balance"
             >
               {{ article.title }}
@@ -112,6 +116,7 @@ setJsonLd("ld-json-news-article", () => {
             </div>
           </div>
           <MDC
+            :lang="contentLang"
             :value="article.content"
             :class="[
               NEWS_PROSE_CLASS,
@@ -123,7 +128,10 @@ setJsonLd("ld-json-news-article", () => {
 
       <article v-else class="w-full flex flex-col gap-4">
         <div class="flex w-full flex-col gap-1">
-          <h1 class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl text-balance">
+          <h1
+            :lang="contentLang"
+            class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl text-balance"
+          >
             {{ article.title }}
           </h1>
           <div class="flex w-full flex-row items-center justify-between gap-3 text-xs text-muted">
@@ -148,7 +156,7 @@ setJsonLd("ld-json-news-article", () => {
             class="w-full max-h-96 object-cover"
           />
         </div>
-        <MDC :value="article.content" :class="NEWS_PROSE_CLASS" />
+        <MDC :lang="contentLang" :value="article.content" :class="NEWS_PROSE_CLASS" />
       </article>
 
       <DiscussionCommentThread

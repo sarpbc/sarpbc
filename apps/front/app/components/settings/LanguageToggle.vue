@@ -3,12 +3,15 @@ import { uiLocale } from "@sarpbc/utils";
 import type { UiLocale } from "@sarpbc/utils";
 import type { SelectOption } from "@sarpbc/design";
 
-const { locale, setLocale, t } = useI18n();
+const { locale, locales, setLocale, t } = useI18n();
 
-const options = computed<SelectOption<UiLocale>[]>(() => [
-  { ariaLabel: t("components.header.languageEn"), label: "EN", value: "en" },
-  { ariaLabel: t("components.header.languageFr"), label: "FR", value: "fr" },
-]);
+const options = computed<SelectOption<UiLocale>[]>(() =>
+  locales.value.map(({ code, name }) => ({
+    ariaLabel: name ?? code,
+    label: code.toUpperCase(),
+    value: code,
+  })),
+);
 
 const current = computed<UiLocale>({
   get: () => uiLocale(locale.value),

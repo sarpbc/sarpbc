@@ -2,13 +2,14 @@ import tailwindcss from "@tailwindcss/vite";
 import type { NuxtConfig } from "nuxt/schema";
 import { SITEMAP_KINDS } from "@sarpbc/types";
 import { localizedPath } from "@sarpbc/utils/entity-path";
+import { CONTENT_LOCALES, UI_LOCALES } from "@sarpbc/utils/locale";
 import { isNonEmptyString } from "@sarpbc/utils/text";
 import {
   DEFAULT_API_BASE,
   SITE_ORIGIN,
   apiPreconnectLinks,
-  i18nOptions,
   newsMdcComponentMap,
+  i18nOptions,
 } from "@sarpbc/ui/config";
 
 const envOr = (value: string | undefined, fallback: string) =>
@@ -23,11 +24,29 @@ type RouteRules = NonNullable<NuxtConfig["routeRules"]>;
 
 const localizedRouteRules = (rules: RouteRules) =>
   Object.fromEntries(
-    Object.entries(rules).flatMap(([path, rule]) => [
-      [path, rule],
-      [localizedPath(path, "fr"), rule],
-    ]),
+    Object.entries(rules).flatMap(([path, rule]) =>
+      UI_LOCALES.map((locale) => [localizedPath(path, locale), rule]),
+    ),
   );
+
+// WARNING: keep in step with the pages that set `editorial` in their page meta; they canonicalise to a content locale.
+const EDITORIAL_PAGES = [
+  "/about",
+  "/contact",
+  "/cookie-policy",
+  "/legal-notice",
+  "/privacy-policy",
+  "/terms-of-service",
+  "/timeline",
+];
+
+const contentLocales: readonly string[] = CONTENT_LOCALES;
+
+const untranslatedEditorialPaths = EDITORIAL_PAGES.flatMap((path) =>
+  UI_LOCALES.flatMap((locale) =>
+    contentLocales.includes(locale) ? [] : [localizedPath(path, locale)],
+  ),
+);
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -125,7 +144,7 @@ export default defineNuxtConfig({
     },
   },
 
-  i18n: i18nOptions,
+  i18n: i18nOptions(UI_LOCALES),
 
   icon: {
     clientBundle: {
@@ -221,7 +240,14 @@ export default defineNuxtConfig({
     credits: false,
     sitemaps: {
       pages: {
-        exclude: ["/login", "/register", "/profile", "/forum/new", "/news"],
+        exclude: [
+          "/login",
+          "/register",
+          "/profile",
+          "/forum/new",
+          "/news",
+          ...untranslatedEditorialPaths,
+        ],
         includeAppSources: true,
       },
       ...Object.fromEntries(

@@ -1,3 +1,4 @@
+import { UI_LOCALES } from "./locale";
 import type { UiLocale } from "./locale";
 
 export const matchPath = (publicId: number, slug: string) => `/matches/${publicId}/${slug}`;
@@ -31,5 +32,11 @@ export const seasonArchivePath = (slug: string) => `/seasons/${slug}`;
 
 export const countryPath = (code: string) => `/countries/${code.toLowerCase()}`;
 
+const [DEFAULT_UI_LOCALE, ...PREFIXED_UI_LOCALES] = UI_LOCALES;
+
+const LOCALE_PREFIX = new RegExp(`^/(?:${PREFIXED_UI_LOCALES.join("|")})(?=/|$)`, "u");
+
 export const localizedPath = (path: string, locale: UiLocale) =>
-  locale === "fr" ? `/fr${path}` : path;
+  locale === DEFAULT_UI_LOCALE ? path : `/${locale}${path}`;
+
+export const unlocalizedPath = (path: string) => path.replace(LOCALE_PREFIX, "") || "/";

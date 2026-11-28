@@ -18,7 +18,7 @@ apps/front/
 │   ├── layouts/         # default, marketing, login
 │   ├── middleware/      # auth.global
 │   └── pages/           # File-based routing
-├── i18n/locales/        # en-US.json, fr-FR.json
+├── i18n/locales/        # en-US, fr-FR, pt-BR, es-ES, de-DE
 └── nuxt.config.ts
 ```
 
@@ -106,7 +106,7 @@ Rules:
 
 ## i18n Checklist
 
-- [ ] New strings in both `en-US.json` and `fr-FR.json`
+- [ ] New strings in every locale file
 - [ ] Links use `$localePath('/path')`
 - [ ] Title Case for button keys in English
 - [ ] Ellipsis character `…` in loading keys

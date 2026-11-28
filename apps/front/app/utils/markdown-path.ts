@@ -1,4 +1,4 @@
-import { localizedPath } from "@sarpbc/utils";
+import { UI_LOCALES, localizedPath, unlocalizedPath } from "@sarpbc/utils";
 
 const SKIP_PREFIXES = ["/_nuxt", "/__nuxt", "/og/", "/_ipx", "/_icon"];
 
@@ -46,7 +46,9 @@ const isInternalOrAssetPath = (pathname: string) => {
 };
 
 const PRIVATE_HTML_PATHS = new Set(
-  ["/login", "/register", "/profile"].flatMap((path) => [path, localizedPath(path, "fr")]),
+  ["/login", "/register", "/profile"].flatMap((path) =>
+    UI_LOCALES.map((locale) => localizedPath(path, locale)),
+  ),
 );
 
 export const isMarkdownPagePath = (pathname: string) => {
@@ -74,8 +76,10 @@ export const htmlPathFromMarkdownPath = (pathname: string) => {
     return "/";
   }
 
-  if (withoutMd === "/fr/index") {
-    return "/fr";
+  const home = withoutMd.replace(/\/index$/u, "");
+
+  if (home !== withoutMd && unlocalizedPath(home) === "/") {
+    return home;
   }
 
   return withoutMd || "/";
@@ -88,8 +92,8 @@ export const markdownPathFromHtmlPath = (pathname: string) => {
     return "/index.md";
   }
 
-  if (normalized === "/fr") {
-    return "/fr/index.md";
+  if (unlocalizedPath(normalized) === "/") {
+    return `${normalized}/index.md`;
   }
 
   return `${normalized}.md`;

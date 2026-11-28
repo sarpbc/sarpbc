@@ -1,4 +1,4 @@
-import { localizedPath, uiLocale } from "@sarpbc/utils";
+import { contentLocale, localizedPath, uiLocale, unlocalizedPath } from "@sarpbc/utils";
 import { markdownPathFromHtmlPath } from "~/utils/markdown-path";
 import { resolveSiteUrl } from "~/utils/site-url";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
@@ -53,10 +53,19 @@ const resolveImageType = (imageUrl: string) => {
 };
 
 export const useSarpbcSeo = () => {
-  const { locales } = useI18n();
+  const { locale, locales } = useI18n();
   const route = useRoute();
 
-  const getCanonicalUrl = () => `${SITE_ORIGIN}${route.path === "/fr" ? "/fr/" : route.path}`;
+  const hasOwnVersion = (code: string) =>
+    route.meta.editorial !== true || contentLocale(code) === uiLocale(code);
+
+  // WARNING: an editorial page in a locale without its own version shows the English body, so English is its canonical.
+  const getCanonicalUrl = () => {
+    const path = hasOwnVersion(locale.value) ? route.path : unlocalizedPath(route.path);
+    const isLocaleHome = unlocalizedPath(path) === "/" && !path.endsWith("/");
+
+    return `${SITE_ORIGIN}${isLocaleHome ? `${path}/` : path}`;
+  };
 
   const setPageSeo = (opts?: {
     title?: string;
@@ -73,13 +82,19 @@ export const useSarpbcSeo = () => {
     const twitterCard = opts?.twitterCard ?? "summary_large_image";
 
     useHead(() => {
-      const cleanPath = route.path.replace(/^\/fr(?=\/|$)/u, "") || "/";
+      const cleanPath = unlocalizedPath(route.path);
 
-      const alternateLinks = locales.value.map((loc) => ({
-        href: `${SITE_ORIGIN}${localizedPath(cleanPath, uiLocale(loc.code))}`,
-        hreflang: loc.language,
-        rel: "alternate" as const,
-      }));
+      const alternateLinks = locales.value.flatMap((loc) =>
+        hasOwnVersion(loc.code)
+          ? [
+              {
+                href: `${SITE_ORIGIN}${localizedPath(cleanPath, uiLocale(loc.code))}`,
+                hreflang: loc.language,
+                rel: "alternate" as const,
+              },
+            ]
+          : [],
+      );
 
       alternateLinks.push({
         href: `${SITE_ORIGIN}${cleanPath}`,

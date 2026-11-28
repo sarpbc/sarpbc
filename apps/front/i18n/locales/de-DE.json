@@ -1,0 +1,1441 @@
+{
+  "common": {
+    "all": "Alle",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite",
+    "accept": "Akzeptieren",
+    "decline": "Ablehnen",
+    "overview": "Übersicht",
+    "contractRole": {
+      "active": "Aktiv",
+      "benched": "Auf der Bank",
+      "loaned": "Verliehen",
+      "coach": "Coach",
+      "assistant_coach": "Co-Coach",
+      "analyst": "Analyst",
+      "manager": "Manager"
+    },
+    "cancel": "Abbrechen",
+    "retry": "Erneut versuchen",
+    "filterByLetter": "Nach Buchstabe filtern",
+    "close": "Schließen",
+    "loading": "Wird geladen...",
+    "errorPage": {
+      "backHome": "Zur Startseite",
+      "notFound": "Nicht gefunden",
+      "serverError": "Serverfehler"
+    },
+    "placement": {
+      "one": "{n}.",
+      "two": "{n}.",
+      "few": "{n}.",
+      "other": "{n}."
+    },
+    "prizes": {
+      "dataFrom": "Daten von",
+      "earnings": {
+        "title": "Preisgeld",
+        "total": "Gesamt",
+        "undated": "Datum offen",
+        "error": "Preisgeld konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "empty": "Noch kein Preisgeld erfasst.",
+        "emptyHint": "Preisgeld erscheint hier, sobald die Preisverteilung eines Turniers erfasst ist.",
+        "splitHint": "Ein Preisgeld, das sich mehrere Spieler teilen, wird zu gleichen Teilen aufgeteilt."
+      }
+    }
+  },
+  "nationalities": {
+    "demonym": {
+      "AR": "argentinischer",
+      "AT": "österreichischer",
+      "AU": "australischer",
+      "BE": "belgischer",
+      "BR": "brasilianischer",
+      "CA": "kanadischer",
+      "CH": "Schweizer",
+      "CL": "chilenischer",
+      "CN": "chinesischer",
+      "CO": "kolumbianischer",
+      "CZ": "tschechischer",
+      "DE": "deutscher",
+      "DK": "dänischer",
+      "EE": "estnischer",
+      "ES": "spanischer",
+      "FI": "finnischer",
+      "FR": "französischer",
+      "GB": "britischer",
+      "GR": "griechischer",
+      "HR": "kroatischer",
+      "HU": "ungarischer",
+      "IE": "irischer",
+      "IL": "israelischer",
+      "IN": "indischer",
+      "IT": "italienischer",
+      "JP": "japanischer",
+      "KR": "südkoreanischer",
+      "LT": "litauischer",
+      "LV": "lettischer",
+      "MX": "mexikanischer",
+      "NL": "niederländischer",
+      "NO": "norwegischer",
+      "NZ": "neuseeländischer",
+      "PE": "peruanischer",
+      "PH": "philippinischer",
+      "PL": "polnischer",
+      "PT": "portugiesischer",
+      "RO": "rumänischer",
+      "RS": "serbischer",
+      "RU": "russischer",
+      "SA": "saudi-arabischer",
+      "SE": "schwedischer",
+      "SI": "slowenischer",
+      "SK": "slowakischer",
+      "TR": "türkischer",
+      "UA": "ukrainischer",
+      "US": "US-amerikanischer",
+      "UY": "uruguayischer",
+      "ZA": "südafrikanischer"
+    }
+  },
+  "newsTag": {
+    "matches": "Matches",
+    "matchVersus": "{teamA} vs. {teamB}",
+    "matchScore": "{teamA} {scoreA}–{scoreB} {teamB}",
+    "matchUtc": "{date} UTC"
+  },
+  "general": {
+    "news": "News",
+    "tournaments": "Turniere",
+    "forum": "Forum",
+    "teams": "Teams",
+    "players": "Spieler",
+    "matches": "Matches",
+    "results": "Ergebnisse",
+    "transfers": "Transfers",
+    "circuits": "Circuits",
+    "stats": "Stats",
+    "records": "Rekorde",
+    "timeline": "RLCS-Chronik",
+    "seasons": "Seasons",
+    "countries": "Länder",
+    "formerly": "Früher {name}"
+  },
+  "components": {
+    "cookiePopup": {
+      "description": "Mit deiner Zustimmung nutzen wir Cookies, um zu verstehen, wie die Seite genutzt wird, und sie zu verbessern.",
+      "label": "Cookie-Einstellungen",
+      "learnMore": "Mehr über Cookies",
+      "manage": "Einstellungen verwalten"
+    },
+    "footer": {
+      "about": "Über uns",
+      "contact": "Kontakt",
+      "cookiePolicy": "Cookies",
+      "privacyPolicy": "Datenschutz",
+      "termsOfService": "Nutzungsbedingungen",
+      "legalNotice": "Impressum",
+      "disclaimer": "sarpbc.org steht in keiner Verbindung zu Rocket League, Psyonix oder Epic Games.",
+      "dataSource": "Daten & Bilder: PandaScore",
+      "copyright": "© {year} sarpbc.org",
+      "navLabel": "Footer",
+      "brand": "Marke",
+      "socialX": "X (Twitter)",
+      "socialGitHub": "GitHub",
+      "contribute": "Mitmachen",
+      "switchToLight": "Zum hellen Modus wechseln",
+      "switchToDark": "Zum dunklen Modus wechseln",
+      "columns": {
+        "explore": "Entdecken",
+        "community": "Community",
+        "company": "Unternehmen"
+      },
+      "live": {
+        "title": "Live auf Twitch",
+        "viewers": "{count} Zuschauer | {count} Zuschauer",
+        "linkLabel": "{name} ist live auf Twitch mit {viewers}: {title}"
+      }
+    },
+    "legal": {
+      "notFound": "Dieses Dokument wurde nicht gefunden.",
+      "seoTitle": "{title} {'|'} sarpbc.org, Rocket League Esports"
+    },
+    "forum": {
+      "createPost": "Beitrag erstellen",
+      "recentPosts": "Neueste Aktivität",
+      "recentPostsError": "Die neueste Aktivität konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+      "signInToCreate": "Melde dich an, um einen Beitrag zu erstellen"
+    },
+    "game": {
+      "sidebarPromo": {
+        "heading": "Minispiel",
+        "play": "Spielen"
+      }
+    },
+    "header": {
+      "signin": "Anmelden",
+      "home": "Startseite — News",
+      "openMenu": "Menü öffnen",
+      "closeMenu": "Menü schließen",
+      "unreadNotifications": "{count} ungelesene Benachrichtigung | {count} ungelesene Benachrichtigungen",
+      "language": "Sprache"
+    },
+    "input": {
+      "search": "Suchen...",
+      "noResult": "Keine Ergebnisse gefunden",
+      "searching": "Suche läuft..."
+    },
+    "match": {
+      "todaysMatch": "Matches heute",
+      "tomorrowsMatch": "Matches morgen",
+      "upcomingMatches": "Kommende Matches",
+      "tomorrowShort": "Morgen",
+      "results": "Ergebnisse",
+      "liveShort": "Live",
+      "tbd": "Noch offen",
+      "live": "Live",
+      "viewAll": "Alle Matches anzeigen",
+      "forfeit": "Forfeit",
+      "forfeitShort": "FF"
+    },
+    "tournament": {
+      "bracket": {
+        "missingLinks": "Die Bracket-Struktur ist noch nicht verfügbar. Die Matches sind nach Runde gruppiert.",
+        "rounds": "Bracket-Runden",
+        "round": "Runde {number}",
+        "final": "Finale",
+        "upper": "Upper Bracket",
+        "lower": "Lower Bracket"
+      }
+    },
+    "discussion": {
+      "heading": "Diskussion",
+      "commentCountAria": "{count} Kommentare",
+      "loadMore": "Mehr Kommentare laden",
+      "loadingMore": "Wird geladen…",
+      "permalink": "Link zum Kommentar",
+      "moreActions": "Weitere Aktionen",
+      "error": "Kommentare konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+      "inputTitle": "Kommentar",
+      "inputPlaceholder": "Schreib einen Kommentar…",
+      "submit": "Posten",
+      "submitting": "Wird gepostet…",
+      "reply": "Antworten",
+      "hide": "Ausblenden",
+      "delete": "Löschen",
+      "validation": {
+        "contentMinLength": "Der Kommentar muss mindestens 1 Zeichen lang sein",
+        "contentMaxLength": "Der Kommentar darf höchstens 2048 Zeichen lang sein"
+      },
+      "messages": {
+        "created": "Kommentar gepostet",
+        "hidden": "Kommentar ausgeblendet",
+        "deleted": "Kommentar gelöscht",
+        "errorTitle": "Kommentar konnte nicht gepostet werden",
+        "errorDescription": "Etwas ist schiefgelaufen. Versuche es erneut.",
+        "rateLimitDescription": "Du kannst nur einen Kommentar pro Minute posten. Warte kurz und versuche es erneut.",
+        "signInRequired": "Melde dich an, um zu kommentieren.",
+        "moderateError": "Dieser Kommentar konnte nicht moderiert werden. Versuche es erneut."
+      },
+      "report": {
+        "action": "Melden",
+        "title": "Kommentar melden",
+        "description": "Sag uns, warum dieser Kommentar geprüft werden sollte. Meldungen sind für andere Nutzer anonym.",
+        "reasonLegend": "Grund der Meldung",
+        "submit": "Meldung senden",
+        "reasons": {
+          "spam": "Spam oder Werbung",
+          "harassment": "Belästigung oder Mobbing",
+          "hate_speech": "Hassrede",
+          "off_topic": "Off-Topic",
+          "other": "Sonstiges"
+        },
+        "messages": {
+          "submitted": "Meldung gesendet",
+          "alreadyReported": "Du hast diesen Kommentar bereits gemeldet",
+          "signInRequired": "Melde dich an, um Kommentare zu melden",
+          "error": "Meldung konnte nicht gesendet werden. Versuche es erneut."
+        }
+      }
+    },
+    "tournaments": {
+      "prize": "Preisgeld",
+      "online": "Online",
+      "offline": "LAN",
+      "online/offline": "Online & LAN"
+    },
+    "transfer": {
+      "type": {
+        "arrival": "Zugang",
+        "departure": "Abgang",
+        "benched": "Auf der Bank",
+        "loan": "Leihe"
+      },
+      "latest": {
+        "title": "Neueste Transfers",
+        "viewAll": "Alle anzeigen",
+        "error": "Transfers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+      },
+      "empty": {
+        "title": "Noch keine Transfers erfasst.",
+        "hint": "Roster-Wechsel erscheinen hier, sobald sarpbc.org sie in den Team-Rostern erfasst."
+      }
+    },
+    "entity": {
+      "overview": {
+        "recentEvents": "Letzte Events",
+        "recentMatches": "Letzte Matches"
+      }
+    },
+    "spoiler": {
+      "hidden": "Score verborgen",
+      "resultHidden": "Ergebnis verborgen",
+      "revealScore": "Ergebnis zeigen",
+      "revealResults": "Ergebnisse zeigen"
+    },
+    "viewership": {
+      "title": "Zuschauerzahlen",
+      "peak": "Peak-Zuschauer",
+      "average": "Ø Zuschauer",
+      "measuredAt": "Gemessen am {date}",
+      "source": "Quelle:",
+      "scope": {
+        "official": "Nur offizielle Übertragungen",
+        "withCostreams": "Inklusive Co-Streams"
+      }
+    },
+    "onThisDay": {
+      "title": "An diesem Tag",
+      "viewAll": "Alle anzeigen ({count})",
+      "error": "Die Ereignisse dieses Tages konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+      "empty": {
+        "title": "Für diesen Tag ist nichts erfasst",
+        "hint": "Titel, Finals, Geburtstage, Transfers und Fakten der Redaktion aus früheren Jahren erscheinen hier an ihrem Jahrestag."
+      },
+      "source": "Quelle",
+      "score": "{winner}–{loser}",
+      "line": {
+        "title": "{winner} gewinnt {tournament}",
+        "final": "{winner} schlägt {loser} {score} im Finale von {tournament}",
+        "finalNoScore": "{winner} schlägt {loser} im Finale von {tournament}",
+        "birthday": "{player} wird {age}",
+        "transfer": {
+          "arrival": "{player} wechselt zu {team}",
+          "departure": "{player} verlässt {team}",
+          "benched": "{player} kommt bei {team} auf die Bank",
+          "loan": "{player} wird an {team} verliehen",
+          "staff": "{player} wird Teil des Staffs von {team}"
+        }
+      }
+    }
+  },
+  "timeAgo": {
+    "just-now": "gerade eben",
+    "ago": "vor {0}",
+    "in": "in {0}",
+    "last-month": "letzten Monat",
+    "next-month": "nächsten Monat",
+    "last-year": "letztes Jahr",
+    "next-year": "nächstes Jahr",
+    "yesterday": "gestern",
+    "tomorrow": "morgen",
+    "last-week": "letzte Woche",
+    "next-week": "nächste Woche",
+    "hour": {
+      "past": "Stunde | Stunden",
+      "future": "Stunde | Stunden"
+    },
+    "minute": {
+      "past": "Minute | Minuten",
+      "future": "Minute | Minuten"
+    },
+    "second": {
+      "past": "Sekunde | Sekunden",
+      "future": "Sekunde | Sekunden"
+    },
+    "day": {
+      "past": "Tag | Tagen",
+      "future": "Tag | Tagen"
+    },
+    "week": {
+      "past": "Woche | Wochen",
+      "future": "Woche | Wochen"
+    },
+    "month": {
+      "past": "Monat | Monaten",
+      "future": "Monat | Monaten"
+    },
+    "year": {
+      "past": "Jahr | Jahren",
+      "future": "Jahr | Jahren"
+    }
+  },
+  "page": {
+    "hub": {
+      "headers": {
+        "forumPosts": "{count} Beitrag | {count} Beiträge",
+        "pickemsOpen": "{count} offenes Pick'em | {count} offene Pick'ems",
+        "playersTotal": "{count} Spieler | {count} Spieler",
+        "teamsTotal": "{count} Team | {count} Teams",
+        "nextEvent": "Als Nächstes: {name}",
+        "transfersTotal": "{count} Transfer | {count} Transfers"
+      }
+    },
+    "home": {
+      "latest": "Neueste",
+      "latestShort": "Kurz: {title}",
+      "shortNewsCount": "{n} Kurzmeldung | {n} Kurzmeldungen",
+      "seo": {
+        "title": "Rocket League News & Matches {'|'} sarpbc.org",
+        "description": "Verfolge Rocket League Esports auf sarpbc.org: RLCS-News, Live-Spielpläne, Ergebnisse, Team- und Spielerseiten, Roster-Wechsel und ein zweisprachiges Community-Forum.",
+        "heading": "Rocket League Esports: News, Matches und Ergebnisse"
+      },
+      "empty": "Noch keine News veröffentlicht.",
+      "emptyHint": "Neue Artikel erscheinen hier.",
+      "error": "Die News konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+      "loadMore": "Mehr laden"
+    },
+    "game": {
+      "airriddle": {
+        "title": "Air Riddle",
+        "description": "Errate einen Rocket League Spieler in 6 Versuchen.",
+        "subtitle": "Errate den Namen des Spielers!",
+        "loadingChallenge": "Heutige Challenge wird geladen…",
+        "submitting": "Wird gesendet…",
+        "guess": "Raten",
+        "enterGuess": "Dein Tipp...",
+        "congratulations": "Glückwunsch!",
+        "guessedInAttempts": "Du hast es in {attempts} Versuchen erraten!",
+        "gameOver": "Game over!",
+        "playersNameWas": "Gesucht war {name}",
+        "attemptsLeft": "Versuche: {current} / {max}",
+        "howToPlay": "Spielregeln",
+        "howToPlayLabel": "Spielregeln",
+        "keyboardBackspace": "Rücktaste",
+        "keyboardEnter": "Enter",
+        "keyboardSpace": "Leertaste",
+        "desktopHint": "Tippe auf deiner Tastatur, um zu raten",
+        "correctPosition": "Richtige Position",
+        "wrongPosition": "Falsche Position",
+        "notInWord": "Nicht im Wort",
+        "failedToLoad": "Die heutige Challenge konnte nicht geladen werden",
+        "playerNotFound": "Spieler nicht gefunden",
+        "submitFailed": "Dein Tipp konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
+        "seo": {
+          "title": "Air Riddle: Errate den Rocket League Spieler",
+          "description": "Spiel Air Riddle und errate den Rocket League Spieler in 6 Versuchen. Teste dein Wissen über RL-Spieler und verbessere deinen täglichen Score!"
+        },
+        "result": {
+          "correct": "richtige Position",
+          "misplaced": "falsche Position",
+          "incorrect": "nicht im Wort"
+        }
+      },
+      "pickems": {
+        "title": "Pick'ems",
+        "banner": {
+          "title": "Pick'ems für {event} sind offen",
+          "cta": "Zum Pick'em"
+        },
+        "matchCta": {
+          "title": "Tippe dieses Match",
+          "cta": "Tipp abgeben"
+        },
+        "list": {
+          "empty": "Gerade sind keine Pick'em-Turniere offen. Schau beim nächsten Event wieder vorbei.",
+          "error": "Pick'em-Turniere konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+        },
+        "detail": {
+          "title": "{tournament} Pick'em",
+          "seoTitle": "{tournament} Rocket League Pick'em {'|'} sarpbc.org",
+          "signInPrompt": "Melde dich an, um deine Picks zu speichern und in der Rangliste aufzusteigen.",
+          "signInCta": "Anmelden",
+          "pickSaved": "Pick gespeichert",
+          "pickFailed": "Pick konnte nicht gespeichert werden. Lade die Seite neu und versuche es erneut.",
+          "error": "Dieses Pick'em konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "emptyMatches": "Für dieses Pick'em sind noch keine Matches verfügbar.",
+          "pickWinner": "Tippe den Sieger von {teamA} vs. {teamB}",
+          "openMatch": "{teamA} vs. {teamB} ansehen",
+          "tabs": {
+            "pickem": "Pick'em",
+            "leaderboard": "Rangliste"
+          },
+          "leaderboard": {
+            "yourRank": "Dein Rang: #{rank} von {total} · {points} Pkt.",
+            "noRankYet": "Gib Picks ab und warte auf die Ergebnisse, um in der Rangliste zu erscheinen.",
+            "points": "{points} Pkt.",
+            "empty": "Die Rangliste erscheint, sobald Matches beendet sind."
+          }
+        },
+        "seo": {
+          "title": "Rocket League Pick'ems: Match-Tipps {'|'} sarpbc.org",
+          "description": "Tippe Matches von Rocket League Turnieren, speichere deine Picks und verfolge die Rangliste. Werde Teil der sarpbc.org Community und teste dein Wissen über die RLCS-Szene."
+        }
+      },
+      "career": {
+        "title": "RL Career"
+      }
+    },
+    "news": {
+      "articleNotFound": "Artikel nicht gefunden",
+      "seoTitle": "{title} {'|'} sarpbc.org",
+      "seoDescriptionDefault": "Lies die neuesten Rocket League Esports-News auf sarpbc.org",
+      "readingTime": "{minutes} Min. Lesezeit",
+      "error": "News konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+      "week": {
+        "title": "Diese Woche",
+        "range": "{start} – {end}",
+        "seoTitle": "Rocket League Esports-News, {range} {'|'} sarpbc.org",
+        "seoDescription": "Rocket League Esports-News vom {range} auf sarpbc.org: Kurzmeldungen zu RLCS-Teams, Spielertransfers und Turnierankündigungen."
+      }
+    },
+    "players": {
+      "index": {
+        "title": "Rocket League Spieler: Profile und Ergebnisse {'|'} sarpbc.org",
+        "description": "Entdecke die Profile von Rocket League Esports-Spielern auf sarpbc.org. Durchsuche das alphabetische Verzeichnis nach Teams, aktuellen Ergebnissen und Turnierhistorie.",
+        "pageTitle": "Spielerverzeichnis",
+        "noPlayersFound": "Keine Spieler gefunden",
+        "error": "Spieler konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+      },
+      "letter": {
+        "title": "Rocket League Spieler mit {letter} {'|'} sarpbc.org",
+        "description": "Finde Rocket League Esports-Spieler, deren Name mit {letter} beginnt. Entdecke ihre Profile, Teams, aktuellen Ergebnisse und Turnierhistorie auf sarpbc.org.",
+        "pageTitle": "Spieler - {letter}",
+        "noPlayersStartingWith": "Es gibt keine Spieler, deren Name mit „{letter}“ beginnt"
+      }
+    },
+    "player": {
+      "compare": {
+        "title": "Spieler vergleichen",
+        "intro": "Titel, Serienbilanz, Preisgeld, Auszeichnungen und Teams im direkten Vergleich.",
+        "seoTitle": "Rocket League Spieler vergleichen: Karrieren & Titel {'|'} sarpbc.org",
+        "seoTitleWithNames": "{a} vs. {b} - Karrierevergleich - sarpbc.org",
+        "seoDescription": "Vergleiche die Karrieren zweier Rocket League Spieler: Titel, Serienbilanz, Preisgeld, Auszeichnungen und Teams.",
+        "firstPlayer": "Erster Spieler",
+        "secondPlayer": "Zweiter Spieler",
+        "searchPlaceholder": "Spieler suchen…",
+        "searchHint": "Gib einen Spielernamen ein",
+        "choose": "Wähle zwei Spieler, um ihre Karrieren zu vergleichen.",
+        "chooseHint": "Suche in jedem Feld oben nach einem Spieler.",
+        "samePlayer": "Ein Spieler kann nicht mit sich selbst verglichen werden.",
+        "samePlayerHint": "Wähle in einem der Felder oben einen anderen Spieler.",
+        "notFound": "Kein Spieler für „{slug}“ gefunden.",
+        "notFoundHint": "Suche den Spieler in den Feldern oben.",
+        "loadFailed": "Diese Spieler konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "error": "Dieser Vergleich konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "tableCaption": "Karrierevergleich zwischen {a} und {b}",
+        "statistic": "Statistik",
+        "higher": "(höher)",
+        "present": "heute",
+        "era": {
+          "label": "Ära",
+          "all": "Alle Ären",
+          "open": "Open-Ära",
+          "preOpen": "Vor der Open-Ära",
+          "openSince": "Seit {date}, als die RLCS ihre Qualifier für alle Teams geöffnet hat. Season-Auszeichnungen haben kein Datum und zählen nur über alle Ären.",
+          "preOpenUntil": "Vor {date}, als die RLCS ihre Qualifier für alle Teams geöffnet hat. Season-Auszeichnungen haben kein Datum und zählen nur über alle Ären."
+        },
+        "rows": {
+          "titles": "Titel",
+          "seriesWon": "Gewonnene Serien",
+          "seriesLost": "Verlorene Serien",
+          "headToHead": "Siege im direkten Duell",
+          "earnings": "Preisgeld",
+          "earningsIn": "Preisgeld ({currency})",
+          "awards": "Auszeichnungen",
+          "teams": "Teams"
+        },
+        "sections": {
+          "summary": "Karriere",
+          "titles": "Titel",
+          "awards": "Auszeichnungen",
+          "teams": "Teams"
+        },
+        "empty": {
+          "titles": "Keine Titel",
+          "awards": "Keine Auszeichnungen",
+          "teams": "Keine erfassten Teams"
+        }
+      },
+      "slug": {
+        "failedToLoadPlayerData": "Spielerdaten konnten nicht geladen werden",
+        "playerNotFound": "Spieler nicht gefunden",
+        "seoTitleWithName": "{name}: Rocket League Spielerprofil & Ergebnisse {'|'} sarpbc.org",
+        "seoTitleDefault": "Rocket League Spielerprofil {'|'} sarpbc.org",
+        "seoDescriptionDefault": "Profil eines Rocket League Esports-Spielers auf sarpbc.org: Teams, kommende Matches, aktuelle Ergebnisse und Turnierhistorie.",
+        "currentTeam": "Aktuelles Team",
+        "role": "Rolle",
+        "age": "Alter",
+        "xYears": "{years} Jahre",
+        "freeAgent": "Free Agent",
+        "contractTo": "bis",
+        "contractDateUnknown": "Unbekannt",
+        "formerTeams": "Frühere Teams",
+        "trophies": {
+          "title": "Trophäen",
+          "empty": "Noch keine Turniersiege.",
+          "emptyHint": "Titel erscheinen hier, sobald dieser Spieler ein Event gewinnt.",
+          "error": "Die Trophäen dieses Spielers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+        },
+        "standIns": {
+          "title": "Serien als Stand-in",
+          "error": "Die Stand-in-Serien dieses Spielers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "forTeam": "Für {team} gegen {opponent}"
+        },
+        "awards": {
+          "title": "Auszeichnungen",
+          "error": "Die Auszeichnungen dieses Spielers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "awardedOn": "Verliehen am {date}",
+          "types": {
+            "mvp": "MVP",
+            "grand_finals_mvp": "Grand-Finals-MVP",
+            "offensive_mvp": "Offensiv-MVP",
+            "defensive_mvp": "Defensiv-MVP",
+            "breakthrough_player": "Breakthrough Player"
+          },
+          "presentedBy": "Präsentiert von {name}",
+          "officialSource": "Offizielle Ankündigung",
+          "seasonTypes": {
+            "season_mvp": "Season-MVP",
+            "regular_season_mvp": "MVP der Regular Season",
+            "regional_mvp": "Regionaler MVP"
+          }
+        },
+        "matches": {
+          "sectionTitle": "Matches",
+          "error": "Die Matches dieses Spielers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "tabs": {
+            "upcoming": "Kommend",
+            "past": "Vergangen"
+          },
+          "upcoming": {
+            "empty": "Keine kommenden Matches angesetzt.",
+            "emptyHint": "Termine erscheinen hier, sobald für diesen Spieler ein Match angesetzt ist."
+          },
+          "past": {
+            "empty": "Noch keine beendeten Matches.",
+            "emptyHint": "Ergebnisse erscheinen hier, sobald dieser Spieler ein Match bestreitet."
+          }
+        },
+        "tabsLabel": "Spielerbereiche",
+        "tabs": {
+          "info": "Info",
+          "matches": "Matches",
+          "events": "Events",
+          "trophies": "Trophäen",
+          "earnings": "Preisgeld"
+        },
+        "events": {
+          "sectionTitle": "Events",
+          "error": "Die Events dieses Spielers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "live": "Jetzt live",
+          "winner": "Sieger",
+          "tabs": {
+            "upcoming": "Kommend",
+            "past": "Vergangen"
+          },
+          "upcoming": {
+            "empty": "Keine kommenden Events.",
+            "emptyHint": "Events erscheinen hier, sobald dieser Spieler für ein Turnier gemeldet ist."
+          },
+          "past": {
+            "empty": "Noch keine vergangenen Events.",
+            "emptyHint": "Beendete Turniere, an denen dieser Spieler teilgenommen hat, erscheinen hier."
+          }
+        },
+        "faq": {
+          "title": "Häufige Fragen",
+          "who": {
+            "question": "Wer ist {name}?",
+            "answerWithTeam": "{name} ist ein {nationality} Rocket League Esports-Spieler und spielt aktuell für {team}.",
+            "answerWithTeamGeneric": "{name} ist ein Rocket League Esports-Spieler und spielt aktuell für {team}.",
+            "answerFreeAgent": "{name} ist ein {nationality} Rocket League Esports-Spieler und aktuell als Free Agent gelistet.",
+            "answerFreeAgentGeneric": "{name} ist ein Rocket League Esports-Spieler und aktuell als Free Agent gelistet."
+          },
+          "age": {
+            "question": "Wie alt ist {name}?",
+            "answerWithAge": "{name} ist {age} Jahre alt."
+          },
+          "trophies": {
+            "question": "Welche Turniere hat {name} gewonnen?",
+            "answerWithWins": "{name} hat {count} Turniertitel gewonnen, darunter {titles}.",
+            "answerNone": "{name} hat laut unseren Daten noch keinen Turniertitel gewonnen."
+          }
+        },
+        "kicker": "Spieler",
+        "staffCareer": "Staff-Karriere",
+        "viewStaffProfile": "Staff-Profil ansehen",
+        "compare": "Vergleichen",
+        "compareCareers": "Karrieren vergleichen",
+        "seoTitleWithTeam": "{name} ({team}): Rocket League Spielerprofil {'|'} sarpbc.org",
+        "seoDescriptionLead": "{name}: Rocket League Esports-Profil.",
+        "seoFactRealName": "Echter Name: {realName}.",
+        "seoFactAge": "Alter: {age}.",
+        "seoFactNationality": "Nationalität: {country}.",
+        "seoFactTeam": "Team: {team}.",
+        "seoDescriptionTail": "Teams, Titel, Ergebnisse und kommende Matches auf sarpbc.org."
+      }
+    },
+    "staff": {
+      "slug": {
+        "kicker": "Staff",
+        "staffNotFound": "Staff-Mitglied nicht gefunden",
+        "failedToLoadStaffData": "Staff-Daten konnten nicht geladen werden",
+        "seoTitleWithName": "{name}: Rocket League Staff-Karriere {'|'} sarpbc.org",
+        "seoDescriptionWithName": "Verfolge die Staff-Karriere von {name} im Rocket League Esports auf sarpbc.org: Teams, Rollen wie Coach oder Analyst und betreute Events.",
+        "currentTeam": "Aktuelles Team",
+        "noCurrentTeam": "Kein aktuelles Team",
+        "role": "Rolle",
+        "playerCareer": "Spielerkarriere",
+        "viewPlayerProfile": "Spielerprofil ansehen",
+        "timeline": {
+          "title": "Staff-Karriere",
+          "current": "Aktuell",
+          "present": "heute"
+        },
+        "events": {
+          "sectionTitle": "Events",
+          "error": "Die Events dieses Staff-Mitglieds konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "live": "Jetzt live",
+          "winner": "Sieger",
+          "tabs": {
+            "upcoming": "Kommend",
+            "past": "Vergangen"
+          },
+          "upcoming": {
+            "empty": "Keine kommenden Events.",
+            "emptyHint": "Events erscheinen hier, sobald ein Team, für das diese Person arbeitet, an einem Turnier teilnimmt."
+          },
+          "past": {
+            "empty": "Noch keine vergangenen Events.",
+            "emptyHint": "Beendete Turniere der Teams, für die diese Person gearbeitet hat, erscheinen hier."
+          }
+        }
+      }
+    },
+    "teams": {
+      "index": {
+        "title": "Rocket League Teams: Roster und Ergebnisse {'|'} sarpbc.org",
+        "description": "Entdecke Rocket League Esports-Teams auf sarpbc.org. Durchsuche das alphabetische Verzeichnis nach Rostern, aktuellen Ergebnissen und Turnierteilnahmen.",
+        "pageTitle": "Teamverzeichnis",
+        "noTeamsFound": "Keine Teams gefunden",
+        "error": "Teams konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "activePlayers": "{count} Spieler | {count} Spieler"
+      },
+      "letter": {
+        "title": "Rocket League Teams mit {letter} {'|'} sarpbc.org",
+        "description": "Finde Rocket League Esports-Teams, deren Name mit {letter} beginnt. Entdecke ihre Roster, aktuellen Ergebnisse und Turnierteilnahmen auf sarpbc.org.",
+        "pageTitle": "Teams - {letter}",
+        "noTeamsStartingWith": "Es gibt keine Teams, deren Name mit „{letter}“ beginnt"
+      }
+    },
+    "team": {
+      "slug": {
+        "loadingTeam": "Team wird geladen...",
+        "failedToLoadTeamData": "Teamdaten konnten nicht geladen werden",
+        "teamNotFound": "Team nicht gefunden",
+        "seoTitleWithName": "{name}: Rocket League Team, Roster & Ergebnisse {'|'} sarpbc.org",
+        "seoTitleDefault": "Rocket League Team, Roster & Ergebnisse {'|'} sarpbc.org",
+        "seoDescriptionWithName": "Verfolge {name} auf sarpbc.org: Rocket League Esports-Roster und Historie, kommende Matches, aktuelle Ergebnisse und Turnierteilnahmen.",
+        "seoDescriptionDefault": "Rocket League Esports-Team auf sarpbc.org: Roster und Historie, kommende Matches, aktuelle Ergebnisse und Turnierteilnahmen.",
+        "players": "Spieler",
+        "staff": "Staff",
+        "nameHistory": {
+          "title": "Frühere Namen",
+          "present": "Heute",
+          "source": "Quelle"
+        },
+        "tabsLabel": "Teambereiche",
+        "tabs": {
+          "info": "Info",
+          "matches": "Matches",
+          "events": "Events",
+          "trophies": "Trophäen",
+          "earnings": "Preisgeld"
+        },
+        "roster": {
+          "empty": "Aktuell keine Spieler gelistet.",
+          "emptyHint": "Das aktive Lineup erscheint hier, sobald Verträge für dieses Team erfasst sind."
+        },
+        "faq": {
+          "title": "Häufige Fragen",
+          "roster": {
+            "question": "Wer spielt für {name}?",
+            "answerWithPlayers": "Zum aktuellen Roster von {name} gehören {players}.",
+            "answerEmpty": "Für {name} ist aktuell kein Roster gelistet."
+          },
+          "rank": {
+            "question": "Auf welchem Weltranglistenplatz steht {name}?",
+            "answerUnknown": "Uns liegt kein Weltranglistenplatz für {name} vor."
+          },
+          "upcoming": {
+            "question": "Kommende Matches von {name}?",
+            "answerWithMatches": "Kommende Matches von {name}: {matches}.",
+            "answerNone": "Für {name} sind keine kommenden Matches angesetzt.",
+            "matchLive": "live gegen {opponent}",
+            "matchLiveWithEvent": "live gegen {opponent} bei {event}",
+            "matchVs": "gegen {opponent} am {date}",
+            "matchVsWithEvent": "gegen {opponent} bei {event} am {date}",
+            "unknownOpponent": "TBD",
+            "dateTbd": "TBD"
+          }
+        },
+        "rosterHistory": {
+          "title": "Roster-Historie",
+          "current": "Aktuell",
+          "present": "Heute",
+          "joinedLabel": "Beitritt",
+          "leftLabel": "Abgang",
+          "showAll": "Ganze Historie zeigen ({count})",
+          "showLess": "Weniger zeigen",
+          "empty": "Noch keine Roster-Historie.",
+          "emptyHint": "Lineups erscheinen hier, sobald Spielerverträge für dieses Team erfasst sind.",
+          "error": "Die Roster-Historie dieses Teams konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+        },
+        "trophies": {
+          "title": "Trophäen",
+          "empty": "Noch keine Turniersiege.",
+          "emptyHint": "Titel erscheinen hier, sobald dieses Team ein Event gewinnt.",
+          "error": "Die Trophäen dieses Teams konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+        },
+        "events": {
+          "sectionTitle": "Events",
+          "error": "Die Events dieses Teams konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "live": "Jetzt live",
+          "winner": "Sieger",
+          "tabs": {
+            "upcoming": "Kommend",
+            "past": "Vergangen"
+          },
+          "upcoming": {
+            "empty": "Keine kommenden Events.",
+            "emptyHint": "Events erscheinen hier, sobald dieses Team für ein Turnier gemeldet ist."
+          },
+          "past": {
+            "empty": "Noch keine vergangenen Events.",
+            "emptyHint": "Beendete Turniere, an denen dieses Team teilgenommen hat, erscheinen hier."
+          }
+        },
+        "matches": {
+          "sectionTitle": "Matches",
+          "error": "Die Matches dieses Teams konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "tabs": {
+            "upcoming": "Kommend",
+            "past": "Vergangen"
+          },
+          "upcoming": {
+            "empty": "Keine kommenden Matches angesetzt.",
+            "emptyHint": "Termine erscheinen hier, sobald das nächste Turnier angekündigt ist."
+          },
+          "past": {
+            "empty": "Noch keine beendeten Matches.",
+            "emptyHint": "Ergebnisse erscheinen hier, sobald dieses Team sein erstes Match bestreitet."
+          }
+        },
+        "kicker": "Team",
+        "seoDescriptionWithRoster": "Rocket League Roster von {name}: {players}. Verfolge das Team auf sarpbc.org mit kommenden Matches, aktuellen Ergebnissen und Turnierteilnahmen."
+      }
+    },
+    "tournaments": {
+      "index": {
+        "title": "Turniere",
+        "description": "Entdecke Rocket League Esports-Turniere auf sarpbc.org. Finde Brackets, Spielpläne, Ergebnisse und teilnehmende Teams aus der gesamten kompetitiven Szene.",
+        "empty": "Keine Turniere gefunden.",
+        "error": "Turniere konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "seoTitle": "Rocket League Turniere: Brackets & Ergebnisse {'|'} sarpbc.org"
+      },
+      "event": {
+        "seoTitle": "{eventName}: Stages, Brackets & Ergebnisse {'|'} sarpbc.org",
+        "seoDescription": "Verfolge {eventName} auf sarpbc.org: jede Stage des Rocket League Events mit Bracket, Terminen und Ergebnissen.",
+        "stagesCount": "{count} Stage | {count} Stages",
+        "notFound": "Event nicht gefunden",
+        "error": "Dieses Event konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+      },
+      "id": {
+        "seoTitle": "{tournamentName} Bracket {'|'} sarpbc.org",
+        "seoTitleDefault": "Rocket League Turnier-Bracket {'|'} sarpbc.org",
+        "seoDescription": "Sieh dir Bracket, Spielplan und Ergebnisse von {tournamentName} in Rocket League auf sarpbc.org an.",
+        "seoDescriptionDefault": "Durchsuche Brackets, Spielpläne und Ergebnisse von Rocket League Turnieren auf sarpbc.org.",
+        "seoTitleMatches": "{tournamentName} Matches & Ergebnisse {'|'} sarpbc.org",
+        "seoDescriptionMatches": "Alle Rocket League Matches von {tournamentName} auf sarpbc.org: Spielplan, Serienergebnisse und Resultate, Runde für Runde.",
+        "seoTitleStats": "{tournamentName} Spielerstatistiken {'|'} sarpbc.org",
+        "seoDescriptionStats": "Rocket League Spielerstatistiken von {tournamentName} auf sarpbc.org: Tore, Assists, Saves, Schüsse und Scores über das ganze Event.",
+        "bracketTitle": "Turnier-Bracket",
+        "bracketEmpty": "Das Turnier-Bracket ist noch nicht verfügbar. Schau wieder vorbei, sobald die Matches angekündigt sind.",
+        "noMatches": "Für dieses Turnier sind keine Matches verfügbar.",
+        "matchesError": "Die Matches dieses Turniers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "notFound": "Turnier nicht gefunden",
+        "error": "Dieses Turnier konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "subscribeCalendar": "Kalender abonnieren",
+        "status": {
+          "live": "Live",
+          "upcoming": "Kommend",
+          "finished": "Beendet"
+        },
+        "matchSections": {
+          "upcoming": "Kommend",
+          "unknownDate": "Datum offen"
+        },
+        "participants": {
+          "title": "Teilnehmende Teams",
+          "titlePlayers": "Teilnehmende Spieler",
+          "empty": "Teams noch nicht bekannt.",
+          "emptyPlayers": "Spieler noch nicht bekannt.",
+          "emptyHint": "Schau wieder vorbei, sobald das Teilnehmerfeld feststeht.",
+          "openRoster": "Roster von {team} anzeigen",
+          "viewTeam": "{team} ansehen",
+          "rosterEmpty": "Roster noch nicht verfügbar."
+        },
+        "hero": {
+          "teamsCount": "{count} Team | {count} Teams",
+          "playersCount": "{count} Spieler | {count} Spieler",
+          "champion": "Champion:"
+        },
+        "sections": "Turnierbereiche",
+        "prizes": {
+          "title": "Preisverteilung",
+          "error": "Die Preisverteilung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+        }
+      },
+      "stats": {
+        "tab": "Stats",
+        "caption": "Spielerstatistiken über alle Spiele des Turniers",
+        "player": "Spieler",
+        "team": "Team",
+        "stage": "Stage",
+        "allTeams": "Alle Teams",
+        "allStages": "Alle Stages",
+        "view": "Statistikansicht",
+        "totals": "Gesamt",
+        "perGame": "Pro Spiel",
+        "sortBy": "Sortieren nach",
+        "gamesCount": "{count} Spiel | {count} Spiele",
+        "metric": {
+          "games": "Spiele",
+          "goals": "Tore",
+          "assists": "Assists",
+          "saves": "Saves",
+          "shots": "Schüsse",
+          "shootingPercentage": "Schussquote",
+          "demolitions": "Demos",
+          "goalParticipation": "Torbeteiligung"
+        },
+        "columns": {
+          "games": {
+            "short": "Sp",
+            "label": "Gespielte Spiele"
+          },
+          "goals": {
+            "short": "T",
+            "label": "Tore"
+          },
+          "assists": {
+            "short": "A",
+            "label": "Assists"
+          },
+          "saves": {
+            "short": "Sv",
+            "label": "Saves"
+          },
+          "shots": {
+            "short": "S",
+            "label": "Schüsse"
+          },
+          "shootingPercentage": {
+            "short": "S%",
+            "label": "Schussquote"
+          },
+          "demolitions": {
+            "short": "D",
+            "label": "Demos"
+          },
+          "goalParticipation": {
+            "short": "TB%",
+            "label": "Torbeteiligung: Tore und Assists pro Teamtor"
+          }
+        },
+        "empty": "Noch keine Spielerstatistiken für dieses Turnier.",
+        "emptyHint": "Statistiken erscheinen, sobald die Replays der Spiele von Ballchasing importiert sind.",
+        "unlinked": "{count} Spielkonto, das keinem Spieler zugeordnet ist, wird nicht angezeigt. | {count} Spielkonten, die keinem Spieler zugeordnet sind, werden nicht angezeigt.",
+        "formerTeams": "Spielte auch für {teams}",
+        "error": "Die Spielerstatistiken konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+      }
+    },
+    "matches": {
+      "title": "Matches",
+      "seo": {
+        "title": "Rocket League Matches: RLCS live & demnächst {'|'} sarpbc.org",
+        "description": "Verfolge laufende und kommende Rocket League Esports-Matches auf sarpbc.org. Sieh dir Startzeiten, Lineups und Turnierdetails an und plane, was du als Nächstes schaust."
+      },
+      "empty": {
+        "upcoming": "Gerade keine laufenden oder kommenden Matches.",
+        "upcomingHint": "Sieh dir die Ergebnisse an oder schau später wieder vorbei.",
+        "viewResults": "Ergebnisse ansehen",
+        "viewTournaments": "Turniere ansehen"
+      },
+      "error": "Matches konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "results": {
+      "title": "Ergebnisse",
+      "seo": {
+        "title": "Rocket League Ergebnisse & Scores {'|'} sarpbc.org",
+        "description": "Durchsuche beendete Rocket League Esports-Matches auf sarpbc.org. Sieh dir Endergebnisse an, vergleiche Teams und entdecke Match-Details aus der RLCS und anderen Turnieren."
+      },
+      "empty": {
+        "title": "Noch keine beendeten Matches.",
+        "hint": "Sieh dir die kommenden Matches an, um zu sehen, was als Nächstes ansteht.",
+        "viewMatches": "Matches ansehen"
+      },
+      "error": "Ergebnisse konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "match": {
+      "detail": {
+        "seoTitle": "{teamA} vs. {teamB} {'|'} {tournament} {'|'} sarpbc.org",
+        "seoTitleDefault": "Rocket League Match {'|'} sarpbc.org",
+        "seoDescriptionLive": "Rocket League Match live: {teamA} vs. {teamB} bei {tournament}. Verfolge Serienstand, Lineups und Match-Details auf sarpbc.org.",
+        "seoDescriptionUpcoming": "Kommendes Rocket League Match: {teamA} vs. {teamB} bei {tournament} am {date}. Lineups und Match-Details auf sarpbc.org.",
+        "seoDescriptionFinished": "Endstand: {teamA} {scoreA} - {scoreB} {teamB} bei {tournament}. Spielergebnisse, Lineups und Match-Details auf sarpbc.org.",
+        "seoDescriptionSpoilerFree": "{teamA} vs. {teamB} bei {tournament}: Rocket League Lineups, Aufzeichnungen und Match-Details auf sarpbc.org, ohne Ergebnis.",
+        "seoDescriptionDefault": "Rocket League Match-Details auf sarpbc.org: Serienstand, Lineups, Form der Teams und das zugehörige Turnier.",
+        "notFound": "Match nicht gefunden",
+        "error": "Dieses Match konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "unknownTeam": "TBD",
+        "format": "Bo{count}",
+        "matchOver": "Match beendet",
+        "sections": {
+          "recentForm": "Aktuelle Form",
+          "rosters": "Roster",
+          "lineups": "Lineups",
+          "headToHead": "Direktvergleich",
+          "information": "Infos",
+          "watch": "Ansehen",
+          "replay": "Aufzeichnung",
+          "result": "Ergebnis"
+        },
+        "info": {
+          "event": "Event",
+          "format": "Format",
+          "round": "Runde"
+        },
+        "staffEdit": {
+          "open": "Match bearbeiten",
+          "title": "Match bearbeiten",
+          "status": "Status",
+          "statuses": {
+            "not_started": "Kommend",
+            "running": "Live",
+            "finished": "Beendet"
+          },
+          "score": "Score von {team}",
+          "drawnFinished": "Ein beendetes Match braucht einen Sieger: Gib unterschiedliche Scores ein",
+          "save": "Speichern",
+          "saving": "Wird gespeichert…",
+          "saved": "Match aktualisiert",
+          "saveError": "Match konnte nicht aktualisiert werden"
+        },
+        "vodAdd": {
+          "title": "Aufzeichnung hinzufügen",
+          "game": "Spiel",
+          "url": "Link",
+          "urlPlaceholder": "https://www.twitch.tv/videos/…",
+          "language": "Sprache",
+          "submit": "Hinzufügen",
+          "saved": "Aufzeichnung hinzugefügt",
+          "saveError": "Aufzeichnung konnte nicht hinzugefügt werden",
+          "errors": {
+            "invalid-url": "Dieser Link ist ungültig",
+            "not-https": "Der Link muss mit https beginnen",
+            "unsupported-host": "Nur Twitch und YouTube werden unterstützt",
+            "invalid-timestamp": "Der Zeitstempel im Link ist ungültig",
+            "invalid-language": "Gib einen Sprachcode mit 2 Buchstaben ein (en, fr…)"
+          }
+        },
+        "watch": {
+          "noStream": "Kein offizieller Stream angekündigt",
+          "noReplay": "Keine Aufzeichnung verfügbar",
+          "linkLabel": "{channel} auf {platform} ansehen, {language} (öffnet in einem neuen Tab)",
+          "dataFrom": "Streams gelistet von",
+          "platforms": {
+            "twitch": "Twitch",
+            "youtube": "YouTube",
+            "kick": "Kick",
+            "other": "Website"
+          },
+          "kinds": {
+            "official": "Offiziell",
+            "costream": "Co-Stream"
+          }
+        },
+        "h2h": {
+          "record": "{teamA} {teamAWins} - {teamBWins} {teamB}",
+          "empty": "Bisher keine Duelle zwischen diesen Teams",
+          "score": "{scoreA}-{scoreB}",
+          "winner": "Sieg für {team}",
+          "draw": "Unentschieden"
+        },
+        "formRecord": "{wins}S - {losses}N",
+        "formEmpty": "Nicht genug aktuelle Matches",
+        "formVs": "gegen {opponent}",
+        "formScore": "{teamScore}-{opponentScore}",
+        "win": "S",
+        "loss": "N",
+        "noRoster": "Roster nicht verfügbar",
+        "lineups": {
+          "standIn": "Stand-in",
+          "standInHint": "Stand-in: hat für dieses Team gespielt, ohne in seinem gemeldeten Roster zu stehen."
+        },
+        "vods": {
+          "game": "Spiel {number}",
+          "linkLabel": "VOD von Spiel {game} auf {source}, {language} (öffnet in einem neuen Tab)",
+          "sources": {
+            "twitch": "Twitch",
+            "youtube": "YouTube"
+          }
+        },
+        "stats": {
+          "title": "Spielstatistiken",
+          "games": "Spiel auswählen",
+          "game": "Spiel {number}",
+          "caption": "Spielerstatistiken für Spiel {number}",
+          "player": "Spieler",
+          "teamScore": "{team}, keine Tore | {team}, 1 Tor | {team}, {goals} Tore",
+          "columns": {
+            "goals": {
+              "short": "T",
+              "label": "Tore"
+            },
+            "assists": {
+              "short": "A",
+              "label": "Assists"
+            },
+            "saves": {
+              "short": "Sv",
+              "label": "Saves"
+            },
+            "shots": {
+              "short": "S",
+              "label": "Schüsse"
+            },
+            "demolitions": {
+              "short": "D",
+              "label": "Demos"
+            }
+          },
+          "source": "Statistiken aus Replays auf Ballchasing",
+          "replayLink": "Replay von Spiel {number} auf Ballchasing (öffnet in einem neuen Tab)",
+          "segment": "Replay {position}",
+          "segmentLink": "Spiel {number}, Replay {position} auf Ballchasing (öffnet in einem neuen Tab)"
+        },
+        "forfeitNote": "{team} hat aufgegeben oder wurde disqualifiziert."
+      }
+    },
+    "brand": {
+      "title": "Marke",
+      "metaDescription": "Lade das offizielle sarpbc.org Logo, das Favicon und das Social-Sharing-Bild herunter. Finde Markenfarben und Nutzungshinweise für die Berichterstattung über die Rocket League Esports-Plattform.",
+      "intro": "Ressourcen für die Darstellung von sarpbc.org. Nutze die Dateien so, wie sie bereitgestellt werden.",
+      "nameTitle": "Name",
+      "nameBody": "Der Name wird sarpbc.org geschrieben — kleingeschrieben, mit Domain. Es gibt keine separate Wortmarke.",
+      "usageTitle": "Nutzung",
+      "usageSpace": "Lass dem Zeichen Raum. Groß oder klein, aber nicht eingeengt.",
+      "usageAlter": "Nicht verzerren, umfärben oder mit Effekten versehen. Das Zeichen ist die Gruppe aus Pluszeichen in Markenblau {hex}.",
+      "logoTitle": "Logo",
+      "logoBody": "Die Pluszeichen-Gruppe aus dem Header und den strukturierten Daten. Transparentes SVG in Markenblau; PNG bereits auf Schwarz.",
+      "logoSvgAlt": "sarpbc.org Logo",
+      "logoPngAlt": "sarpbc.org Logo auf Schwarz",
+      "downloadSvg": "SVG herunterladen",
+      "downloadPng": "PNG herunterladen",
+      "iconTitle": "Icon",
+      "iconBody": "Für Browser-Tabs und enge Layouts.",
+      "faviconAlt": "sarpbc.org Favicon",
+      "downloadIco": "ICO herunterladen",
+      "ogTitle": "Open Graph",
+      "ogBody": "Standard-Vorschaukarte für soziale Netzwerke.",
+      "ogAlt": "sarpbc.org Open-Graph-Bild",
+      "downloadJpg": "JPG herunterladen",
+      "colorTitle": "Farbe",
+      "colorName": "Markenblau",
+      "colorRgb": "RGB {value}",
+      "copyHex": "Hex kopieren",
+      "hexCopied": "Hex kopiert",
+      "hexCopyFailed": "Hex konnte nicht kopiert werden. Kopiere es von der Seite",
+      "metaTitle": "sarpbc.org Markenressourcen: Logos und Nutzungshinweise"
+    },
+    "forum": {
+      "index": {
+        "title": "Rocket League Forum: Community-Diskussionen {'|'} sarpbc.org",
+        "description": "Diskutiere mit der sarpbc.org Community über Rocket League Esports. Teile deine Meinung zu RLCS-Matches, Turnieren, Teams und Spielern oder starte deine eigene Diskussion.",
+        "pageTitle": "Forum",
+        "createNewPost": "Neuer Beitrag",
+        "noPosts": "Keine Beiträge vorhanden",
+        "error": "Das Forum konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "emptyHint": "Starte die erste Diskussion der Community."
+      },
+      "new": {
+        "title": "Neuer Beitrag",
+        "description": "Erstelle einen neuen Beitrag im sarpbc.org Forum. Teile deine Gedanken, Ideen und Diskussionen über Rocket League mit der Community.",
+        "pageTitle": "Neuen Beitrag erstellen",
+        "form": {
+          "title": "Titel",
+          "titlePlaceholder": "Titel eingeben",
+          "topic": "Thema",
+          "content": "Inhalt",
+          "contentPlaceholder": "Teile deine Gedanken, Ideen oder Anekdoten zu Rocket League!",
+          "submit": "Absenden"
+        },
+        "validation": {
+          "titleMinLength": "Der Titel muss mindestens 1 Zeichen lang sein",
+          "titleMaxLength": "Der Titel darf höchstens 100 Zeichen lang sein",
+          "contentMinLength": "Der Inhalt muss mindestens 1 Zeichen lang sein",
+          "contentMaxLength": "Der Inhalt darf höchstens 2048 Zeichen lang sein"
+        },
+        "messages": {
+          "errorTitle": "Fehler",
+          "errorDescription": "Beitrag konnte nicht erstellt werden.",
+          "rateLimitDescription": "Du kannst nur einen Beitrag pro Stunde erstellen. Warte, bis die Sperre abgelaufen ist, und versuche es erneut.",
+          "signInRequired": "Melde dich an, um einen Beitrag zu erstellen."
+        },
+        "rateLimitWait": "Du kannst nur alle {hours} Stunden einen Beitrag erstellen. Versuche es um {time} erneut.",
+        "statusLoading": "Wir prüfen, ob du posten kannst…",
+        "statusLoadError": "Die Posting-Limits konnten nicht geprüft werden. Lade die Seite neu und versuche es erneut.",
+        "topicsLoadError": "Die Themen konnten nicht geladen werden. Lade die Seite neu und versuche es erneut."
+      },
+      "post": {
+        "failedToLoadPostData": "Beitrag konnte nicht geladen werden",
+        "postNotFound": "Beitrag nicht gefunden",
+        "seoTitleWithTitle": "{title} - sarpbc.org Forum",
+        "seoTitleDefault": "Forenbeitrag - sarpbc.org",
+        "seoDescriptionWithTitle": "Lies „{title}“ im sarpbc.org Forum",
+        "seoDescriptionDefault": "Forenbeitrag",
+        "signInToReply": "Melde dich an, um zu antworten"
+      }
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Verwalte dein sarpbc.org Profil und deine Einstellungen.",
+      "logout": "Abmelden",
+      "logoutFailed": "Abmelden fehlgeschlagen. Versuche es erneut.",
+      "staff": "Staff",
+      "staffMode": {
+        "title": "Staff-Modus",
+        "label": "Auf der Seite bearbeiten",
+        "description": "Zeigt in diesem Browser Staff-Aktionen auf öffentlichen Seiten an, etwa um ein Match zu korrigieren"
+      },
+      "editProfile": "Profil bearbeiten",
+      "actions": "Profilaktionen",
+      "username": {
+        "label": "Benutzername",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "updated": "Benutzername aktualisiert",
+        "updateFailed": "Benutzername konnte nicht aktualisiert werden. Prüfe den Namen und versuche es erneut.",
+        "validation": {
+          "minLength": "Gib einen Benutzernamen ein.",
+          "maxLength": "Der Benutzername darf höchstens 100 Zeichen lang sein."
+        }
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "markAllRead": "Alle als gelesen markieren",
+        "replied": "{user} hat auf {target} geantwortet"
+      }
+    },
+    "authentication": {
+      "login": "Anmelden",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "noAccount": "Noch kein Konto?",
+      "register": "Registrieren",
+      "continueWithGoogle": "Weiter mit Google",
+      "or": "oder",
+      "logIn": "Anmelden",
+      "loggingIn": "Anmeldung läuft…",
+      "userName": "Benutzername",
+      "alreadyHaveAnAccount": "Du hast schon ein Konto?",
+      "toRegister": "Registrieren",
+      "errors": {
+        "loginFailed": "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort und versuche es erneut.",
+        "signUpFailed": "Dein Konto konnte nicht erstellt werden. Prüfe deine Angaben und versuche es erneut.",
+        "googleFailed": "Anmeldung mit Google fehlgeschlagen. Versuche es erneut oder nutze E-Mail und Passwort.",
+        "googleLinkFailed": "Google konnte nicht mit deinem Konto verknüpft werden. Nutze E-Mail und Passwort."
+      }
+    },
+    "login": {
+      "seoTitle": "Melde dich bei deiner Rocket League Community an {'|'} sarpbc.org",
+      "seoDescription": "Melde dich bei deinem sarpbc.org Konto an, um bei Rocket League Diskussionen mitzumachen, Turniertipps zu speichern und Teil der Esports-Community zu sein."
+    },
+    "register": {
+      "seoTitle": "Werde Teil der Rocket League Community {'|'} sarpbc.org",
+      "seoDescription": "Erstelle ein sarpbc.org Konto, um bei Rocket League Esports-Diskussionen mitzumachen, deine Match-Tipps zu speichern und Teil der Community zu sein."
+    },
+    "transfers": {
+      "title": "Transfers",
+      "seo": {
+        "title": "Rocket League Transfers & Roster-Wechsel {'|'} sarpbc.org",
+        "description": "Verfolge Roster-Wechsel im Rocket League Esports auf sarpbc.org: Zugänge, Abgänge, Bankplätze und Leihen aller Teams, mit Quellen."
+      },
+      "error": "Transfers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "stats": {
+      "title": "Spielerstatistiken",
+      "games": "{count} Spiel | {count} Spiele",
+      "minGames": "Spieler mit mindestens {count} Spielen",
+      "caption": "Spielerstatistiken über alle Turnierspiele mit importierten Replays",
+      "empty": "Noch keine Spielerstatistiken.",
+      "seo": {
+        "title": "Rocket League Spielerstatistiken & Bestenliste {'|'} sarpbc.org",
+        "description": "Vergleiche Rocket League Esports-Spieler auf sarpbc.org: Tore, Assists, Saves, Schüsse, Demos und Schussquote über alle Turnierspiele."
+      }
+    },
+    "circuits": {
+      "index": {
+        "title": "Circuits",
+        "seoTitle": "Rocket League Circuit-Punktetabelle {'|'} sarpbc.org",
+        "description": "Verfolge die Circuit-Punkte im Rocket League Esports auf sarpbc.org: Tabelle der Teams und die Punkte aus jedem gewerteten Event.",
+        "error": "Circuits konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "empty": "Noch keine Circuits.",
+        "emptyHint": "Circuits erscheinen hier, sobald das sarpbc.org Team sie hinzufügt."
+      },
+      "standings": {
+        "title": "Circuit-Punkte",
+        "seoTitle": "{name}: Circuit-Punktetabelle {'|'} sarpbc.org",
+        "seoDescription": "Circuit-Punktetabelle von {name} auf sarpbc.org: Gesamtpunkte, Platzierungen und die Punkte aus jedem Event.",
+        "notFound": "Diesen Circuit gibt es nicht.",
+        "error": "Die Tabelle konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "empty": "Noch keine Tabelle.",
+        "emptyHint": "Die Tabelle erscheint, sobald ein gewertetes Event beendet ist.",
+        "caption": "Circuit-Punktetabelle von {name}",
+        "rank": "Platz",
+        "rankShort": "#",
+        "team": "Team",
+        "points": "Punkte",
+        "noPoints": "Keine Punkte",
+        "eventsWithPoints": "Keine Events mit Punkten | {count} Event mit Punkten | {count} Events mit Punkten",
+        "eventsWithoutPoints": "Keine Punkte bei {count} weiteren Event | Keine Punkte bei {count} weiteren Events",
+        "qualification": "Teams über der Linie belegen die ersten {count} Qualifikationsplätze.",
+        "aboutTitle": "So funktionieren die Punkte",
+        "explainer": "Die Punkte folgen der offiziellen Skala, die das sarpbc.org Team einträgt, angewendet auf die Endplatzierung jedes Teams: die Platzierung laut PandaScore oder die offizielle Platzierung, die das Team eingetragen hat, etwa die in Gruppen entschiedenen Plätze 9 bis 16.",
+        "scaleSource": "Quelle der Punkteskala",
+        "status": {
+          "scaleMissing": "Skala ausstehend",
+          "upcoming": "Kommend",
+          "inProgress": "Läuft",
+          "awaitingResults": "Ergebnisse ausstehend"
+        },
+        "regionalExplainer": "Das ist der {region}-Circuit. Bei Events, die allen Regionen offenstehen, etwa Majors, erhalten nur Teams aus {region} Punkte."
+      }
+    },
+    "seasons": {
+      "index": {
+        "title": "RLCS-Seasons",
+        "seoTitle": "RLCS-Season-Archiv {'|'} sarpbc.org",
+        "description": "Durchstöbere das Archiv der RLCS-Seasons auf sarpbc.org: das Format jeder Ära, den Sieger, die teilnehmenden Teams und ihren Weg durch die Season.",
+        "error": "Die Seasons konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "empty": "Noch keine Seasons.",
+        "emptyHint": "Seasons erscheinen hier, sobald das sarpbc.org Team sie veröffentlicht.",
+        "winner": "Sieger: {name}",
+        "noWinner": "Noch kein Sieger erfasst"
+      },
+      "archive": {
+        "notFound": "Diese Season gibt es nicht.",
+        "error": "Die Season konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "allSeasons": "Alle Seasons",
+        "seoTitle": "{name}: Archiv {'|'} sarpbc.org",
+        "seoDescription": "{name} auf sarpbc.org: das Format, der Sieger, die teilnehmenden Teams und ihr Weg durch die Season.",
+        "winner": {
+          "title": "Sieger",
+          "empty": "Noch kein Sieger erfasst."
+        },
+        "format": {
+          "title": "Format",
+          "empty": "Das Format dieser Season ist noch nicht dokumentiert."
+        },
+        "participants": {
+          "title": "Teilnehmer",
+          "empty": "Noch keine Teilnehmer erfasst.",
+          "emptyHint": "Teams erscheinen hier, sobald das sarpbc.org Team sie hinzufügt.",
+          "winner": "Sieger",
+          "pathEmpty": "Noch keine Ergebnisse erfasst."
+        },
+        "awards": {
+          "title": "Auszeichnungen",
+          "presentedBy": "Präsentiert von {name}",
+          "officialSource": "Offizielle Ankündigung"
+        }
+      }
+    },
+    "countries": {
+      "index": {
+        "title": "Länder",
+        "seoTitle": "Rocket League Spieler nach Land {'|'} sarpbc.org",
+        "description": "Entdecke Rocket League Esports nach Ländern auf sarpbc.org: die Spieler jeder Nationalität, ihre aktuellen Teams und ihre beendeten Matches.",
+        "total": "{count} Land | {count} Länder",
+        "error": "Die Länder konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "empty": "Noch keine Länder.",
+        "emptyHint": "Länder erscheinen hier, sobald das sarpbc.org Team die Nationalität eines Spielers erfasst."
+      },
+      "detail": {
+        "notFound": "Auf sarpbc.org ist kein Spieler aus diesem Land gelistet.",
+        "error": "Dieses Land konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "allCountries": "Alle Länder",
+        "seoTitle": "Rocket League Spieler: {name} {'|'} sarpbc.org",
+        "seoDescription": "Rocket League Esports-Spieler aus {name} auf sarpbc.org, mit ihren aktuellen Teams und beendeten Matches.",
+        "players": {
+          "title": "Spieler",
+          "rule": "Spieler, deren sarpbc.org Profil diese Nationalität angibt, in alphabetischer Reihenfolge."
+        },
+        "teams": {
+          "title": "Teams",
+          "empty": "Aktuell steht kein Spieler aus diesem Land in einem Team.",
+          "rule": "Teams, deren aktueller Roster mindestens einen Spieler aus diesem Land enthält, in alphabetischer Reihenfolge."
+        },
+        "matches": {
+          "title": "Matches",
+          "empty": "Noch keine beendeten Matches.",
+          "rule": "Beendete Matches mit mindestens einem Spieler aus diesem Land im Turnier-Roster, neueste zuerst. Matches von start.gg werden nicht aufgeführt."
+        }
+      }
+    },
+    "onThisDay": {
+      "title": "An diesem Tag",
+      "seoTitle": "An diesem Tag im Rocket League Esports {'|'} sarpbc.org",
+      "description": "Was an diesem Tag in früheren Jahren im Rocket League Esports passiert ist: Titel, Finals, Spielergeburtstage, Transfers und Fakten der sarpbc.org Redaktion.",
+      "note": "Titel, Finals, Geburtstage und Transfers stammen aus den Daten von sarpbc.org für diesen Tag in früheren Jahren. Die übrigen Einträge schreibt die sarpbc.org Redaktion, mit Quelle, wenn es eine gibt."
+    },
+    "records": {
+      "title": "Rekorde",
+      "seoTitle": "Rocket League Esports-Rekorde {'|'} sarpbc.org",
+      "description": "Ewige Rocket League Esports-Rekorde aus den Matchdaten von sarpbc.org, auf LAN und online: die erfolgreichsten Teams und Spieler, die längsten Siegesserien und die jüngsten Champions.",
+      "sections": {
+        "teamTitles": "Meiste Titel (Teams)",
+        "playerTitles": "Meiste Titel (Spieler)",
+        "winStreaks": "Längste Siegesserien",
+        "youngestChampions": "Jüngste Champions"
+      },
+      "venue": {
+        "label": "Austragung",
+        "all": "Alle",
+        "lan": "LAN",
+        "online": "Online"
+      },
+      "titles": "{count} Titel | {count} Titel",
+      "series": "{count} Serie | {count} Serien",
+      "age": "{years}, {days}",
+      "years": "{count} Jahr | {count} Jahre",
+      "days": "{count} Tag | {count} Tage",
+      "empty": "Noch kein Rekord",
+      "error": "Die Rekorde konnten nicht geladen werden. Versuche es erneut."
+    },
+    "timeline": {
+      "title": "RLCS-Chronik",
+      "seoTitle": "RLCS-Chronik: Patches und Formatänderungen {'|'} sarpbc.org",
+      "description": "Eine datierte Chronik der Rocket League Patches und der Formatänderungen der RLCS, verfasst von der sarpbc.org Redaktion mit Link zur offiziellen Quelle.",
+      "source": "Quelle",
+      "empty": "Noch kein Eintrag",
+      "error": "Die Chronik konnte nicht geladen werden. Versuche es erneut.",
+      "kinds": {
+        "patch": "Patch",
+        "format": "Format"
+      }
+    }
+  }
+}

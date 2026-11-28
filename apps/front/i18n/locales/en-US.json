@@ -178,9 +178,7 @@
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
       "unreadNotifications": "{count} unread notification | {count} unread notifications",
-      "language": "Language",
-      "languageEn": "English",
-      "languageFr": "French"
+      "language": "Language"
     },
     "input": {
       "search": "Search...",

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { isoWeekIdFromDate, isoWeekUtcRange, parseIsoWeekId } from "@sarpbc/utils";
+import { contentLocale, isoWeekIdFromDate, isoWeekUtcRange, parseIsoWeekId } from "@sarpbc/utils";
 import { NEWS_PROSE_CLASS } from "~/utils/news-prose-class";
+
+definePageMeta({ editorial: true });
 
 const { locale, t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
@@ -89,7 +91,10 @@ setPageSeo({
             <p class="text-xs text-muted tabular-nums">
               {{ formatLocaleTimeAgo(new Date(item.createdAt)) }}
             </p>
-            <h2 class="text-lg font-medium tracking-tight text-highlighted text-balance">
+            <h2
+              :lang="contentLocale(locale)"
+              class="text-lg font-medium tracking-tight text-highlighted text-balance"
+            >
               <a
                 :href="`#${item.slug}`"
                 class="decoration-dashed underline-offset-3 hover:underline"
@@ -99,7 +104,7 @@ setPageSeo({
             </h2>
             <p v-if="item.author" class="text-xs text-muted">{{ item.author }}</p>
           </div>
-          <MDC :value="item.content" :class="NEWS_PROSE_CLASS" />
+          <MDC :lang="contentLocale(locale)" :value="item.content" :class="NEWS_PROSE_CLASS" />
         </div>
       </article>
     </HubCard>

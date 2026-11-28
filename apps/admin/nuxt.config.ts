@@ -66,7 +66,7 @@ export default defineNuxtConfig({
     },
   },
 
-  i18n: i18nOptions,
+  i18n: i18nOptions(["en", "fr"]),
 
   icon: {
     cssLayer: "base",

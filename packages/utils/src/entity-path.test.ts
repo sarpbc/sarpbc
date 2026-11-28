@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { localizedPath, newsPath, playerPath, stageMatchesPath, teamPath } from "./entity-path";
+import {
+  localizedPath,
+  newsPath,
+  playerPath,
+  stageMatchesPath,
+  teamPath,
+  unlocalizedPath,
+} from "./entity-path";
 
 void describe("entity paths", () => {
   void it("builds profile and news paths from slugs", () => {
@@ -16,9 +23,19 @@ void describe("entity paths", () => {
     );
   });
 
-  void it("prefixes only the French locale", () => {
+  void it("prefixes every locale except the default one", () => {
     assert.equal(localizedPath("/news/a", "en"), "/news/a");
     assert.equal(localizedPath("/news/a", "fr"), "/fr/news/a");
-    assert.equal(localizedPath("/", "fr"), "/fr/");
+    assert.equal(localizedPath("/news/a", "pt"), "/pt/news/a");
+    assert.equal(localizedPath("/", "de"), "/de/");
+  });
+
+  void it("strips a locale prefix only when it is a whole segment", () => {
+    assert.equal(unlocalizedPath("/es/news/a"), "/news/a");
+    assert.equal(unlocalizedPath("/pt"), "/");
+    assert.equal(unlocalizedPath("/fr/"), "/");
+    assert.equal(unlocalizedPath("/news/a"), "/news/a");
+    assert.equal(unlocalizedPath("/details"), "/details");
+    assert.equal(unlocalizedPath("/en/news"), "/en/news");
   });
 });

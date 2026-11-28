@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { TimelineEntry } from "@sarpbc/types";
-import { uiLocale } from "@sarpbc/utils";
+import { contentLocale } from "@sarpbc/utils";
+
+definePageMeta({ editorial: true });
 
 const { t, locale } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
@@ -12,7 +14,9 @@ const {
   refresh,
 } = await useAsyncData("timeline", () => getTimeline(), { default: () => [] });
 
-const isFrench = computed(() => uiLocale(locale.value) === "fr");
+const contentLang = computed(() => contentLocale(locale.value));
+
+const isFrench = computed(() => contentLang.value === "fr");
 
 const dayFormatter = computed(() => mediumCalendarDayFormatter(locale.value));
 
@@ -82,7 +86,7 @@ setPageSeo({
                   <SBadge :color="entry.kind === 'patch' ? 'info' : 'warning'" class="shrink-0">
                     {{ t(`page.timeline.kinds.${entry.kind}`) }}
                   </SBadge>
-                  <span class="min-w-0 flex-1 text-row text-default">
+                  <span :lang="contentLang" class="min-w-0 flex-1 text-row text-default">
                     {{ nameOf(entry) }}
                   </span>
                   <SLink
@@ -94,7 +98,7 @@ setPageSeo({
                     {{ t("page.timeline.source") }}
                   </SLink>
                 </div>
-                <p class="text-sm text-muted">{{ noteOf(entry) }}</p>
+                <p :lang="contentLang" class="text-sm text-muted">{{ noteOf(entry) }}</p>
               </li>
             </ol>
           </HubCard>

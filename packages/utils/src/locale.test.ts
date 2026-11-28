@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseLocale, uiLocale } from "./locale";
+import { contentLocale, parseLocale, uiLocale } from "./locale";
 
 void describe("locale codes", () => {
   void it("reads any French code, in any case, as fr-FR", () => {
@@ -18,9 +18,17 @@ void describe("locale codes", () => {
   });
 
   void it("narrows a code to the UI locales", () => {
-    assert.equal(uiLocale("fr"), "fr");
     assert.equal(uiLocale("fr-FR"), "fr");
-    assert.equal(uiLocale("en-US"), "en");
-    assert.equal(uiLocale("de"), "en");
+    assert.equal(uiLocale("pt-BR"), "pt");
+    assert.equal(uiLocale("ES"), "es");
+    assert.equal(uiLocale("de"), "de");
+    assert.equal(uiLocale("it"), "en");
+    assert.equal(uiLocale(undefined), "en");
+  });
+
+  void it("falls back to English for content without the UI locale", () => {
+    assert.equal(contentLocale("fr"), "fr");
+    assert.equal(contentLocale("pt"), "en");
+    assert.equal(contentLocale("de"), "en");
   });
 });
