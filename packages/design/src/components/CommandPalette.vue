@@ -215,4 +215,10 @@ const visibleGroups = computed(() => {
     white-space: nowrap;
   }
 }
+
+/* WARNING: unlayered so it beats the global input outline of @sarpbc/ui. */
+.sb-command__input,
+.sb-command__input:focus-visible {
+  outline: none;
+}
 </style>

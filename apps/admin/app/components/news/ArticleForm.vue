@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { localizedNewsFields, parseLocale } from "@sarpbc/utils";
+import { NEWS_NOTE_LOCALES } from "@sarpbc/types";
+import type { NewsNoteLocale } from "@sarpbc/types";
 import { newsSurfaceClass } from "~/utils/news-editor-layout";
 
 const title = defineModel<string>("title", { required: true });
@@ -7,8 +9,77 @@ const titleFr = defineModel<string>("titleFr", { required: true });
 const content = defineModel<string>("content", { required: true });
 const contentFr = defineModel<string>("contentFr", { required: true });
 
-const editorLocale = ref<"en" | "fr">("en");
+const { t } = useI18n();
+const { reviewSlug = null } = defineProps<{ reviewSlug?: string | null }>();
+
+const editorLocale = ref<NewsNoteLocale>("en");
 const previewing = ref(false);
+
+const localeTabs = computed(() => [
+  { label: t("page.news.locale.en"), value: "en" },
+  { label: t("page.news.locale.fr"), value: "fr" },
+]);
+
+const selectLocale = (value: string) => {
+  const next = NEWS_NOTE_LOCALES.find((code) => code === value);
+
+  if (next) {
+    editorLocale.value = next;
+  }
+};
+
+const review = reviewSlug === null ? null : useNewsNotes(reviewSlug);
+const reviewing = ref(false);
+const activeNoteId = ref<string | null>(null);
+const selectedQuote = ref("");
+const anchoredNoteIds = ref(new Set<string>());
+
+const localeNotes = computed(() =>
+  (review?.notes.value ?? []).filter((note) => note.locale === editorLocale.value),
+);
+
+const openNoteCount = computed(
+  () => (review?.notes.value ?? []).filter((note) => note.resolvedAt === null).length,
+);
+
+const highlightedNotes = computed(() =>
+  localeNotes.value.filter((note) => note.resolvedAt === null),
+);
+
+const addNote = async (body: string) => {
+  const note = await review?.add({
+    body,
+    locale: editorLocale.value,
+    quote: selectedQuote.value,
+  });
+
+  if (note) {
+    activeNoteId.value = note.id;
+  }
+
+  return Boolean(note);
+};
+
+const selectNote = (id: string) => {
+  activeNoteId.value = id;
+  reviewing.value = true;
+};
+
+const editorContent = computed({
+  get: () => (editorLocale.value === "en" ? content.value : contentFr.value),
+  set: (value: string) => {
+    if (editorLocale.value === "en") {
+      content.value = value;
+    } else {
+      contentFr.value = value;
+    }
+  },
+});
+
+watch(editorLocale, () => {
+  activeNoteId.value = null;
+  selectedQuote.value = "";
+});
 
 const preview = computed(() =>
   localizedNewsFields(
@@ -25,70 +96,86 @@ const preview = computed(() =>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="flex items-center justify-between gap-3 border-b border-default px-4">
-      <div class="flex items-center gap-1" role="tablist" :aria-label="$t('page.news.locale.tabs')">
-        <SButton
-          role="tab"
-          :aria-selected="editorLocale === 'en'"
-          variant="tertiary"
-          size="sm"
-          :class="
-            editorLocale === 'en'
-              ? 'rounded-none border-b-2 border-highlighted text-highlighted'
-              : 'rounded-none border-b-2 border-transparent text-muted'
-          "
-          @click="editorLocale = 'en'"
-        >
-          {{ $t("page.news.locale.en") }}
-        </SButton>
-        <SButton
-          role="tab"
-          :aria-selected="editorLocale === 'fr'"
-          variant="tertiary"
-          size="sm"
-          :class="
-            editorLocale === 'fr'
-              ? 'rounded-none border-b-2 border-highlighted text-highlighted'
-              : 'rounded-none border-b-2 border-transparent text-muted'
-          "
-          @click="editorLocale = 'fr'"
-        >
-          {{ $t("page.news.locale.fr") }}
-        </SButton>
-      </div>
-      <STooltip
-        :text="
-          previewing ? $t('page.news.create.preview.hide') : $t('page.news.create.preview.show')
-        "
-      >
-        <SButton
-          icon="i-lucide-eye"
-          size="sm"
-          :variant="previewing ? 'secondary' : 'tertiary'"
-          :aria-pressed="previewing"
-          :aria-label="
+    <div class="flex items-center justify-between gap-3 border-b border-default px-4 py-2">
+      <STabs
+        :model-value="editorLocale"
+        :items="localeTabs"
+        :ariaLabel="$t('page.news.locale.tabs')"
+        @update:model-value="selectLocale"
+      />
+      <div class="flex items-center gap-1">
+        <STooltip v-if="review" :text="$t('page.news.notes.toggle')">
+          <SButton
+            icon="i-lucide-message-square-text"
+            size="sm"
+            :variant="reviewing ? 'secondary' : 'tertiary'"
+            :aria-pressed="reviewing"
+            :aria-label="$t('page.news.notes.toggleCount', { count: openNoteCount })"
+            :label="openNoteCount > 0 ? String(openNoteCount) : null"
+            @click="reviewing = !reviewing"
+          />
+        </STooltip>
+        <STooltip
+          :text="
             previewing ? $t('page.news.create.preview.hide') : $t('page.news.create.preview.show')
           "
-          @click="previewing = !previewing"
-        />
-      </STooltip>
+        >
+          <SButton
+            icon="i-lucide-eye"
+            size="sm"
+            :variant="previewing ? 'secondary' : 'tertiary'"
+            :aria-pressed="previewing"
+            :aria-label="
+              previewing ? $t('page.news.create.preview.hide') : $t('page.news.create.preview.show')
+            "
+            @click="previewing = !previewing"
+          />
+        </STooltip>
+      </div>
     </div>
 
-    <DashboardContent v-show="!previewing" class="flex min-h-0 flex-1 flex-col gap-3 p-0 px-0 py-4">
-      <NewsArticleEditor v-if="editorLocale === 'en'" v-model="content" />
-      <NewsArticleEditor v-else-if="editorLocale === 'fr'" v-model="contentFr" />
-    </DashboardContent>
+    <div class="flex min-h-0 flex-1 flex-col sm:flex-row">
+      <DashboardContent
+        v-show="!previewing"
+        class="flex min-h-0 flex-1 flex-col gap-3 p-0 px-0 py-4"
+      >
+        <NewsArticleEditor
+          :key="editorLocale"
+          v-model="editorContent"
+          :notes="highlightedNotes"
+          :active-note-id="activeNoteId"
+          @select-note="selectNote"
+          @selection-quote="selectedQuote = $event"
+          @anchored-notes="anchoredNoteIds = $event"
+        />
+      </DashboardContent>
 
-    <DashboardContent
-      v-show="previewing"
-      class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-0 px-0 py-4"
-    >
-      <div :class="[newsSurfaceClass, 'sm:px-4']">
-        <NewsMarkdownPreview v-if="preview.content" :value="preview.content" />
-        <p v-else class="text-muted italic">
-          {{ $t("page.news.create.preview.empty") }}
-        </p>
-      </div>
-    </DashboardContent>
+      <DashboardContent
+        v-show="previewing"
+        class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-0 px-0 py-4"
+      >
+        <div :class="[newsSurfaceClass, 'sm:px-4']">
+          <NewsMarkdownPreview v-if="preview.content" :value="preview.content" />
+          <p v-else class="text-muted italic">
+            {{ $t("page.news.create.preview.empty") }}
+          </p>
+        </div>
+      </DashboardContent>
+
+      <NewsReviewNotes
+        v-if="review && reviewing"
+        v-model:active="activeNoteId"
+        :notes="localeNotes"
+        :anchored="anchoredNoteIds"
+        :quote="previewing ? '' : selectedQuote"
+        :pending="review.pending.value"
+        :error="review.error.value"
+        :add="addNote"
+        @resolve="review.resolve"
+        @remove="review.remove"
+        @retry="review.refresh()"
+        @close="reviewing = false"
+      />
+    </div>
   </div>
 </template>

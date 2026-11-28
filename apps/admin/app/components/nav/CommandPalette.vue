@@ -167,7 +167,6 @@ const groups = computed<CommandGroup[]>(() => {
           onSelect: () => {
             void refreshEmptyTournaments();
           },
-          suffix: t("page.search.refreshEmptyTournamentsHint"),
         },
       ],
       label: t("page.search.commands"),

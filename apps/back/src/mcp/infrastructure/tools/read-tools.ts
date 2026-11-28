@@ -259,7 +259,7 @@ export const readTools = ({
     description:
       "List news articles including drafts. Returns titles and slugs without full body — use get_news_article before editing.",
     handler: async ({ page, limit }) => {
-      const result = await newsService.findAll(page ?? 0, limit ?? DEFAULT_PAGE_SIZE);
+      const result = await newsService.findAll(page ?? 0, limit ?? DEFAULT_PAGE_SIZE, {});
 
       return {
         data: result.data.map(mapNewsListItem),

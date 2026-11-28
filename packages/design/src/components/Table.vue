@@ -353,4 +353,39 @@ const table = useVueTable({
     height: 1.25rem;
   }
 }
+
+/* WARNING: unlayered so it beats the global scrollbar theme of @sarpbc/ui. */
+.sb-table {
+  scrollbar-color: auto;
+}
+
+.sb-table::-webkit-scrollbar {
+  width: 0.25rem;
+  height: 0.25rem;
+}
+
+.sb-table::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--sb-text-dimmed);
+}
+
+.sb-table::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-text-muted);
+}
+
+.sb-table::-webkit-scrollbar-track,
+.sb-table::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sb-table::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .sb-table {
+    scrollbar-color: var(--sb-text-dimmed) transparent;
+    scrollbar-width: thin;
+  }
+}
 </style>

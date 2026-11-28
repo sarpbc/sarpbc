@@ -617,12 +617,68 @@ describe("backend integration", () => {
         );
 
         assert.equal(response13.json(counted).total, 2);
+
+        const adminTotal = async (query: string) => {
+          const response = await request(
+            "GET",
+            `/news/admin?page=0&limit=10&${query}`,
+            undefined,
+            staffCookie,
+          );
+
+          return response.json(counted).total;
+        };
+
+        assert.equal(await adminTotal("search=secret"), 1);
+        assert.equal(await adminTotal("search=actualit%C3%A9"), 1);
+        assert.equal(await adminTotal("status=draft"), 1);
+        assert.equal(await adminTotal("status=published&type=article"), 0);
         await request("PATCH", `/news/${article.slug}/unpublish`, {}, staffCookie, 204);
         const response14 = await request("GET", "/sitemap/news");
         assert.deepEqual(response14.json(z.array(pathEntry)), []);
         const response15 = await request("GET", "/news?locale=en-US&page=0&limit=10");
         assert.equal(response15.json(counted).total, 0);
         await request("PATCH", `/news/${article.slug}/publish`, {}, staffCookie, 204);
+      });
+
+      await check("news review notes stay with staff and leave with their article", async () => {
+        const response = await request(
+          "POST",
+          "/news",
+          { content: "<p>Under review</p>", title: "Integration Reviewed Draft" },
+          staffCookie,
+          201,
+        );
+
+        const reviewed = response.json(articleBody);
+        const notesPath = `/news/admin/${reviewed.slug}/notes`;
+        const noteBody = z.object({ id: z.string(), resolvedAt: z.string().nullable() });
+
+        const created = await request(
+          "POST",
+          notesPath,
+          { body: "Source this claim.", locale: "en", quote: "Under review" },
+          staffCookie,
+          201,
+        );
+
+        const { note } = created.json(z.object({ note: noteBody }));
+
+        await request("GET", notesPath, undefined, memberCookie, 403);
+
+        const resolved = await request(
+          "PATCH",
+          `/news/admin/notes/${note.id}`,
+          { resolved: true },
+          staffCookie,
+        );
+
+        assert.notEqual(resolved.json(z.object({ note: noteBody })).note.resolvedAt, null);
+        const listed = await request("GET", notesPath, undefined, staffCookie);
+        assert.equal(listed.json(z.object({ notes: z.array(noteBody) })).notes.length, 1);
+
+        await request("DELETE", `/news/${reviewed.slug}`, undefined, staffCookie, 204);
+        await request("GET", notesPath, undefined, staffCookie, 404);
       });
 
       let team: TeamBody;

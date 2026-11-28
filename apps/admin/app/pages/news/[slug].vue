@@ -56,12 +56,18 @@ const isSaving = ref(false);
 const isPublishing = ref(false);
 const isModalOpen = ref(false);
 
+const { contentError, slugError, titleError, validate } = useArticleValidation({
+  content,
+  slug: articleSlug,
+  title,
+});
+
 const openSaveModal = () => {
   isModalOpen.value = true;
 };
 
 const saveArticle = async () => {
-  if (!title.value || !content.value || !articleSlug.value.trim()) {
+  if (!validate()) {
     return;
   }
 
@@ -136,27 +142,25 @@ const togglePublish = async () => {
         :title="$t('page.news.edit.save')"
         :dismissible="!isSaving"
       >
-        <SButton
-          icon="i-fluent-save-24-regular"
-          :label="$t('page.news.edit.save')"
-          @click="openSaveModal"
-        />
+        <SButton :label="$t('common.save')" @click="openSaveModal" />
 
         <template #body>
           <div class="flex flex-col gap-4">
-            <SFormField :label="$t('page.news.locale.titleEn')" required>
-              <SInput v-model="title" class="w-full" />
+            <p v-if="contentError" role="alert" class="text-sm text-error">{{ contentError }}</p>
+            <SFormField :label="$t('page.news.locale.titleEn')" required :error="titleError">
+              <SInput v-model="title" class="w-full" autocomplete="off" spellcheck="false" />
             </SFormField>
             <SFormField
               :label="$t('page.news.locale.titleFr')"
               :hint="$t('page.news.locale.fallbackHint')"
             >
-              <SInput v-model="titleFr" class="w-full" />
+              <SInput v-model="titleFr" class="w-full" autocomplete="off" spellcheck="false" />
             </SFormField>
             <SFormField
               :label="$t('page.news.create.slugField')"
               :hint="$t('page.news.create.slugHint')"
               required
+              :error="slugError"
             >
               <SInput
                 v-model="articleSlug"
@@ -170,17 +174,10 @@ const togglePublish = async () => {
             <SFormField :label="$t('page.news.type.label')">
               <SRadioGroup
                 v-model="articleType"
+                orientation="horizontal"
                 :items="[
-                  {
-                    value: 'short',
-                    label: $t('page.news.type.shortLabel'),
-                    description: $t('page.news.type.shortDescription'),
-                  },
-                  {
-                    value: 'article',
-                    label: $t('page.news.type.articleLabel'),
-                    description: $t('page.news.type.articleDescription'),
-                  },
+                  { value: 'article', label: $t('page.news.type.article') },
+                  { value: 'short', label: $t('page.news.type.short') },
                 ]"
               />
             </SFormField>
@@ -197,17 +194,16 @@ const togglePublish = async () => {
 
         <template #footer>
           <SButton
-            icon="i-fluent-save-24-regular"
-            :label="$t('page.news.edit.save')"
-            :loading="isSaving"
-            :disabled="isSaving"
-            @click="saveArticle"
-          />
-          <SButton
             variant="secondary"
             :label="$t('page.news.create.cancel')"
             :disabled="isSaving"
             @click="isModalOpen = false"
+          />
+          <SButton
+            :label="$t('common.save')"
+            :loading="isSaving"
+            :disabled="isSaving"
+            @click="saveArticle"
           />
         </template>
       </SModal>
@@ -220,6 +216,7 @@ const togglePublish = async () => {
     />
     <NewsArticleForm
       v-else
+      :review-slug="slug"
       v-model:title="title"
       v-model:title-fr="titleFr"
       v-model:content="content"

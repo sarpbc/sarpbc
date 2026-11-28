@@ -408,6 +408,38 @@
     "permissions": ["\"forum.moderate\""]
   },
   {
+    "controller": "\"news/admin\"",
+    "verb": "DELETE",
+    "path": "\"notes/:id\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"news.manage\""]
+  },
+  {
+    "controller": "\"news/admin\"",
+    "verb": "GET",
+    "path": "\":slug/notes\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"news.manage\""]
+  },
+  {
+    "controller": "\"news/admin\"",
+    "verb": "PATCH",
+    "path": "\"notes/:id\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"news.manage\""]
+  },
+  {
+    "controller": "\"news/admin\"",
+    "verb": "POST",
+    "path": "\":slug/notes\"",
+    "status": "HttpStatus.CREATED",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"news.manage\""]
+  },
+  {
     "controller": "\"news\"",
     "verb": "DELETE",
     "path": "\":slug\"",

@@ -288,3 +288,5 @@ export { isForbiddenSourceHost, isLiquipediaSourceHost } from "./source-host";
 export { isNonEmptyDateInput, isNonEmptyString } from "./text";
 
 export { TIMELINE_MIN_YEAR, TIMELINE_NAME_MAX_LENGTH, TIMELINE_NOTE_MAX_LENGTH } from "./timeline";
+
+export { NEWS_NOTE_BODY_MAX_LENGTH, NEWS_NOTE_QUOTE_MAX_LENGTH } from "./news-note";

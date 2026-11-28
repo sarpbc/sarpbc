@@ -4,6 +4,12 @@ const open = defineModel<boolean>("open", { default: false });
 const user = useUser();
 const links = useAdminNavLinks();
 const { loggingOut, logout } = useLogout();
+const settingsOpen = ref(false);
+
+const openSettings = () => {
+  open.value = false;
+  settingsOpen.value = true;
+};
 
 const route = useRoute();
 
@@ -48,6 +54,13 @@ watch(
         </div>
         <SButton
           variant="tertiary"
+          icon="i-fluent-settings-24-regular"
+          class="justify-start"
+          :label="$t('settings.open')"
+          @click="openSettings"
+        />
+        <SButton
+          variant="tertiary"
           danger
           icon="i-fluent-sign-out-24-regular"
           class="justify-start"
@@ -59,4 +72,6 @@ watch(
       </div>
     </template>
   </SSlideover>
+
+  <SettingsModal v-model:open="settingsOpen" />
 </template>

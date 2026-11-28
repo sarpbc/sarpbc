@@ -20,11 +20,29 @@ import { useMatchBlockEditor } from "~/composables/use-match-block-editor";
 import { useTableEditor } from "~/composables/use-table-editor";
 import { newsSurfaceClass } from "~/utils/news-editor-layout";
 import SlashMenu from "~/components/news/SlashMenu.vue";
+import {
+  ReviewNotes,
+  anchoredNoteIds,
+  selectionQuote,
+  showReviewNotes,
+} from "~/utils/editor/review-notes";
 import type { EditorHandlers, EditorToolbarItem, HeadingLevel } from "~/utils/editor/handlers";
 import type { SlashGroup, SlashItem } from "~/utils/editor/slash-commands";
+import type { ReviewNoteAnchor } from "~/utils/editor/review-notes";
 import type { Editor } from "@tiptap/core";
 
 const content = defineModel<string>({ required: true });
+
+const { notes = [], activeNoteId = null } = defineProps<{
+  notes?: ReviewNoteAnchor[];
+  activeNoteId?: string | null;
+}>();
+
+const emit = defineEmits<{
+  selectNote: [id: string];
+  selectionQuote: [quote: string];
+  anchoredNotes: [ids: Set<string>];
+}>();
 
 const { t } = useI18n();
 const { pickerOpen, pickerKind, entityTagHandlers, insertEntityTag } = useEntityTagEditor();
@@ -179,13 +197,57 @@ const editor = useEditor({
     ...entityTagEditorExtensions,
     TweetTagNode,
     MatchBlockNode,
+    ReviewNotes.configure({ onSelect: (id) => emit("selectNote", id) }),
   ],
+  onSelectionUpdate: ({ editor: current }) => {
+    emit("selectionQuote", selectionQuote(current.state));
+  },
   onUpdate: ({ editor: current, transaction }) => {
     if (transaction.docChanged) {
       content.value = current.getMarkdown();
+      emit("anchoredNotes", anchoredNoteIds(current.state));
     }
   },
 });
+
+watch([editor, () => notes, () => activeNoteId], ([current]) => {
+  if (!current) {
+    return;
+  }
+
+  current.view.dispatch(showReviewNotes(current.state, { activeId: activeNoteId, notes }));
+  emit("anchoredNotes", anchoredNoteIds(current.state));
+});
+
+watch(
+  () => activeNoteId,
+  (id) => {
+    if (id !== null) {
+      editor.value?.view.dom
+        .querySelector(`[data-review-note="${id}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  },
+  { flush: "post" },
+);
+
+const handleHeight = ref("1.75rem");
+
+const firstLineHeight = (element: HTMLElement) => {
+  const line = element.querySelector<HTMLElement>("p, h1, h2, h3, h4, h5, h6") ?? element;
+  const style = getComputedStyle(line);
+  const height = Number(style.lineHeight.replace("px", ""));
+
+  return Number.isNaN(height) ? Number(style.fontSize.replace("px", "")) * 1.2 : height;
+};
+
+const alignHandle = ({ pos }: { pos: number }) => {
+  const element = editor.value?.view.nodeDOM(pos);
+
+  if (element instanceof HTMLElement) {
+    handleHeight.value = `${firstLineHeight(element)}px`;
+  }
+};
 
 watch(content, (value) => {
   const current = editor.value;
@@ -212,7 +274,12 @@ onBeforeUnmount(() => {
         :items="tableToolbarItems(editor)"
         :should-show="shouldShowTableToolbar"
       />
-      <DragHandle :editor="editor" class="article-editor__handle">
+      <DragHandle
+        :editor="editor"
+        class="article-editor__handle"
+        :style="{ height: handleHeight }"
+        :on-node-change="alignHandle"
+      >
         <Icon name="i-fluent-re-order-dots-vertical-24-regular" class="size-4" />
       </DragHandle>
       <EditorContent :editor="editor" class="relative size-full flex-1" />
@@ -367,6 +434,17 @@ onBeforeUnmount(() => {
   color: var(--sb-text-dimmed);
   content: attr(data-placeholder);
   pointer-events: none;
+}
+
+.article-editor :deep(.review-note) {
+  background: color-mix(in oklab, var(--sb-warning) 18%, transparent);
+  border-bottom: 2px solid color-mix(in oklab, var(--sb-warning) 60%, transparent);
+  cursor: pointer;
+}
+
+.article-editor :deep(.review-note--active) {
+  background: color-mix(in oklab, var(--sb-warning) 36%, transparent);
+  border-bottom-color: var(--sb-warning);
 }
 
 .article-editor__handle {

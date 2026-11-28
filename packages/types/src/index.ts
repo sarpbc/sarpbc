@@ -52,7 +52,16 @@ export type {
   TournamentTab,
 } from "./tournament-event";
 
-export type { NewsArticleAdmin, NewsType, PaginatedNewsArticles } from "./news";
+export { NEWS_NOTE_LOCALES } from "./news";
+
+export type {
+  NewsArticleAdmin,
+  NewsNote,
+  NewsNoteInput,
+  NewsNoteLocale,
+  NewsType,
+  PaginatedNewsArticles,
+} from "./news";
 
 export { SITEMAP_KINDS } from "./sitemap";
 

@@ -15,10 +15,16 @@ import {
 import type { FastifyReply } from "fastify";
 import { UpdateNewsArticleDto } from "./dto/update-news-article.dto";
 import type { UpdateNewsArticleInput } from "./dto/update-news-article.dto";
-import { PaginationQueryDto } from "../../../common/infrastructure/http/dto/pagination-query.dto";
-import type { PaginationQueryInput } from "../../../common/infrastructure/http/dto/pagination-query.dto";
-import { NewsListQueryDto, NewsLocaleQueryDto } from "./dto/news-locale-query.dto";
-import type { NewsListQueryInput, NewsLocaleQueryInput } from "./dto/news-locale-query.dto";
+import {
+  NewsAdminListQueryDto,
+  NewsListQueryDto,
+  NewsLocaleQueryDto,
+} from "./dto/news-locale-query.dto";
+import type {
+  NewsAdminListQueryInput,
+  NewsListQueryInput,
+  NewsLocaleQueryInput,
+} from "./dto/news-locale-query.dto";
 import { parseLocale } from "@sarpbc/utils";
 import { NewsService } from "../../application/news.service";
 import { CreateNewsArticleDto } from "./dto/create-news-article.dto";
@@ -92,8 +98,15 @@ export class NewsController {
   @UseGuards(AuthGuard, PermissionGuard)
   @RequirePermissions("news.manage")
   @Get("admin")
-  async findAllAdmin(@Query({ schema: PaginationQueryDto }) { page, limit }: PaginationQueryInput) {
-    return await this.newsService.findAll(page, limit);
+  async findAllAdmin(
+    @Query({ schema: NewsAdminListQueryDto })
+    { page, limit, search, status, type }: NewsAdminListQueryInput,
+  ) {
+    return await this.newsService.findAll(page, limit, {
+      isDraft: status === undefined ? undefined : status === "draft",
+      search: search === "" ? undefined : search,
+      type,
+    });
   }
 
   @Get(":slug")

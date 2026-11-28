@@ -1,3 +1,4 @@
+import { isNonEmptyString } from "@sarpbc/utils";
 import type { NewsArticleAdmin, NewsType, PaginatedNewsArticles } from "@sarpbc/types";
 
 export const createNewsArticle = async (body: {
@@ -10,10 +11,22 @@ export const createNewsArticle = async (body: {
   type?: NewsType;
 }) => await apiFetch<NewsArticleAdmin>("/news", { body, method: "POST" });
 
-export const getNewsArticlesAdmin = async (range: { limit: number; offset: number }) =>
+export const getNewsArticlesAdmin = async (query: {
+  limit: number;
+  offset: number;
+  search?: string;
+  status?: "draft" | "published" | null;
+  type?: NewsType | null;
+}) =>
   await apiFetch<PaginatedNewsArticles>("/news/admin", {
     method: "GET",
-    query: { limit: range.limit, page: Math.floor(range.offset / range.limit) },
+    query: {
+      limit: query.limit,
+      page: Math.floor(query.offset / query.limit),
+      search: isNonEmptyString(query.search) ? query.search : undefined,
+      status: query.status ?? undefined,
+      type: query.type ?? undefined,
+    },
   });
 
 export const getNewsArticleAdmin = async (slug: string) =>
