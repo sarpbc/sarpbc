@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { MatchDetailResponse } from "~/types/matches";
+import type { MatchDetailResponse, MatchDetailWire } from "~/types/matches";
+import { matchDetailFromWire } from "~/utils/match-detail";
+import { serverApiFetch } from "./api";
 import { getMatchParticipantScore } from "~/utils/match-score";
 import { TBD_LABEL } from "~/utils/tbd-label";
 import { rethrowApiError } from "./api-error";
-import { getMatchById } from "~/composables/matches/api";
 import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
 import { participantName, tournamentStageLabel } from "@sarpbc/utils";
 
@@ -105,7 +106,7 @@ export const getMatchOgResvgFontOptions = () => ({
 
 export const fetchMatchDetailForOg = async (id: string) => {
   try {
-    return await getMatchById(id);
+    return matchDetailFromWire(await serverApiFetch<MatchDetailWire>(`/matches/${id}`));
   } catch (error) {
     return rethrowApiError(error, {
       badGateway: "Could not load match for OG image",

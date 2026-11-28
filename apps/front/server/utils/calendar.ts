@@ -1,9 +1,9 @@
 import type { TournamentDetail, TournamentMatchListItem } from "@sarpbc/types";
 import type { H3Event } from "h3";
-import { apiFetch } from "@sarpbc/composables/api-fetch";
-import type { Match } from "~/types/matches";
+import type { Match, MatchDetailWire } from "~/types/matches";
+import { matchDetailFromWire } from "~/utils/match-detail";
+import { serverApiFetch } from "./api";
 import { rethrowApiError } from "./api-error";
-import { getMatchById } from "~/composables/matches/api";
 import { buildIcs } from "~/utils/calendar/ics";
 import type { CalendarFeed } from "~/utils/calendar/ics";
 import { isMatchOnCalendar, matchToCalendarEvent } from "~/utils/calendar/match-event";
@@ -34,7 +34,7 @@ export const parseIcsSlug = (pathname: string) => {
 
 export const fetchMatchForCalendar = async (id: string) => {
   try {
-    const { match } = await getMatchById(id);
+    const { match } = matchDetailFromWire(await serverApiFetch<MatchDetailWire>(`/matches/${id}`));
 
     return match;
   } catch (error) {
@@ -51,8 +51,8 @@ export const fetchTournamentForCalendar = async (id: string) => {
 
   try {
     [tournamentRes, matchesRes] = await Promise.all([
-      apiFetch<TournamentResponse>(`/tournaments/${id}`),
-      apiFetch<TournamentMatchesResponse>(`/tournaments/${id}/matches`),
+      serverApiFetch<TournamentResponse>(`/tournaments/${id}`),
+      serverApiFetch<TournamentMatchesResponse>(`/tournaments/${id}/matches`),
     ]);
   } catch (error) {
     rethrowApiError(error, {

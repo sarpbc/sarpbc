@@ -1,11 +1,11 @@
 import { defineSitemapEventHandler } from "#sitemap/server";
-import { apiFetch } from "@sarpbc/composables/api-fetch";
 import type { SitemapEntry } from "@sarpbc/types";
 import { isNonEmptyString } from "@sarpbc/utils";
+import { serverApiFetch } from "../../utils/api";
 
 export default defineSitemapEventHandler(async (event) => {
   const kind = getRouterParam(event, "kind");
-  const entries = await apiFetch<SitemapEntry[]>(`/sitemap/${kind}`);
+  const entries = await serverApiFetch<SitemapEntry[]>(`/sitemap/${kind}`);
 
   return entries.map(({ path, lastmod }) => ({
     _i18nTransform: true,
