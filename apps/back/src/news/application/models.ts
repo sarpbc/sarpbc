@@ -1,4 +1,4 @@
-import type { NewsType } from "@sarpbc/types";
+import type { NewsNoteLocale, NewsType } from "@sarpbc/types";
 
 export interface NewsArticleRecord {
   id: string;
@@ -11,8 +11,15 @@ export interface NewsArticleRecord {
   createdAt: Date;
   updatedAt: Date | null;
   isDraft: boolean;
+  publishedAt: Date | null;
   imageUrl: string | null;
   type: NewsType;
+}
+
+export interface NewsAdminFilters {
+  search?: string;
+  isDraft?: boolean;
+  type?: NewsType;
 }
 
 export interface CreateNewsArticleInput {
@@ -28,3 +35,14 @@ export interface CreateNewsArticleInput {
 export type UpdateNewsArticleInput = Omit<Partial<CreateNewsArticleInput>, "imageUrl"> & {
   imageUrl?: string | null;
 };
+
+export interface NewsNoteRecord {
+  id: string;
+  articleId: string;
+  locale: NewsNoteLocale;
+  quote: string;
+  body: string;
+  author: { id: string; userName: string };
+  createdAt: Date;
+  resolvedAt: Date | null;
+}

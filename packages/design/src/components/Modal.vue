@@ -141,14 +141,18 @@ const keepOpen = (event: Event) => {
   .sb-modal__header {
     display: flex;
     gap: 0.75rem;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--sb-border);
   }
 
   .sb-modal__heading {
+    display: flex;
     min-width: 0;
+    min-height: 1.75rem;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .sb-modal__title {
@@ -157,6 +161,7 @@ const keepOpen = (event: Event) => {
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.75rem;
+    text-box: trim-both cap alphabetic;
   }
 
   .sb-modal__description {
@@ -176,6 +181,7 @@ const keepOpen = (event: Event) => {
     display: flex;
     gap: 0.375rem;
     align-items: center;
+    justify-content: flex-end;
     padding: 0.75rem 1rem;
     border-top: 1px solid var(--sb-border);
   }

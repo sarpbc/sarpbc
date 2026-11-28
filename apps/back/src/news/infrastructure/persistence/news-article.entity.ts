@@ -16,6 +16,7 @@ export class NewsArticle {
   createdAt: Date = new Date();
   updatedAt: Date | null = null;
   isDraft = true;
+  publishedAt: Date | null = null;
   imageUrl: string | null = null;
   type: NewsType = DEFAULT_NEWS_TYPE;
 }
@@ -34,6 +35,7 @@ export const NewsArticleSchema = defineEntity({
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
     imageUrl: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),
     isDraft: p.boolean().default(true),
+    publishedAt: p.datetime().type("timestamptz").nullable(),
     slug: p.string().length(NEWS_TEXT_MAX_LENGTH).unique(),
     title: p.string().length(NEWS_TEXT_MAX_LENGTH),
     titleFr: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),

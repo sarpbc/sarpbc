@@ -1,5 +1,5 @@
 import type { NewsType } from "@sarpbc/types";
-import type { NewsArticleRecord } from "./models";
+import type { NewsAdminFilters, NewsArticleRecord } from "./models";
 import type { NewsTransaction, NewsWriteScope } from "./ports";
 
 type NewsArticleStore = NewsWriteScope["articles"];
@@ -71,8 +71,20 @@ export class MemoryNewsStore implements NewsArticleStore {
     );
   }
 
-  async listAdmin(page: number, limit: number) {
-    const sorted = this.articles.toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  async listAdmin(page: number, limit: number, { search, isDraft, type }: NewsAdminFilters) {
+    const query = search?.toLowerCase();
+
+    const sorted = this.articles
+      .filter(
+        (article) =>
+          (query === undefined ||
+            [article.title, article.titleFr ?? ""].some((title) =>
+              title.toLowerCase().includes(query),
+            )) &&
+          (isDraft === undefined || article.isDraft === isDraft) &&
+          (type === undefined || article.type === type),
+      )
+      .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     return await Promise.resolve<[NewsArticleRecord[], number]>([
       sorted.slice(page * limit, (page + 1) * limit),

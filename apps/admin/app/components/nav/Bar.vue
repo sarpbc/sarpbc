@@ -8,6 +8,7 @@ const user = useUser();
 
 const navOpen = ref(false);
 const userMenuOpen = ref(false);
+const settingsOpen = ref(false);
 const pointerInNav = ref(false);
 const { loggingOut, logout } = useLogout();
 
@@ -36,6 +37,11 @@ const onNavEnter = () => {
 const onNavLeave = () => {
   pointerInNav.value = false;
   scheduleCloseNav();
+};
+
+const openSettings = () => {
+  userMenuOpen.value = false;
+  settingsOpen.value = true;
 };
 
 watch(userMenuOpen, (open) => {
@@ -113,14 +119,24 @@ onKeyStroke("Escape", () => {
         aria-haspopup="menu"
         :aria-expanded="userMenuOpen"
       >
-        <SAvatar :src="user.avatarUrl ?? undefined" :alt="user.userName" size="xs" />
-        <span class="min-w-0 truncate text-sm" translate="no">{{ user.userName }}</span>
+        <template #leading>
+          <SAvatar :src="user.avatarUrl ?? undefined" :alt="user.userName" size="xs" />
+        </template>
+        <span class="block min-w-0 truncate" translate="no">{{ user.userName }}</span>
       </SButton>
       <template #content>
-        <div class="flex min-w-40 flex-col p-1" role="menu">
+        <div class="flex w-(--reka-popover-trigger-width) flex-col p-1" role="menu">
           <p class="truncate px-2 py-1.5 text-xs text-muted" translate="no">
             {{ user.email }}
           </p>
+          <SButton
+            variant="tertiary"
+            icon="i-fluent-settings-24-regular"
+            class="justify-start"
+            role="menuitem"
+            :label="$t('settings.open')"
+            @click="openSettings"
+          />
           <SButton
             variant="tertiary"
             danger
@@ -136,4 +152,6 @@ onKeyStroke("Escape", () => {
       </template>
     </SPopover>
   </aside>
+
+  <SettingsModal v-model:open="settingsOpen" />
 </template>

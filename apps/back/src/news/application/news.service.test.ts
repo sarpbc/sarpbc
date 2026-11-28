@@ -18,6 +18,7 @@ const draftArticle = (overrides: Partial<NewsArticleRecord>) => {
     id: "news-1",
     imageUrl: null,
     isDraft: false,
+    publishedAt: new Date("2026-10-17T12:00:00Z"),
     slug: "old-slug",
     title: "RLCS final",
     titleFr: null,
@@ -116,6 +117,19 @@ describe("news publication notifications", () => {
     await service.setDraftStatus("old-slug", draft);
     expect(submissions).toStrictEqual([["old-slug"]]);
     expect(committedAtSubmission).toStrictEqual([true]);
+  });
+
+  it("dates the first publication and keeps that date when republishing", async () => {
+    article.isDraft = true;
+    article.publishedAt = null;
+
+    await service.setDraftStatus("old-slug", false);
+    const firstPublication = article.publishedAt;
+    expect(firstPublication).toBeInstanceOf(Date);
+
+    await service.setDraftStatus("old-slug", true);
+    await service.setDraftStatus("old-slug", false);
+    expect(article.publishedAt).toBe(firstPublication);
   });
 
   it("does not notify when publishing an already published article", async () => {

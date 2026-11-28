@@ -11,7 +11,12 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { sanitizeNewsHtml, sanitizePlainText } from "../../common/domain/html";
 import { assertValidMatchBlocks } from "../domain/news-content.util";
 import { DEFAULT_NEWS_TYPE } from "../domain/news-type";
-import type { NewsArticleRecord, CreateNewsArticleInput, UpdateNewsArticleInput } from "./models";
+import type {
+  NewsAdminFilters,
+  NewsArticleRecord,
+  CreateNewsArticleInput,
+  UpdateNewsArticleInput,
+} from "./models";
 import type { NewsQueries, NewsTransaction, NewsComments, NewsIndexing } from "./ports";
 import type {
   NewsArticleAdmin,
@@ -105,6 +110,7 @@ const mapAdminArticle = (article: NewsArticleRecord) =>
     contentFr: article.contentFr,
     createdAt: article.createdAt.toISOString(),
     hasFrench: hasFrenchTranslation(article),
+    publishedAt: article.publishedAt?.toISOString() ?? null,
     titleFr: article.titleFr,
   }) satisfies NewsArticleAdmin;
 
@@ -175,6 +181,7 @@ export class NewsService {
         id: crypto.randomUUID(),
         imageUrl: dto.imageUrl ?? null,
         isDraft: true,
+        publishedAt: null,
         slug,
         title: sanitizePlainText(dto.title),
         titleFr:
@@ -233,8 +240,8 @@ export class NewsService {
     };
   }
 
-  async findAll(page: number, limit: number) {
-    const [articles, total] = await this.newsRepository.listAdmin(page, limit);
+  async findAll(page: number, limit: number, filters: NewsAdminFilters) {
+    const [articles, total] = await this.newsRepository.listAdmin(page, limit, filters);
 
     return {
       data: articles.map((a) => mapAdminArticle(a)),
@@ -365,6 +372,11 @@ export class NewsService {
 
       const wasDraft = article.isDraft;
       article.isDraft = isDraft;
+
+      if (!isDraft && article.publishedAt === null) {
+        article.publishedAt = new Date();
+      }
+
       await scope.articles.save(article);
 
       return wasDraft !== isDraft;

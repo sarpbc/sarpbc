@@ -1,9 +1,11 @@
 <script lang="ts" setup>
+import { watchDebounced } from "@vueuse/core";
 import type { NewsArticleAdmin, NewsType } from "@sarpbc/types";
 import type { MenuItem, TableColumn, TableRow } from "@sarpbc/design";
 import { getApiErrorMessage, hasFrenchTranslation } from "@sarpbc/utils";
 
 const { t } = useI18n();
+const config = useRuntimeConfig();
 const localePath = useLocalePath();
 const toast = useToast();
 const reportError = useReportError();
@@ -46,9 +48,16 @@ const columns: TableColumn<NewsArticleAdmin>[] = [
     header: t("page.news.columns.format"),
   },
   {
-    accessorKey: "createdAt",
-    cell: ({ row }) => dateFormatter.value.format(new Date(row.original.createdAt)),
-    header: t("page.news.columns.createdAt"),
+    header: t("page.news.columns.status"),
+    id: "status",
+  },
+  {
+    accessorKey: "publishedAt",
+    cell: ({ row }) =>
+      row.original.publishedAt === null
+        ? "—"
+        : dateFormatter.value.format(new Date(row.original.publishedAt)),
+    header: t("page.news.columns.publishedAt"),
   },
   {
     header: "",
@@ -56,19 +65,56 @@ const columns: TableColumn<NewsArticleAdmin>[] = [
   },
 ];
 
+const searchInput = ref("");
+const statusFilter = ref<"all" | "draft" | "published">("all");
+const typeFilter = ref<"all" | NewsType>("all");
+
+const statusItems = computed(() => [
+  { label: t("page.news.filters.allStatuses"), value: "all" },
+  { label: t("page.news.status.published"), value: "published" },
+  { label: t("page.news.status.draft"), value: "draft" },
+]);
+
+const typeItems = computed(() => [
+  { label: t("page.news.filters.allFormats"), value: "all" },
+  { label: t("page.news.type.short"), value: "short" },
+  { label: t("page.news.type.article"), value: "article" },
+]);
+
 const {
   items: newsArticles,
   total,
   page,
+  search,
   limit,
   status,
   error,
   refresh,
-} = useAdminList("admin-news-articles", async (range) => {
-  const response = await getNewsArticlesAdmin(range);
+} = useAdminList(
+  "admin-news-articles",
+  async (range) => {
+    const response = await getNewsArticlesAdmin({
+      ...range,
+      status: statusFilter.value === "all" ? null : statusFilter.value,
+      type: typeFilter.value === "all" ? null : typeFilter.value,
+    });
 
-  return { items: response.data, total: response.total };
-});
+    return { items: response.data, total: response.total };
+  },
+  [statusFilter, typeFilter],
+);
+
+watchDebounced(
+  searchInput,
+  (value) => {
+    search.value = value.trim();
+  },
+  { debounce: SEARCH_DEBOUNCE_MS },
+);
+
+const isFiltered = computed(
+  () => search.value !== "" || statusFilter.value !== "all" || typeFilter.value !== "all",
+);
 
 const articleToRename = ref<NewsArticleAdmin | null>(null);
 const isRenameModalOpen = ref(false);
@@ -120,6 +166,21 @@ const articleActions = (article: NewsArticleAdmin) => [
       label: t("page.news.actions.editName"),
       onSelect: () => openRenameModal(article),
     },
+    ...(article.isDraft
+      ? []
+      : [
+          {
+            icon: "i-fluent-open-24-regular",
+            label: t("page.news.actions.viewOnSite"),
+            onSelect: () => {
+              window.open(
+                `${config.public.publicSiteUrl}/news/${article.slug}`,
+                "_blank",
+                "noopener",
+              );
+            },
+          },
+        ]),
     {
       icon: article.isDraft
         ? "i-fluent-checkmark-circle-24-regular"
@@ -185,21 +246,56 @@ const onDeleted = async () => {
         :to="localePath('/news/create')"
       />
     </template>
-    <DashboardContent>
+    <DashboardContent class="overflow-hidden px-0 py-0">
       <SErrorState
         v-if="status === 'error'"
         :message="getApiErrorMessage(error) ?? $t('common.loadFailed')"
         @retry="refresh()"
       />
       <ClientOnly v-else>
+        <div class="flex flex-wrap items-center gap-2 border-b border-default px-4 py-2">
+          <SInput
+            v-model="searchInput"
+            icon="i-lucide-search"
+            class="w-full max-w-xs"
+            autocomplete="off"
+            spellcheck="false"
+            :placeholder="$t('page.news.filters.search')"
+            :aria-label="$t('page.news.filters.search')"
+          />
+          <SSelect
+            v-model="statusFilter"
+            :items="statusItems"
+            class="w-40"
+            :aria-label="$t('page.news.columns.status')"
+          />
+          <SSelect
+            v-model="typeFilter"
+            :items="typeItems"
+            class="w-40"
+            :aria-label="$t('page.news.columns.format')"
+          />
+        </div>
         <STable
+          class="min-h-0 flex-1"
           :data="newsArticles"
           :columns="columns"
           :loading="status === 'pending'"
+          sticky
           @select="selectRow"
         >
           <template #empty>
-            {{ $t("page.news.empty") }}
+            {{ isFiltered ? $t("page.news.emptyFiltered") : $t("page.news.empty") }}
+          </template>
+          <template #status-cell="{ row }">
+            <SBadge
+              :color="row.original.isDraft ? 'neutral' : 'success'"
+              :label="
+                row.original.isDraft
+                  ? $t('page.news.status.draft')
+                  : $t('page.news.status.published')
+              "
+            />
           </template>
           <template #actions-cell="{ row }">
             <div class="flex justify-end" @click.stop @pointerdown.stop>
@@ -214,8 +310,11 @@ const onDeleted = async () => {
             </div>
           </template>
         </STable>
-        <div v-if="total > limit" class="flex w-full flex-row justify-between">
-          <span class="text-muted">
+        <div
+          v-if="total > limit"
+          class="flex w-full flex-row items-center justify-between border-t border-default px-4 py-2"
+        >
+          <span class="text-sm text-muted">
             {{ t("page.news.articlesCount", { count: total }) }}
           </span>
           <SPagination
@@ -235,28 +334,39 @@ const onDeleted = async () => {
         <template #body>
           <div class="flex flex-col gap-4">
             <SFormField :label="$t('page.news.locale.titleEn')" required>
-              <SInput v-model="renameTitle" class="w-full" autofocus />
+              <SInput
+                v-model="renameTitle"
+                class="w-full"
+                autofocus
+                autocomplete="off"
+                spellcheck="false"
+              />
             </SFormField>
             <SFormField
               :label="$t('page.news.locale.titleFr')"
               :hint="$t('page.news.locale.fallbackHint')"
             >
-              <SInput v-model="renameTitleFr" class="w-full" />
+              <SInput
+                v-model="renameTitleFr"
+                class="w-full"
+                autocomplete="off"
+                spellcheck="false"
+              />
             </SFormField>
           </div>
         </template>
         <template #footer>
           <SButton
-            :loading="isRenaming"
-            :disabled="isRenaming"
-            :label="$t('page.news.actions.editName')"
-            @click="saveTitle"
-          />
-          <SButton
             variant="secondary"
             :label="$t('common.cancel')"
             :disabled="isRenaming"
             @click="isRenameModalOpen = false"
+          />
+          <SButton
+            :loading="isRenaming"
+            :disabled="isRenaming"
+            :label="$t('common.save')"
+            @click="saveTitle"
           />
         </template>
       </SModal>

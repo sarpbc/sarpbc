@@ -73,9 +73,8 @@ provide(FORM_FIELD, { describedBy, id, invalid: computed(() => error !== null) }
 
   .sb-form-field__label-row {
     display: flex;
-    gap: 0.25rem;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 0.125rem;
   }
 
   .sb-form-field__label {

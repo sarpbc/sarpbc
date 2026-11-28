@@ -8,6 +8,7 @@ export interface NewsArticleAdmin {
   content: string;
   createdAt: string;
   isDraft: boolean;
+  publishedAt: string | null;
   imageUrl: string | null;
   type: NewsType;
   titleFr: string | null;
@@ -20,4 +21,24 @@ export interface PaginatedNewsArticles {
   total: number;
   page: number;
   limit: number;
+}
+
+export const NEWS_NOTE_LOCALES = ["en", "fr"] as const;
+
+export type NewsNoteLocale = (typeof NEWS_NOTE_LOCALES)[number];
+
+export interface NewsNote {
+  id: string;
+  locale: NewsNoteLocale;
+  quote: string;
+  body: string;
+  author: { id: string; userName: string };
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface NewsNoteInput {
+  locale: NewsNoteLocale;
+  quote: string;
+  body: string;
 }

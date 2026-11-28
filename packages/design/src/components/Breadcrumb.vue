@@ -59,6 +59,10 @@ const adapters = useDesignAdapters();
     line-height: 1.25rem;
   }
 
+  .sb-breadcrumb__item:not(:last-child) {
+    flex-shrink: 0;
+  }
+
   .sb-breadcrumb__separator {
     flex-shrink: 0;
     width: 1rem;

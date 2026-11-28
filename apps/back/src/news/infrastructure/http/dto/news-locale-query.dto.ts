@@ -13,3 +13,11 @@ export const NewsListQueryDto = PaginationQueryDto.extend({
 });
 
 export type NewsListQueryInput = z.infer<typeof NewsListQueryDto>;
+
+export const NewsAdminListQueryDto = PaginationQueryDto.extend({
+  search: z.string().trim().max(100).optional(),
+  status: z.enum(["draft", "published"]).optional(),
+  type: z.enum(NEWS_TYPES).optional(),
+});
+
+export type NewsAdminListQueryInput = z.infer<typeof NewsAdminListQueryDto>;

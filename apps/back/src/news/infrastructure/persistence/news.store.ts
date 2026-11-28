@@ -5,7 +5,7 @@ import { isUniqueViolation } from "../../../common/infrastructure/persistence/co
 import { NewsArticle } from "./news-article.entity";
 import { User } from "../../../user/infrastructure/user-persistence";
 import { WEEKLY_DIGEST_NEWS_TYPE } from "../../domain/news-type";
-import type { NewsArticleRecord } from "../../application/models";
+import type { NewsAdminFilters, NewsArticleRecord } from "../../application/models";
 import type { NewsWriteScope } from "../../application/ports";
 
 const newsSnapshot = (row: NewsArticle) => ({
@@ -16,6 +16,7 @@ const newsSnapshot = (row: NewsArticle) => ({
   id: row.id,
   imageUrl: row.imageUrl,
   isDraft: row.isDraft,
+  publishedAt: row.publishedAt ? new Date(row.publishedAt) : null,
   slug: row.slug,
   title: row.title,
   titleFr: row.titleFr,
@@ -55,10 +56,16 @@ export class MikroNewsStore implements NewsStore {
 
     return rows.map(newsSnapshot);
   }
-  async listAdmin(page: number, limit: number) {
+  async listAdmin(page: number, limit: number, { search, isDraft, type }: NewsAdminFilters) {
     const [rows, total] = await this.em.findAndCount(
       NewsArticle,
-      {},
+      {
+        ...(search !== undefined && {
+          $or: [{ title: { $ilike: `%${search}%` } }, { titleFr: { $ilike: `%${search}%` } }],
+        }),
+        ...(isDraft !== undefined && { isDraft }),
+        ...(type !== undefined && { type }),
+      },
       { limit, offset: page * limit, orderBy: { createdAt: "DESC" }, populate: ["author"] },
     );
 
@@ -76,6 +83,7 @@ export class MikroNewsStore implements NewsStore {
     row.createdAt = model.createdAt;
     row.updatedAt = model.updatedAt;
     row.isDraft = model.isDraft;
+    row.publishedAt = model.publishedAt;
     row.imageUrl = model.imageUrl;
     row.type = model.type;
     this.em.persist(row);

@@ -15,7 +15,8 @@
     },
     "sourceUrlInvalid": "Enter a valid http or https URL. Liquipedia and BLAST.tv are not accepted sources.",
     "sourceUrl": "Source URL",
-    "openSource": "Open source"
+    "openSource": "Open source",
+    "save": "Save"
   },
   "imageUpload": {
     "hint": "JPEG, PNG, WebP or GIF, up to {max} MB",
@@ -105,8 +106,7 @@
       "players": "Players",
       "teams": "Teams",
       "tournaments": "Tournaments",
-      "refreshEmptyTournaments": "Refresh Empty Tournaments",
-      "refreshEmptyTournamentsHint": "Pull matches for PandaScore tournaments that have none"
+      "refreshEmptyTournaments": "Refresh Empty Tournaments"
     },
     "tokens": {
       "title": "API Tokens",
@@ -974,15 +974,16 @@
       "columns": {
         "title": "Title",
         "author": "Author",
-        "createdAt": "Created At",
         "languages": "Languages",
-        "format": "Format"
+        "format": "Format",
+        "status": "Status",
+        "publishedAt": "Publication date"
       },
       "locale": {
         "en": "English",
         "fr": "Français",
         "enOnly": "EN",
-        "enFr": "EN · FR",
+        "enFr": "EN, FR",
         "tabs": "Article language",
         "titleEn": "English Title",
         "titleFr": "French Title",
@@ -991,18 +992,13 @@
       "type": {
         "label": "Format",
         "short": "Short",
-        "article": "Article",
-        "shortLabel": "Short news",
-        "articleLabel": "Article",
-        "shortDescription": "Follow the scene: results, rosters, announcements.",
-        "articleDescription": "Understand the scene: analysis, context, stories."
+        "article": "Article"
       },
       "create": {
         "title": "New Article",
         "slugField": "URL Slug",
         "slugHint": "Used in /news/your-slug. Leave empty to generate from the title.",
         "slugPlaceholder": "my-article",
-        "save": "Save Article",
         "saved": "Article saved",
         "saveFailed": "Could not save article. Check the title, slug, and content, then try again.",
         "cancel": "Cancel",
@@ -1031,7 +1027,8 @@
         "renameFailed": "Could not save the title. Try again.",
         "delete": "Delete Article",
         "deleteConfirm": "Delete “{title}”? This cannot be undone.",
-        "deleted": "Article deleted"
+        "deleted": "Article deleted",
+        "viewOnSite": "View on site"
       },
       "cover": {
         "label": "Cover Image"
@@ -1102,6 +1099,44 @@
           "insert": "Insert Post"
         },
         "underline": "Underline"
+      },
+      "notes": {
+        "title": "Review notes",
+        "toggle": "Review notes",
+        "toggleCount": "Open review notes: {count}",
+        "close": "Close review notes",
+        "body": "Note",
+        "placeholder": "What needs to change in this passage?",
+        "add": "Add note",
+        "selectHint": "Select a passage to add a note.",
+        "empty": "No notes yet",
+        "allResolved": "Every note on this version is resolved.",
+        "showPassage": "Show the passage in the article",
+        "detached": "Passage changed or removed",
+        "resolve": "Resolve",
+        "reopen": "Reopen",
+        "delete": "Delete note",
+        "showResolved": "Show resolved notes ({count})",
+        "hideResolved": "Hide resolved notes",
+        "loadFailed": "Could not load the review notes.",
+        "addFailed": "Could not add the note. Try again.",
+        "resolveFailed": "Could not update the note. Try again.",
+        "deleteFailed": "Could not delete the note. Try again."
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "filters": {
+        "search": "Search by title",
+        "allStatuses": "All statuses",
+        "allFormats": "All formats"
+      },
+      "emptyFiltered": "No articles match these filters.",
+      "validation": {
+        "titleRequired": "Enter the English title. It is required, even when you write the French version first.",
+        "slugRequired": "Enter a URL slug.",
+        "contentRequired": "The English body is empty. Write it in the English tab: it is required, and French readers see it until the French version is complete."
       }
     },
     "players": {
@@ -1671,5 +1706,15 @@
   "newsTag": {
     "matchesInvalid": "This match block is invalid. Edit it to pick matches again.",
     "matchesEmpty": "No matches yet."
+  },
+  "settings": {
+    "open": "Settings",
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "languageFailed": "Could not change the language. Try again."
   }
 }

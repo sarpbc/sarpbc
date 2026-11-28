@@ -1,0 +1,2 @@
+export const NEWS_NOTE_QUOTE_MAX_LENGTH = 1000;
+export const NEWS_NOTE_BODY_MAX_LENGTH = 2000;

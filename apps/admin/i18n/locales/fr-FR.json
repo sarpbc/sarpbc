@@ -15,7 +15,8 @@
     },
     "sourceUrlInvalid": "Saisissez une URL http ou https valide. Liquipedia et BLAST.tv ne sont pas des sources acceptées.",
     "sourceUrl": "URL de la source",
-    "openSource": "Ouvrir la source"
+    "openSource": "Ouvrir la source",
+    "save": "Enregistrer"
   },
   "imageUpload": {
     "hint": "JPEG, PNG, WebP ou GIF, jusqu’à {max} Mo",
@@ -105,8 +106,7 @@
       "players": "Joueurs",
       "teams": "Équipes",
       "tournaments": "Tournois",
-      "refreshEmptyTournaments": "Actualiser les Tournois Vides",
-      "refreshEmptyTournamentsHint": "Récupérer les matchs des tournois PandaScore qui n’en ont pas"
+      "refreshEmptyTournaments": "Actualiser les Tournois Vides"
     },
     "tokens": {
       "title": "Jetons API",
@@ -974,15 +974,16 @@
       "columns": {
         "title": "Titre",
         "author": "Auteur",
-        "createdAt": "Créé le",
         "languages": "Langues",
-        "format": "Format"
+        "format": "Format",
+        "status": "Statut",
+        "publishedAt": "Date de publication"
       },
       "locale": {
         "en": "English",
         "fr": "Français",
         "enOnly": "EN",
-        "enFr": "EN · FR",
+        "enFr": "EN, FR",
         "tabs": "Langue de l’article",
         "titleEn": "Titre anglais",
         "titleFr": "Titre français",
@@ -991,18 +992,13 @@
       "type": {
         "label": "Format",
         "short": "Short",
-        "article": "Article",
-        "shortLabel": "Short",
-        "articleLabel": "Article",
-        "shortDescription": "Suivre la scène : résultats, rosters, annonces.",
-        "articleDescription": "Comprendre la scène : analyses, contexte, récits."
+        "article": "Article"
       },
       "create": {
         "title": "Nouvel Article",
         "slugField": "Slug d’URL",
         "slugHint": "Utilisé dans /news/votre-slug. Laissez vide pour le générer depuis le titre.",
         "slugPlaceholder": "mon-article",
-        "save": "Enregistrer l’Article",
         "saved": "Article enregistré",
         "saveFailed": "Impossible d’enregistrer l’article. Vérifiez le titre, le slug et le contenu, puis réessayez.",
         "cancel": "Annuler",
@@ -1031,7 +1027,8 @@
         "renameFailed": "Impossible d’enregistrer le titre. Réessayez.",
         "delete": "Supprimer l’Article",
         "deleteConfirm": "Supprimer « {title} » ? Cette action est irréversible.",
-        "deleted": "Article supprimé"
+        "deleted": "Article supprimé",
+        "viewOnSite": "Voir sur le site"
       },
       "cover": {
         "label": "Image de couverture"
@@ -1102,6 +1099,44 @@
           "insert": "Insérer le post"
         },
         "underline": "Souligné"
+      },
+      "notes": {
+        "title": "Notes de relecture",
+        "toggle": "Notes de relecture",
+        "toggleCount": "Notes de relecture ouvertes : {count}",
+        "close": "Fermer les notes de relecture",
+        "body": "Note",
+        "placeholder": "Que faut-il changer dans ce passage ?",
+        "add": "Ajouter la note",
+        "selectHint": "Sélectionnez un passage pour ajouter une note.",
+        "empty": "Aucune note",
+        "allResolved": "Toutes les notes de cette version sont résolues.",
+        "showPassage": "Afficher le passage dans l’article",
+        "detached": "Passage modifié ou supprimé",
+        "resolve": "Résoudre",
+        "reopen": "Rouvrir",
+        "delete": "Supprimer la note",
+        "showResolved": "Afficher les notes résolues ({count})",
+        "hideResolved": "Masquer les notes résolues",
+        "loadFailed": "Impossible de charger les notes de relecture.",
+        "addFailed": "Impossible d’ajouter la note. Réessayez.",
+        "resolveFailed": "Impossible de mettre à jour la note. Réessayez.",
+        "deleteFailed": "Impossible de supprimer la note. Réessayez."
+      },
+      "status": {
+        "draft": "Brouillon",
+        "published": "Publié"
+      },
+      "filters": {
+        "search": "Rechercher par titre",
+        "allStatuses": "Tous les statuts",
+        "allFormats": "Tous les formats"
+      },
+      "emptyFiltered": "Aucun article ne correspond à ces filtres.",
+      "validation": {
+        "titleRequired": "Saisissez le titre anglais. Il est obligatoire, même si vous rédigez d’abord en français.",
+        "slugRequired": "Saisissez un slug d’URL.",
+        "contentRequired": "Le corps anglais est vide. Rédigez-le dans l’onglet English : il est obligatoire, et les lecteurs francophones le voient tant que la version française n’est pas complète."
       }
     },
     "players": {
@@ -1671,5 +1706,15 @@
   "newsTag": {
     "matchesInvalid": "Ce bloc de matchs est invalide. Modifiez-le pour choisir à nouveau les matchs.",
     "matchesEmpty": "Aucun match pour le moment."
+  },
+  "settings": {
+    "open": "Paramètres",
+    "title": "Paramètres",
+    "language": "Langue",
+    "theme": "Thème",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "languageFailed": "Impossible de changer la langue. Réessayez."
   }
 }
