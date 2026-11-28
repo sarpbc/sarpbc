@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import * as z from "zod";
-import type { CareerStint, Player, PlayerCareer } from "@sarpbc/types";
+import { OPEN_ERA_START, STATS_ERAS } from "@sarpbc/types";
+import type { CareerStint, PlayerCareer, StatsEra } from "@sarpbc/types";
 import { playerPath, teamPath, tournamentStagePath } from "@sarpbc/utils";
 
 definePageMeta({ key: (route) => route.fullPath });
@@ -32,6 +33,13 @@ const { awardTypeLabel, seasonAwardTypeLabel } = usePlayerAwardLabels();
 
 const slugA = routeQueryString(route.query.a);
 const slugB = routeQueryString(route.query.b);
+
+const ALL_ERAS = "all";
+
+const isEra = (value: string): value is StatsEra => STATS_ERAS.some((era) => era === value);
+
+const eraQuery = routeQueryString(route.query.era);
+const era = isEra(eraQuery) ? eraQuery : null;
 
 const loadPlayer = async (slug: string) => (slug ? getPlayerFromSlug(slug) : null);
 
@@ -75,11 +83,11 @@ const {
   error: comparisonError,
   refresh: refreshComparison,
 } = await useAsyncData(
-  `player-compare-${pair.value?.a ?? ""}-${pair.value?.b ?? ""}`,
+  `player-compare-${pair.value?.a ?? ""}-${pair.value?.b ?? ""}-${era ?? ALL_ERAS}`,
   async () => {
     const current = pair.value;
 
-    return current ? getPlayerComparison(current.a, current.b) : null;
+    return current ? getPlayerComparison(current.a, current.b, era) : null;
   },
   { default: () => null },
 );
@@ -88,20 +96,42 @@ const selectPlayer = (side: Side, slug: string) => {
   router.replace({ query: { ...route.query, [side]: slug } });
 };
 
+const eraOptions = computed(() => [
+  { label: t("page.player.compare.era.all"), value: ALL_ERAS },
+  { label: t("page.player.compare.era.open"), value: "open" },
+  { label: t("page.player.compare.era.preOpen"), value: "pre-open" },
+]);
+
+const openEraStart = computed(() =>
+  new Intl.DateTimeFormat(locale.value, { month: "long", timeZone: "UTC", year: "numeric" }).format(
+    new Date(OPEN_ERA_START),
+  ),
+);
+
+const selectEra = (value: string) => {
+  router.replace({ query: { ...route.query, era: isEra(value) ? value : undefined } });
+};
+
 useAgentTool(
   defineAgentTool({
     annotations: { readOnlyHint: true },
     description:
       "Compare the careers of two Rocket League players side by side: titles, earnings, teams and matches. Use when the user asks how two players stack up; find their slugs with search_teams_and_players.",
     input: z.object({
+      era: z
+        .enum(STATS_ERAS)
+        .optional()
+        .describe(
+          "Narrows the comparison to the Open era (since August 2020) or to the games before it.",
+        ),
       first: z.string().trim().min(1).describe("The slug of the first player."),
       second: z.string().trim().min(1).describe("The slug of the second player."),
     }),
     name: "compare_players",
   }),
   {
-    execute: async ({ first, second }) => {
-      await router.replace({ query: { a: first, b: second } });
+    execute: async ({ first, second, era: chosenEra }) => {
+      await router.replace({ query: { a: first, b: second, era: chosenEra } });
     },
   },
 );
@@ -358,6 +388,24 @@ setPageSeo({
                 </span>
               </SLink>
             </div>
+          </div>
+          <div v-if="pair" class="flex min-w-0 flex-col gap-2">
+            <STabs
+              :model-value="era ?? ALL_ERAS"
+              :items="eraOptions"
+              :ariaLabel="t('page.player.compare.era.label')"
+              @update:model-value="selectEra"
+            />
+            <p v-if="era" class="text-xs text-muted">
+              {{
+                t(
+                  era === "open"
+                    ? "page.player.compare.era.openSince"
+                    : "page.player.compare.era.preOpenUntil",
+                  { date: openEraStart },
+                )
+              }}
+            </p>
           </div>
         </div>
       </HubCrossCard>
