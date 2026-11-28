@@ -100,6 +100,13 @@ export default defineNuxtConfig({
         ...apiPreconnectLinks(apiBase),
         { as: "image", href: "/sarpbc.svg", rel: "preload", type: "image/svg+xml" },
       ],
+      meta: [
+        {
+          content:
+            "As/rZfUPzrGPvYhkW3/R9+7UL0ibZLc9xIUPC7tccdziHFHxD8Yk6Qy3kBgDLEwancEUG4/PYaMinaOetM4auAUAAABKeyJvcmlnaW4iOiJodHRwczovL3NhcnBiYy5vcmc6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=",
+          "http-equiv": "origin-trial",
+        },
+      ],
     },
   },
 
