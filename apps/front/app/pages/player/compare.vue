@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import * as z from "zod";
 import { OPEN_ERA_START, STATS_ERAS } from "@sarpbc/types";
 import type { CareerStint, PlayerCareer, StatsEra } from "@sarpbc/types";
 import { playerPath, teamPath, tournamentStagePath } from "@sarpbc/utils";
@@ -110,6 +111,30 @@ const openEraStart = computed(() =>
 const selectEra = (value: string) => {
   router.replace({ query: { ...route.query, era: isEra(value) ? value : undefined } });
 };
+
+useAgentTool(
+  defineAgentTool({
+    annotations: { readOnlyHint: true },
+    description:
+      "Compare the careers of two Rocket League players side by side: titles, earnings, teams and matches. Use when the user asks how two players stack up; find their slugs with search_teams_and_players.",
+    input: z.object({
+      era: z
+        .enum(STATS_ERAS)
+        .optional()
+        .describe(
+          "Narrows the comparison to the Open era (since August 2020) or to the games before it.",
+        ),
+      first: z.string().trim().min(1).describe("The slug of the first player."),
+      second: z.string().trim().min(1).describe("The slug of the second player."),
+    }),
+    name: "compare_players",
+  }),
+  {
+    execute: async ({ first, second, era: chosenEra }) => {
+      await router.replace({ query: { a: first, b: second, era: chosenEra } });
+    },
+  },
+);
 
 const retryPlayers = () => {
   refreshPlayerA();
