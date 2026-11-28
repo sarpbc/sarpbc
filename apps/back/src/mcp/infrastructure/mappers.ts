@@ -41,6 +41,7 @@ export const mapPlayerSummary = (player: Player) => ({
   role: player.currentRole(),
   slug: player.slug,
   source: player.source,
+  sourceUrl: player.sourceUrl,
   status: player.status,
   team: player.team
     ? {
@@ -102,6 +103,7 @@ export const mapTeamSummary = (team: Team) => ({
   })),
   slug: team.slug,
   source: team.source,
+  sourceUrl: team.sourceUrl,
   url: teamUrl(team.slug),
 });
 
@@ -125,6 +127,7 @@ export const mapLeague = (league: League) => ({
   name: league.name,
   slug: league.slug,
   source: league.pandascoreId === null ? "manual" : "pandascore",
+  sourceUrl: league.sourceUrl,
   url: league.url,
 });
 
@@ -145,6 +148,7 @@ export const mapEvent = ({ event, stages }: EventListing) => {
     league: event.league ? { id: event.league.id, name: event.league.name } : null,
     name: event.name,
     slug: event.slug,
+    sourceUrl: event.sourceUrl,
     stages: phases.map((phase) => ({ ...mapTournamentListItem(phase), tier: phase.tier })),
     streams: redistributableStreams(event.streams),
     url: eventUrl(event.slug),

@@ -177,15 +177,16 @@ export const readTools = ({
 
   defineTool({
     description:
-      "Get the player awards already recorded for one tournament stage: award id, type, player and team. A stage has at most one award of each type. Read it before propose_player_award.",
+      "Get the player awards already recorded for one tournament stage: award id, type, player, team and the sourceUrl it was recorded from (null when unknown). A stage has at most one award of each type. Read it before propose_player_award.",
     handler: async ({ id }) => {
       const awards = await competition.tournamentAwards(id);
 
       return {
-        awards: awards.map(({ id: awardId, awardType, player, participant }) => ({
+        awards: awards.map(({ id: awardId, awardType, player, participant, sourceUrl }) => ({
           awardType,
           id: awardId,
           player,
+          sourceUrl,
           team: participant.team,
         })),
         tournamentId: id,

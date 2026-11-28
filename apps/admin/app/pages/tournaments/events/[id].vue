@@ -14,6 +14,9 @@ const isSaving = ref(false);
 const eventToDelete = ref<ManualEvent | null>(null);
 const streamsOpen = ref(false);
 const viewershipOpen = ref(false);
+const sourceOpen = ref(false);
+const correctionSource = ref("");
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const {
   data: event,
@@ -51,8 +54,12 @@ const breadcrumbItems = computed(() => [
 const formatDate = (date: Date | string | null) =>
   date ? new Date(date).toLocaleDateString() : "-";
 
+const saveSource = async (sourceUrl: string | null) => {
+  event.value = await setEventSource(eventId.value, sourceUrl);
+};
+
 const handleSubmit = async () => {
-  if (!event.value || isSaving.value) {
+  if (!event.value || isSaving.value || sourceUrlError(correctionSource.value)) {
     return;
   }
 
@@ -73,7 +80,11 @@ const handleSubmit = async () => {
   isSaving.value = true;
 
   try {
-    event.value = await updateEvent(event.value.id, payload);
+    event.value = await updateEvent(event.value.id, {
+      ...payload,
+      sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+    });
+    correctionSource.value = "";
     toast.add({ color: "success", title: t("page.tournaments.events.edit.saved") });
   } catch (saveError) {
     reportError(saveError, t("page.tournaments.events.saveFailed"));
@@ -90,6 +101,12 @@ const handleSubmit = async () => {
     </template>
     <template #action>
       <div v-if="event" class="flex flex-row gap-2">
+        <SButton
+          variant="secondary"
+          icon="i-fluent-link-24-regular"
+          :label="$t('source.action')"
+          @click="sourceOpen = true"
+        />
         <SButton
           variant="secondary"
           icon="i-fluent-live-24-regular"
@@ -111,10 +128,10 @@ const handleSubmit = async () => {
           @click="eventToDelete = event"
         />
         <SButton
-          v-if="event.editable"
           icon="i-fluent-save-24-regular"
           :label="$t('page.tournaments.events.save')"
           :loading="isSaving"
+          :disabled="!!sourceUrlError(correctionSource)"
           @click="handleSubmit"
         />
       </div>
@@ -144,14 +161,18 @@ const handleSubmit = async () => {
                   : $t("page.tournaments.events.edit.synced")
               }}
             </p>
+            <SourceLink :url="event.sourceUrl" class="mt-1" />
           </div>
 
           <form @submit.prevent="handleSubmit">
-            <TournamentEventForm
-              v-model="formState"
-              :leagues="leagues"
-              :disabled="isSaving || !event.editable"
-            />
+            <TournamentEventForm v-model="formState" :leagues="leagues" :disabled="isSaving">
+              <SourceCorrectionField
+                v-if="!event.editable"
+                v-model="correctionSource"
+                :current="event.sourceUrl"
+                :disabled="isSaving"
+              />
+            </TournamentEventForm>
           </form>
 
           <section class="flex max-w-2xl flex-col gap-3">
@@ -212,6 +233,14 @@ const handleSubmit = async () => {
       v-model:open="viewershipOpen"
       :path="`/events/${event.id}/viewership`"
       :title="$t('page.tournaments.viewership.title', { name: event.name })"
+    />
+
+    <SourceDialog
+      v-if="event"
+      v-model:open="sourceOpen"
+      :name="event.name"
+      :source-url="event.sourceUrl"
+      :save="saveSource"
     />
 
     <ConfirmDeleteModal

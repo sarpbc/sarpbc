@@ -25,7 +25,6 @@ import {
   SetMatchBracketDto,
   SetMatchForfeitDto,
   UpdateMatchDto,
-  SetMatchSourceDto,
   SetMatchVodsDto,
   SetMatchWinnerDto,
 } from "./dto/create-match.dto";
@@ -35,10 +34,11 @@ import type {
   SetMatchBracketInput,
   SetMatchForfeitInput,
   UpdateMatchBody,
-  SetMatchSourceInput,
   SetMatchVodsInput,
   SetMatchWinnerInput,
 } from "./dto/create-match.dto";
+import { SetSourceDto } from "../../../common/infrastructure/http/dto/set-source.dto";
+import type { SetSourceInput } from "../../../common/infrastructure/http/dto/set-source.dto";
 import { CreateTournamentDto, UpdateTournamentDto } from "./dto/create-tournament.dto";
 import type { CreateTournamentInput, UpdateTournamentInput } from "./dto/create-tournament.dto";
 import { CreateLeagueDto, UpdateLeagueDto } from "./dto/manual-catalog.dto";
@@ -150,6 +150,18 @@ export class TournamentController {
 
   @RequirePermissions("tournaments.manage")
   @UseGuards(AuthGuard, PermissionGuard)
+  @Put("leagues/:leagueId/source")
+  async setLeagueSource(
+    @Param("leagueId") leagueId: string,
+    @Body({ schema: SetSourceDto }) body: SetSourceInput,
+  ) {
+    return {
+      league: mapLeague(await this.catalogService.setLeagueSource(leagueId, body.sourceUrl)),
+    };
+  }
+
+  @RequirePermissions("tournaments.manage")
+  @UseGuards(AuthGuard, PermissionGuard)
   @Get("without-matches")
   async findWithoutMatches() {
     const tournaments = await this.tournaments.findPandascoreWithoutMatches();
@@ -185,6 +197,15 @@ export class TournamentController {
     @Body({ schema: UpdateTournamentDto }) dto: UpdateTournamentInput,
   ) {
     const tournament = await this.manualTournamentService.update(id, dto);
+
+    return { tournament: mapTournamentDetail(tournament) };
+  }
+
+  @RequirePermissions("tournaments.manage")
+  @UseGuards(AuthGuard, PermissionGuard)
+  @Put(":id/source")
+  async setSource(@Param("id") id: string, @Body({ schema: SetSourceDto }) body: SetSourceInput) {
+    const tournament = await this.manualTournamentService.setSource(id, body.sourceUrl);
 
     return { tournament: mapTournamentDetail(tournament) };
   }
@@ -285,9 +306,20 @@ export class TournamentController {
       dto.participantId,
       dto.playerId,
       dto.awardType,
+      dto.sourceUrl,
     );
 
     return { award };
+  }
+
+  @RequirePermissions("tournaments.manage")
+  @UseGuards(AuthGuard, PermissionGuard)
+  @Put("awards/:awardId/source")
+  async setAwardSource(
+    @Param("awardId") awardId: string,
+    @Body({ schema: SetSourceDto }) body: SetSourceInput,
+  ) {
+    return { award: await this.playerAwardService.setSource(awardId, body.sourceUrl) };
   }
 
   @RequirePermissions("tournaments.manage")
@@ -404,7 +436,7 @@ export class TournamentController {
   @Put("matches/:matchId/source")
   async setMatchSource(
     @Param("matchId") matchId: string,
-    @Body({ schema: SetMatchSourceDto }) body: SetMatchSourceInput,
+    @Body({ schema: SetSourceDto }) body: SetSourceInput,
   ) {
     const match = await this.matchService.setSource(matchId, body.sourceUrl);
 

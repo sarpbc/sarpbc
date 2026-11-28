@@ -28,6 +28,7 @@ const columns: TableColumn<League>[] = [
     id: "slug",
   },
   { header: t("page.tournaments.columns.source"), id: "source" },
+  { header: t("common.sourceUrl"), id: "sourceUrl" },
   { header: t("page.tournaments.columns.actions"), id: "actions" },
 ];
 
@@ -44,8 +45,21 @@ const form = ref<LeagueFormState>({ imageUrl: "", name: "", slug: "", url: "" })
 const isSaving = ref(false);
 const isUploading = ref(false);
 const isSynced = computed(() => (editing.value?.pandascoreId ?? null) !== null);
+const correctionSource = ref("");
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const isPandascore = (league: League) => league.pandascoreId !== null;
+
+const sourceLeague = ref<League | null>(null);
+const sourceOpen = ref(false);
+
+const openSource = (league: League) => {
+  sourceLeague.value = league;
+  sourceOpen.value = true;
+};
+
+const saveLeagueSource = (league: League) => (sourceUrl: string | null) =>
+  setLeagueSource(league.id, sourceUrl);
 
 const openForm = (league: League | null) => {
   editing.value = league;
@@ -55,10 +69,35 @@ const openForm = (league: League | null) => {
     slug: league?.slug ?? "",
     url: league?.url ?? "",
   };
+  correctionSource.value = "";
   isOpen.value = true;
 };
 
-// WARNING: PandaScore owns every league field except the image, and the API rejects any other change.
+const buildSyncedPayload = (league: League) => {
+  const payload: LeagueInput = {
+    imageUrl: form.value.imageUrl.trim() || null,
+    sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+  };
+
+  const name = form.value.name.trim();
+  const slug = form.value.slug.trim() || null;
+  const url = form.value.url.trim() || null;
+
+  if (name !== league.name) {
+    payload.name = name;
+  }
+
+  if (slug !== league.slug) {
+    payload.slug = slug;
+  }
+
+  if (url !== league.url) {
+    payload.url = url;
+  }
+
+  return payload;
+};
+
 const buildPayload = () => {
   const imageUrl = form.value.imageUrl.trim() || null;
   const league = editing.value;
@@ -73,7 +112,7 @@ const buildPayload = () => {
   }
 
   if (isPandascore(league)) {
-    return { imageUrl };
+    return buildSyncedPayload(league);
   }
 
   return {
@@ -85,11 +124,11 @@ const buildPayload = () => {
 };
 
 const handleSubmit = async () => {
-  if (isSaving.value || isUploading.value) {
+  if (isSaving.value || isUploading.value || sourceUrlError(correctionSource.value)) {
     return;
   }
 
-  if (!isSynced.value && !form.value.name.trim()) {
+  if (!form.value.name.trim()) {
     toast.add({ color: "danger", title: t("page.tournaments.leagues.form.nameRequired") });
 
     return;
@@ -171,8 +210,19 @@ const uploadedImageUrl = computed({
                 "
               />
             </template>
+            <template #sourceUrl-cell="{ row }">
+              <SourceLink :url="row.original.sourceUrl" class="max-w-xs" />
+            </template>
             <template #actions-cell="{ row }">
-              <div class="flex justify-end">
+              <div class="flex justify-end gap-1">
+                <SButton
+                  variant="tertiary"
+                  size="sm"
+                  icon="i-fluent-link-24-regular"
+                  :title="$t('source.edit')"
+                  :aria-label="$t('source.edit')"
+                  @click="openSource(row.original)"
+                />
                 <SButton
                   variant="tertiary"
                   size="sm"
@@ -188,6 +238,16 @@ const uploadedImageUrl = computed({
       </div>
     </DashboardContent>
 
+    <SourceDialog
+      v-if="sourceLeague"
+      :key="sourceLeague.id"
+      v-model:open="sourceOpen"
+      :name="sourceLeague.name"
+      :source-url="sourceLeague.sourceUrl"
+      :save="saveLeagueSource(sourceLeague)"
+      @saved="refresh()"
+    />
+
     <SModal
       v-model:open="isOpen"
       :title="editing ? $t('page.tournaments.leagues.edit') : $t('page.tournaments.leagues.create')"
@@ -197,19 +257,13 @@ const uploadedImageUrl = computed({
       <template #body>
         <form id="league-form" class="flex flex-col gap-4" @submit.prevent="handleSubmit">
           <SFormField :label="$t('page.tournaments.leagues.form.name')" required>
-            <SInput v-model="form.name" class="w-full" autocomplete="off" :disabled="isSynced" />
+            <SInput v-model="form.name" class="w-full" autocomplete="off" />
           </SFormField>
           <SFormField
             :label="$t('page.tournaments.form.slug')"
             :hint="$t('page.tournaments.leagues.form.slugHint')"
           >
-            <SInput
-              v-model="form.slug"
-              class="w-full"
-              spellcheck="false"
-              autocomplete="off"
-              :disabled="isSynced"
-            />
+            <SInput v-model="form.slug" class="w-full" spellcheck="false" autocomplete="off" />
           </SFormField>
           <SFormField :label="$t('page.tournaments.leagues.form.url')">
             <SInput
@@ -219,7 +273,6 @@ const uploadedImageUrl = computed({
               spellcheck="false"
               autocomplete="off"
               placeholder="https://…"
-              :disabled="isSynced"
             />
           </SFormField>
           <SFormField :label="$t('page.tournaments.leagues.form.image')">
@@ -241,6 +294,12 @@ const uploadedImageUrl = computed({
               :disabled="isSaving || isUploading"
             />
           </SFormField>
+          <SourceCorrectionField
+            v-if="editing && isSynced"
+            v-model="correctionSource"
+            :current="editing.sourceUrl"
+            :disabled="isSaving"
+          />
         </form>
       </template>
       <template #footer>
@@ -250,7 +309,7 @@ const uploadedImageUrl = computed({
           icon="i-fluent-save-24-regular"
           :label="$t('page.tournaments.leagues.save')"
           :loading="isSaving"
-          :disabled="isUploading"
+          :disabled="isUploading || !!sourceUrlError(correctionSource)"
         />
         <SButton
           variant="secondary"

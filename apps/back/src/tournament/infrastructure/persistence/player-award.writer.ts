@@ -40,15 +40,13 @@ export class CompetitionAwardWriter implements AwardWriter {
       tournament: t ? { id: t.id, name: t.name, source: t.source } : null,
     };
   }
-  async awardTaken(tournamentId: string, awardType: PlayerAwardType) {
-    return (await this.em.count(PlayerAward, { awardType, tournament: { id: tournamentId } })) > 0;
-  }
 
   async create(input: {
     tournamentId: string;
     participantId: string;
     playerId: string;
     awardType: PlayerAwardType;
+    sourceUrl: string | null;
   }) {
     const row = new PlayerAward();
     row.id = crypto.randomUUID();
@@ -60,6 +58,7 @@ export class CompetitionAwardWriter implements AwardWriter {
     );
     row.player = await this.em.findOneOrFail(Player, { id: input.playerId });
     row.awardType = input.awardType;
+    row.sourceUrl = input.sourceUrl;
     this.em.persist(row);
 
     try {
@@ -88,5 +87,23 @@ export class CompetitionAwardWriter implements AwardWriter {
     this.em.remove(row);
 
     return true;
+  }
+  async removeType(tournamentId: string, awardType: PlayerAwardType) {
+    await this.em.nativeDelete(PlayerAward, { awardType, tournament: { id: tournamentId } });
+  }
+  async setSource(id: string, sourceUrl: string | null) {
+    const row = await this.em.findOne(
+      PlayerAward,
+      { id },
+      { populate: ["participant.team", "player"] },
+    );
+
+    if (!row) {
+      return null;
+    }
+
+    row.sourceUrl = sourceUrl;
+
+    return toTournamentItem(row) satisfies TournamentAwardListItem;
   }
 }

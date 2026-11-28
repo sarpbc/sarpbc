@@ -236,12 +236,62 @@ describe("Manual match corrections", () => {
     expect(match.endAt).toBeNull();
   });
 
-  it("refuses PandaScore-synced matches", async () => {
+  it("needs a source to correct a PandaScore match", async () => {
     writer.matches.set("match", Object.assign(manualMatch(), { pandascoreId: 99 }));
-    await expect(
-      updateMatchInTransaction(writer, "match", { status: "running" }),
-    ).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(updateMatchInTransaction(writer, "match", { status: "running" })).rejects.toThrow(
+      "needs a sourceUrl",
+    );
     expect(writer.savedMatches).toStrictEqual([]);
+  });
+
+  it("keeps the corrected score of a PandaScore match through later syncs", async () => {
+    const tournament = Object.assign(new Tournament(), { id: "cup", source: "pandascore" });
+    writer.summaries.set(tournament.id, tournament);
+    writer.participantsByTournament.set(tournament.id, participants);
+
+    writer.matches.set(
+      "match",
+      Object.assign(manualMatch(), {
+        beginAt: new Date("2026-11-01T18:00:00Z"),
+        pandascoreId: 99,
+        source: "pandascore",
+        tournament,
+      }),
+    );
+
+    const corrected = await updateMatchInTransaction(writer, "match", {
+      results: [
+        { participantId: "a", score: 2 },
+        { participantId: "b", score: 4 },
+      ],
+      sourceUrl: "https://www.youtube.com/watch?v=final",
+    });
+
+    expect(corrected).toMatchObject({
+      sourceUrl: "https://www.youtube.com/watch?v=final",
+      staffFields: ["results"],
+    });
+    expect(corrected.winner?.id).toBe("b");
+
+    const synced = await upsertSyncedMatchInTransaction(writer, tournament.id, {
+      beginAt: new Date("2026-11-01T19:00:00Z"),
+      forfeitWinnerId: null,
+      name: "Final",
+      pandascoreId: 99,
+      participantIds: ["a", "b"],
+      results: [
+        { participantId: "a", score: 4 },
+        { participantId: "b", score: 2 },
+      ],
+      status: "finished",
+    });
+
+    expect(synced.results.map((r) => [r.participant.id, r.score])).toStrictEqual([
+      ["a", 2],
+      ["b", 4],
+    ]);
+    expect(synced.winner?.id).toBe("b");
+    expect(synced.beginAt).toStrictEqual(new Date("2026-11-01T19:00:00Z"));
   });
 
   it("rejects scores for teams outside the match", async () => {
@@ -432,16 +482,24 @@ describe("Manual bracket writes", () => {
     expect(cleared.previousMatches).toStrictEqual([]);
   });
 
-  it("refuses bracket links and participants on a PandaScore match", async () => {
+  it("leaves PandaScore bracket links to the sync and corrects sides with a source", async () => {
     const synced = emptyMatch({ pandascoreId: 42, source: "pandascore" });
     writer.matches.set("final", synced);
     await expect(
       updateMatchInTransaction(writer, "final", { previousMatches: [...semis] }),
-    ).rejects.toThrow(/PandaScore/u);
+    ).rejects.toThrow("PandaScore manages the bracket");
     await expect(
       updateMatchInTransaction(writer, "final", { participantIds: ["a", "b"] }),
-    ).rejects.toThrow(/PandaScore/u);
+    ).rejects.toThrow("needs a sourceUrl");
     expect(writer.savedMatches).toStrictEqual([]);
+
+    const corrected = await updateMatchInTransaction(writer, "final", {
+      participantIds: ["a", "b"],
+      sourceUrl: "https://www.rocketleague.com/en/news/rlcs-official-rules",
+    });
+
+    expect(corrected.participants.map(({ id }) => id)).toStrictEqual(["a", "b"]);
+    expect(corrected.staffFields).toStrictEqual(["participants"]);
   });
 
   it("refuses bracket links on a new match of a PandaScore stage", async () => {

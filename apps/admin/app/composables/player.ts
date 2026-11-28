@@ -16,6 +16,7 @@ export interface UpdatePlayerDto {
   nationality?: string;
   birthday?: string;
   imageUrl?: string;
+  sourceUrl?: string | null;
 }
 
 interface CreatePlayerContractDto {

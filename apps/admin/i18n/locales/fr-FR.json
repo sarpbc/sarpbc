@@ -26,6 +26,22 @@
     "uploadFailed": "Impossible d’importer l’image",
     "uploadServerError": "Le serveur n’a pas pu enregistrer cette image. Réessayez ou choisissez un fichier JPEG, PNG, WebP ou GIF plus petit"
   },
+  "source": {
+    "action": "Source",
+    "edit": "Modifier la source",
+    "title": "Source · {name}",
+    "description": "La page publique d’où viennent ces informations. Laissez vide pour retirer la source.",
+    "save": "Enregistrer la source",
+    "saved": "Source enregistrée",
+    "saveError": "Impossible d’enregistrer la source",
+    "none": "Aucune source",
+    "descriptionRequired": "La page publique d’où viennent ces informations. Une source est obligatoire.",
+    "correction": {
+      "label": "Source de la correction",
+      "reuseCurrent": "Corriger une donnée PandaScore demande une source publique. Laissez vide pour reprendre la source actuelle ci-dessous. Les synchronisations suivantes conservent les valeurs corrigées.",
+      "needsSource": "Corriger une donnée PandaScore demande une source publique : le règlement officiel, une annonce de l’organisateur ou une VOD. Les synchronisations suivantes conservent les valeurs corrigées."
+    }
+  },
   "page": {
     "home": {
       "logoAlt": "Logo sarpbc.org",
@@ -365,15 +381,6 @@
         "pandascore": "PandaScore",
         "startgg": "start.gg"
       },
-      "matchSource": {
-        "action": "Source",
-        "title": "Source · {match}",
-        "description": "La page qui atteste le résultat de ce match. Laissez vide pour retirer la source.",
-        "save": "Enregistrer la source",
-        "saved": "Source du match enregistrée",
-        "saveError": "Impossible d’enregistrer la source du match",
-        "none": "Aucune source"
-      },
       "matchForfeit": {
         "action": "Forfait",
         "title": "Forfait · {match}",
@@ -395,7 +402,7 @@
         "action": "Modifier le Tournoi",
         "title": "Modifier le Tournoi",
         "subtitleManual": "Mettez à jour les détails du tournoi et les équipes participantes.",
-        "subtitlePandascore": "Vous pouvez modifier l’image. Les autres informations sont synchronisées depuis PandaScore. Votre image est conservée lors des synchronisations.",
+        "subtitlePandascore": "Vous pouvez corriger le nom, le tier, la ligue, les dates et l’image. L’événement, le slug, le format, les participants et le bracket restent gérés par PandaScore ; un roster se corrige avec set_tournament_roster.",
         "saved": "Tournoi enregistré"
       },
       "delete": {
@@ -414,6 +421,7 @@
         "leaguePlaceholder": "Sélectionner une ligue",
         "beginAt": "Date de Début",
         "endAt": "Date de Fin",
+        "endAtSyncedHelp": "Laissez vide pour que PandaScore fixe de nouveau la date de fin.",
         "image": "Image du Tournoi",
         "imageUrl": "URL de l’Image",
         "imageUrlPlaceholder": "https://…",
@@ -540,7 +548,8 @@
           "offensive_mvp": "MVP Offensif",
           "defensive_mvp": "MVP Défensif",
           "breakthrough_player": "Révélation"
-        }
+        },
+        "sourceName": "{type} · {name}"
       },
       "vods": {
         "action": "VODs",
@@ -847,7 +856,7 @@
         "edit": {
           "title": "Modifier l'événement",
           "subtitle": "Renommer l'événement ou changer son slug modifie l'URL publique de chaque phase.",
-          "synced": "Cet événement est géré par la synchronisation PandaScore et ne peut pas être modifié ici.",
+          "synced": "Cet événement est synchronisé depuis PandaScore. Un nom ou une ligue corrigés demandent une source et sont conservés par les synchronisations suivantes. Un événement synchronisé ne peut pas être supprimé.",
           "saved": "Événement enregistré",
           "unchanged": "Aucune modification à enregistrer"
         },
@@ -871,7 +880,7 @@
       },
       "leagues": {
         "title": "Ligues",
-        "subtitle": "Les ligues s'affichent sur les événements et les tournois. Les ligues manuelles sont entièrement modifiables. Celles synchronisées depuis PandaScore n'acceptent qu'une nouvelle image.",
+        "subtitle": "Les ligues s'affichent sur les événements et les tournois. Les ligues manuelles sont entièrement modifiables. Celles synchronisées depuis PandaScore peuvent aussi être corrigées : un nouveau nom ou un nouveau site demande une source.",
         "empty": "Aucune ligue pour l'instant.",
         "loadError": "Impossible de charger les ligues.",
         "create": "Créer une ligue",
@@ -880,7 +889,7 @@
         "created": "Ligue créée",
         "saved": "Ligue enregistrée",
         "saveFailed": "Impossible d'enregistrer la ligue. Vérifiez les champs et réessayez.",
-        "syncedHint": "Cette ligue est gérée par PandaScore. Seule son image peut être modifiée.",
+        "syncedHint": "Cette ligue est synchronisée depuis PandaScore. Un nom ou un site corrigés demandent une source et sont conservés par les synchronisations suivantes.",
         "form": {
           "name": "Nom",
           "nameRequired": "Saisissez un nom de ligue avant d'enregistrer.",

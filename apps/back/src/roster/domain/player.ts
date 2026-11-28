@@ -1,4 +1,5 @@
 import type { ContractRole, DataSource, PlayerStatus } from "@sarpbc/types";
+import { isStaffField } from "../../common/domain/staff-fields";
 import { linkPandascore } from "./link-pandascore";
 import type { ImportedPlayerProfile } from "./imported-profile";
 import type { Contract } from "./contract";
@@ -38,6 +39,8 @@ const roleFromPandascore = (role: string | null) => {
   }
 };
 
+export type PlayerStaffField = "name" | "firstName" | "lastName" | "birthday" | "nationality";
+
 export class Player {
   id = "";
   name = "";
@@ -53,6 +56,8 @@ export class Player {
   slug = "";
   pandascoreId: number | null = null;
   source: DataSource = "manual";
+  sourceUrl: string | null = null;
+  staffFields: PlayerStaffField[] = [];
   mergedIntoId: string | null = null;
   contracts: Contract[] = [];
   photos: PlayerPhoto[] = [];
@@ -61,11 +66,26 @@ export class Player {
   }
   synchronizeProfile(input: ImportedPlayerProfile) {
     this.linkPandascore(input.pandascoreId);
-    this.name = input.name;
-    this.firstName = input.firstName ?? null;
-    this.lastName = input.lastName ?? null;
-    this.birthday = input.birthday ? new Date(input.birthday) : null;
-    this.nationality = input.nationality ?? null;
+
+    if (!isStaffField(this, "name")) {
+      this.name = input.name;
+    }
+
+    if (!isStaffField(this, "firstName")) {
+      this.firstName = input.firstName ?? null;
+    }
+
+    if (!isStaffField(this, "lastName")) {
+      this.lastName = input.lastName ?? null;
+    }
+
+    if (!isStaffField(this, "birthday")) {
+      this.birthday = input.birthday ? new Date(input.birthday) : null;
+    }
+
+    if (!isStaffField(this, "nationality")) {
+      this.nationality = input.nationality ?? null;
+    }
 
     if (
       (this.imageUrl === null || this.imageUrl === "") &&

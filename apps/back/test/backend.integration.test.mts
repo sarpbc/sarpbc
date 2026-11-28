@@ -1746,6 +1746,23 @@ describe("backend integration", () => {
           sourceUrl: source,
         });
 
+        const teamSource = async () => {
+          const response = await request("GET", `/team/${alpha}`);
+
+          return response.json(z.object({ team: z.object({ sourceUrl: z.string().nullable() }) }))
+            .team.sourceUrl;
+        };
+
+        assert.equal(await teamSource(), source, "an approved creation records its source");
+        const officialSource = "https://www.rocketleague.com/en/news/rlcs-official-rules";
+
+        await callTool(
+          "set_source",
+          { id: alpha, sourceUrl: officialSource, target: "team" },
+          z.object({ sourceUrl: z.string() }),
+        );
+        assert.equal(await teamSource(), officialSource, "set_source replaces only the source");
+
         const duplicate = await callTool("create_team", {
           name: "MCP Alpha",
           sourceUrl: source,

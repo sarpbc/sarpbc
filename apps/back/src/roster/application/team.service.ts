@@ -2,6 +2,9 @@ import { toSlug } from "@sarpbc/utils";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
+import { parseDataSourceUrl } from "../../common/domain/data-source";
+import { recordCorrection } from "../../common/domain/staff-fields";
+import type { TeamStaffField } from "../domain/team";
 import { CreateTeamInput, UpdateTeamInput } from "./inputs";
 import { Team } from "../domain/team";
 import { assertTeamDeletable } from "../domain/team-deletion";
@@ -52,6 +55,7 @@ export class TeamService {
       team.imageUrl = dto.imageUrl ?? null;
       team.darkModeImageUrl = dto.darkModeImageUrl ?? null;
       team.slug = dto.slug ?? (toSlug(dto.name) || "team");
+      team.sourceUrl = parseDataSourceUrl(dto.sourceUrl ?? null);
 
       if (dto.source !== undefined) {
         team.source = dto.source;
@@ -78,6 +82,17 @@ export class TeamService {
       if (team.mergedIntoId !== null && team.mergedIntoId !== "") {
         throw new InvalidInputError(
           `${team.name} was merged into team "${team.mergedIntoId}"; edit that team instead`,
+        );
+      }
+
+      if (team.pandascoreId !== null) {
+        recordCorrection<TeamStaffField>(
+          team,
+          [
+            ["name", team.name, dto.name],
+            ["location", team.location, dto.location],
+          ],
+          dto.sourceUrl,
         );
       }
 
@@ -121,6 +136,10 @@ export class TeamService {
 
       if (dto.national !== undefined) {
         team.national = dto.national;
+      }
+
+      if (dto.sourceUrl !== undefined) {
+        team.sourceUrl = parseDataSourceUrl(dto.sourceUrl);
       }
 
       await teams.save(team);

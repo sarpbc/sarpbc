@@ -1,3 +1,5 @@
+import type { Opt } from "@mikro-orm/core";
+import type { TeamStaffField } from "../../domain/team";
 import { Collection } from "@mikro-orm/core";
 import type { DataSource, TeamAlias as TeamAliasRecord } from "@sarpbc/types";
 import type { Player } from "./player.entity";
@@ -16,6 +18,8 @@ export class Team {
   slug!: string;
   pandascoreId: number | null = null;
   source: DataSource = "manual";
+  sourceUrl: string | null = null;
+  staffFields: Opt<TeamStaffField[]> = [];
   mergedInto: Team | null = null;
   aliases: TeamAliasRecord[] = [];
 }

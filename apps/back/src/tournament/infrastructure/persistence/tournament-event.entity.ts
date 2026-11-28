@@ -1,3 +1,5 @@
+import type { Opt } from "@mikro-orm/core";
+import type { EventStaffField } from "../../domain/tournament-event";
 import { Collection } from "@mikro-orm/core";
 import { v4 } from "uuid";
 import type { Stream, Viewership } from "@sarpbc/types";
@@ -12,6 +14,8 @@ export class TournamentEvent {
   league: League | null = null;
   streams: Stream[] = [];
   viewership: Viewership | null = null;
+  sourceUrl: string | null = null;
+  staffFields: Opt<EventStaffField[]> = [];
   createdAt: Date = new Date();
   updatedAt: Date = new Date();
   stages = new Collection<Tournament>(this);

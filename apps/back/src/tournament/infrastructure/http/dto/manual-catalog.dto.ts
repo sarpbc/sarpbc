@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DATA_SOURCE_URL_MAX_LENGTH } from "@sarpbc/utils";
 
 const name = z.string().trim().min(1, "Enter a name.").max(255);
 const slug = z.string().trim().min(1, "Enter a slug, or leave it empty.").max(255);
@@ -9,6 +10,8 @@ const url = z
   .trim()
   .max(255)
   .pipe(z.url({ message: "Enter a valid http(s) URL.", protocol: /^https?$/u }));
+
+const sourceUrl = z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable().optional();
 
 const someField = (fields: Record<string, string | null | undefined>) =>
   Object.values(fields).some((value) => value !== undefined);
@@ -29,6 +32,7 @@ export const updateEventFields = {
   leagueId: leagueId.nullable().optional(),
   name: name.optional(),
   slug: slug.optional(),
+  sourceUrl,
 };
 
 export const UpdateEventDto = z
@@ -52,6 +56,7 @@ export const updateLeagueFields = {
   imageUrl: url.nullable().optional(),
   name: name.optional(),
   slug: slug.nullable().optional(),
+  sourceUrl,
   url: url.nullable().optional(),
 };
 

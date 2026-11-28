@@ -1,4 +1,5 @@
 import type { PlayerAwardType } from "@sarpbc/types";
+import { parseDataSourceUrl } from "../../common/domain/data-source";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import type { AwardParticipantRef, AwardQueries, AwardTransaction, AwardWriter } from "./ports";
@@ -49,7 +50,6 @@ const requireProposableAward = async (
   tournamentId: string,
   teamId: string,
   playerId: string,
-  awardType: PlayerAwardType,
 ) => {
   const { tournament, participant } = await requireEligibleAward(
     awards,
@@ -60,15 +60,6 @@ const requireProposableAward = async (
 
   if (tournament.source === "startgg") {
     throw new InvalidInputError("Awards of start.gg tournaments cannot be proposed");
-  }
-
-  if (await awards.awardTaken(tournamentId, awardType)) {
-    throw new InvalidInputError(
-      `${tournament.name} already has a ${awardType.replaceAll(
-        "_",
-        " ",
-      )} award. A tournament has one award of each type.`,
-    );
   }
 
   return participant.id;
@@ -102,40 +93,56 @@ export class PlayerAwardService {
     participantId: string,
     playerId: string,
     awardType: PlayerAwardType,
+    sourceUrl: string | null,
   ) {
     return await this.transaction.run(async ({ awards }) => {
       await requireEligibleAward(awards, tournamentId, { participantId }, playerId);
 
-      return await awards.create({ awardType, participantId, playerId, tournamentId });
+      return await awards.create({
+        awardType,
+        participantId,
+        playerId,
+        sourceUrl: parseDataSourceUrl(sourceUrl),
+        tournamentId,
+      });
     });
   }
-  async requireProposable(
-    tournamentId: string,
-    teamId: string,
-    playerId: string,
-    awardType: PlayerAwardType,
-  ) {
+  async requireProposable(tournamentId: string, teamId: string, playerId: string) {
     await this.transaction.run(
-      async ({ awards }) =>
-        await requireProposableAward(awards, tournamentId, teamId, playerId, awardType),
+      async ({ awards }) => await requireProposableAward(awards, tournamentId, teamId, playerId),
     );
   }
+  /** An approved proposal replaces the stage's award of the same type, so it also corrects one. */
   async createForTeam(
     tournamentId: string,
     teamId: string,
     playerId: string,
     awardType: PlayerAwardType,
+    sourceUrl: string,
   ) {
     return await this.transaction.run(async ({ awards }) => {
-      const participantId = await requireProposableAward(
-        awards,
-        tournamentId,
-        teamId,
-        playerId,
-        awardType,
-      );
+      const participantId = await requireProposableAward(awards, tournamentId, teamId, playerId);
+      await awards.removeType(tournamentId, awardType);
 
-      return await awards.create({ awardType, participantId, playerId, tournamentId });
+      return await awards.create({
+        awardType,
+        participantId,
+        playerId,
+        sourceUrl: parseDataSourceUrl(sourceUrl),
+        tournamentId,
+      });
+    });
+  }
+  /** An award source is staff metadata, so it applies to the award of any stage. */
+  async setSource(awardId: string, sourceUrl: string | null) {
+    return await this.transaction.run(async ({ awards }) => {
+      const award = await awards.setSource(awardId, parseDataSourceUrl(sourceUrl));
+
+      if (!award) {
+        throw new NotFoundError(`Award with id "${awardId}" not found`);
+      }
+
+      return award;
     });
   }
   async delete(tournamentId: string, awardId: string) {

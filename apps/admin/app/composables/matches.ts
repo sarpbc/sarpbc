@@ -84,6 +84,7 @@ export interface UpdateMatchInput {
   endAt?: string | null;
   status?: EditableMatchStatus;
   results?: MatchScoreInput[];
+  sourceUrl?: string | null;
 }
 
 export const createMatch = async (tournamentId: string, body: CreateMatchInput) => {

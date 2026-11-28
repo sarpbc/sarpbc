@@ -3,6 +3,10 @@ import { Player, Team } from "../../../roster/infrastructure/roster-persistence"
 import { MatchRepository } from "./match.repository";
 import { TournamentRepository } from "./tournament.repository";
 import type { OfficialMatchStream } from "../../domain/official-match-stream";
+import type { LeagueStaffField } from "../../domain/league";
+import type { MatchStaffField } from "../../domain/match";
+import type { TournamentStaffField } from "../../domain/tournament";
+import type { EventStaffField } from "../../domain/tournament-event";
 import type { DataSource, TournamentFormat, MatchVod, Stream, Viewership } from "@sarpbc/types";
 import { League } from "./league.entity";
 import { TournamentEvent } from "./tournament-event.entity";
@@ -22,6 +26,8 @@ export const LeagueSchema = defineEntity({
     name: p.string(),
     pandascoreId: p.integer().nullable().unique(),
     slug: p.string().nullable(),
+    sourceUrl: p.text().nullable(),
+    staffFields: p.json().$type<LeagueStaffField[]>().default([]),
     tournaments: p.oneToMany(Tournament).mappedBy("league"),
     updatedAt: p
       .datetime()
@@ -40,6 +46,8 @@ export const TournamentEventSchema = defineEntity({
     name: p.string(),
     pandascoreSerieId: p.integer().nullable().unique(),
     slug: p.string().unique(),
+    sourceUrl: p.text().nullable(),
+    staffFields: p.json().$type<EventStaffField[]>().default([]),
     stages: p.oneToMany(Tournament).mappedBy("event"),
     streams: p.json().$type<Stream[]>().default([]),
     updatedAt: p
@@ -58,7 +66,6 @@ export const TournamentSchema = defineEntity({
     createdAt: p.datetime().type("timestamptz"),
     description: p.string().nullable(),
     endAt: p.datetime().type("timestamptz").nullable(),
-    endAtCorrected: p.boolean().default(false),
     event: p.manyToOne(TournamentEvent),
     format: p.string().$type<TournamentFormat>().default("3v3"),
     hasBracket: p.boolean().default(false),
@@ -74,6 +81,7 @@ export const TournamentSchema = defineEntity({
     slug: p.string(),
     source: p.string().$type<DataSource>().default("pandascore"),
     sourceUrl: p.text().nullable(),
+    staffFields: p.json().$type<TournamentStaffField[]>().default([]),
     streams: p.json().$type<Stream[]>().default([]),
     tier: p.string().nullable(),
     type: p.string().nullable(),
@@ -124,6 +132,7 @@ export const MatchSchema = defineEntity({
     results: p.oneToMany(MatchResult).mappedBy("match"),
     source: p.string().$type<DataSource>().default("manual"),
     sourceUrl: p.text().nullable(),
+    staffFields: p.json().$type<MatchStaffField[]>().default([]),
     status: p.string().nullable(),
     streams: p.json().$type<Stream[]>().default([]),
     tournament: p.manyToOne(Tournament),

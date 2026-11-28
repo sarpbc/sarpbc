@@ -1,3 +1,5 @@
+import type { Opt } from "@mikro-orm/core";
+import type { PlayerStaffField } from "../../domain/player";
 import { Collection } from "@mikro-orm/core";
 import type { ContractRole, DataSource, PlayerStatus } from "@sarpbc/types";
 import type { Team } from "./team.entity";
@@ -20,6 +22,8 @@ export class Player {
   slug!: string;
   pandascoreId: number | null = null;
   source: DataSource = "manual";
+  sourceUrl: string | null = null;
+  staffFields: Opt<PlayerStaffField[]> = [];
   mergedInto: Player | null = null;
   contracts = new Collection<Contract>(this);
   photos = new Collection<PlayerPhoto>(this);

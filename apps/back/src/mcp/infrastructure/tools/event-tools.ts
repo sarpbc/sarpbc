@@ -55,7 +55,7 @@ export const eventTools = ({ catalogService, competition }: EventToolServices) =
 
   defineTool({
     description:
-      "Update a league. Manual leagues accept every field; PandaScore leagues accept imageUrl only. Pass null to clear slug, url or imageUrl.",
+      "Update a league. Pass null to clear slug, url or imageUrl. On a PandaScore league a corrected name or url needs a sourceUrl (or a source already recorded on the league), and later syncs keep it instead of PandaScore's.",
     handler: async ({ leagueId, ...input }) => {
       requireUpdateFields(input);
       const league = await catalogService.updateLeague(leagueId, input);
@@ -68,6 +68,8 @@ export const eventTools = ({ catalogService, competition }: EventToolServices) =
         imageUrl: "Logo URL, or null to clear.",
         name: "League name.",
         slug: "Slug, or null to clear.",
+        sourceUrl:
+          "Public page the league details come from; never Liquipedia, a mirror of it or BLAST.tv. Recorded as the league source; null clears it.",
         url: "Official website, or null to clear.",
       }),
     },
@@ -129,7 +131,7 @@ export const eventTools = ({ catalogService, competition }: EventToolServices) =
 
   defineTool({
     description:
-      "Rename a manual event, change its URL slug or its league. Events managed by the PandaScore sync are rejected. Stages keep their own names; move a stage with update_tournament eventId. Changing the slug changes every stage URL.",
+      "Rename an event, change its URL slug or its league. On an event managed by the PandaScore sync, a corrected name or league needs a sourceUrl (or a source already recorded on the event), and later syncs keep it instead of PandaScore's. Stages keep their own names; move a stage with update_tournament eventId. Changing the slug changes every stage URL.",
     handler: async ({ eventId, ...input }) => {
       requireUpdateFields(input);
       const listing = await catalogService.updateEvent(eventId, input);
@@ -142,6 +144,8 @@ export const eventTools = ({ catalogService, competition }: EventToolServices) =
         leagueId: "League UUID, or null to clear.",
         name: "Event name.",
         slug: "Event URL slug.",
+        sourceUrl:
+          "Public page the event details come from; never Liquipedia, a mirror of it or BLAST.tv. Recorded as the event source; null clears it.",
       }),
     },
     name: "update_event",

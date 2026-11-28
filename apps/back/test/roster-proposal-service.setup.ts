@@ -362,6 +362,7 @@ export const setupRosterProposalService = () => {
         id: "award-1",
         participant: { id: "part-kc" },
         player: { id: "zen", name: "zen", slug: "zen" },
+        sourceUrl: null,
       };
     },
     requireProposable: async (tournamentId: string, _team: string, playerId: string) => {

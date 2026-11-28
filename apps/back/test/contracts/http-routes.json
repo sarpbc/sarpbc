@@ -250,6 +250,14 @@
   {
     "controller": "\"events\"",
     "verb": "PUT",
+    "path": "\":id/source\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"events\"",
+    "verb": "PUT",
     "path": "\":id/streams\"",
     "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
@@ -1080,6 +1088,14 @@
     "permissions": ["\"tournaments.manage\""]
   },
   {
+    "controller": "\"seasons\"",
+    "verb": "PUT",
+    "path": "\"awards/:awardId/source\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
     "controller": "\"sitemap\"",
     "verb": "GET",
     "path": "\":kind\"",
@@ -1642,7 +1658,31 @@
   {
     "controller": "\"tournaments\"",
     "verb": "PUT",
+    "path": "\":id/source\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"tournaments\"",
+    "verb": "PUT",
     "path": "\":id/streams\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"tournaments\"",
+    "verb": "PUT",
+    "path": "\"awards/:awardId/source\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"tournaments\"",
+    "verb": "PUT",
+    "path": "\"leagues/:leagueId/source\"",
     "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
     "permissions": ["\"tournaments.manage\""]

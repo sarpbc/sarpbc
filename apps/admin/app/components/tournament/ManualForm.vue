@@ -6,9 +6,10 @@ import type { ManualTournamentFormState } from "~/composables/use-manual-tournam
 
 const NEW_EVENT = "new";
 
-const { modelValue, events, original, leagues, teams, slugAuto } = defineProps<{
+const { modelValue, events, original, leagues, teams, slugAuto, synced } = defineProps<{
   modelValue: ManualTournamentFormState;
   original: TournamentDetail | null;
+  synced?: boolean;
   events: ManualEvent[];
   eventsPending?: boolean;
   leagues: League[];
@@ -71,7 +72,9 @@ const sharesEvent = computed(() => {
   return !event || event.stages.length !== 1 || event.name !== original.name;
 });
 
-const showsSlug = computed(() => editsEventSlug(modelValue, original) && !sharesEvent.value);
+const showsSlug = computed(
+  () => !synced && editsEventSlug(modelValue, original) && !sharesEvent.value,
+);
 
 const movesEvent = computed(() => !!original && modelValue.eventId !== original.event.id);
 
@@ -143,7 +146,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
       />
     </SFormField>
 
-    <SFormField :label="$t('page.tournaments.form.event')" :help="eventHelp">
+    <SFormField v-if="!synced" :label="$t('page.tournaments.form.event')" :help="eventHelp">
       <SCombobox v-model="eventId" :items="eventOptions" :loading="eventsPending" class="w-full" />
     </SFormField>
 
@@ -193,7 +196,10 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
         />
       </SFormField>
 
-      <SFormField :label="$t('page.tournaments.form.endAt')">
+      <SFormField
+        :label="$t('page.tournaments.form.endAt')"
+        :help="synced ? $t('page.tournaments.form.endAtSyncedHelp') : undefined"
+      >
         <SInput
           :model-value="state.endAt"
           type="date"
@@ -209,69 +215,73 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
       @update:uploading="emit('update:uploading', $event)"
     />
 
-    <SFormField
-      :label="$t('page.tournaments.form.format')"
-      :help="$t('page.tournaments.form.formatHelp')"
-    >
-      <SSelect
-        :model-value="state.format"
-        :items="formatItems"
-        class="w-full sm:w-40"
-        @update:model-value="updateField('format', $event)"
-      />
-    </SFormField>
-
-    <SFormField :help="$t('page.tournaments.form.hasBracketHelp')">
-      <SSwitch
-        :model-value="state.hasBracket"
-        :label="$t('page.tournaments.form.hasBracket')"
-        @update:model-value="updateField('hasBracket', $event)"
-      />
-    </SFormField>
-
-    <SFormField
-      v-if="state.format !== '3v3'"
-      :label="$t('page.tournaments.form.players')"
-      :help="$t('page.tournaments.form.playersHelp')"
-    >
-      <TournamentPlayerParticipants
-        :model-value="state.playerParticipants"
-        :format="state.format"
-        @update:model-value="updateField('playerParticipants', $event)"
-      />
-    </SFormField>
-
-    <SFormField v-if="state.format !== '1v1'" :label="$t('page.tournaments.form.teams')">
-      <div class="flex flex-col gap-3 border border-default p-4">
-        <SInput
-          v-model="teamSearch"
-          class="w-full"
-          :placeholder="$t('page.tournaments.form.teamsSearch')"
-          autocomplete="off"
+    <template v-if="!synced">
+      <SFormField
+        :label="$t('page.tournaments.form.format')"
+        :help="$t('page.tournaments.form.formatHelp')"
+      >
+        <SSelect
+          :model-value="state.format"
+          :items="formatItems"
+          class="w-full sm:w-40"
+          @update:model-value="updateField('format', $event)"
         />
+      </SFormField>
 
-        <p v-if="teamsPending" class="text-sm text-muted">
-          {{ $t("page.tournaments.form.teamsLoading") }}
-        </p>
+      <SFormField :help="$t('page.tournaments.form.hasBracketHelp')">
+        <SSwitch
+          :model-value="state.hasBracket"
+          :label="$t('page.tournaments.form.hasBracket')"
+          @update:model-value="updateField('hasBracket', $event)"
+        />
+      </SFormField>
 
-        <div v-else class="max-h-56 space-y-2 overflow-y-auto overscroll-contain">
-          <label
-            v-for="team in filteredTeams"
-            :key="team.id"
-            class="flex items-center gap-2 text-sm"
-          >
-            <SCheckbox
-              :model-value="isTeamSelected(team.id)"
-              @update:model-value="toggleTeam(team.id, Boolean($event))"
-            />
-            <span>{{ team.name }}</span>
-          </label>
+      <SFormField
+        v-if="state.format !== '3v3'"
+        :label="$t('page.tournaments.form.players')"
+        :help="$t('page.tournaments.form.playersHelp')"
+      >
+        <TournamentPlayerParticipants
+          :model-value="state.playerParticipants"
+          :format="state.format"
+          @update:model-value="updateField('playerParticipants', $event)"
+        />
+      </SFormField>
 
-          <p v-if="filteredTeams.length === 0" class="text-sm text-muted">
-            {{ $t("page.tournaments.form.teamsEmpty") }}
+      <SFormField v-if="state.format !== '1v1'" :label="$t('page.tournaments.form.teams')">
+        <div class="flex flex-col gap-3 border border-default p-4">
+          <SInput
+            v-model="teamSearch"
+            class="w-full"
+            :placeholder="$t('page.tournaments.form.teamsSearch')"
+            autocomplete="off"
+          />
+
+          <p v-if="teamsPending" class="text-sm text-muted">
+            {{ $t("page.tournaments.form.teamsLoading") }}
           </p>
+
+          <div v-else class="max-h-56 space-y-2 overflow-y-auto overscroll-contain">
+            <label
+              v-for="team in filteredTeams"
+              :key="team.id"
+              class="flex items-center gap-2 text-sm"
+            >
+              <SCheckbox
+                :model-value="isTeamSelected(team.id)"
+                @update:model-value="toggleTeam(team.id, Boolean($event))"
+              />
+              <span>{{ team.name }}</span>
+            </label>
+
+            <p v-if="filteredTeams.length === 0" class="text-sm text-muted">
+              {{ $t("page.tournaments.form.teamsEmpty") }}
+            </p>
+          </div>
         </div>
-      </div>
-    </SFormField>
+      </SFormField>
+    </template>
+
+    <slot />
   </div>
 </template>

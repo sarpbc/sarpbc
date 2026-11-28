@@ -81,7 +81,6 @@ export class CompetitionTournamentWriter implements TournamentWriter {
       country: model.country,
       description: model.description,
       endAt: model.endAt,
-      endAtCorrected: model.endAtCorrected,
       format: model.format,
       hasBracket: model.hasBracket,
       imageUrl: model.imageUrl,
@@ -92,6 +91,7 @@ export class CompetitionTournamentWriter implements TournamentWriter {
       slug: model.slug,
       source: model.source,
       sourceUrl: model.sourceUrl,
+      staffFields: unchangedJson(row.staffFields, model.staffFields),
       streams: unchangedJson(row.streams, model.streams),
       tier: model.tier,
       type: model.type,
@@ -131,6 +131,8 @@ export class CompetitionTournamentWriter implements TournamentWriter {
       name: model.name,
       pandascoreId: model.pandascoreId,
       slug: model.slug,
+      sourceUrl: model.sourceUrl,
+      staffFields: unchangedJson(row.staffFields, model.staffFields),
       url: model.url,
     });
     this.em.persist(row);

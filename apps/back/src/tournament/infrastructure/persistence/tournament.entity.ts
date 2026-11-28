@@ -1,3 +1,5 @@
+import type { Opt } from "@mikro-orm/core";
+import type { TournamentStaffField } from "../../domain/tournament";
 import { Collection } from "@mikro-orm/core";
 import { v4 } from "uuid";
 import type { DataSource, TournamentFormat, Stream } from "@sarpbc/types";
@@ -18,7 +20,7 @@ export class Tournament {
   tier: string | null = null;
   beginAt: Date | null = null;
   endAt: Date | null = null;
-  endAtCorrected = false;
+  staffFields: Opt<TournamentStaffField[]> = [];
   winner: TournamentParticipant | null = null;
   winnerType: string | null = null;
   type: string | null = null;

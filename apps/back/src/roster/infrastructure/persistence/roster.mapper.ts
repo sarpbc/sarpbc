@@ -17,6 +17,8 @@ type TeamColumn =
   | "active"
   | "national"
   | "source"
+  | "sourceUrl"
+  | "staffFields"
   | "location"
   | "imageUrl"
   | "darkModeImageUrl"
@@ -35,7 +37,9 @@ type PlayerColumn =
   | "imageUrl"
   | "role"
   | "status"
-  | "source";
+  | "source"
+  | "sourceUrl"
+  | "staffFields";
 
 /** The scalar columns a team row stores; the merge redirect is a relation the store sets itself. */
 export const teamColumns = (model: Pick<TeamRow, TeamColumn>) => ({
@@ -51,6 +55,8 @@ export const teamColumns = (model: Pick<TeamRow, TeamColumn>) => ({
   pandascoreId: model.pandascoreId,
   slug: model.slug,
   source: model.source,
+  sourceUrl: model.sourceUrl,
+  staffFields: model.staffFields,
 });
 
 /** `contractRole` is a read-only formula column and is never written. */
@@ -66,6 +72,8 @@ export const playerColumns = (model: Pick<PlayerRow, PlayerColumn>) => ({
   role: model.role,
   slug: model.slug,
   source: model.source,
+  sourceUrl: model.sourceUrl,
+  staffFields: model.staffFields,
   status: model.status,
 });
 

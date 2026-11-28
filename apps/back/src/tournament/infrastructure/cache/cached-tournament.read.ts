@@ -97,6 +97,7 @@ const tournament = z.strictObject({
   prizepool: nullableText,
   slug: z.string(),
   source: z.enum(DATA_SOURCES),
+  sourceUrl: nullableText,
   tier: nullableText,
   type: nullableText,
   watchStreams: z.array(stream),

@@ -1,6 +1,8 @@
 import { defineEntity, p } from "@mikro-orm/core";
 import { CONTRACT_ROLES, PLAYER_STATUSES } from "@sarpbc/types";
 import type { DataSource, TeamAlias as TeamAliasRecord } from "@sarpbc/types";
+import type { PlayerStaffField } from "../../domain/player";
+import type { TeamStaffField } from "../../domain/team";
 import { Team } from "./team.entity";
 import { TeamAlias } from "./team-alias.entity";
 import { Player } from "./player.entity";
@@ -31,6 +33,8 @@ export const TeamSchema = defineEntity({
     players: p.oneToMany(Player).mappedBy("team"),
     slug: p.string(),
     source: p.string().$type<DataSource>().default("manual"),
+    sourceUrl: p.text().nullable(),
+    staffFields: p.json().$type<TeamStaffField[]>().default([]),
   },
 });
 
@@ -75,6 +79,8 @@ export const PlayerSchema = defineEntity({
     role: p.string().nullable(),
     slug: p.string(),
     source: p.string().$type<DataSource>().default("manual"),
+    sourceUrl: p.text().nullable(),
+    staffFields: p.json().$type<PlayerStaffField[]>().default([]),
     status: p
       .enum([...PLAYER_STATUSES])
       .columnType("text")

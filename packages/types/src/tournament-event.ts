@@ -16,6 +16,8 @@ export interface TournamentEvent<Stage> extends TournamentEventRef {
   type: string | null;
   beginAt: string | null;
   endAt: string | null;
+  /** Public page the event's details were taken from. */
+  sourceUrl: string | null;
   /** List responses carry list items; the event detail embeds full stages for the brackets. */
   stages: Stage[];
 }
@@ -32,6 +34,7 @@ export interface EventInput {
   name?: string;
   slug?: string;
   leagueId?: string | null;
+  sourceUrl?: string | null;
 }
 
 export type TournamentTab = "overview" | "matches" | "stats";

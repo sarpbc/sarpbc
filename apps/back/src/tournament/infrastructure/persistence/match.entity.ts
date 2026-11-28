@@ -1,3 +1,5 @@
+import type { Opt } from "@mikro-orm/core";
+import type { MatchStaffField } from "../../domain/match";
 import { Collection } from "@mikro-orm/core";
 import { v4 } from "uuid";
 import type { OfficialMatchStream } from "../../domain/official-match-stream";
@@ -27,6 +29,7 @@ export class Match {
   viewership: Viewership | null = null;
   vods: MatchVod[] = [];
   sourceUrl: string | null = null;
+  staffFields: Opt<MatchStaffField[]> = [];
   createdAt: Date = new Date();
   updatedAt: Date = new Date();
   tournament!: Tournament;

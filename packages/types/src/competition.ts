@@ -117,6 +117,8 @@ export interface TournamentDetail {
   participants: TournamentDetailParticipant[];
   matches: TournamentDetailMatch[];
   watchStreams: Stream[];
+  /** Public page the stage's format, dates, participants or results were taken from. */
+  sourceUrl: string | null;
 }
 
 export interface MatchListItem {

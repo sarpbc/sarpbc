@@ -72,13 +72,22 @@ const reload = async () => {
 };
 
 const isManual = computed(() => tournament.value?.source !== "pandascore");
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
+const correctionSource = ref("");
 
 const handleSubmit = async () => {
-  if (!tournament.value || isSaving.value || isUploading.value) {
+  if (
+    !tournament.value ||
+    isSaving.value ||
+    isUploading.value ||
+    sourceUrlError(correctionSource.value)
+  ) {
     return;
   }
 
-  const validationError = isManual.value ? validateManualTournamentForm(formState.value) : null;
+  const validationError = isManual.value
+    ? validateManualTournamentForm(formState.value)
+    : validateTournamentDetails(formState.value);
 
   if (validationError) {
     toast.add({
@@ -96,12 +105,16 @@ const handleSubmit = async () => {
       tournamentId.value,
       isManual.value
         ? buildManualTournamentPayload(formState.value, tournament.value)
-        : { imageUrl: formState.value.imageUrl.trim() || null },
+        : {
+            ...buildSyncedTournamentPayload(formState.value, tournament.value),
+            sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+          },
     );
 
     toast.add({ color: "success", title: t("page.tournaments.edit.saved") });
     tournament.value = updated;
     formState.value = tournamentToFormState(updated);
+    correctionSource.value = "";
   } catch (error) {
     reportError(error, t("page.tournaments.form.saveFailed"));
   } finally {
@@ -129,7 +142,7 @@ const handleSubmit = async () => {
           icon="i-fluent-save-24-regular"
           :label="$t('page.tournaments.form.save')"
           :loading="isSaving"
-          :disabled="isUploading"
+          :disabled="isUploading || !!sourceUrlError(correctionSource)"
           @click="handleSubmit"
         />
       </div>
@@ -168,10 +181,10 @@ const handleSubmit = async () => {
           </div>
 
           <TournamentManualForm
-            v-if="isManual"
             v-model="formState"
             v-model:slug-auto="slugAuto"
             :original="tournament"
+            :synced="!isManual"
             :events="events ?? []"
             :events-pending="eventsStatus === 'pending'"
             :leagues="leagues ?? []"
@@ -179,13 +192,14 @@ const handleSubmit = async () => {
             :teams-pending="teamsStatus === 'pending'"
             :image-disabled="isSaving"
             @update:uploading="isUploading = $event"
-          />
-          <TournamentImageField
-            v-else
-            v-model="formState.imageUrl"
-            :disabled="isSaving"
-            @update:uploading="isUploading = $event"
-          />
+          >
+            <SourceCorrectionField
+              v-if="!isManual"
+              v-model="correctionSource"
+              :current="tournament.sourceUrl"
+              :disabled="isSaving"
+            />
+          </TournamentManualForm>
         </template>
       </div>
     </DashboardContent>

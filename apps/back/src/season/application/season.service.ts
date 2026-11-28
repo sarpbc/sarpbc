@@ -12,7 +12,11 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { EMPTY_SEASON_FORMAT, parseSeasonFormat, parseSeasonSlug } from "../domain/season-archive";
-import { SEASON_AWARD_LABELS, parseSeasonAward } from "../domain/season-award";
+import {
+  SEASON_AWARD_LABELS,
+  parseSeasonAward,
+  parseSeasonAwardSource,
+} from "../domain/season-award";
 import type { SeasonRecord, SeasonStore } from "./ports";
 
 const cleanName = (name: string) => {
@@ -126,6 +130,16 @@ export class SeasonService {
     const award = await this.requireAward(seasonId, input);
 
     return (await this.store.saveAward(seasonId, input.playerId, award)) satisfies SeasonAward;
+  }
+
+  async setAwardSource(awardId: string, sourceUrl: string) {
+    const award = await this.store.setAwardSource(awardId, parseSeasonAwardSource(sourceUrl));
+
+    if (!award) {
+      throw new NotFoundError(`Award with id "${awardId}" not found`);
+    }
+
+    return award satisfies SeasonAward;
   }
 
   async removeAward(seasonId: string, awardId: string) {

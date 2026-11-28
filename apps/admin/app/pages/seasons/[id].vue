@@ -36,7 +36,20 @@ const publicUrl = computed(() =>
 const isSaving = ref(false);
 const isAdding = ref(false);
 const awardToRemove = ref<SeasonAward | null>(null);
+const sourceAward = ref<SeasonAward | null>(null);
+const sourceOpen = ref(false);
 const awardForm = useTemplateRef("awardForm");
+
+const openAwardSource = (award: SeasonAward) => {
+  sourceAward.value = award;
+  sourceOpen.value = true;
+};
+
+const saveAwardSource = (award: SeasonAward) => async (sourceUrl: string | null) => {
+  if (sourceUrl !== null) {
+    await setSeasonAwardSource(award.id, sourceUrl);
+  }
+};
 
 const awardLabel = (award: SeasonAward) => {
   const type = t(`page.seasons.awards.types.${award.awardType}`);
@@ -157,14 +170,24 @@ const addAward = async (input: SeasonAwardInput) => {
                   {{ award.sourceUrl }}
                 </SLink>
               </div>
-              <SButton
-                variant="tertiary"
-                danger
-                size="sm"
-                icon="i-fluent-delete-24-regular"
-                :aria-label="$t('page.seasons.awards.remove.title')"
-                @click="awardToRemove = award"
-              />
+              <div class="flex flex-row gap-1">
+                <SButton
+                  variant="tertiary"
+                  size="sm"
+                  icon="i-fluent-link-24-regular"
+                  :title="$t('source.edit')"
+                  :aria-label="$t('source.edit')"
+                  @click="openAwardSource(award)"
+                />
+                <SButton
+                  variant="tertiary"
+                  danger
+                  size="sm"
+                  icon="i-fluent-delete-24-regular"
+                  :aria-label="$t('page.seasons.awards.remove.title')"
+                  @click="awardToRemove = award"
+                />
+              </div>
             </li>
           </ul>
         </section>
@@ -175,6 +198,17 @@ const addAward = async (input: SeasonAwardInput) => {
         </section>
       </div>
     </DashboardContent>
+
+    <SourceDialog
+      v-if="sourceAward"
+      :key="sourceAward.id"
+      v-model:open="sourceOpen"
+      required
+      :name="`${awardLabel(sourceAward)} · ${sourceAward.player.name}`"
+      :source-url="sourceAward.sourceUrl"
+      :save="saveAwardSource(sourceAward)"
+      @saved="refresh()"
+    />
 
     <ConfirmDeleteModal
       v-model:target="awardToRemove"

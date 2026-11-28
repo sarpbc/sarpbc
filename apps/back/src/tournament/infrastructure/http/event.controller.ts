@@ -26,6 +26,8 @@ import type { EventQueries } from "../../application/ports";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { StreamService } from "../../application/stream.service";
 import { SetStreamsDto } from "./dto/set-streams.dto";
+import { SetSourceDto } from "../../../common/infrastructure/http/dto/set-source.dto";
+import type { SetSourceInput } from "../../../common/infrastructure/http/dto/set-source.dto";
 import type { SetStreamsInput } from "./dto/set-streams.dto";
 import { ViewershipService } from "../../application/viewership.service";
 import { SetViewershipDto } from "./dto/set-viewership.dto";
@@ -96,6 +98,13 @@ export class EventController {
   @Patch(":id")
   async update(@Param("id") id: string, @Body({ schema: UpdateEventDto }) dto: UpdateEventInput) {
     return { event: mapStaffEvent(await this.catalogService.updateEvent(id, dto)) };
+  }
+
+  @RequirePermissions("tournaments.manage")
+  @UseGuards(AuthGuard, PermissionGuard)
+  @Put(":id/source")
+  async setSource(@Param("id") id: string, @Body({ schema: SetSourceDto }) body: SetSourceInput) {
+    return { event: mapStaffEvent(await this.catalogService.setEventSource(id, body.sourceUrl)) };
   }
 
   @RequirePermissions("tournaments.manage")

@@ -33,6 +33,26 @@ describe("roster policies", () => {
     expect(player.role).toBeNull();
   });
 
+  it("keeps the profile fields staff corrected over PandaScore", () => {
+    const player = Object.assign(new Player(), {
+      name: "zen",
+      nationality: "FR",
+      staffFields: ["name"],
+    });
+
+    player.synchronizeProfile({ name: "Zen", nationality: "BE", pandascoreId: 42 });
+    expect(player).toMatchObject({ name: "zen", nationality: "BE" });
+
+    const team = Object.assign(new Team(), {
+      location: "FR",
+      name: "KC",
+      staffFields: ["location"],
+    });
+
+    team.synchronizeProfile({ location: "EU", name: "Karmine Corp", pandascoreId: 4 });
+    expect(team).toMatchObject({ location: "FR", name: "Karmine Corp" });
+  });
+
   it("keeps team artwork and local identity while refreshing imported metadata", () => {
     const team = Object.assign(new Team(), {
       darkModeImageUrl: "dark-local.png",

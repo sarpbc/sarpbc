@@ -6,6 +6,8 @@ import type { Match } from "./match";
 import { effectiveStreams } from "./stream";
 import type { TournamentParticipant } from "./tournament-participant";
 
+export type TournamentStaffField = "name" | "tier" | "beginAt" | "endAt" | "league";
+
 export class Tournament {
   id = v4();
   pandascoreId: number | null = null;
@@ -19,7 +21,7 @@ export class Tournament {
   tier: string | null = null;
   beginAt: Date | null = null;
   endAt: Date | null = null;
-  endAtCorrected = false;
+  staffFields: TournamentStaffField[] = [];
   winner: TournamentParticipant | null = null;
   winnerType: string | null = null;
   type: string | null = null;

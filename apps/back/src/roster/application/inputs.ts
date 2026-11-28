@@ -11,6 +11,7 @@ export interface CreatePlayerInput {
   imageUrl?: string;
   slug?: string;
   status?: PlayerStatus;
+  sourceUrl?: string | null;
 }
 
 export interface UpdatePlayerInput {
@@ -23,6 +24,7 @@ export interface UpdatePlayerInput {
   imageUrl?: string;
   slug?: string;
   status?: PlayerStatus;
+  sourceUrl?: string | null;
 }
 
 interface RosterMoveInput {
@@ -68,6 +70,7 @@ export interface CreateTeamInput {
   imageUrl?: string;
   darkModeImageUrl?: string;
   slug?: string;
+  sourceUrl?: string | null;
 }
 
 export interface UpdateTeamInput {
@@ -80,6 +83,7 @@ export interface UpdateTeamInput {
   slug?: string;
   active?: boolean;
   national?: boolean;
+  sourceUrl?: string | null;
 }
 
 export interface CreateTeamContractInput {

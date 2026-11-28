@@ -181,14 +181,16 @@ export interface AwardWriter {
     participant: AwardParticipantRef,
     playerId: string,
   ) => Promise<AwardContext>;
-  awardTaken: (tournamentId: string, awardType: PlayerAwardType) => Promise<boolean>;
   create: (input: {
     tournamentId: string;
     participantId: string;
     playerId: string;
     awardType: PlayerAwardType;
+    sourceUrl: string | null;
   }) => Promise<TournamentAwardListItem>;
   remove: (tournamentId: string, awardId: string) => Promise<boolean>;
+  removeType: (tournamentId: string, awardType: PlayerAwardType) => Promise<void>;
+  setSource: (awardId: string, sourceUrl: string | null) => Promise<TournamentAwardListItem | null>;
 }
 
 export interface AwardQueries {

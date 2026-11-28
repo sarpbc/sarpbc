@@ -84,6 +84,24 @@ describe("PlayerService profile photos", () => {
     expect(gallery.map((photo) => photo.url)).toStrictEqual(["selected.png"]);
   });
 
+  it("corrects a PandaScore profile with a source and marks the changed fields", async () => {
+    Object.assign(player, { name: "Zen", pandascoreId: 42, sourceUrl: null, staffFields: [] });
+
+    await expect(service.update(player.id, { name: "zen" })).rejects.toThrow("needs a sourceUrl");
+    await service.update(player.id, {
+      name: "zen",
+      nationality: player.nationality ?? undefined,
+      sourceUrl: "https://x.com/KarmineCorp/status/1",
+    });
+
+    expect(player).toMatchObject({
+      name: "zen",
+      sourceUrl: "https://x.com/KarmineCorp/status/1",
+      staffFields: ["name"],
+    });
+    Object.assign(player, { pandascoreId: null, sourceUrl: null, staffFields: [] });
+  });
+
   it("rejects an unknown team on create and update like the contract writes do", async () => {
     await expect(service.create({ name: "Zen", teamId: "missing" })).rejects.toBeInstanceOf(
       UnprocessableError,

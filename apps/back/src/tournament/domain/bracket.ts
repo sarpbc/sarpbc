@@ -28,9 +28,7 @@ export const assertManualBracketMatch = (match: {
     match.pandascoreId !== null ||
     match.tournament.source === "pandascore"
   ) {
-    throw new InvalidInputError(
-      "PandaScore manages the participants and bracket links of this match.",
-    );
+    throw new InvalidInputError("PandaScore manages the bracket of this stage.");
   }
 };
 

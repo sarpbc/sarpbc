@@ -6,6 +6,13 @@ import type {
 } from "@sarpbc/types";
 import { getApiErrorMessage, participantName } from "@sarpbc/utils";
 
+interface SourceTarget {
+  key: string;
+  name: string;
+  sourceUrl: string | null;
+  save: (sourceUrl: string | null) => Promise<void>;
+}
+
 const route = useRoute();
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -26,7 +33,7 @@ const viewershipTarget = ref<{ path: string; title: string } | null>(null);
 const viewershipOpen = ref(false);
 const bracketMatch = ref<{ match: TournamentDetailMatch; label: string } | null>(null);
 const bracketOpen = ref(false);
-const sourceMatch = ref<TournamentMatchListItem | null>(null);
+const sourceTarget = ref<SourceTarget | null>(null);
 const sourceOpen = ref(false);
 const forfeitMatch = ref<TournamentMatchListItem | null>(null);
 const forfeitOpen = ref(false);
@@ -121,8 +128,23 @@ const openMatchForm = (match: TournamentMatchListItem | null) => {
   matchFormOpen.value = true;
 };
 
-const openSource = (match: TournamentMatchListItem) => {
-  sourceMatch.value = match;
+const openMatchSource = (match: TournamentMatchListItem) => {
+  sourceTarget.value = {
+    key: match.id,
+    name: matchLabel(match),
+    save: (sourceUrl) => setMatchSource(match.id, sourceUrl),
+    sourceUrl: matchSourceUrl(match),
+  };
+  sourceOpen.value = true;
+};
+
+const openStageSource = (stage: TournamentDetail) => {
+  sourceTarget.value = {
+    key: stage.id,
+    name: stage.name,
+    save: (sourceUrl) => setTournamentSource(stage.id, sourceUrl),
+    sourceUrl: stage.sourceUrl,
+  };
   sourceOpen.value = true;
 };
 
@@ -219,6 +241,13 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
         <SButton
           v-if="tournament"
           variant="secondary"
+          icon="i-fluent-link-24-regular"
+          :label="$t('source.action')"
+          @click="openStageSource(tournament)"
+        />
+        <SButton
+          v-if="tournament"
+          variant="secondary"
           icon="i-fluent-live-24-regular"
           :label="$t('page.tournaments.streams.tournamentAction')"
           @click="openStreams(`/tournaments/${tournamentId}/streams`, tournament.name)"
@@ -284,6 +313,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
           <p v-if="tournament.beginAt" class="text-sm text-muted">
             {{ new Date(tournament.beginAt).toLocaleDateString() }}
           </p>
+          <SourceLink :url="tournament.sourceUrl" />
         </div>
 
         <TournamentAwardsPanel
@@ -337,21 +367,12 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
                 {{ match.status ?? "unknown" }}
                 · {{ $t("page.tournaments.match.score") }}: {{ matchScore(match) }}
               </p>
-              <SLink
-                variant="secondary"
-                v-if="matchSourceUrl(match)"
-                :to="matchSourceUrl(match) ?? ''"
-                external
-                target="_blank"
-                class="truncate text-sm"
-              >
-                {{ matchSourceUrl(match) }}
-              </SLink>
+              <SourceLink :url="matchSourceUrl(match)" />
             </div>
 
             <div class="flex shrink-0 flex-row flex-wrap gap-1">
               <SButton
-                v-if="managesMatches && detailMatches.has(match.id)"
+                v-if="detailMatches.has(match.id)"
                 variant="secondary"
                 size="sm"
                 icon="i-fluent-edit-24-regular"
@@ -369,8 +390,8 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
                 variant="secondary"
                 size="sm"
                 icon="i-fluent-link-24-regular"
-                :label="$t('page.tournaments.matchSource.action')"
-                @click="openSource(match)"
+                :label="$t('source.action')"
+                @click="openMatchSource(match)"
               />
               <SButton
                 variant="secondary"
@@ -403,7 +424,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
                 "
               />
               <SButton
-                v-if="tournament?.source === 'manual'"
+                v-if="tournament?.source === 'manual' || tournament?.source === 'pandascore'"
                 variant="secondary"
                 size="sm"
                 icon="i-fluent-scan-text-24-regular"
@@ -476,13 +497,13 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
       :label="matchLabel(vodsMatch)"
     />
 
-    <TournamentMatchSource
-      v-if="sourceMatch"
-      :key="sourceMatch.id"
+    <SourceDialog
+      v-if="sourceTarget"
+      :key="sourceTarget.key"
       v-model:open="sourceOpen"
-      :match-id="sourceMatch.id"
-      :label="matchLabel(sourceMatch)"
-      :source-url="matchSourceUrl(sourceMatch)"
+      :name="sourceTarget.name"
+      :source-url="sourceTarget.sourceUrl"
+      :save="sourceTarget.save"
       @saved="refreshTournament()"
     />
 
@@ -510,7 +531,9 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
       v-model:open="streamScoreOpen"
       :match="streamScoreMatch"
       :label="matchLabel(streamScoreMatch)"
-      @confirmed="refreshMatches()"
+      :synced="tournament?.source === 'pandascore'"
+      :source-url="matchSourceUrl(streamScoreMatch)"
+      @confirmed="reload()"
     />
 
     <TournamentMatchBracket
@@ -525,12 +548,13 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
     />
 
     <TournamentMatchForm
-      v-if="tournament && managesMatches"
+      v-if="tournament"
       :key="matchFormMatch?.id ?? 'new'"
       v-model:open="matchFormOpen"
       :tournament-id="tournamentId"
       :participants="tournament.participants ?? []"
       :match="matchFormMatch"
+      :synced="tournament.source === 'pandascore'"
       @saved="reload()"
     />
 

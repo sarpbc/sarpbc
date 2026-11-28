@@ -29,6 +29,7 @@ export interface ParticipantRosterInput {
 export interface UpdateTournamentInput extends ManualTournamentFields {
   name?: string;
   rosters?: ParticipantRosterInput[];
+  sourceUrl?: string | null;
 }
 
 export interface CreateEventInput {
@@ -41,6 +42,7 @@ export interface UpdateEventInput {
   name?: string;
   slug?: string;
   leagueId?: string | null;
+  sourceUrl?: string | null;
 }
 
 export interface CreateLeagueInput {
@@ -55,6 +57,7 @@ export interface UpdateLeagueInput {
   slug?: string | null;
   url?: string | null;
   imageUrl?: string | null;
+  sourceUrl?: string | null;
 }
 
 export interface MatchFields {
@@ -86,6 +89,7 @@ export interface SyncedMatchInput extends MatchFields {
 }
 
 export interface UpdateMatchInput {
+  sourceUrl?: string | null;
   name?: string;
   numberOfGames?: number | null;
   beginAt?: Date | null;

@@ -61,6 +61,7 @@ export const mapLeague = (league: League | null | undefined) => {
     name: league.name,
     pandascoreId: league.pandascoreId,
     slug: league.slug,
+    sourceUrl: league.sourceUrl,
     url: league.url,
   } satisfies LeagueResponse | null;
 };
@@ -190,6 +191,7 @@ export const mapTournamentDetail = (tournament: Tournament) => ({
   prizepool: tournament.prizepool,
   slug: tournament.slug,
   source: tournament.source,
+  sourceUrl: tournament.sourceUrl,
   tier: tournament.tier,
   type: tournament.type,
   watchStreams: tournament.watchStreams(),

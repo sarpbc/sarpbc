@@ -1,8 +1,11 @@
 import type { DataSource } from "@sarpbc/types";
 import type { TeamAlias } from "./team-alias";
+import { isStaffField } from "../../common/domain/staff-fields";
 import { linkPandascore } from "./link-pandascore";
 import type { ImportedTeamProfile } from "./imported-profile";
 import type { Player } from "./player";
+
+export type TeamStaffField = "name" | "location";
 
 export class Team {
   id = "";
@@ -18,19 +21,23 @@ export class Team {
   slug = "";
   pandascoreId: number | null = null;
   source: DataSource = "manual";
+  sourceUrl: string | null = null;
+  staffFields: TeamStaffField[] = [];
   mergedIntoId: string | null = null;
   aliases: TeamAlias[] = [];
   linkPandascore(pandascoreId: number) {
     linkPandascore(this, pandascoreId);
   }
   synchronizeProfile(input: ImportedTeamProfile) {
-    this.name = input.name;
+    if (!isStaffField(this, "name")) {
+      this.name = input.name;
+    }
 
     if (input.pandascoreId !== undefined) {
       this.linkPandascore(input.pandascoreId);
     }
 
-    if (input.location !== undefined) {
+    if (input.location !== undefined && !isStaffField(this, "location")) {
       this.location = input.location;
     }
 

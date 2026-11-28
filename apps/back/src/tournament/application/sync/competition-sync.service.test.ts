@@ -615,22 +615,40 @@ describe("Competition synchronization", () => {
       expect(store.tournaments.get("stage")?.endAt).toStrictEqual(new Date("2025-03-02T18:00Z"));
     });
 
-    it("keeps a staff-corrected end date over PandaScore", async () => {
-      const event = store.seedEvent({ name: "E", slug: "e" });
+    it("keeps staff-corrected values over PandaScore and syncs the others", async () => {
+      const event = store.seedEvent({
+        name: "RLCS Paris Major",
+        pandascoreSerieId: 100,
+        slug: "e",
+        staffFields: ["name"],
+      });
+
       store.seedStage(event, {
+        beginAt: new Date("2025-02-01"),
         endAt: new Date("2025-03-05"),
-        endAtCorrected: true,
         id: "stage",
-        name: "Playoffs",
+        name: "Main Event",
         pandascoreId: 1,
         slug: "playoffs",
+        staffFields: ["endAt", "name", "tier"],
+        tier: "s",
       });
 
       const synced = await service.upsertTournament(
-        stageCommand({ endAt: new Date("2025-04-01") }),
+        stageCommand({
+          beginAt: new Date("2025-03-01"),
+          endAt: new Date("2025-04-01"),
+          tier: "a",
+        }),
       );
 
-      expect(synced.endAt).toStrictEqual(new Date("2025-03-05"));
+      expect(synced).toMatchObject({
+        beginAt: new Date("2025-03-01"),
+        endAt: new Date("2025-03-05"),
+        name: "Main Event",
+        tier: "s",
+      });
+      expect(store.eventOf("stage")?.name).toBe("RLCS Paris Major");
     });
   });
 

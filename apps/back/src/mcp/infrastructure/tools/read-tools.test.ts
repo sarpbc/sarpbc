@@ -156,6 +156,7 @@ const setup = () => {
         id: "award-1",
         participant: { id: "part-kc", team: { id: "team-kc", name: "Karmine Corp" } },
         player: { id: "p1", name: "Scout", slug: "scout" },
+        sourceUrl: "https://rlesports.com/news/mvp",
       },
     ],
   } satisfies Pick<PlayerAwardService, "findByTournamentId">;
@@ -348,7 +349,7 @@ describe("MCP read tools", () => {
     expect(callResult5.isError).toBe(true);
   });
 
-  it("returns the awards of a redistributable tournament with their player and team", async () => {
+  it("returns the awards of a redistributable tournament with their player, team and source", async () => {
     const { json } = setup();
     await expect(json("get_tournament_awards", { id: "manual-cup" })).resolves.toStrictEqual({
       awards: [
@@ -356,6 +357,7 @@ describe("MCP read tools", () => {
           awardType: "mvp",
           id: "award-1",
           player: { id: "p1", name: "Scout", slug: "scout" },
+          sourceUrl: "https://rlesports.com/news/mvp",
           team: { id: "team-kc", name: "Karmine Corp" },
         },
       ],

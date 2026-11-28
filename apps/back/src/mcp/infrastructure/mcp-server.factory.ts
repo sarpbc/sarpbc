@@ -12,6 +12,7 @@ import { readTools } from "./tools/read-tools";
 import { prizeTools } from "./tools/prize-tools";
 import { rosterTools } from "./tools/roster-tools";
 import { seasonTools } from "./tools/season-tools";
+import { sourceTools } from "./tools/source-tools";
 import { timelineTools } from "./tools/timeline-tools";
 import { writeTools } from "./tools/write-tools";
 
@@ -33,6 +34,7 @@ export class McpServerFactory {
       ...readTools({ ...this.services, competition }),
       ...eventTools({ ...this.services, competition }),
       ...writeTools(this.services),
+      ...sourceTools(this.services),
       ...rosterTools(this.services),
       ...prizeTools(this.services),
       ...gameStatsTools(this.services),

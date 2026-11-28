@@ -39,6 +39,7 @@ export const mapEvent = <Stage extends EventStage>(event: TournamentEvent, stage
     name: event.name,
     prizepool: main?.prizepool === undefined || main.prizepool === "" ? null : main.prizepool,
     slug: event.slug,
+    sourceUrl: event.sourceUrl,
     stages: ordered,
     type: main?.type ?? null,
   } satisfies TournamentEventResponse<Stage>;
