@@ -1,5 +1,5 @@
 import type { NuxtI18nOptions } from "@nuxtjs/i18n";
-import { UI_LOCALES } from "@sarpbc/utils/locale";
+// WARNING: nuxt.config loads this file through jiti, which resolves @sarpbc/utils to its unbuilt dist in the Docker build. Import types only.
 import type { UiLocale } from "@sarpbc/utils/locale";
 
 export const DEFAULT_API_BASE = "https://api.sarpbc.org";
@@ -46,15 +46,10 @@ const sharedI18nOptions = {
   strategy: "prefix_except_default",
 } as const satisfies NuxtI18nOptions;
 
-export const publicI18nOptions = {
+export const i18nOptions = <Code extends UiLocale>(codes: readonly Code[]) => ({
   ...sharedI18nOptions,
-  locales: UI_LOCALES.map((code) => LOCALES[code]),
-};
-
-export const staffI18nOptions = {
-  ...sharedI18nOptions,
-  locales: [LOCALES.en, LOCALES.fr],
-};
+  locales: codes.map((code) => LOCALES[code]),
+});
 
 export const newsMdcComponentMap = (matchesComponent: string) => ({
   matches: matchesComponent,

@@ -9,7 +9,7 @@ import {
   SITE_ORIGIN,
   apiPreconnectLinks,
   newsMdcComponentMap,
-  publicI18nOptions,
+  i18nOptions,
 } from "@sarpbc/ui/config";
 
 const envOr = (value: string | undefined, fallback: string) =>
@@ -144,7 +144,7 @@ export default defineNuxtConfig({
     },
   },
 
-  i18n: publicI18nOptions,
+  i18n: i18nOptions(UI_LOCALES),
 
   icon: {
     clientBundle: {

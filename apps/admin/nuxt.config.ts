@@ -3,12 +3,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { localizedPath } from "@sarpbc/utils/entity-path";
 import { isNonEmptyString } from "@sarpbc/utils/text";
-import {
-  DEFAULT_API_BASE,
-  SITE_ORIGIN,
-  apiPreconnectLinks,
-  staffI18nOptions,
-} from "@sarpbc/ui/config";
+import { DEFAULT_API_BASE, SITE_ORIGIN, apiPreconnectLinks, i18nOptions } from "@sarpbc/ui/config";
 import { newsMdcComponents } from "./app/utils/news-mdc-components";
 
 const require = createRequire(import.meta.url);
@@ -71,7 +66,7 @@ export default defineNuxtConfig({
     },
   },
 
-  i18n: staffI18nOptions,
+  i18n: i18nOptions(["en", "fr"]),
 
   icon: {
     cssLayer: "base",
