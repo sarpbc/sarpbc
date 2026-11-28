@@ -1,8 +1,7 @@
 import { isNonEmptyString } from "@sarpbc/utils";
 import type { MatchResultsResponse, MatchVod, UpcomingMatchesResponse } from "@sarpbc/types";
 import type { MatchDetailWire } from "~/types/matches";
-// WARNING: Nitro routes import this file and have no Nuxt auto-imports.
-import { apiFetch } from "@sarpbc/composables/api-fetch";
+import { matchDetailFromWire } from "~/utils/match-detail";
 
 export interface MatchesListQuery {
   limit?: number;
@@ -102,16 +101,7 @@ export const getMatchById = async (id: string) => {
     method: "GET",
   });
 
-  return {
-    ...response,
-    match: {
-      ...response.match,
-      results: response.match.results.map(({ participant, score }) => ({
-        participant: participant.id,
-        score,
-      })),
-    },
-  };
+  return matchDetailFromWire(response);
 };
 
 export const setMatchVods = async (matchId: string, vods: Omit<MatchVod, "source">[]) => {

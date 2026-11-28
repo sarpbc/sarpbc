@@ -50,10 +50,32 @@ const globals = Object.fromEntries(
     .map((name) => [name, "readonly"]),
 );
 
+// WARNING: Nitro resolves workspace packages through node_modules and skips their auto-imports, so app composables crash in server routes.
+const SERVER_RESTRICTED_IMPORTS = {
+  paths: [
+    {
+      message: "Nitro routes have no Nuxt app context. Use serverApiFetch from server/utils/api.",
+      name: "@sarpbc/composables/api-fetch",
+    },
+  ],
+  patterns: [
+    {
+      message: "App composables need the Nuxt app context, which Nitro routes do not have.",
+      regex: "^~{1,2}/(?:app/)?composables/",
+    },
+  ],
+};
+
 const config = {
   env: { browser: true },
   extends: ["../../.oxlintrc.json"],
   globals,
+  overrides: [
+    {
+      files: ["server/**"],
+      rules: { "no-restricted-imports": ["error", SERVER_RESTRICTED_IMPORTS] },
+    },
+  ],
   rules: {
     "no-undef": "error",
   },

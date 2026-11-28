@@ -55,7 +55,7 @@ export const createApiClient = () =>
       let event: ServerRequest | undefined;
 
       try {
-        // WARNING: Nitro routes call apiFetch without a Nuxt context and have no useRequestEvent, so the call throws a ReferenceError.
+        // WARNING: useRequestEvent throws when the Nuxt context is lost after an await; the request then goes out without the visitor cookie.
         const requestEvent = useRequestEvent();
         event =
           requestEvent !== undefined && hasNodeRequest(requestEvent) ? requestEvent : undefined;
