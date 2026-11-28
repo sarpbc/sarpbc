@@ -234,7 +234,7 @@ Number(route.query.page) || 1, set: (p) => router.push({ query: { ...route.query
 
 ### 4.2 i18n (`copy-i18n`)
 
-**All user-facing strings** go in `i18n/locales/en-US.json` and `fr-FR.json`.
+**All user-facing strings** go in every `i18n/locales/*.json` file (`en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`).
 
 **Incorrect:**
 

@@ -1,0 +1,26 @@
+{
+  "newsTag": {
+    "error": "Não foi possível carregar o perfil. Tente novamente mais tarde.",
+    "viewProfile": "Ver perfil",
+    "noTeam": "Sem time atual",
+    "viewOnX": "Ver no X",
+    "tweetUnavailable": "Não foi possível carregar este post do X. Abra no X",
+    "tweetOnX": "Post de {name} no X",
+    "tweetImage": "Imagem {index} do post no X",
+    "matchLive": "Ao vivo",
+    "matchFinal": "Encerrada",
+    "matchTbd": "A definir",
+    "matchDataBy": "Dados da partida fornecidos por",
+    "matchesUnavailable": "Não foi possível carregar estas partidas."
+  },
+  "design": {
+    "breadcrumb": "Trilha de navegação",
+    "close": "Fechar",
+    "nextPage": "Próxima página",
+    "pagination": "Paginação",
+    "previousPage": "Página anterior",
+    "retry": "Tentar novamente",
+    "selectAllRows": "Selecionar todas as linhas",
+    "selectRow": "Selecionar esta linha"
+  }
+}

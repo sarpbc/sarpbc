@@ -21,6 +21,11 @@
       "require": "./dist/entity-path.js",
       "default": "./src/entity-path.ts"
     },
+    "./locale": {
+      "types": "./src/locale.ts",
+      "require": "./dist/locale.js",
+      "default": "./src/locale.ts"
+    },
     "./source-host": {
       "types": "./src/source-host.ts",
       "require": "./dist/source-host.js",

@@ -5,7 +5,7 @@ import {
   NEWS_SEO_DESCRIPTION_MAX_LENGTH,
   isNonEmptyString,
 } from "@sarpbc/utils";
-import type { UiLocale } from "@sarpbc/utils";
+import type { ContentLocale } from "@sarpbc/utils";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
 import { compactJsonLd, SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
@@ -29,7 +29,7 @@ export interface BuildNewsArticleJsonLdInput {
   content: string;
   author?: string;
   imageUrl?: string | null;
-  locale?: UiLocale;
+  locale?: ContentLocale;
 }
 
 export const buildNewsArticleJsonLd = (article: BuildNewsArticleJsonLdInput) => {

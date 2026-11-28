@@ -122,9 +122,9 @@ natural French. Human staff review and publish drafts in admin.
 ## Internationalization
 
 - Every user-facing string must be translated.
-- Supported locales:
-  - `en-US`
-  - `fr-FR`
+- Public site (`apps/front`): `en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`. Staff app (`apps/admin`): `en-US`, `fr-FR`.
+- Editorial content (news, about, legal, on-this-day facts) exists in `en-US` and `fr-FR` only; other locales show the English version.
+- `pnpm check:i18n` requires every locale file to have the `en-US` keys and placeholders.
 
 ## API
 

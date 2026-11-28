@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { uiLocale } from "@sarpbc/utils";
-
-const { locale } = useI18n();
+const { localeProperties } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
 const colorMode = useColorMode();
 
@@ -11,7 +9,7 @@ useSearchAgentTool();
 
 useHead({
   htmlAttrs: {
-    lang: computed(() => uiLocale(locale.value)),
+    lang: computed(() => localeProperties.value.language),
   },
   link: [{ href: "/favicon.ico", rel: "icon" }],
   meta: [

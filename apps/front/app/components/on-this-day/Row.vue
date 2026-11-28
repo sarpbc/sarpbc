@@ -6,13 +6,13 @@ import type {
   OnThisDayTournament,
 } from "@sarpbc/types";
 import {
+  contentLocale,
   matchPath,
   participantName,
   playerPath,
   teamPath,
   tournamentStageLabel,
   tournamentStagePath,
-  uiLocale,
 } from "@sarpbc/utils";
 
 const { event } = defineProps<{ event: OnThisDayEvent }>();
@@ -68,7 +68,7 @@ const linkTarget = (link: OnThisDayLink) => {
 };
 
 const factText = computed(() =>
-  event.kind === "fact" ? event.text[uiLocale(locale.value)] : null,
+  event.kind === "fact" ? event.text[contentLocale(locale.value)] : null,
 );
 
 const factLink = computed(() =>
@@ -91,7 +91,7 @@ const finalScore = computed(() =>
 
     <p class="min-w-0 flex-1 text-sm text-default">
       <template v-if="event.kind === 'fact'">
-        <span>{{ factText }}</span>
+        <span :lang="contentLocale(locale)">{{ factText }}</span>
         <template v-if="factLink">
           {{ " " }}
           <SLink :to="factLink.to" class="text-xs" translate="no">{{ factLink.label }}</SLink>

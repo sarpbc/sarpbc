@@ -1,0 +1,740 @@
+{
+  "page": {
+    "game": {
+      "career": {
+        "subtitle": "Viva uma carreira de esports em Rocket League dos 16 anos até a aposentadoria: eventos, splits, Worlds, transferências e um ranking mundial moldado pelas suas escolhas.",
+        "seo": {
+          "title": "RL Career: simulador de carreira em texto de Rocket League",
+          "description": "Construa uma carreira de esports em Rocket League a partir dos 16 anos: regionais, majors, Worlds, propostas de transferência e um ranking mundial vivo. Não precisa de conta."
+        },
+        "menu": {
+          "newCareer": "Nova carreira",
+          "continue": "Continuar carreira",
+          "newCareerConfirm": "Começar uma nova carreira? O progresso atual será perdido."
+        },
+        "onboarding": {
+          "playerNameLabel": "Nome do jogador",
+          "playerNamePlaceholder": "Seu gamertag",
+          "introTitle": "Dê um nome ao seu jogador",
+          "introBody": "Digite o gamertag com que você vai competir. Região, país e estilo de jogo vêm a seguir.",
+          "regionTitle": "Escolha sua região",
+          "regionBody": "O circuito em que você compete. Seu primeiro time joga aqui.",
+          "countryTitle": "Escolha seu país",
+          "countryBody": "A bandeira ao lado do seu gamertag na transmissão.",
+          "roleTitle": "Escolha seu estilo de jogo",
+          "roleBody": "Seu jeito de jogar muda seus atributos iniciais e o rumo dos splits.",
+          "backgroundTitle": "Escolha sua trajetória",
+          "backgroundBody": "O caminho até aqui define seu rating, sua forma e seu moral iniciais.",
+          "next": "Continuar",
+          "startCareer": "Começar a temporada 1",
+          "regions": {
+            "na": "América do Norte",
+            "eu": "Europa",
+            "oce": "Oceania",
+            "sam": "América do Sul",
+            "ssa": "África Subsaariana",
+            "mena": "MENA",
+            "apac": "Ásia-Pacífico"
+          },
+          "countries": {
+            "us": "Estados Unidos",
+            "ca": "Canadá",
+            "mx": "México",
+            "fr": "França",
+            "gb": "Reino Unido",
+            "de": "Alemanha",
+            "es": "Espanha",
+            "nl": "Países Baixos",
+            "se": "Suécia",
+            "dk": "Dinamarca",
+            "it": "Itália",
+            "au": "Austrália",
+            "nz": "Nova Zelândia",
+            "br": "Brasil",
+            "ar": "Argentina",
+            "cl": "Chile",
+            "pe": "Peru",
+            "sa": "Arábia Saudita",
+            "ae": "Emirados Árabes Unidos",
+            "ma": "Marrocos",
+            "eg": "Egito",
+            "jp": "Japão",
+            "kr": "Coreia do Sul",
+            "sg": "Singapura",
+            "in": "Índia",
+            "za": "África do Sul",
+            "ng": "Nigéria",
+            "ke": "Quênia"
+          },
+          "roles": {
+            "offense": {
+              "label": "Ofensivo",
+              "description": "Primeiro homem, condutor de bola, finalizador. Mais mecânica, forma mais instável. Rating +3 · Forma −2"
+            },
+            "technical": {
+              "label": "Técnico",
+              "description": "Flip resets e air dribbles quando quiser. Consistência é tudo. Forma +3 · Moral −2"
+            },
+            "defense": {
+              "label": "Defensivo",
+              "description": "Última linha: defesas, afastamentos, rotações tranquilas. A mentalidade pesa mais. Moral +3 · Rating −2"
+            }
+          },
+          "backgrounds": {
+            "prodigy": {
+              "label": "Prodígio",
+              "description": "SSL aos quinze anos, cru mas talentoso. Rating 72 · Forma 55 · Moral 60"
+            },
+            "grinder": {
+              "label": "Esforçado",
+              "description": "Dez mil horas de training packs. Rating 62 · Forma 70 · Moral 65"
+            },
+            "oneVOne": {
+              "label": "Jogador de 1v1",
+              "description": "Duelista da ranqueada: mecânica e leitura forjadas no 1v1. Rating 70 · Forma 68 · Moral 55"
+            },
+            "freestyler": {
+              "label": "Freestyler",
+              "description": "Clipes acima da consistência, estilo acima do free play. Rating 66 · Forma 52 · Moral 78"
+            }
+          }
+        },
+        "stats": {
+          "age": "Idade",
+          "rating": "Rating",
+          "form": "Forma",
+          "morale": "Moral"
+        },
+        "season": {
+          "introTitle": "Temporada {season} · {age} anos",
+          "recapTitle": "Temporada {season}",
+          "introBody": "Você joga em {team}, atualmente nº {rank} do mundo.",
+          "begin": "Começar temporada"
+        },
+        "event": {
+          "split": "Split {split}",
+          "worlds": "Worlds",
+          "decision": "Decisão {current} de {total}",
+          "continue": "Continuar"
+        },
+        "results": {
+          "splitTitle": "Resultados do split {split}",
+          "worldsTitle": "Resultados do Worlds",
+          "regional": "Regional {index}",
+          "major": "Major {split}",
+          "majorNotQualified": "Não classificado",
+          "seasonPoints": "Pontos na temporada: {points}",
+          "points": "{points} pts",
+          "worldsQualified": "Classificado para o Worlds. Falta uma última decisão.",
+          "worldsMissed": "Fora do top 16. Sem Worlds nesta temporada.",
+          "worldsPlacementLabel": "Worlds",
+          "worldsNotQualifiedShort": "Não classificado",
+          "continue": "Continuar"
+        },
+        "placements": {
+          "winner": "Campeão",
+          "finalist": "Finalista",
+          "top4": "Top 4",
+          "top8": "Top 8",
+          "group": "Fase de grupos",
+          "unavailable": "Indisponível"
+        },
+        "rankings": {
+          "bestTeams": "Melhores times",
+          "bestPlayers": "Melhores jogadores",
+          "circuitPoints": "Pontos no circuito nesta temporada",
+          "teamWorldRanking": "Ranking mundial de times",
+          "playerRating": "Rating atual do jogador",
+          "alsoOnRoster": "Também neste roster"
+        },
+        "offseason": {
+          "body": "Nenhum interesse nesta janela de transferências. | {count} time quer contratar você. | {count} times querem contratar você.",
+          "renewalTitle": "Renovação de contrato",
+          "unsignedTitle": "Sem contrato",
+          "renewalOnlyBody": "{team} vai renovar. Nenhum outro clube fez proposta.",
+          "noRenewalBody": "Seu clube não vai renovar. {count} outro time está interessado. | Seu clube não vai renovar. {count} outros times estão interessados.",
+          "unsignedBody": "Nenhum clube vai contratar você para a próxima temporada.",
+          "unsignedHint": "A janela fechou. Aposente-se, ou é o fim da linha.",
+          "lastChanceBody": "{team} é o único clube ainda disposto a apostar em você.",
+          "noOffer": "Nenhum interesse",
+          "currentTeam": "Time atual",
+          "worldRank": "Nº {rank} do mundo",
+          "accept": "Aceitar proposta",
+          "continue": "Continuar",
+          "retire": "Aposentar-se",
+          "prompt": {
+            "title": "Continuar ou se aposentar",
+            "body": "Depois do seu auge, a org quer uma resposta direta.",
+            "quit": "Vou me afastar. Preciso de uma vida fora do jogo.",
+            "streamer": "Vou pendurar o controle. Hora de levar a criação de conteúdo a sério.",
+            "coach": "Me mantenham no roster. Ainda não terminei de competir.",
+            "endsCareer": "Encerra sua carreira",
+            "playOn": "Jogar mais uma temporada"
+          }
+        },
+        "destiny": {
+          "quit": {
+            "endLine": "Deixou os games e a cena para trás"
+          },
+          "streamer": {
+            "endLine": "Virou streamer em tempo integral"
+          },
+          "coach": {
+            "endLine": "Passou a trabalhar como coach"
+          }
+        },
+        "end": {
+          "title": "Carreira encerrada",
+          "retiredAt": "Aposentado aos {age} anos · {seasons} temporadas",
+          "finalRating": "Rating final",
+          "palmarès": "Títulos",
+          "trophies": {
+            "regional": "Título regional",
+            "major": "Título de Major",
+            "worlds": "Campeonato Mundial"
+          },
+          "noTrophies": "Nenhum troféu, mas a jornada ainda conta.",
+          "nicknames": {
+            "goat": "GOAT",
+            "closer": "O Decisivo",
+            "iceBlood": "Sangue Frio",
+            "airSurgeon": "O Cirurgião do Ar",
+            "majorHunter": "A Máquina de Majors",
+            "surfaceFox": "A Raposa da Área",
+            "theWall": "A Muralha",
+            "resetGhost": "O Fantasma do Reset",
+            "theMic": "O Microfone",
+            "sideline": "A Prancheta",
+            "walkedOff": "O Civil",
+            "lanTourist": "Turista de LAN"
+          },
+          "seasonRecap": "Resumo da temporada",
+          "share": "Copiar link de compartilhamento",
+          "shareCopied": "Link copiado",
+          "playAgain": "Nova carreira",
+          "viewShared": "Carreira compartilhada"
+        },
+        "share": {
+          "notFound": "Carreira não encontrada",
+          "notFoundBody": "Este resultado fica salvo localmente no dispositivo em que a carreira foi concluída. Peça para copiarem o link de novo ou comece a sua própria.",
+          "startOwn": "Começar sua carreira"
+        },
+        "actions": {
+          "abandon": "Abandonar carreira",
+          "abandonConfirm": "Abandonar esta carreira? O progresso será perdido."
+        },
+        "events": {
+          "split-01": {
+            "title": "Seu speedflip está ultrapassado",
+            "description": "O coach coloca o vídeo: seu kickoff de speedflip perde as divididas contra todos os times de ponta. Reconstruir a memória muscular no meio do split é arriscado, mas o defeito está custando gols.",
+            "choices": {
+              "a": {
+                "label": "Refazer o kickoff do zero no free play",
+                "outcome": "Uma semana no free play e o flip finalmente sai. As divididas do kickoff começam a ser suas. Suas mãos estão destruídas.",
+                "failure": "Você desmonta o kickoff e não consegue montar de novo. Por dias, perde todas as divididas que ganhava no instinto."
+              },
+              "b": {
+                "label": "Manter o kickoff antigo até a offseason",
+                "outcome": "Você mantém o flip antigo. As divididas continuam um problema, mas pelo menos você ainda tem um kickoff em que confia.",
+                "failure": "Você insiste nele e é punido mesmo assim. Os adversários esperam pelo mesmo sinal. Nada parece seguro no kickoff."
+              },
+              "c": {
+                "label": "Treinar em silêncio depois dos scrims, toda noite",
+                "outcome": "As repetições noturnas depois dos scrims afiam o flip. Você chega à revisão com cara de quem não dormiu.",
+                "failure": "Você treina o flip à 1h da manhã e ainda erra no scrim seguinte. As madrugadas não serviram para nada."
+              }
+            }
+          },
+          "split-02": {
+            "title": "A revisão do replay dói",
+            "description": "O analista congela a imagem em dois double commits que entregaram a série. Todo mundo na sala sabe que é você na tela.",
+            "choices": {
+              "a": {
+                "label": "Assumir o erro e treinar rotações até virarem automáticas",
+                "outcome": "Você assume os double commits e treina rotações até ficarem chatas. A cobrança ainda pesa no peito.",
+                "failure": "Você treina rotações a semana toda e ainda faz double commit na série seguinte. A sala fica em silêncio de novo."
+              },
+              "b": {
+                "label": "Defender sua leitura: o passe estava lá",
+                "outcome": "Você defende a leitura. O clima continua tenso. Você sai de cabeça erguida, e ninguém esqueceu o clipe.",
+                "failure": "Você insiste que o passe estava lá. Os companheiros param de chamar seu nome na call. O bloco seguinte é gelado."
+              },
+              "c": {
+                "label": "Pedir uma revisão do time inteiro em vez de uma cobrança individual",
+                "outcome": "Uma revisão com o time inteiro divide a culpa. As rotações são reescritas. Todo mundo sai mais afiado, inclusive você.",
+                "failure": "Você pede uma revisão do time e ela vira uma hora de troca de acusações. Ninguém quer ver vídeo amanhã."
+              }
+            }
+          },
+          "split-03": {
+            "title": "Uma semana antes do primeiro regional",
+            "description": "Uma semana livre antes do início do split, e o roster está dividido sobre como usá-la.",
+            "choices": {
+              "a": {
+                "label": "Jogar 1v1 na ranqueada dez horas por dia",
+                "outcome": "Blocos de dez horas de 1v1. Sua mecânica dispara. Suas mãos estão acabadas, e na call do time você parece alguém que não fala com ninguém há dias.",
+                "failure": "Dez horas de 1v1 e você ainda não converte. Chega aos scrims mais lento, e o roster percebeu que você faltou."
+              },
+              "b": {
+                "label": "Fechar um bloco inteiro de scrims contra candidatos ao título",
+                "outcome": "Uma semana inteira de scrims contra candidatos ao título. Kickoffs, shadow e passes no meio-campo começam a parecer uma ideia só.",
+                "failure": "Você marca o bloco contra os candidatos e é atropelado. A confiança vaza para a semana do regional."
+              },
+              "c": {
+                "label": "Tirar dias de descanso de verdade e recarregar",
+                "outcome": "Dias de descanso de verdade. Você chega descansado. Um pouco menos faminto, mas consegue enxergar a bola.",
+                "failure": "Você tira os dias de folga e volta enferrujado. O primeiro scrim é uma bagunça de pulos fora de tempo."
+              }
+            }
+          },
+          "split-04": {
+            "title": "Um patrocinador quer você fazendo live",
+            "description": "Uma marca de energético oferece um contrato: quatro noites de live por semana, dinheiro ótimo, ótimo para os fãs, e isso come direto suas horas de treino.",
+            "choices": {
+              "a": {
+                "label": "Assinar: a comunidade e o salário importam",
+                "outcome": "Quatro noites de live. O chat aprende seu nome. Suas horas de ranqueada encolhem para o que sobra depois da raid.",
+                "failure": "Você assina e as lives fracassam. Ainda perde as noites de treino, e a marca começa a perguntar por que a média de espectadores é uma piada."
+              },
+              "b": {
+                "label": "Recusar até o fim da temporada",
+                "outcome": "Você recusa o contrato até o fim do split. O jogo continua sendo a prioridade. A marca ainda vai estar lá.",
+                "failure": "Você recusa e passa a semana pensando se deveria ter aceitado. Ranqueada distraída ainda é ranqueada."
+              }
+            }
+          },
+          "split-05": {
+            "title": "O meta acabou de mudar",
+            "description": "Os times de ponta agora cadenciam a posse e matam o boost do adversário. Seu estilo acelerado de repente parece fácil de punir.",
+            "choices": {
+              "a": {
+                "label": "Reaprender seu jogo em torno do novo meta",
+                "outcome": "Você aceita o jogo cadenciado. Os desafios esperam um instante a mais. O antigo você, louco por demo, ficou para trás, de propósito.",
+                "failure": "Você tenta jogar com paciência e simplesmente… para de desafiar. Toma gol do meio-campo porque ninguém rotaciona para o espaço que você deixou."
+              },
+              "b": {
+                "label": "Confiar nos fundamentos e afiar o que já funciona",
+                "outcome": "Você mantém o ritmo e limpa os desafios desleixados. Alguns times odeiam. Alguns times não conseguem lidar.",
+                "failure": "Você aposta tudo na velocidade e é atropelado pelos times de posse. Cada avanço exagerado agora está no VOD."
+              }
+            }
+          },
+          "split-06": {
+            "title": "Seu companheiro está tiltado",
+            "description": "Depois de perder dois blocos de scrim, seu companheiro está errando de propósito e xingando na call. O primeiro regional é daqui a poucos dias.",
+            "choices": {
+              "a": {
+                "label": "Convocar uma reunião do time e esclarecer tudo",
+                "outcome": "A reunião é feia, depois silenciosa. A call volta a ser usável. Você gastou uma noite com pessoas em vez de packs.",
+                "failure": "A reunião explode. Ele te muta pelo resto da noite. A semana do regional começa com o grupo no vácuo."
+              },
+              "b": {
+                "label": "Mutar a call e maratonar seus próprios replays",
+                "outcome": "Você muta a call e maratona seus VODs. Sua mecânica se mantém. Ninguém fala nada no servidor.",
+                "failure": "Você muta e ele percebe. O scrim seguinte são três pessoas jogando 1v1 no mesmo lobby."
+              }
+            }
+          },
+          "split-07": {
+            "title": "O coach quer um novo sistema",
+            "description": "O coach quer você jogando de segundo homem em vez do seu estilo natural de primeiro homem. Os dados dizem que isso ganha jogos; seu instinto discorda.",
+            "choices": {
+              "a": {
+                "label": "Comprar a ideia: a nova rotação o split inteiro",
+                "outcome": "Você joga de segundo homem a semana toda. As defesas de último homem começam a sair. Você sente falta da bola no seu controle.",
+                "failure": "Você compra a ideia e trava. O primeiro homem sobe, você hesita, e a tabela fica vazia. A rotação antiga também já era."
+              },
+              "b": {
+                "label": "Meio-termo: novo sistema nos scrims, instinto no palco",
+                "outcome": "Rotações novas nos scrims, seu jogo no palco. É bagunçado. Também significa que você ainda tem um primeiro homem quando importa.",
+                "failure": "Você mistura os sistemas e ninguém sabe quem é o último. O coach para de chamar jogadas no meio da série."
+              },
+              "c": {
+                "label": "Recusar: você chegou aqui jogando do seu jeito",
+                "outcome": "Você recusa a mudança. Os kickoffs continuam seus. O coach arquiva o assunto, e a planilha do analista continua vermelha.",
+                "failure": "Você recusa e é exposto no mesmo avanço exagerado que os dados apontaram. Ninguém diz 'eu avisei'. Nem precisa."
+              }
+            }
+          },
+          "split-08": {
+            "title": "Seu controle está morrendo",
+            "description": "Stick drift no meio do split. Um controle novo significa reajustar deadzones e sensibilidade aérea a dias de um regional.",
+            "choices": {
+              "a": {
+                "label": "Trocar agora e reajustar tudo",
+                "outcome": "Controle novo. As deadzones parecem estranhas por dois dias, depois os aéreos voltam a encaixar.",
+                "failure": "Você troca e passa o regional procurando uma deadzone que nunca parece sua. Chutes fáceis vão para fora."
+              },
+              "b": {
+                "label": "Segurar até o fim do split com fita e reza",
+                "outcome": "Fita no analógico. Você conhece o drift. Cada aéreo é cara ou coroa que você acha que ainda consegue acertar.",
+                "failure": "O drift piora no meio da série. Você vai direto para o teto num kickoff que já fez mil vezes."
+              }
+            }
+          },
+          "split-09": {
+            "title": "Convite de freestyle",
+            "description": "Um freestyler famoso convida você para uma sessão de clipes que daria muitas visualizações. Seu coach quer você treinando shadow defense.",
+            "choices": {
+              "a": {
+                "label": "Gravar os clipes: deixar seu nome crescer",
+                "outcome": "A sessão bomba. Seu nome está na thumbnail. O shadow defense é problema para amanhã.",
+                "failure": "Você aparece para os clipes e erra todos os resets ao vivo. Os comentários não são sobre o setup."
+              },
+              "b": {
+                "label": "Recusar e treinar defesa",
+                "outcome": "Você recusa o convite e treina shadow. Noite tranquila. Na série seguinte, você é de fato o último homem.",
+                "failure": "Você recusa a sessão e ainda assiste ao VOD de quem foi no seu lugar. O bloco de defesa vai para o lixo."
+              }
+            }
+          },
+          "split-10": {
+            "title": "Bootcamp no exterior",
+            "description": "A org oferece um bootcamp de três semanas em outra região: scrims de elite, zero distrações e zero conforto de casa.",
+            "choices": {
+              "a": {
+                "label": "Fazer as malas e treinar pesado",
+                "outcome": "Três semanas fora, scrims de elite, Wi-Fi de hotel. Você volta mais afiado e com um pouco de saudade de casa.",
+                "failure": "O bootcamp não rende nada. Jet lag, ping ruim na primeira semana, e você nunca alcança o nível dos scrims."
+              },
+              "b": {
+                "label": "Ficar em casa e manter a rotina",
+                "outcome": "Você mantém sua cama, seu monitor, seus horários. As repetições são familiares. Você não pegou as leituras da outra região.",
+                "failure": "Você fica em casa e a rotina perde a graça. Mesmo lobby, mesmos erros, ninguém novo para te punir."
+              }
+            }
+          },
+          "split-11": {
+            "title": "Os dados dizem outra coisa",
+            "description": "Os números do analista mostram que você desafia cedo demais e queima boost na defesa. Corrigir suas leituras significa semanas de desconforto.",
+            "choices": {
+              "a": {
+                "label": "Confiar nos dados e refazer seus desafios",
+                "outcome": "Você espera um instante a mais. O boost dura. Você sente mais falta do velho desafio no desespero do que admite.",
+                "failure": "Você tenta esperar e simplesmente… não desafia. Bolas entram do meio-campo porque você duvidou de uma dividida que era sua."
+              },
+              "b": {
+                "label": "Confiar no instinto: as estatísticas não veem tudo",
+                "outcome": "Você confia na leitura que está nas suas mãos. Alguns desses desafios antecipados ainda ganham jogos. A planilha continua brava.",
+                "failure": "Você ignora a planilha e é pego no mesmo avanço exagerado, duas vezes, na mesma série."
+              }
+            }
+          },
+          "split-12": {
+            "title": "Tempestade nas redes sociais",
+            "description": "Depois de uma eliminação na fase de grupos, um clipe seu furando com o gol vazio viraliza. Suas menções estão insuportáveis.",
+            "choices": {
+              "a": {
+                "label": "Sair das redes até o major",
+                "outcome": "Você apaga os apps até o major. O clipe morre. E também o barulho que te mantinha afiado.",
+                "failure": "Você sai das redes e ainda ouve falar disso na call do time. Alguém mandou o clipe no grupo 'de brincadeira'."
+              },
+              "b": {
+                "label": "Postar um meme rindo de si mesmo e assumir",
+                "outcome": "O meme funciona. O chat repete por um dia. A série seguinte ainda precisa responder pela furada.",
+                "failure": "Você posta o meme e as respostas são piores. Citações do clipe original, com a sua piada embaixo."
+              },
+              "c": {
+                "label": "Não dizer nada e deixar os próximos jogos responderem",
+                "outcome": "Você não diz nada. Fila, scrim, sono. A série seguinte é a única resposta que conta.",
+                "failure": "Você fica calado e o clipe continua circulando. Na abertura seguinte você está pensando no Twitter, não no kickoff."
+              }
+            }
+          },
+          "split-13": {
+            "title": "Colocar demos no seu jogo?",
+            "description": "O coach sugere demos e bumps agressivos na sequência do kickoff. Isso ganha as disputas de boost, mas atrai caos e cria inimigos.",
+            "choices": {
+              "a": {
+                "label": "Entrar no modo bump total",
+                "outcome": "Você vive no bump. As disputas de kickoff viram a seu favor. Você também toma uma demo que não viu, a cada dois jogos.",
+                "failure": "Você fica faminto por bump e erra a demo, depois a bola. Caos sem recompensa."
+              },
+              "b": {
+                "label": "Jogar limpo e posicional",
+                "outcome": "Você joga limpo e posicional. O boost continua lá. E ninguém está caçando você no kickoff.",
+                "failure": "Você joga limpo e é atropelado. O primeiro homem adversário te dá um bump de graça e leva o pad."
+              }
+            }
+          },
+          "split-14": {
+            "title": "Problema de coruja",
+            "description": "Sua melhor mecânica aparece às 2h da manhã, mas os scrims do time são ao meio-dia. Alguma coisa vai ter que ceder.",
+            "choices": {
+              "a": {
+                "label": "Ajustar seu sono aos horários do time",
+                "outcome": "Você muda para o relógio do time. Os scrims do meio-dia parecem jogos de verdade. O pico das 2h da manhã se foi.",
+                "failure": "Você força o novo horário de sono e chega grogue mesmo assim. O pior dos dois relógios."
+              },
+              "b": {
+                "label": "Continuar treinando de madrugada, quando você rende mais",
+                "outcome": "Você mantém os packs das 2h da manhã. A mecânica continua absurda. Você parece um fantasma no bloco do meio-dia.",
+                "failure": "Você treina de madrugada e ainda vai mal nos dois lobbies. Os scrims do meio-dia vão para o lixo, e seu sono também."
+              }
+            }
+          },
+          "split-15": {
+            "title": "Showmatch beneficente",
+            "description": "Você é convidado para um showmatch beneficente com lendas da comunidade no fim de semana antes de um regional. Clima ótimo, zero valor de preparação.",
+            "choices": {
+              "a": {
+                "label": "Jogar: a comunidade te deu tudo",
+                "outcome": "Você joga o showmatch. O contador de doações enlouquece. Seu aquecimento para o regional é um lobby com casters gritando memes.",
+                "failure": "Você joga, erra todos os aéreos na transmissão e ainda perde o sábado pela preparação que não fez."
+              },
+              "b": {
+                "label": "Recusar educadamente e fazer scrim",
+                "outcome": "Você recusa e faz scrim. Mensagem fria do organizador. O bloco do regional é de fato um bloco.",
+                "failure": "Você recusa e depois assiste ao showmatch na live em vez de fazer scrim. Não ganhou nem a simpatia nem as repetições."
+              }
+            }
+          },
+          "split-16": {
+            "title": "Dia de patch",
+            "description": "Um patch surpresa mexe no respawn dos pads de boost e nos ângulos de spawn do kickoff. Todos os times do mundo estão reaprendendo os mesmos detalhes hoje à noite.",
+            "choices": {
+              "a": {
+                "label": "Treinar os novos tempos até virarem automáticos",
+                "outcome": "Você treina os pads até o novo timer estar nas suas mãos. As rotas do kickoff mudam. Você pula uma noite de sono para chegar lá.",
+                "failure": "Você treina o patch e crava o timing antigo nos pads novos. Os pads duplos que você pegava agora são ar."
+              },
+              "b": {
+                "label": "Se adaptar na hora: sensação acima da teoria",
+                "outcome": "Você entra na fila e vai sentindo. Alguns pads te surpreendem. Você não perde uma noite inteira para uma planilha.",
+                "failure": "Você 'vai sentindo' e chega atrasado em todos os pads na série seguinte. O outro time treinou."
+              }
+            }
+          },
+          "split-17": {
+            "title": "1v1 para conteúdo",
+            "description": "Um streamer grande manda DM: um 1v1 contra o novo prodígio de 16 anos ao vivo hoje à noite. A última collab deu números enormes. Seu coach marcou um bloco de scrims no mesmo horário.",
+            "choices": {
+              "a": {
+                "label": "Jogar o 1v1. O clipe vai durar para sempre",
+                "outcome": "BO7 ao vivo. O chat está insano. Você ganha a thumbnail. Perde os scrims, e agora o prodígio está na sua cabeça.",
+                "failure": "Você é amassado ao vivo. Gol vazio na prorrogação, o reset dele, a sua furada. O clipe é você. Os scrims aconteceram sem você."
+              },
+              "b": {
+                "label": "Recusar. Scrims primeiro",
+                "outcome": "Você recusa. O streamer chama outra pessoa. Sua noite são três mapas de shadow defense com o roster.",
+                "failure": "Você recusa e ainda fica olhando o VOD entre os jogos. Os companheiros percebem que você está só meio presente no scrim."
+              }
+            }
+          },
+          "split-18": {
+            "title": "Te marcaram",
+            "description": "Um rival posta o seu pior clipe do split com uma legenda que nem é piada. É pessoal. Suas menções estão um caos.",
+            "choices": {
+              "a": {
+                "label": "Responder com citação. Não deixar passar",
+                "outcome": "Você responde com citação. A timeline adora a briga. Nos scrims, você ainda está escrevendo a próxima resposta.",
+                "failure": "Você responde. Ele posta um clipe pior. Seu coach muta o Discord até você desligar."
+              },
+              "b": {
+                "label": "Silenciar a palavra e entrar na fila",
+                "outcome": "Você silencia a conta, joga ranqueada e deixa o próximo regional responder. O clipe continua por aí. Você não.",
+                "failure": "Você silencia e ainda fica atualizando a thread. O bloco de scrims seguinte é você jogando com um olho no celular."
+              },
+              "c": {
+                "label": "Deixar a org postar. Ficar fora disso",
+                "outcome": "A org solta uma montagem de resposta. Você fica longe das respostas. A guerra de clipes é turno de outra pessoa.",
+                "failure": "A org posta um tweet corporativo de 'nosso foco é o jogo'. Soa como derrota. As respostas ficam mais maldosas."
+              }
+            }
+          },
+          "split-19": {
+            "title": "Só mais um pack",
+            "description": "Você está no embalo à 1h da manhã. Custom training, depois ranqueada, depois outro pack. O primeiro regional é daqui a quatro dias. A org já pediu para você dormir.",
+            "choices": {
+              "a": {
+                "label": "Continuar treinando de madrugada até encaixar",
+                "outcome": "Você treina até o sol nascer. A mecânica está lá. A queda também: a org te deixa de fora dos dois primeiros regionais e do major.",
+                "failure": "Você vira a semana treinando e chega sem conseguir fazer aéreo. Te deixam de fora de dois regionais e te cortam do major. Os packs nem ficaram."
+              },
+              "b": {
+                "label": "Fechar o jogo. Dormir. Confiar no trabalho",
+                "outcome": "Você fecha o jogo. Duas noites de sono de verdade. O pack ainda vai estar lá. E você também, na lista do servidor.",
+                "failure": "Você tenta dormir e fica deitado pensando no pack que não terminou. Chega grogue mesmo assim."
+              }
+            }
+          },
+          "split-20": {
+            "title": "Um mapa de workshop com o seu nome",
+            "description": "Um criador de mapas do seu Discord oferece um pack personalizado em torno da mecânica que você sempre erra — resets no teto, ou aquela leitura de tabela. Uma semana do tempo dele. Você ficaria devendo um salve, e uma semana de treino.",
+            "choices": {
+              "a": {
+                "label": "Sim. Treinar até a leitura ficar automática",
+                "outcome": "O pack é absurdo. Uma semana depois, a leitura de tabela simplesmente está lá. Você dá o salve. Sua rotina de sempre já era.",
+                "failure": "O pack foi feito para uma mecânica que você ainda não tem. Você insiste mesmo assim e crava maus hábitos nas mãos."
+              },
+              "b": {
+                "label": "Recusar. Ficar nos packs que você conhece",
+                "outcome": "Você agradece e fica nos packs que já acerta. Nenhum vício novo. Nenhum teto novo também.",
+                "failure": "Você recusa. Duas semanas depois, um rival está treinando o pack desse mesmo criador ao vivo — e acertando a leitura que você não tem."
+              }
+            }
+          },
+          "worlds-01": {
+            "title": "Grupo da morte",
+            "description": "O sorteio do Worlds coloca você contra o nº 1 do mundo e o favorito da torcida da região anfitriã. Sua semana de preparação acabou de ficar pesada.",
+            "choices": {
+              "a": {
+                "label": "Estudar cada adversário quadro a quadro",
+                "outcome": "Você conhece os sinais de kickoff deles. Também não vê a luz do sol há dias. O grupo da morte está no seu notebook.",
+                "failure": "Você estuda demais e trava no palco. Espera por um padrão que não existe, e a estreia já foi."
+              },
+              "b": {
+                "label": "Focar no seu jogo: eles que se adaptem a você",
+                "outcome": "Você treina o seu jogo, não o deles. A confiança sobe. Você não vai conhecer a trapaça de terceiro homem deles até ver ao vivo.",
+                "failure": "Você ignora os vídeos e é amassado por um kickoff que eles fizeram em todas as séries do ano."
+              }
+            }
+          },
+          "worlds-02": {
+            "title": "Jet lag na LAN",
+            "description": "Você chega a nove fusos horários de casa, três dias antes da estreia. Cada um lida com isso de um jeito.",
+            "choices": {
+              "a": {
+                "label": "Recuperação rígida: sono, comida, sessões leves",
+                "outcome": "Sono, comida, sessões leves. Você chega à estreia conseguindo acompanhar a bola. Não sentiu a arena à meia-noite.",
+                "failure": "Você força o horário de sono e ainda se sente às 4h da manhã na estreia. As sessões leves não bastaram."
+              },
+              "b": {
+                "label": "Sessões à meia-noite na arena para sentir o palco",
+                "outcome": "Meia-noite na arena. O palco começa a parecer um servidor. O jet lag não liga.",
+                "failure": "Você vai às sessões da meia-noite e joga a estreia sem dormir. O palco é barulhento. Seu pulo atrasa."
+              }
+            }
+          },
+          "worlds-03": {
+            "title": "Nervosismo no palco principal",
+            "description": "Dez mil fãs, casters gritando seu gamertag. Suas mãos tremem na sala de aquecimento.",
+            "choices": {
+              "a": {
+                "label": "Entrar cedo e abraçar a torcida",
+                "outcome": "Você entra cedo. O barulho bate, depois vira combustível. Suas mãos param de tremer quando a contagem começa.",
+                "failure": "Você entra cedo e a torcida te engole. A tremedeira nas mãos piora na bancada."
+              },
+              "b": {
+                "label": "Cancelamento de ruído ligado, foco total até a hora do jogo",
+                "outcome": "Fones no ouvido. Você não levanta a cabeça até o jogo 1. A tremedeira passa. Você também nunca vê o lugar onde está.",
+                "failure": "Você se esconde nos fones e ainda amarela no primeiro kickoff. O foco total não escondeu a contagem."
+              }
+            }
+          },
+          "worlds-04": {
+            "title": "Eles estudaram você",
+            "description": "A notícia corre: os favoritos montaram todo o plano de jogo para te anular.",
+            "choices": {
+              "a": {
+                "label": "Refazer suas jogadas de kickoff durante a noite",
+                "outcome": "Kickoffs refeitos durante a noite. Eles estudaram o você antigo. Este finge o desafio no spawn em que eles sempre avançam demais.",
+                "failure": "Você refaz os kickoffs às 4h da manhã e erra o novo setup no palco. Eles ainda têm os vídeos antigos, e agora isso também."
+              },
+              "b": {
+                "label": "Encarar como elogio e apostar tudo no seu estilo",
+                "outcome": "Você joga o seu jogo ainda mais alto. Elogio aceito. Se montaram um plano em torno de você, faça com que precisem usá-lo.",
+                "failure": "Você aposta tudo e cai direto na armadilha que eles montaram. Cada desafio acontece onde eles queriam."
+              }
+            }
+          },
+          "worlds-05": {
+            "title": "Maratona do media day",
+            "description": "Entrevistas, sessões de fotos, conteúdo para a transmissão. É um dia inteiro longe do controle logo antes da chave.",
+            "choices": {
+              "a": {
+                "label": "Fazer toda a agenda de imprensa: os fãs adoram",
+                "outcome": "Agenda de imprensa completa. Clipes, fotos, uma piada que vai ficar na transmissão. O controle espera até a noite.",
+                "failure": "Você faz todas as entrevistas e dá branco no palco no dia seguinte. Suas mãos lembram do microfone, não do kickoff."
+              },
+              "b": {
+                "label": "Fazer o mínimo e voltar ao aquecimento",
+                "outcome": "Uma entrevista e de volta ao aquecimento. A forma se mantém. A equipe de filmagem não te adora.",
+                "failure": "Você foge da imprensa e ainda não consegue se concentrar no aquecimento. A org fica irritada. Você não está mais afiado por isso."
+              }
+            }
+          },
+          "worlds-06": {
+            "title": "A aposta no kickoff",
+            "description": "Na noite antes da chave, seu coach propõe kickoffs falsos para conter o primeiro homem hiperagressivo dos favoritos. Alto risco, alta recompensa.",
+            "choices": {
+              "a": {
+                "label": "Usar as fintas",
+                "outcome": "Você usa as fintas. Se eles morderem, é bola de graça. Se não, você é o primeiro homem no meio do nada.",
+                "failure": "Você faz a finta e eles não mordem. Você chega atrasado em tudo. O coach para de pedir depois do jogo 1."
+              },
+              "b": {
+                "label": "Manter os speedflips padrão",
+                "outcome": "Speedflips padrão. Sem caos. Eles têm o kickoff contra o qual treinaram. Você também.",
+                "failure": "Você mantém o padrão e eles ainda ganham todas as divididas. Nenhuma surpresa, nenhuma resposta."
+              }
+            }
+          },
+          "late-01": {
+            "title": "A chama se apagou",
+            "description": "Mais um hotel, mais um bloco de scrims. Você se pega olhando para a área de trabalho em vez de entrar na fila. A org ainda espera um split completo.",
+            "choices": {
+              "a": {
+                "label": "Mutar o Discord e tirar dias de folga de verdade",
+                "outcome": "Você some. O tanque enche um pouco. A cena parece mais distante, e é essa a ideia.",
+                "failure": "Você tira os dias de folga e volta mais vazio. A área de trabalho continua lá. O split também."
+              },
+              "b": {
+                "label": "Transformar a fase ruim em conteúdo: ranqueada ao vivo",
+                "outcome": "O público aparece. A ranqueada agora é conteúdo. O tempo de treino é o que o chat não interrompe.",
+                "failure": "Você transmite a fase ruim. O chat coleciona as furadas. Você continua sem as repetições, e agora isso é público."
+              },
+              "c": {
+                "label": "Sentar com a line da academy e revisar os VODs deles",
+                "outcome": "Você passa a semana ensinando. Sua mecânica fica parada. A molecada melhora, e você lembra por que isso era divertido.",
+                "failure": "Você revisa os VODs da academy e se desliga. Eles não melhoram. Nem você."
+              }
+            }
+          },
+          "late-02": {
+            "title": "A org quer você na câmera",
+            "description": "O time de conteúdo quer quatro lives patrocinadas por semana durante a offseason. O coach quer você no centro de treinamento. Não dá para fazer os dois.",
+            "choices": {
+              "a": {
+                "label": "Aceitar a agenda de lives",
+                "outcome": "Luzes, overlay, subs. O centro de treinamento te vê menos. O chat te vê mais.",
+                "failure": "Você aceita as lives e os números são ruins. E continua longe do centro de treinamento. Ninguém está feliz."
+              },
+              "b": {
+                "label": "Ficar no prédio e ajudar o próximo roster",
+                "outcome": "Você vira a voz da revisão. O tempo de jogo cai. A sala realmente escuta.",
+                "failure": "Você fica para ajudar e eles não querem as anotações. Você está no prédio sem nada para fazer."
+              },
+              "c": {
+                "label": "Recusar os dois e sumir por um mês",
+                "outcome": "Celular no Não perturbe. Sem ranqueada, sem Discord. O silêncio é a ideia.",
+                "failure": "Você some e volta para um roster que já seguiu em frente. O mês não reacendeu a chama."
+              }
+            }
+          },
+          "late-03": {
+            "title": "Um novato quer revisão",
+            "description": "Um jogador do primeiro ano da academy manda DM: você pode revisar os VODs dele? Sua própria mecânica está caindo e o relógio está gritando.",
+            "choices": {
+              "a": {
+                "label": "Revisar os vídeos com ele toda noite",
+                "outcome": "Você treina mais os outros do que joga. O garoto evolui. E também a parte de você que gosta de ensinar.",
+                "failure": "Você revisa vídeo toda noite e ele não anota nada. Seu tempo de ranqueada foi embora."
+              },
+              "b": {
+                "label": "Revisar ao vivo e transformar em série",
+                "outcome": "Revisão de VOD como conteúdo. A série faz sucesso. Seu tempo de ranqueada, não.",
+                "failure": "A série fracassa. Você está explicando kickoffs para 40 espectadores em vez de disputá-los."
+              },
+              "c": {
+                "label": "Recusar: você precisa das horas para si, ou para nada",
+                "outcome": "Você protege a agenda. As DMs ficam sem resposta. A chama continua fraca, mas as horas são suas.",
+                "failure": "Você recusa e depois não usa as horas. As DMs continuam sem leitura. Sua pasta de replays também."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

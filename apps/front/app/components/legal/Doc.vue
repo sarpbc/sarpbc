@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Collections } from "@nuxt/content";
-import { uiLocale } from "@sarpbc/utils";
+import { contentLocale } from "@sarpbc/utils";
 
 type LegalPage = Collections["legal"];
 
@@ -10,7 +10,7 @@ const { slug } = defineProps<{
 
 const { locale, t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
-const localeCode = computed(() => uiLocale(locale.value));
+const localeCode = computed(() => contentLocale(locale.value));
 
 const { data: doc } = await useAsyncData<LegalPage | null>(
   () => `legal-${slug}-${localeCode.value}`,
@@ -37,13 +37,14 @@ watch(
 <template>
   <div class="w-full flex flex-col">
     <h1
+      :lang="localeCode"
       class="flex text-xl font-medium tracking-tight h-16 justify-center items-center md:justify-start md:items-start"
     >
       {{ doc?.title }}
     </h1>
 
     <div class="w-full flex flex-col gap-4">
-      <div v-if="doc" class="border border-separator p-2 md:p-4">
+      <div v-if="doc" :lang="localeCode" class="border border-separator p-2 md:p-4">
         <ContentRenderer
           :value="doc"
           class="sb-prose legal-prose text-muted [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-highlighted [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:first:mt-0 [&_h3]:font-medium [&_h3]:text-highlighted [&_h3]:mb-2 [&_h3]:mt-4 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1 [&_ul]:mb-3 [&_strong]:font-medium [&_strong]:text-highlighted [&_em]:not-italic [&_em]:block [&_em]:mb-6"

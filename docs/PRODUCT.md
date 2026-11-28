@@ -216,7 +216,7 @@ Possible iterations — not committed.
 
 ### i18n
 
-All user-facing strings: `en-US` + `fr-FR` (see `apps/front/DESIGN.md`).
+Public site strings: `en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`; editorial content stays `en-US` + `fr-FR` (see `apps/front/DESIGN.md`).
 
 ---
 

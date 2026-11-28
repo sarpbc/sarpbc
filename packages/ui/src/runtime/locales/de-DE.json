@@ -1,0 +1,26 @@
+{
+  "newsTag": {
+    "error": "Profil konnte nicht geladen werden. Versuch es später erneut.",
+    "viewProfile": "Profil ansehen",
+    "noTeam": "Aktuell kein Team",
+    "viewOnX": "Auf X ansehen",
+    "tweetUnavailable": "Dieser X-Post konnte nicht geladen werden. Auf X öffnen",
+    "tweetOnX": "Post von {name} auf X",
+    "tweetImage": "Bild {index} aus dem X-Post",
+    "matchLive": "Live",
+    "matchFinal": "Beendet",
+    "matchTbd": "Offen",
+    "matchDataBy": "Matchdaten bereitgestellt von",
+    "matchesUnavailable": "Diese Matches konnten nicht geladen werden."
+  },
+  "design": {
+    "breadcrumb": "Brotkrümelnavigation",
+    "close": "Schließen",
+    "nextPage": "Nächste Seite",
+    "pagination": "Seitennavigation",
+    "previousPage": "Vorherige Seite",
+    "retry": "Erneut versuchen",
+    "selectAllRows": "Alle Zeilen auswählen",
+    "selectRow": "Diese Zeile auswählen"
+  }
+}

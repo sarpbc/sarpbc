@@ -12,7 +12,7 @@ Inspired by [Geist](https://vercel.com/design), Linear, and Polar-style product 
 2. **Separators, not boxes** — lists are rows split by a 1px `separator` line, with no outer frame. Each treatment has one job: a `bg-muted` fill marks a clickable tile, a `border-default` edge marks a control (search, inputs) and the chrome: header, footer and the two hub column rules. No shadows.
 3. **One composition** — hub pages read as a dense, aligned grid; marketing pages read as editorial. Don't mix modes on the same route.
 4. **Tokens over magic** — named row heights and semantic colors. Never invent one-off heights like `h-11.25` or `py-[2.75px]`.
-5. **Bilingual by default** — all user-facing copy in `i18n/locales/en-US.json` and `fr-FR.json`.
+5. **Translated by default** — all user-facing copy in every `i18n/locales/*.json` (`en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`).
 6. **Accessible defaults** — keyboard, visible focus, redundant status (not color alone), stable loading skeletons. Links, buttons, and clickable inputs use `cursor: pointer`; text fields use `cursor: text`. Do not set `cursor: default` on them.
 
 ---
@@ -276,8 +276,9 @@ Use motion (CSS transitions) for **presence and feedback**, not decoration.
 
 ## i18n & copy
 
-- Strings: `i18n/locales/en-US.json` + `fr-FR.json` via `$t()`.
+- Strings: every `i18n/locales/*.json` via `$t()`.
 - Links: `$localePath()`.
+- Editorial pages (news, about, contact, legal, timeline) exist in `en-US` and `fr-FR` only. They set `definePageMeta({ editorial: true })`: other locales show the English body, canonicalise to the English URL and drop their own `hreflang`. Add a static one to `EDITORIAL_PAGES` in `nuxt.config.ts` to keep it out of the other locales' sitemaps.
 - Buttons / titles: Title Case. Body / toasts: sentence case.
 - Toasts: specific outcome, no trailing period, never “successfully”.
 - Errors: what failed + what to do next.
@@ -294,7 +295,7 @@ API messages from NestJS often surface in toasts — keep them actionable (see [
 2. **Hub vs marketing:** pick one mode per route; don't add hub sidebars to marketing or marketing heroes to `/`.
 3. **Row heights:** only grid-module utilities — no new arbitrary `h-*` / `py-[…]` for list UI. `scripts/lint-hub-row-heights.ts` (wired into `pnpm lint`) bans a fixed list of literal classes (`h-11.25`, `h-11.5`, `h-8.25`, `h-67`, `mt-11`, `leading-5.5`, `py-[`); other arbitrary heights are caught in review.
 4. **Primitives first:** `@sarpbc/design` (`S*`) → existing `Hub*` (`app/components/hub/`) → a new library component or `Hub*` only when reuse is clear.
-5. **i18n:** every user-visible string in en + fr.
+5. **i18n:** every user-visible string in every locale.
 6. **States:** empty, loading (skeleton matching layout), error, success — before shipping.
 7. **Agents:** read the root [AGENTS.md](../../AGENTS.md), this design document and the supporting references relevant to the change. Link the applicable decision in PRs rather than copying the full guide.
 8. **Admin** (`apps/admin`) is a separate surface — out of scope for this doc.

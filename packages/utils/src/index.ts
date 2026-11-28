@@ -161,9 +161,18 @@ export {
   teamPath,
   tournamentEventPath,
   tournamentStagePath,
+  unlocalizedPath,
 } from "./entity-path";
 
-export { parseLocale, uiLocale, type UiLocale } from "./locale";
+export {
+  CONTENT_LOCALES,
+  contentLocale,
+  parseLocale,
+  UI_LOCALES,
+  uiLocale,
+  type ContentLocale,
+  type UiLocale,
+} from "./locale";
 
 export { hasFrenchTranslation, localizedNewsFields, type LocalizedNewsFields } from "./news-locale";
 

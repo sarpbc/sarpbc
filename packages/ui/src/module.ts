@@ -10,6 +10,8 @@ import {
   hasNuxtModule,
 } from "@nuxt/kit";
 
+import { LOCALES } from "./config";
+
 const REQUIRED_MODULES = ["@nuxtjs/i18n", "@sarpbc/composables"];
 
 export default defineNuxtModule({
@@ -72,14 +74,21 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     nuxt.options.runtimeConfig.public.publicSiteUrl ??= "";
 
+    // WARNING: registered locales are added to the app's own, so only register the ones the app declares.
+    const appLocales = new Set(
+      (nuxt.options.i18n?.locales ?? []).map((locale) =>
+        // oxlint-disable-next-line anti-slop/no-runtime-typeof -- @nuxtjs/i18n accepts a code or an object per locale
+        typeof locale === "string" ? locale : locale.code,
+      ),
+    );
+
     // WARNING: @nuxtjs/i18n calls this hook while it sets up, so list this module before it.
     nuxt.hook("i18n:registerModule", (register) => {
       register({
         langDir: resolver.resolve("./runtime/locales"),
-        locales: [
-          { code: "en", file: "en-US.json" },
-          { code: "fr", file: "fr-FR.json" },
-        ],
+        locales: Object.values(LOCALES).flatMap(({ code, file }) =>
+          appLocales.has(code) ? [{ code, file }] : [],
+        ),
       });
     });
   },

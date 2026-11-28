@@ -33,7 +33,7 @@ The default upcoming and results lists in the match sidebar are reused for 30 se
 
 ## Contributing
 
-- All user-facing strings go in `i18n/locales/en-US.json` and `fr-FR.json`.
+- All user-facing strings go in every `i18n/locales/*.json` file.
 - UI work: [DESIGN.md](DESIGN.md) and its linked interface references.
 - Project and framework conventions: [AGENTS.md](../../AGENTS.md).
 

@@ -1,0 +1,26 @@
+{
+  "newsTag": {
+    "error": "No se pudo cargar el perfil. Inténtalo de nuevo más tarde.",
+    "viewProfile": "Ver perfil",
+    "noTeam": "Sin equipo actual",
+    "viewOnX": "Ver en X",
+    "tweetUnavailable": "No se pudo cargar esta publicación de X. Ábrela en X",
+    "tweetOnX": "Publicación de {name} en X",
+    "tweetImage": "Imagen {index} de la publicación de X",
+    "matchLive": "En vivo",
+    "matchFinal": "Finalizado",
+    "matchTbd": "Por definir",
+    "matchDataBy": "Datos de partidos proporcionados por",
+    "matchesUnavailable": "No se pudieron cargar estos partidos."
+  },
+  "design": {
+    "breadcrumb": "Ruta de navegación",
+    "close": "Cerrar",
+    "nextPage": "Página siguiente",
+    "pagination": "Paginación",
+    "previousPage": "Página anterior",
+    "retry": "Reintentar",
+    "selectAllRows": "Seleccionar todas las filas",
+    "selectRow": "Seleccionar esta fila"
+  }
+}

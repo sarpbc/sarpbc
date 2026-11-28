@@ -37,3 +37,17 @@ void test("reports a key missing from either locale", () => {
     rmSync(directory, { force: true, recursive: true });
   }
 });
+
+void test("checks every locale against en-US, including placeholders", () => {
+  const directory = locales({ a: "{count} games", b: "x" }, { a: "{count} matchs", b: "y" });
+  writeFileSync(path.join(directory, "pt-BR.json"), JSON.stringify({ a: "{total} jogos" }));
+
+  try {
+    assert.deepEqual(parityViolations(directory), [
+      "b: missing in pt-BR",
+      "a: placeholders differ in pt-BR",
+    ]);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
