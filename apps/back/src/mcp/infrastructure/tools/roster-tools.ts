@@ -593,7 +593,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose correcting a contract's team, dates, or role. Take contractId from list_contracts. Pass null as endDate to reopen the contract, only for the player's current team. Contracts are never deleted through the MCP.",
+        "Propose correcting a contract's team, dates, or role. Take contractId from list_contracts. Pass null as endDate to reopen the contract, only for the player's current team. The sourceUrl becomes the arrival source when teamId or startDate is given and the departure source when endDate is given, so passing the unchanged startDate or endDate corrects only that source. Contracts are never deleted through the MCP.",
       handler: async (
         { playerId, contractId, teamId, startDate, endDate, role, sourceUrl },
         user,
@@ -633,7 +633,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose a player award of one tournament stage. Only propose awards the organiser officially announced. Use mvp for the tournament or World Championship MVP and grand_finals_mvp for a separate Grand Finals MVP. Read get_tournament_awards first: a stage holds several awards but at most one of each type. The team must be a participant of the stage and the player must be on that team's stage roster. start.gg tournaments are refused.",
+        "Propose a player award of one tournament stage. Only propose awards the organiser officially announced. Use mvp for the tournament or World Championship MVP and grand_finals_mvp for a separate Grand Finals MVP. Read get_tournament_awards first: a stage holds several awards but at most one of each type, so an approved award replaces the stage's award of the same type; propose it again to correct the player or team. To correct only its source, use set_source with target award. The team must be a participant of the stage and the player must be on that team's stage roster. start.gg tournaments are refused.",
       handler: async ({ tournamentId, teamId, playerId, awardType, sourceUrl }, user) =>
         await propose(
           { awardType, kind: "award_player", playerId, teamId, tournamentId },

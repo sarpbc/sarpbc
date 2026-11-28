@@ -31,6 +31,7 @@ export const mapPlayer = (player: Player, options?: { includePhotos?: boolean })
     role: player.currentRole(),
     slug: player.slug,
     source: player.source,
+    sourceUrl: player.sourceUrl,
     team: player.team ? mapTeamSummary(player.team) : null,
   };
 
@@ -60,4 +61,5 @@ export const mapTeam = (team: Team) =>
     pandascoreId: team.pandascoreId,
     players: team.players.map((player) => mapPlayer(player)),
     source: team.source,
+    sourceUrl: team.sourceUrl,
   }) satisfies TeamResponse;

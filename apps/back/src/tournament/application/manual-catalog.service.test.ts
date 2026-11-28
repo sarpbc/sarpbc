@@ -22,6 +22,8 @@ import { eventQueries, tournamentQueries } from "../../../test/competition-doubl
 const event = (id: string, pandascoreSerieId: number | null = null) =>
   Object.assign(new TournamentEvent(), { id, name: id, pandascoreSerieId, slug: id });
 
+const OFFICIAL_RULES = "https://www.rocketleague.com/en/news/rlcs-official-rules";
+
 describe(ManualCatalogService, () => {
   const eventStore = memoryEventWriter();
   const tournamentStore = memoryTournamentWriter();
@@ -113,13 +115,24 @@ describe(ManualCatalogService, () => {
   it.each([
     ["follows a serie", { pandascoreSerieId: 9 }, []],
     ["holds a PandaScore stage", {}, [{ id: "s", name: "Swiss", source: "pandascore" as const }]],
-  ])("rejects editing an event that %s", async (_label, patch, synced) => {
+  ])("corrects an event that %s only with a source", async (_label, patch, synced) => {
     Object.assign(present(events.get("cdf")), patch);
     stages = synced;
-    await expect(service.updateEvent("cdf", { name: "Renamed" })).rejects.toBeInstanceOf(
-      InvalidInputError,
+    await expect(service.updateEvent("cdf", { name: "Renamed" })).rejects.toThrow(
+      "needs a sourceUrl",
     );
     expect(events.get("cdf")?.name).toBe("CDF");
+
+    const corrected = await service.updateEvent("cdf", {
+      name: "Renamed",
+      sourceUrl: OFFICIAL_RULES,
+    });
+
+    expect(corrected.event).toMatchObject({
+      name: "Renamed",
+      sourceUrl: OFFICIAL_RULES,
+      staffFields: ["name"],
+    });
   });
 
   it("lists only events the staff can edit, empty ones included", async () => {
@@ -150,13 +163,16 @@ describe(ManualCatalogService, () => {
     expect(leagues.get(league.id)).toMatchObject({ name: "Coupe de France" });
   });
 
-  it("edits only the image of a PandaScore league", async () => {
+  it("edits the image of a PandaScore league freely and corrects its name with a source", async () => {
     await expect(
       service.updateLeague("rlcs", { imageUrl: "https://cdn.example/rlcs.png" }),
     ).resolves.toMatchObject({ imageUrl: "https://cdn.example/rlcs.png", name: "RLCS" });
     await expect(service.updateLeague("rlcs", { name: "RLCS 2026" })).rejects.toBeInstanceOf(
       InvalidInputError,
     );
+    await expect(
+      service.updateLeague("rlcs", { name: "RLCS 2026", sourceUrl: OFFICIAL_RULES }),
+    ).resolves.toMatchObject({ name: "RLCS 2026", staffFields: ["name"] });
     await expect(service.updateLeague("ghost", { name: "x" })).rejects.toBeInstanceOf(
       NotFoundError,
     );

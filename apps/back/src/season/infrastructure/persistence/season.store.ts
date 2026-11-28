@@ -238,6 +238,19 @@ export class SeasonPersistence implements SeasonStore {
     return toAward(row);
   }
 
+  async setAwardSource(awardId: string, sourceUrl: string) {
+    const row = await this.em.findOne(SeasonAward, { id: awardId }, { populate: ["player"] });
+
+    if (!row) {
+      return null;
+    }
+
+    row.sourceUrl = sourceUrl;
+    await this.em.flush();
+
+    return toAward(row);
+  }
+
   async removeAward(seasonId: string, awardId: string) {
     const removed = await this.em.nativeDelete(SeasonAward, {
       id: awardId,

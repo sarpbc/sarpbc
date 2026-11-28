@@ -15,6 +15,9 @@ const formatDate = (dateStr: string | null) =>
   dateStr ? dateFormatter.value.format(new Date(dateStr)) : "-";
 
 const isSavingTeam = ref(false);
+const sourceOpen = ref(false);
+const correctionSource = ref("");
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const teamForm = ref({
   imageUrl: "",
@@ -57,15 +60,23 @@ watch(
   { immediate: true },
 );
 
+const saveSource = async (sourceUrl: string | null) => {
+  team.value = await updateTeam(teamId, { sourceUrl });
+};
+
 const saveTeam = async () => {
-  if (!teamForm.value.name) {
+  if (!teamForm.value.name || sourceUrlError(correctionSource.value)) {
     return;
   }
 
   isSavingTeam.value = true;
 
   try {
-    const body: UpdateTeamDto = { name: teamForm.value.name, national: teamForm.value.national };
+    const body: UpdateTeamDto = {
+      name: teamForm.value.name,
+      national: teamForm.value.national,
+      sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+    };
 
     if (teamForm.value.location) {
       body.location = teamForm.value.location;
@@ -76,6 +87,7 @@ const saveTeam = async () => {
     }
 
     team.value = await updateTeam(teamId, body);
+    correctionSource.value = "";
   } catch (saveError) {
     reportError(saveError);
   } finally {
@@ -213,7 +225,7 @@ const contractModalTitle = computed(() =>
           icon="i-fluent-save-24-regular"
           :label="$t('page.teams.save')"
           :loading="isSavingTeam"
-          :disabled="!teamForm.name"
+          :disabled="!teamForm.name || !!sourceUrlError(correctionSource)"
           @click="saveTeam"
         />
       </div>
@@ -231,6 +243,16 @@ const contractModalTitle = computed(() =>
           <h2 class="mb-3 text-base font-semibold">
             {{ $t("page.teams.info.title") }}
           </h2>
+          <div v-if="team" class="mb-4 flex flex-row items-center gap-2">
+            <SourceLink :url="team.sourceUrl" class="min-w-0" />
+            <SButton
+              variant="secondary"
+              size="sm"
+              icon="i-fluent-link-24-regular"
+              :label="$t('source.action')"
+              @click="sourceOpen = true"
+            />
+          </div>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <SFormField :label="$t('page.teams.fields.name')" required>
               <SInput v-model="teamForm.name" class="w-full" />
@@ -245,6 +267,13 @@ const contractModalTitle = computed(() =>
               v-model="teamForm.national"
               :label="$t('page.teams.fields.national')"
               :description="$t('page.teams.fields.nationalHint')"
+            />
+            <SourceCorrectionField
+              v-if="team && team.pandascoreId !== null"
+              v-model="correctionSource"
+              :current="team.sourceUrl"
+              :disabled="isSavingTeam"
+              class="md:col-span-2"
             />
           </div>
         </div>
@@ -340,6 +369,14 @@ const contractModalTitle = computed(() =>
       :message="(target) => $t('page.teams.delete.confirm', { name: target.name })"
       :remove="(target) => deleteTeam(target.id)"
       @deleted="navigateTo(localePath('/teams'))"
+    />
+
+    <SourceDialog
+      v-if="team"
+      v-model:open="sourceOpen"
+      :name="team.name"
+      :source-url="team.sourceUrl"
+      :save="saveSource"
     />
 
     <ConfirmDeleteModal

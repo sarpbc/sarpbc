@@ -1,21 +1,29 @@
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
+import { markStaffFields } from "../../common/domain/staff-fields";
+import type { StaffCorrected } from "../../common/domain/staff-fields";
 import type { DataSource } from "@sarpbc/types";
+import type { TournamentStaffField } from "./tournament";
 
+const PANDASCORE_STRUCTURE = [
+  "eventId",
+  "slug",
+  "format",
+  "teamIds",
+  "playerParticipants",
+  "rosters",
+  "hasBracket",
+] as const;
+
+/** On a PandaScore stage staff correct values, while its event, participants and bracket stay synced. */
 export const assertTournamentUpdateAllowed = (
   source: DataSource,
   patch: {
-    imageUrl?: string | null;
-    name?: string;
     eventId?: string;
     slug?: string;
-    tier?: string | null;
-    leagueId?: string | null;
-    beginAt?: string | null;
-    endAt?: string | null;
     format?: string;
     teamIds?: string[];
     playerParticipants?: string[][];
-    rosters?: unknown[];
+    rosters?: readonly object[];
     hasBracket?: boolean;
   },
 ) => {
@@ -26,17 +34,14 @@ export const assertTournamentUpdateAllowed = (
     }
 
     case "pandascore": {
-      const { imageUrl, endAt, ...syncedFields } = patch;
+      const structural = PANDASCORE_STRUCTURE.filter((field) => patch[field] !== undefined);
 
-      if (
-        (imageUrl !== undefined || endAt !== undefined) &&
-        Object.values(syncedFields).every((value) => value === undefined)
-      ) {
+      if (structural.length === 0) {
         return;
       }
 
       throw new InvalidInputError(
-        "Only the image and the end date can be edited on a PandaScore tournament. Send imageUrl or endAt alone, or null to clear them.",
+        `PandaScore manages the event, slug, format, participants and bracket of this stage; correct a roster with set_tournament_roster. Remove ${structural.join(", ")}.`,
       );
     }
 
@@ -71,8 +76,7 @@ export const claimForPandascore = (
     source: DataSource;
     pandascoreId: number | null;
     endAt: Date | null;
-    endAtCorrected: boolean;
-  },
+  } & StaffCorrected<TournamentStaffField>,
   pandascoreId: number,
   providerEndAt: Date | null,
 ) => {
@@ -84,26 +88,10 @@ export const claimForPandascore = (
 
   tournament.source = "pandascore";
   tournament.pandascoreId = pandascoreId;
-  tournament.endAtCorrected = tournament.endAt !== null && providerEndAt === null;
-};
 
-export const assertLeagueUpdateAllowed = (
-  league: { pandascoreId: number | null },
-  patch: { name?: string; slug?: string | null; url?: string | null; imageUrl?: string | null },
-) => {
-  if (league.pandascoreId === null) {
-    return;
+  if (tournament.endAt !== null && providerEndAt === null) {
+    markStaffFields(tournament, ["endAt"]);
   }
-
-  const { imageUrl, ...syncedFields } = patch;
-
-  if (imageUrl !== undefined && Object.values(syncedFields).every((value) => value === undefined)) {
-    return;
-  }
-
-  throw new InvalidInputError(
-    "Only the image can be edited on a PandaScore league. Send imageUrl alone.",
-  );
 };
 
 export const assertTournamentDeletable = (source: DataSource) => {

@@ -36,6 +36,8 @@ export interface Team extends TeamSummary {
   national: boolean;
   pandascoreId: number | null;
   source: DataSource;
+  /** Public page the profile was taken from. */
+  sourceUrl: string | null;
   players: Player[];
   aliases: TeamAlias[];
 }

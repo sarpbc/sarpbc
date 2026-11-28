@@ -73,6 +73,7 @@ export const updateTournamentFields = {
       "Each team can only have one roster.",
     )
     .optional(),
+  sourceUrl: z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable().optional(),
 };
 
 export const UpdateTournamentDto = z.strictObject(updateTournamentFields);

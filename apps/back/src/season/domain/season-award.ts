@@ -86,14 +86,20 @@ const assertAwardSourceUrl = (value: string) => {
   }
 };
 
+export const parseSeasonAwardSource = (value: string) => {
+  const sourceUrl = value.trim();
+  assertAwardSourceUrl(sourceUrl);
+
+  return sourceUrl;
+};
+
 export const parseSeasonAward = (input: {
   awardType: SeasonAwardType;
   region?: string | null;
   presentedBy?: string | null;
   sourceUrl: string;
 }) => {
-  const sourceUrl = input.sourceUrl.trim();
-  assertAwardSourceUrl(sourceUrl);
+  const sourceUrl = parseSeasonAwardSource(input.sourceUrl);
 
   return {
     awardType: input.awardType,

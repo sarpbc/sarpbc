@@ -228,6 +228,17 @@ export const memorySeasonStore = () => {
 
       return entry;
     },
+    setAwardSource: async (awardId, sourceUrl) => {
+      const award = awards.find((candidate) => candidate.id === awardId);
+
+      if (!award) {
+        return null;
+      }
+
+      award.sourceUrl = sourceUrl;
+
+      return stripAward(award);
+    },
     slugTaken: async (slug, exceptId) =>
       [...seasons.values()].some((season) => season.slug === slug && season.id !== exceptId),
     team: async (id) => teams.get(id) ?? null,

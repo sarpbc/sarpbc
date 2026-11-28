@@ -36,6 +36,15 @@ export interface TournamentSummary {
   eventStreams: Stream[];
 }
 
+export type MatchStaffField =
+  | "name"
+  | "numberOfGames"
+  | "beginAt"
+  | "endAt"
+  | "status"
+  | "participants"
+  | "results";
+
 export class Match {
   id = v4();
   publicId!: number;
@@ -56,6 +65,7 @@ export class Match {
   viewership: Viewership | null = null;
   vods: MatchVod[] = [];
   sourceUrl: string | null = null;
+  staffFields: MatchStaffField[] = [];
   createdAt = new Date();
   updatedAt = new Date();
   tournament!: TournamentSummary;

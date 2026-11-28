@@ -36,4 +36,5 @@ export interface TournamentAwardListItem {
       name: string;
     };
   };
+  sourceUrl: string | null;
 }

@@ -197,6 +197,7 @@ describe("TournamentController leagues", () => {
           name: "Coupe de France",
           pandascoreId: null,
           slug: "coupe-de-france",
+          sourceUrl: null,
           url: null,
         },
         {
@@ -205,6 +206,7 @@ describe("TournamentController leagues", () => {
           name: "RLCS",
           pandascoreId: 4,
           slug: null,
+          sourceUrl: null,
           url: null,
         },
       ],

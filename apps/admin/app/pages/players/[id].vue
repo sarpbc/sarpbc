@@ -15,6 +15,9 @@ const formatDate = (dateStr: string | null) =>
   dateStr ? dateFormatter.value.format(new Date(dateStr)) : "-";
 
 const isSavingPlayer = ref(false);
+const sourceOpen = ref(false);
+const correctionSource = ref("");
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const playerForm = ref({
   birthday: "",
@@ -61,15 +64,22 @@ watch(
   { immediate: true },
 );
 
+const saveSource = async (sourceUrl: string | null) => {
+  player.value = await updatePlayer(playerId, { sourceUrl });
+};
+
 const savePlayer = async () => {
-  if (!playerForm.value.name) {
+  if (!playerForm.value.name || sourceUrlError(correctionSource.value)) {
     return;
   }
 
   isSavingPlayer.value = true;
 
   try {
-    const body: UpdatePlayerDto = { name: playerForm.value.name };
+    const body: UpdatePlayerDto = {
+      name: playerForm.value.name,
+      sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+    };
 
     if (playerForm.value.firstName) {
       body.firstName = playerForm.value.firstName;
@@ -92,6 +102,7 @@ const savePlayer = async () => {
     }
 
     player.value = await updatePlayer(playerId, body);
+    correctionSource.value = "";
   } catch (saveError) {
     reportError(saveError);
   } finally {
@@ -220,7 +231,7 @@ const contractModalTitle = computed(() =>
         icon="i-fluent-save-24-regular"
         :label="$t('page.players.save')"
         :loading="isSavingPlayer"
-        :disabled="!playerForm.name"
+        :disabled="!playerForm.name || !!sourceUrlError(correctionSource)"
         @click="savePlayer"
       />
     </template>
@@ -237,6 +248,16 @@ const contractModalTitle = computed(() =>
           <h2 class="mb-3 text-base font-semibold">
             {{ $t("page.players.info.title") }}
           </h2>
+          <div v-if="player" class="mb-4 flex flex-row items-center gap-2">
+            <SourceLink :url="player.sourceUrl" class="min-w-0" />
+            <SButton
+              variant="secondary"
+              size="sm"
+              icon="i-fluent-link-24-regular"
+              :label="$t('source.action')"
+              @click="sourceOpen = true"
+            />
+          </div>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <SFormField :label="$t('page.players.fields.name')" required>
               <SInput v-model="playerForm.name" class="w-full" />
@@ -256,6 +277,13 @@ const contractModalTitle = computed(() =>
             <SFormField :label="$t('page.players.fields.imageUrl')">
               <SInput v-model="playerForm.imageUrl" class="w-full" />
             </SFormField>
+            <SourceCorrectionField
+              v-if="player?.source === 'pandascore'"
+              v-model="correctionSource"
+              :current="player.sourceUrl"
+              :disabled="isSavingPlayer"
+              class="md:col-span-2"
+            />
           </div>
         </div>
 
@@ -340,6 +368,14 @@ const contractModalTitle = computed(() =>
         />
       </template>
     </SModal>
+
+    <SourceDialog
+      v-if="player"
+      v-model:open="sourceOpen"
+      :name="player.name"
+      :source-url="player.sourceUrl"
+      :save="saveSource"
+    />
 
     <ConfirmDeleteModal
       v-model:target="contractToDelete"

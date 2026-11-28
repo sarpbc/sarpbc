@@ -9,9 +9,11 @@ import {
   streamScoreSeriesResults,
 } from "@sarpbc/utils";
 
-const { match, label } = defineProps<{
+const { match, label, synced, sourceUrl } = defineProps<{
   match: TournamentMatchListItem;
   label: string;
+  synced?: boolean;
+  sourceUrl: string | null;
 }>();
 
 const open = defineModel<boolean>("open", { default: false });
@@ -20,8 +22,10 @@ const emit = defineEmits<{ confirmed: [] }>();
 const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const text = ref("");
+const correctionSource = ref("");
 const blueId = ref<string | undefined>(undefined);
 const checkedGames = ref<number[]>([]);
 const bestOfAcknowledged = ref(false);
@@ -98,7 +102,12 @@ const results = computed(() => {
   return streamScoreSeriesResults(proposal.value.series, { blue, orange });
 });
 
-const canConfirm = computed(() => results.value !== null && blockers.value.length === 0);
+const canConfirm = computed(
+  () =>
+    results.value !== null &&
+    blockers.value.length === 0 &&
+    !sourceUrlError(correctionSource.value),
+);
 
 const formatOffset = (seconds: number) => {
   const hours = Math.floor(seconds / 3600);
@@ -126,6 +135,7 @@ watch(open, (isOpen) => {
 
   text.value = "";
   blueId.value = undefined;
+  correctionSource.value = "";
 });
 
 const confirm = async () => {
@@ -138,7 +148,11 @@ const confirm = async () => {
   confirming.value = true;
 
   try {
-    await updateMatch(match.id, { results: series, status: "finished" });
+    await updateMatch(match.id, {
+      results: series,
+      sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+      status: "finished",
+    });
     toast.add({ color: "success", title: t("page.tournaments.streamScore.confirmed") });
     emit("confirmed");
     open.value = false;
@@ -264,6 +278,13 @@ const confirm = async () => {
 
           <p class="text-sm text-muted">{{ t("page.tournaments.streamScore.saved") }}</p>
           <p class="text-sm text-muted">{{ t("page.tournaments.streamScore.officialSource") }}</p>
+
+          <SourceCorrectionField
+            v-if="synced"
+            v-model="correctionSource"
+            :current="sourceUrl"
+            :disabled="confirming"
+          />
         </template>
       </div>
     </template>

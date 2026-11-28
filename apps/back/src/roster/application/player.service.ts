@@ -3,6 +3,9 @@ import { mapSequentially } from "../../common/application/sequentially";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
+import { parseDataSourceUrl } from "../../common/domain/data-source";
+import { recordCorrection } from "../../common/domain/staff-fields";
+import type { PlayerStaffField } from "../domain/player";
 import { CreatePlayerInput, JoinTeamInput, LeaveTeamInput, UpdatePlayerInput } from "./inputs";
 import { Contract } from "../domain/contract";
 import { Player } from "../domain/player";
@@ -30,6 +33,8 @@ const requireUnmerged = (player: Player | null, id: string) => {
 
   return player;
 };
+
+const birthdayOf = (value: string) => (value === "" ? null : new Date(value));
 
 export class PlayerService {
   constructor(
@@ -73,6 +78,7 @@ export class PlayerService {
       player.nationality = dto.nationality ?? null;
       player.imageUrl = dto.imageUrl ?? null;
       player.slug = dto.slug ?? (toSlug(dto.name) || "player");
+      player.sourceUrl = parseDataSourceUrl(dto.sourceUrl ?? null);
 
       if (dto.status !== undefined) {
         player.status = dto.status;
@@ -100,6 +106,24 @@ export class PlayerService {
     return await this.transaction.run(async ({ players, photos, teams }) => {
       const player = requireUnmerged(await players.findById(id), id);
 
+      if (player.pandascoreId !== null) {
+        recordCorrection<PlayerStaffField>(
+          player,
+          [
+            ["name", player.name, dto.name],
+            ["firstName", player.firstName, dto.firstName],
+            ["lastName", player.lastName, dto.lastName],
+            [
+              "birthday",
+              player.birthday,
+              dto.birthday === undefined ? undefined : birthdayOf(dto.birthday),
+            ],
+            ["nationality", player.nationality, dto.nationality],
+          ],
+          dto.sourceUrl,
+        );
+      }
+
       if (dto.name !== undefined) {
         player.name = dto.name;
       }
@@ -113,7 +137,7 @@ export class PlayerService {
       }
 
       if (dto.birthday !== undefined) {
-        player.birthday = dto.birthday ? new Date(dto.birthday) : null;
+        player.birthday = birthdayOf(dto.birthday);
       }
 
       if (dto.nationality !== undefined) {
@@ -143,6 +167,10 @@ export class PlayerService {
 
       if (dto.teamId !== undefined) {
         player.team = dto.teamId === null ? null : await requireTeam(teams, dto.teamId);
+      }
+
+      if (dto.sourceUrl !== undefined) {
+        player.sourceUrl = parseDataSourceUrl(dto.sourceUrl);
       }
 
       await players.save(player);

@@ -194,6 +194,7 @@ describe(RosterProposalService, () => {
     expect(players.create).toHaveBeenCalledWith({
       name: "Atow",
       source: "startgg",
+      sourceUrl: "https://www.start.gg/tournament/rlcs/event/main",
       status: "free_agent",
     });
   });
@@ -218,6 +219,7 @@ describe(RosterProposalService, () => {
     expect(players.create).toHaveBeenCalledWith({
       name: "Kasper",
       source: "manual",
+      sourceUrl: "https://x.com/KarmineCorp/status/1",
       status: "active",
     });
     expect(players.joinTeam).toHaveBeenCalledWith("new-player", {
@@ -415,7 +417,13 @@ describe(RosterProposalService, () => {
     const approved = await service.approve(id, "admin");
 
     expect(staff.permissions).toStrictEqual(["tournaments.manage"]);
-    expect(awards.createForTeam).toHaveBeenCalledWith("cup", "kc", "zen", "mvp");
+    expect(awards.createForTeam).toHaveBeenCalledWith(
+      "cup",
+      "kc",
+      "zen",
+      "mvp",
+      "https://x.com/KarmineCorp/status/1",
+    );
     expect(approved).toMatchObject({ entityId: "award-1", status: "applied" });
   });
 
@@ -428,7 +436,13 @@ describe(RosterProposalService, () => {
 
     await service.approve(id, "admin");
 
-    expect(awards.createForTeam).toHaveBeenCalledWith("cup", "kc", "zen", "grand_finals_mvp");
+    expect(awards.createForTeam).toHaveBeenCalledWith(
+      "cup",
+      "kc",
+      "zen",
+      "grand_finals_mvp",
+      "https://x.com/KarmineCorp/status/1",
+    );
   });
 
   it("rejects award proposals for an unknown or start.gg tournament and an unknown player", async () => {

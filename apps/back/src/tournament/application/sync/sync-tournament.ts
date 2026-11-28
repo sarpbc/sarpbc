@@ -1,5 +1,6 @@
 import { v4 } from "uuid";
 import { mapSequentially } from "../../../common/application/sequentially";
+import { isStaffField } from "../../../common/domain/staff-fields";
 import { allocateSlug, eventSlug } from "@sarpbc/utils";
 import { Team } from "../../../roster/domain/team";
 import { ConflictError } from "../../../common/domain/errors/conflict-error";
@@ -112,7 +113,7 @@ const syncTarget = async (
 };
 
 export const settleEndAt = async (scope: CompetitionWriteScope, tournament: Tournament) => {
-  if (tournament.endAt || tournament.endAtCorrected) {
+  if (tournament.endAt || isStaffField(tournament, "endAt")) {
     return;
   }
 
@@ -178,10 +179,18 @@ const resolveEvent = async (
     );
   }
 
-  const renamed = found !== null && found.name !== name;
+  const kept = { league: isStaffField(event, "league"), name: isStaffField(event, "name") };
+  const renamed = found !== null && !kept.name && found.name !== name;
   event.pandascoreSerieId = serie?.pandascoreId ?? event.pandascoreSerieId;
-  event.name = name;
-  event.league = league;
+
+  if (!kept.name) {
+    event.name = name;
+  }
+
+  if (!kept.league) {
+    event.league = league;
+  }
+
   await events.save(event);
 
   return { event, renamed };
@@ -193,11 +202,20 @@ const copyTournamentFields = (
   league: League | null,
 ) => {
   tournament.source = "pandascore";
-  tournament.name = command.name;
-  tournament.tier = command.tier ?? null;
-  tournament.beginAt = command.beginAt ?? null;
 
-  if (!tournament.endAtCorrected) {
+  if (!isStaffField(tournament, "name")) {
+    tournament.name = command.name;
+  }
+
+  if (!isStaffField(tournament, "tier")) {
+    tournament.tier = command.tier ?? null;
+  }
+
+  if (!isStaffField(tournament, "beginAt")) {
+    tournament.beginAt = command.beginAt ?? null;
+  }
+
+  if (!isStaffField(tournament, "endAt")) {
     tournament.endAt = command.endAt ?? null;
   }
 
@@ -206,7 +224,10 @@ const copyTournamentFields = (
   tournament.country = command.country ?? null;
   tournament.hasBracket = command.hasBracket ?? false;
   tournament.winnerType = command.winnerType ?? null;
-  tournament.league = league;
+
+  if (!isStaffField(tournament, "league")) {
+    tournament.league = league;
+  }
 };
 
 const dropEmptyPreviousEvent = async (

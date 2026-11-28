@@ -8,10 +8,12 @@ const {
   tournamentId,
   participants,
   match = null,
+  synced = false,
 } = defineProps<{
   tournamentId: string;
   participants: TournamentDetailParticipant[];
   match?: TournamentDetailMatch | null;
+  synced?: boolean;
 }>();
 
 const open = defineModel<boolean>("open", { default: false });
@@ -20,6 +22,7 @@ const emit = defineEmits<{ saved: [] }>();
 const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const name = ref("");
 const sides = ref<string[]>(["", ""]);
@@ -28,6 +31,7 @@ const beginAt = ref("");
 const endAt = ref("");
 const status = ref<EditableMatchStatus>("not_started");
 const scores = ref<(number | null)[]>([0, 0]);
+const correctionSource = ref("");
 const saving = ref(false);
 
 const toEditableStatus = (value: string | null | undefined) =>
@@ -44,6 +48,7 @@ const reset = () => {
   endAt.value = formatDateTimeForInput(match?.endAt);
   status.value = toEditableStatus(match?.status);
   scores.value = sides.value.map((side) => scoreOf(side));
+  correctionSource.value = "";
 };
 
 watch(
@@ -87,7 +92,8 @@ const canSave = computed(
   () =>
     name.value.trim() !== "" &&
     (match !== null || (hasSides.value && !sameSides.value)) &&
-    !drawnFinished.value,
+    !drawnFinished.value &&
+    !sourceUrlError(correctionSource.value),
 );
 
 const toIso = (value: string) => (value === "" ? null : new Date(value).toISOString());
@@ -116,6 +122,7 @@ const changes = (current: TournamentDetailMatch) => {
     name: name.value.trim() === current.name ? undefined : name.value.trim(),
     numberOfGames: numberOfGames.value === current.numberOfGames ? undefined : numberOfGames.value,
     results: scoresChanged ? sentScores : undefined,
+    sourceUrl: synced ? (normalizeSourceUrl(correctionSource.value) ?? undefined) : undefined,
     status: status.value === toEditableStatus(current.status) ? undefined : status.value,
   } satisfies UpdateMatchInput;
 };
@@ -237,6 +244,13 @@ const save = async () => {
             <SInputNumber v-model="scores[index]" :min="0" :max="9" class="w-full" />
           </SFormField>
         </div>
+
+        <SourceCorrectionField
+          v-if="synced && match"
+          v-model="correctionSource"
+          :current="match.sourceUrl"
+          :disabled="saving"
+        />
       </form>
     </template>
 

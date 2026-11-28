@@ -45,11 +45,6 @@ const fakeMatches = (match: Match) => {
 
       return match;
     },
-    setSource: async (...args: Parameters<MatchServices["setSource"]>) => {
-      record("setSource", ...args);
-
-      return match;
-    },
     updateMatch: async (...args: Parameters<MatchServices["updateMatch"]>) => {
       record("updateMatch", ...args);
 
@@ -68,11 +63,6 @@ const fakeManualTournaments = (tournament: Tournament) => {
 
       return tournament;
     },
-    setSource: async (...args: Parameters<ManualTournaments["setSource"]>) => {
-      record("setSource", ...args);
-
-      return Object.assign(new Tournament(), tournament, { sourceUrl: args[1] });
-    },
     update: async (...args: Parameters<ManualTournaments["update"]>) => {
       record("update", ...args);
 
@@ -84,7 +74,6 @@ const fakeManualTournaments = (tournament: Tournament) => {
 const services = () => ({
   manualTournamentService: {
     create: vi.fn<WriteToolServices["manualTournamentService"]["create"]>(),
-    setSource: vi.fn<WriteToolServices["manualTournamentService"]["setSource"]>(),
     update: vi.fn<WriteToolServices["manualTournamentService"]["update"]>(),
   },
   newsService: {
@@ -505,42 +494,6 @@ describe("bracket tools", () => {
       ],
       method: "updateMatch",
     });
-  });
-
-  it("records or clears a match source and refuses BLAST.tv and Liquipedia mirrors", async () => {
-    const { tools, matchService, run } = setupBracket("manual");
-    const sourceUrl = "https://www.rocketleague.com/en/news/rlcs-official-rules";
-    await run("set_source", { id: "final", sourceUrl, target: "match" });
-    expect(matchService.calls).toContainEqual({ args: ["final", sourceUrl], method: "setSource" });
-
-    const input = z.object(defined(tools, "set_source").inputSchema);
-    expect(input.safeParse({ id: "final", sourceUrl: null, target: "match" }).success).toBe(true);
-
-    for (const refused of ["https://blast.tv/rl", "https://liquipedia-mirror.example/rl"]) {
-      expect(input.safeParse({ id: "final", sourceUrl: refused, target: "match" }).success).toBe(
-        false,
-      );
-    }
-  });
-
-  it("records or clears a stage source and refuses Liquipedia", async () => {
-    const { tools, manualTournamentService, run } = setupBracket("pandascore");
-    const sourceUrl = "https://www.rocketleague.com/en/news/rlcs-official-rules";
-    const tournamentId = "6f1c1b5e-8f5a-4c1e-9b1a-2f0d3c4b5a69";
-
-    const result = await run("set_source", { id: tournamentId, sourceUrl, target: "tournament" });
-
-    expect(manualTournamentService.calls).toStrictEqual([
-      { args: [tournamentId, sourceUrl], method: "setSource" },
-    ]);
-    expect(jsonOf(result)).toHaveProperty("sourceUrl", sourceUrl);
-
-    const input = z.object(defined(tools, "set_source").inputSchema);
-    const stage = { id: tournamentId, target: "tournament" };
-    expect(input.safeParse({ ...stage, sourceUrl: null }).success).toBe(true);
-    expect(
-      input.safeParse({ ...stage, sourceUrl: "https://liquipedia.net/rocketleague/x" }).success,
-    ).toBe(false);
   });
 
   it("declares a forfeit with its source and clears it without one", async () => {

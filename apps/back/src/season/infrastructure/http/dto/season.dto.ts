@@ -51,6 +51,10 @@ export const CreateSeasonAwardDto = z.strictObject({
 
 export type CreateSeasonAwardInput = z.infer<typeof CreateSeasonAwardDto>;
 
+export const SetSeasonAwardSourceDto = CreateSeasonAwardDto.pick({ sourceUrl: true });
+
+export type SetSeasonAwardSourceInput = z.infer<typeof SetSeasonAwardSourceDto>;
+
 const PathNote = z.string().max(SEASON_PATH_NOTE_MAX_LENGTH).nullable();
 
 export const CreateSeasonParticipantDto = z.strictObject({

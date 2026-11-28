@@ -38,6 +38,8 @@ const solo = (id: string, playerId: string) =>
     team: null,
   });
 
+const OFFICIAL_RULES = "https://www.rocketleague.com/en/news/rlcs-official-rules";
+
 const unreferenced = {
   matchParticipant: false,
   matchWinner: false,
@@ -234,15 +236,12 @@ describe(ManualTournamentService, () => {
   });
 
   it.each<UpdateTournamentInput>([
-    { name: "Changed" },
     { slug: "changed" },
-    { tier: null },
-    { leagueId: null },
-    { beginAt: null },
     { teamIds: [] },
     { rosters: [] },
     { eventId: "cdf" },
-  ])("rejects PandaScore-owned fields %p", async (patch) => {
+    { format: "1v1" },
+  ])("leaves the structure of a PandaScore stage to the sync %p", async (patch) => {
     await expect(service.update("ewc", { ...patch, imageUrl: null })).rejects.toBeInstanceOf(
       InvalidInputError,
     );
@@ -251,17 +250,45 @@ describe(ManualTournamentService, () => {
   });
 
   it("marks a synced end date as corrected until staff clear it", async () => {
-    const corrected = await service.update("ewc", { endAt: "2025-03-02T20:00:00Z" });
+    const corrected = await service.update("ewc", {
+      endAt: "2025-03-02T20:00:00Z",
+      sourceUrl: OFFICIAL_RULES,
+    });
+
     expect(corrected).toMatchObject({
       endAt: new Date("2025-03-02T20:00:00Z"),
-      endAtCorrected: true,
+      staffFields: ["endAt"],
     });
     const cleared = await service.update("ewc", { endAt: null });
-    expect(cleared).toMatchObject({ endAt: null, endAtCorrected: false });
+    expect(cleared).toMatchObject({ endAt: null, staffFields: [] });
   });
 
-  it("rejects an empty synced patch", async () => {
-    await expect(service.update("ewc", {})).rejects.toBeInstanceOf(InvalidInputError);
+  it("corrects PandaScore values with a source and marks them for the sync to keep", async () => {
+    tournament.tier = "s";
+    await expect(service.update("ewc", { name: "Renamed" })).rejects.toThrow("needs a sourceUrl");
+    expect(writer.savedTournaments).toStrictEqual([]);
+
+    const corrected = await service.update("ewc", {
+      beginAt: "2025-02-01T12:00:00Z",
+      name: "Renamed",
+      sourceUrl: OFFICIAL_RULES,
+      tier: "s",
+    });
+
+    expect(corrected).toMatchObject({
+      name: "Renamed",
+      sourceUrl: OFFICIAL_RULES,
+      staffFields: ["beginAt", "name"],
+    });
+
+    await service.update("ewc", { name: "Renamed again" });
+    expect(writer.tournaments.get("ewc")?.name).toBe("Renamed again");
+  });
+
+  it("refuses a BLAST.tv source for a correction", async () => {
+    await expect(
+      service.update("ewc", { name: "Renamed", sourceUrl: "https://blast.tv/rl/news" }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
   });
 
   it("refuses to change the bracket of a PandaScore stage", async () => {
@@ -505,12 +532,6 @@ describe(ManualTournamentService, () => {
         InvalidInputError,
       );
       await expect(service.update("ewc", { format: "2v2" })).rejects.toBeInstanceOf(
-        InvalidInputError,
-      );
-    });
-
-    it("refuses to change the format of a PandaScore tournament", async () => {
-      await expect(service.update("ewc", { format: "1v1" })).rejects.toBeInstanceOf(
         InvalidInputError,
       );
     });

@@ -38,6 +38,15 @@ export const createSeasonAward = async (seasonId: string, input: SeasonAwardInpu
   return res.award;
 };
 
+export const setSeasonAwardSource = async (awardId: string, sourceUrl: string) => {
+  const res = await apiFetch<{ award: SeasonAward }>(`/seasons/awards/${awardId}/source`, {
+    body: { sourceUrl },
+    method: "PUT",
+  });
+
+  return res.award;
+};
+
 export const deleteSeasonAward = async (seasonId: string, awardId: string) => {
   await apiFetch(`/seasons/${seasonId}/awards/${awardId}`, { method: "DELETE" });
 };

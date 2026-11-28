@@ -3,6 +3,8 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { Tournament } from "../domain/tournament";
+import type { TournamentStaffField } from "../domain/tournament";
+import { recordCorrection } from "../../common/domain/staff-fields";
 import { toEventRef } from "../domain/tournament-event";
 import {
   assertTournamentDeletable,
@@ -41,6 +43,37 @@ const optionalEndDate = (value: string | null | undefined) =>
   value === null || value === undefined
     ? null
     : (endOfIsoDayIn(value, SITE_TIME_ZONE) ?? optionalDate(value));
+
+const patchedDate = (value: string | null | undefined) =>
+  value === undefined ? undefined : optionalDate(value);
+
+const correctSyncedStage = (tournament: Tournament, input: UpdateTournamentInput) => {
+  recordCorrection<TournamentStaffField>(
+    tournament,
+    [
+      ["name", tournament.name, input.name],
+      [
+        "tier",
+        tournament.tier,
+        input.tier === undefined ? undefined : (nonBlank(input.tier) ?? null),
+      ],
+      ["beginAt", tournament.beginAt, patchedDate(input.beginAt)],
+      [
+        "endAt",
+        tournament.endAt,
+        input.endAt === null || input.endAt === undefined
+          ? undefined
+          : optionalEndDate(input.endAt),
+      ],
+      ["league", tournament.league?.id ?? null, input.leagueId],
+    ],
+    input.sourceUrl,
+  );
+
+  if (input.endAt === null) {
+    tournament.staffFields = tournament.staffFields.filter((field) => field !== "endAt");
+  }
+};
 
 const draftTournament = (input: CreateTournamentInput) => {
   const tournament = new Tournament();
@@ -136,6 +169,14 @@ export class ManualTournamentService {
       assertTournamentUpdateAllowed(tournament.source, input);
       const previousName = tournament.name;
 
+      if (tournament.source === "pandascore") {
+        correctSyncedStage(tournament, input);
+      }
+
+      if (input.sourceUrl !== undefined) {
+        tournament.sourceUrl = parseDataSourceUrl(input.sourceUrl);
+      }
+
       if (input.name !== undefined) {
         tournament.name = input.name;
       }
@@ -158,15 +199,11 @@ export class ManualTournamentService {
 
       tournament.assertDateOrder();
 
-      if (tournament.source === "pandascore") {
-        if (input.endAt !== undefined) {
-          tournament.endAtCorrected = input.endAt !== null;
-        }
-      } else {
-        if (input.leagueId !== undefined) {
-          tournament.league = await requireLeague(tournaments, input.leagueId);
-        }
+      if (input.leagueId !== undefined) {
+        tournament.league = await requireLeague(tournaments, input.leagueId);
+      }
 
+      if (tournament.source !== "pandascore") {
         await updateEvent(events, tournament, previousName, input);
         await assertUpdatedLineup(tournaments, tournament, input);
 

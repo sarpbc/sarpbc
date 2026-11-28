@@ -66,10 +66,11 @@ export const rosterIdentityWriter = (overrides: Partial<RosterIdentityWriter> = 
 });
 
 const awardWriter = (overrides: Partial<AwardWriter> = {}) => ({
-  awardTaken: unused,
   context: unused,
   create: unused,
   remove: unused,
+  removeType: unused,
+  setSource: unused,
   ...overrides,
 });
 

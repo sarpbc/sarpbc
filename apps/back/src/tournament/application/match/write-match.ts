@@ -22,6 +22,8 @@ import {
 } from "../../domain/bracket";
 import type { BracketLinkInput } from "@sarpbc/types";
 import { parseDataSourceUrl } from "../../../common/domain/data-source";
+import { isStaffField, recordCorrection } from "../../../common/domain/staff-fields";
+import type { MatchStaffField } from "../../domain/match";
 
 const requireParticipants = async (
   writer: MatchWriter,
@@ -194,6 +196,26 @@ export const createEmptyBracketInTransaction = async (
   return planned.map(({ match }) => match);
 };
 
+const staffKeptFields = (match: Match, input: SyncedMatchInput) =>
+  ({
+    beginAt: isStaffField(match, "beginAt") ? (match.beginAt ?? undefined) : input.beginAt,
+    endAt: isStaffField(match, "endAt") ? (match.endAt ?? undefined) : input.endAt,
+    name: isStaffField(match, "name") ? match.name : input.name,
+    numberOfGames: isStaffField(match, "numberOfGames")
+      ? (match.numberOfGames ?? undefined)
+      : input.numberOfGames,
+    participantIds: isStaffField(match, "participants")
+      ? match.participants.map((participant) => participant.id)
+      : input.participantIds,
+    results: isStaffField(match, "results")
+      ? match.results.map((result) => ({
+          participantId: result.participant.id,
+          score: result.score,
+        }))
+      : input.results,
+    status: isStaffField(match, "status") ? (match.status ?? undefined) : input.status,
+  }) satisfies MatchFields;
+
 const playedBy = (input: SyncedMatchInput, participant: TournamentParticipant) =>
   (input.results ?? []).some((r) => r.participantId === participant.id && r.score > 0);
 
@@ -243,14 +265,22 @@ export const upsertSyncedMatchInTransaction = async (
   }
 
   const priorForfeiter = match.forfeitedBy;
-  applyMatchFields(match, participants, input);
+  applyMatchFields(
+    match,
+    isStaffField(match, "participants") ? match.participants : participants,
+    staffKeptFields(match, input),
+  );
   match.clearForfeit();
 
   const forfeitWinner = match.participants.find((p) => p.id === input.forfeitWinnerId);
   const reportedForfeiter = match.participants.find((p) => p.id !== input.forfeitWinnerId);
   const keptForfeiter = match.participants.find((p) => p.id === priorForfeiter?.id);
 
-  if (forfeitWinner && reportedForfeiter && match.participants.length === 2) {
+  if (isStaffField(match, "results")) {
+    if (keptForfeiter && match.participants.length === 2) {
+      match.declareForfeit(keptForfeiter);
+    }
+  } else if (forfeitWinner && reportedForfeiter && match.participants.length === 2) {
     match.declareForfeit(reportedForfeiter);
   } else if (keptForfeiter && match.participants.length === 2 && !playedBy(input, keptForfeiter)) {
     // WARNING: the provider often reports a walkover as 0-0 or canceled; a staff forfeit outlives that until it shows the forfeiter playing.
@@ -322,8 +352,6 @@ const replaceParticipants = async (
   participantIds: readonly string[],
   rescored: boolean,
 ) => {
-  assertManualBracketMatch(match);
-
   if (new Set(participantIds).size !== participantIds.length) {
     throw new InvalidInputError("Each participant can only play a match once.");
   }
@@ -358,6 +386,60 @@ const applyScheduleFields = (
   match.status = status ?? match.status;
 };
 
+const scoresKey = (results: readonly { participantId: string; score: number }[]) =>
+  results
+    .map(({ participantId, score }) => `${participantId}:${score}`)
+    .toSorted()
+    .join(",");
+
+const gamesKey = (games: number | null) => (games === null ? null : String(games));
+
+const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
+  if (input.previousMatches !== undefined) {
+    assertManualBracketMatch(match);
+  }
+
+  const resetsEnd = input.status !== undefined && input.status !== "finished";
+
+  recordCorrection<MatchStaffField>(
+    match,
+    [
+      ["name", match.name, input.name],
+      [
+        "numberOfGames",
+        gamesKey(match.numberOfGames),
+        input.numberOfGames === undefined ? undefined : gamesKey(input.numberOfGames),
+      ],
+      ["beginAt", match.beginAt, input.beginAt],
+      ["endAt", match.endAt, input.endAt === undefined && resetsEnd ? null : input.endAt],
+      ["status", match.status, input.status],
+      [
+        "participants",
+        match.participants.map(({ id }) => id).join(","),
+        input.participantIds?.join(","),
+      ],
+      [
+        "results",
+        scoresKey(match.results.map((r) => ({ participantId: r.participant.id, score: r.score }))),
+        input.results === undefined ? undefined : scoresKey(input.results),
+      ],
+    ],
+    input.sourceUrl,
+  );
+};
+
+const prepareMatchUpdate = (match: Match, input: UpdateMatchInput) => {
+  if (match.pandascoreId !== null) {
+    correctSyncedMatch(match, input);
+  } else if (input.participantIds !== undefined) {
+    assertManualBracketMatch(match);
+  }
+
+  if (input.sourceUrl !== undefined) {
+    match.sourceUrl = parseDataSourceUrl(input.sourceUrl);
+  }
+};
+
 export const updateMatchInTransaction = async (
   writer: MatchWriter,
   id: string,
@@ -369,9 +451,7 @@ export const updateMatchInTransaction = async (
     throw new NotFoundError("Match not found");
   }
 
-  if (match.pandascoreId !== null) {
-    throw new InvalidInputError("PandaScore manages the score, status and dates of this match");
-  }
+  prepareMatchUpdate(match, input);
 
   if (input.participantIds !== undefined) {
     await replaceParticipants(writer, match, input.participantIds, input.results !== undefined);

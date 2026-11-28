@@ -26,12 +26,6 @@ export const CreateMatchDto = z.strictObject({
 
 export type CreateMatchInput = z.infer<typeof CreateMatchDto>;
 
-export const SetMatchSourceDto = z.strictObject({
-  sourceUrl: z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable(),
-});
-
-export type SetMatchSourceInput = z.infer<typeof SetMatchSourceDto>;
-
 export const SetMatchForfeitDto = z.strictObject({ participantId: z.string().min(1).nullable() });
 
 export type SetMatchForfeitInput = z.infer<typeof SetMatchForfeitDto>;
@@ -54,6 +48,7 @@ export const UpdateMatchDto = z
         "Each side needs its own participant",
       )
       .optional(),
+    sourceUrl: z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable().optional(),
     status: z.enum(["not_started", "running", "finished"]).optional(),
   })
   .refine((fields) => Object.values(fields).some((value) => value !== undefined), "Give a change")

@@ -5,6 +5,8 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import { nonBlank } from "../../common/domain/text";
 import type { League } from "./league";
 
+export type EventStaffField = "name" | "league";
+
 export class TournamentEvent {
   id = v4();
   pandascoreSerieId: number | null = null;
@@ -13,6 +15,8 @@ export class TournamentEvent {
   league: League | null = null;
   streams: Stream[] = [];
   viewership: Viewership | null = null;
+  sourceUrl: string | null = null;
+  staffFields: EventStaffField[] = [];
   createdAt = new Date();
   updatedAt = new Date();
 }

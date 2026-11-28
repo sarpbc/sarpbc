@@ -59,10 +59,9 @@ export interface WriteToolServices {
     | "setMatchWinner"
     | "setGameVods"
     | "updateMatch"
-    | "setSource"
     | "setForfeit"
   >;
-  manualTournamentService: Pick<ManualTournamentService, "create" | "update" | "setSource">;
+  manualTournamentService: Pick<ManualTournamentService, "create" | "update">;
   pandascoreTournamentSync: Pick<
     SyncPandascoreTournamentUseCase,
     "execute" | "executeByPandascoreId"
@@ -314,7 +313,7 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Correct the name, best-of length, score, status, dates, participants or bracket links of a manual match (pandascoreId is null). Use set_source to record where the match data comes from. Scores replace all existing scores; on a finished match they also set the winner. A status other than finished clears the winner. participantIds fills or replaces the sides of a match, for example an empty bracket slot once its teams are known; changing the sides of a scored match needs its new results in the same call. previousMatches replaces every bracket link of the match; pass an empty list to clear them. On a forfeited match (forfeitedBy set), scores that make the forfeiting side the winner, sides that leave it out or a status other than finished clear the forfeit.",
+      "Correct the name, best-of length, score, status, dates, participants or bracket links of a match. A PandaScore match (pandascoreId set) accepts every correction except bracket links: it needs a sourceUrl (or a source already recorded on the match), and later syncs keep each corrected value instead of PandaScore's. sourceUrl alone is recorded as the match source. Scores replace all existing scores; on a finished match they also set the winner. A status other than finished clears the winner. participantIds fills or replaces the sides of a match, for example an empty bracket slot once its teams are known; changing the sides of a scored match needs its new results in the same call. previousMatches replaces every bracket link of the match; pass an empty list to clear them. On a forfeited match (forfeitedBy set), scores that make the forfeiting side the winner, sides that leave it out or a status other than finished clear the forfeit.",
     handler: async ({ matchId, beginAt, endAt, ...fields }) => {
       requireUpdateFields({ beginAt, endAt, ...fields });
 
@@ -367,44 +366,10 @@ export const writeTools = ({
         .describe(
           "Score of every match participant, keyed by tournament participant UUID from get_tournament.",
         ),
+      sourceUrl: matchSourceUrlInput.nullable().optional(),
       status: z.enum(["not_started", "running", "finished"]).optional().describe("Match status."),
     },
     name: "update_match",
-    permission: "tournaments.manage",
-    write: true,
-  }),
-
-  defineTool({
-    description:
-      "Record, replace or clear the public source of a match or a tournament stage: where a match's schedule, sides or score, or a stage's format, dates, participants or results were taken from. Works on any match or stage, PandaScore included: the sync never overwrites it. Changes nothing else; use update_tournament rosters or set_tournament_roster for a stage roster.",
-    handler: async ({ target, id, sourceUrl }) => {
-      if (target === "match") {
-        const match = await matchService.setSource(id, sourceUrl);
-
-        return { entityId: match.id, result: mapMatchListResponse(match) };
-      }
-
-      const tournament = await manualTournamentService.setSource(id, sourceUrl);
-
-      return {
-        entityId: tournament.id,
-        result: {
-          id: tournament.id,
-          name: tournament.name,
-          sourceUrl: tournament.sourceUrl,
-          url: tournamentUrl(tournament),
-        },
-        sourceUrl: tournament.sourceUrl ?? undefined,
-      };
-    },
-    input: {
-      id: z.string().min(1).describe("UUID of the match or tournament stage."),
-      sourceUrl: dataSourceUrlField(
-        "Public page the data was taken from: the organiser's announcement or rules, the official Rocket League rules, RLEsports, or the PandaScore or start.gg page. Never Liquipedia, a mirror of it or BLAST.tv. null clears it.",
-      ).nullable(),
-      target: z.enum(["match", "tournament"]).describe("Whether id is a match or a stage."),
-    },
-    name: "set_source",
     permission: "tournaments.manage",
     write: true,
   }),
@@ -529,7 +494,7 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Update a tournament. For PandaScore-synced tournaments, send only imageUrl and/or endAt; all other fields are managed by the sync. An endAt sent on a synced tournament is kept as a staff correction that the sync no longer overwrites (closes a stage PandaScore left open); pass endAt null to hand the end date back to the sync. Manual tournaments accept all listed fields. eventId moves a manual tournament to another event as one of its stages; the event it leaves stays stored but drops off the site once it has no stage. A tournament that has an event of its own keeps that event's name, slug and league in step with its own; rename or re-slug a shared event with update_event. The response includes participants for manual and PandaScore tournaments.",
+      "Update a tournament. On a PandaScore-synced tournament, staff correct name, tier, beginAt, endAt and leagueId (and imageUrl or format freely); the event, slug, participants and bracket stay with the sync, and a roster is corrected with set_tournament_roster. A correction needs a sourceUrl (or a source already recorded on the stage), and later syncs keep each corrected value instead of PandaScore's; pass endAt null to hand the end date back to the sync. Manual tournaments accept all listed fields. eventId moves a manual tournament to another event as one of its stages; the event it leaves stays stored but drops off the site once it has no stage. A tournament that has an event of its own keeps that event's name, slug and league in step with its own; rename or re-slug a shared event with update_event. The response includes participants for manual and PandaScore tournaments.",
     handler: async ({ tournamentId, ...input }) => {
       const tournament = await manualTournamentService.update(tournamentId, input);
 
@@ -543,6 +508,8 @@ export const writeTools = ({
           name: tournament.name,
           slug: tournament.slug,
           source: tournament.source,
+          sourceUrl: tournament.sourceUrl,
+          staffFields: tournament.staffFields,
           ...mapListedParticipants(tournament.source, tournament.participants),
           url: tournamentUrl(tournament),
         },
@@ -566,6 +533,8 @@ export const writeTools = ({
         rosters:
           "Manual tournaments only. Replace the tournament roster of the listed participants (teamId of an existing participant, playerIds who played this tournament for the team, and optionally sourceUrl: the public page the roster comes from, null to clear it, never Liquipedia or BLAST.tv; omitted keeps the current source); other participants keep theirs. Applied after teamIds.",
         slug: "URL slug of the event this tournament has of its own. Not allowed with eventId.",
+        sourceUrl:
+          "Public page the corrected values come from: the official rules, the organiser's announcement or a VOD; never Liquipedia, a mirror of it or BLAST.tv. Recorded as the stage source; null clears it.",
         teamIds:
           "Replace participating teams with this list of team UUIDs. A newly added team gets a snapshot of its current active players as its tournament roster. Participants without a team are kept. The response lists each participant id.",
         tier: "Competitive tier label, or null to clear.",

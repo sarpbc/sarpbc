@@ -7,6 +7,7 @@ const tournamentAward = z.object({
   id: z.string(),
   participant: z.object({ id: z.string() }),
   player: z.object({ id: z.string() }),
+  sourceUrl: z.string().nullable(),
 });
 
 const awardBody = z.object({ award: tournamentAward });
@@ -37,11 +38,19 @@ export const verifyPlayerAwards = async ({
   await request("POST", url, input, memberCookie, 403);
   await request("POST", url, { ...input, playerId: outsiderPlayerId }, staffCookie, 400);
 
-  const response = await request("POST", url, input, staffCookie, 201);
+  const sourceUrl = "https://rlesports.com/news/mvp";
+  const response = await request("POST", url, { ...input, sourceUrl }, staffCookie, 201);
   const { award } = response.json(awardBody);
 
   assert.equal(award.player.id, playerId);
   assert.equal(award.participant.id, participantId);
+  assert.equal(award.sourceUrl, sourceUrl);
+
+  const sourceUrlOf = `/tournaments/awards/${award.id}/source`;
+  await request("PUT", sourceUrlOf, { sourceUrl: "https://blast.tv/rl" }, staffCookie, 400);
+  await request("PUT", sourceUrlOf, { sourceUrl: null }, memberCookie, 403);
+  const cleared = await request("PUT", sourceUrlOf, { sourceUrl: null }, staffCookie, 200);
+  assert.equal(cleared.json(awardBody).award.sourceUrl, null);
   await request("POST", url, input, staffCookie, 409);
   await request("POST", url, { ...input, awardType: "season_mvp" }, staffCookie, 400);
 

@@ -11,6 +11,7 @@ export class PlayerAward {
   participant!: TournamentParticipant;
   player!: Player;
   awardType!: PlayerAwardType;
+  sourceUrl: string | null = null;
   createdAt = new Date();
 }
 
@@ -22,6 +23,7 @@ export const PlayerAwardSchema = defineEntity({
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
     participant: p.manyToOne(TournamentParticipant),
     player: p.manyToOne(Player),
+    sourceUrl: p.text().nullable(),
     tournament: p.manyToOne(Tournament),
   },
   uniques: [{ properties: ["tournament", "awardType"] }],

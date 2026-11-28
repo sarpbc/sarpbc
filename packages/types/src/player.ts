@@ -17,6 +17,8 @@ export interface Player {
   imageUrl: string | null;
   role: ContractRole | null;
   source: DataSource;
+  /** Public page the profile was taken from. */
+  sourceUrl: string | null;
   team: TeamSummary | null;
   photos?: string[];
 }

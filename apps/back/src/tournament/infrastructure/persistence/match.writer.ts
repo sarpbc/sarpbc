@@ -166,6 +166,7 @@ export class CompetitionMatchWriter implements MatchWriter {
       pandascoreId: model.pandascoreId,
       source: model.source,
       sourceUrl: model.sourceUrl,
+      staffFields: unchangedJson(row.staffFields, model.staffFields),
       status: model.status,
       streams: unchangedJson(row.streams, model.streams),
       viewership: unchangedJson(row.viewership, model.viewership),

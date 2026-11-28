@@ -56,5 +56,7 @@ const leagueItems = computed(() => leagueOptions(leagues, t("page.tournaments.so
         />
       </div>
     </SFormField>
+
+    <slot />
   </div>
 </template>

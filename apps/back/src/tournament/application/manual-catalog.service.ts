@@ -4,7 +4,9 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { League } from "../domain/league";
 import { TournamentEvent, assertEventEditable, isEventSynced } from "../domain/tournament-event";
-import { assertLeagueUpdateAllowed } from "../domain/tournament-source";
+import { recordCorrection } from "../../common/domain/staff-fields";
+import type { LeagueStaffField } from "../domain/league";
+import type { EventStaffField } from "../domain/tournament-event";
 import { explicitEventSlug, requireEvent, requireLeague } from "./event-placement";
 import type {
   CreateEventInput,
@@ -14,6 +16,7 @@ import type {
 } from "./inputs";
 import type { CompetitionAfterCommit } from "./after-commit";
 import { nonBlank } from "../../common/domain/text";
+import { parseDataSourceUrl } from "../../common/domain/data-source";
 import type { CompetitionTransaction, EventQueries, TournamentQueries } from "./ports";
 
 const leagueSlug = (raw: string) => {
@@ -60,7 +63,24 @@ export class ManualCatalogService {
         throw new NotFoundError(`League with id "${id}" was not found.`);
       }
 
-      assertLeagueUpdateAllowed(league, input);
+      if (league.pandascoreId !== null) {
+        recordCorrection<LeagueStaffField>(
+          league,
+          [
+            ["name", league.name, input.name],
+            [
+              "url",
+              league.url,
+              input.url === undefined ? undefined : (nonBlank(input.url) ?? null),
+            ],
+          ],
+          input.sourceUrl,
+        );
+      }
+
+      if (input.sourceUrl !== undefined) {
+        league.sourceUrl = parseDataSourceUrl(input.sourceUrl);
+      }
 
       if (input.name !== undefined) {
         league.name = input.name;
@@ -78,6 +98,21 @@ export class ManualCatalogService {
         league.imageUrl = nonBlank(input.imageUrl) ?? null;
       }
 
+      await tournaments.saveLeague(league);
+
+      return league;
+    });
+  }
+  /** A league source is staff metadata, so it applies to PandaScore leagues too. */
+  async setLeagueSource(id: string, sourceUrl: string | null) {
+    return await this.transaction.run(async ({ tournaments }) => {
+      const league = await requireLeague(tournaments, id);
+
+      if (!league) {
+        throw new NotFoundError(`League with id "${id}" was not found.`);
+      }
+
+      league.sourceUrl = parseDataSourceUrl(sourceUrl);
       await tournaments.saveLeague(league);
 
       return league;
@@ -122,7 +157,21 @@ export class ManualCatalogService {
     const stageIds = await this.transaction.run(async ({ tournaments, events }) => {
       const event = await requireEvent(events, id);
       const stages = await events.stages(event.id);
-      assertEventEditable(event, stages);
+
+      if (isEventSynced(event, stages)) {
+        recordCorrection<EventStaffField>(
+          event,
+          [
+            ["name", event.name, input.name],
+            ["league", event.league?.id ?? null, input.leagueId],
+          ],
+          input.sourceUrl,
+        );
+      }
+
+      if (input.sourceUrl !== undefined) {
+        event.sourceUrl = parseDataSourceUrl(input.sourceUrl);
+      }
 
       if (input.name !== undefined) {
         event.name = input.name;
@@ -137,6 +186,21 @@ export class ManualCatalogService {
       }
 
       await events.save(event);
+
+      return stages.map((stage) => stage.id);
+    });
+
+    await this.afterCommit.settle({ tournamentIds: stageIds });
+
+    return await this.findEvent(id);
+  }
+  /** An event source is staff metadata, so it applies to PandaScore events too. */
+  async setEventSource(id: string, sourceUrl: string | null) {
+    const stageIds = await this.transaction.run(async ({ events }) => {
+      const event = await requireEvent(events, id);
+      event.sourceUrl = parseDataSourceUrl(sourceUrl);
+      await events.save(event);
+      const stages = await events.stages(event.id);
 
       return stages.map((stage) => stage.id);
     });

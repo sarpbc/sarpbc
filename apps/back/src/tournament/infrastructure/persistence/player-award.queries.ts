@@ -25,6 +25,7 @@ export const toTournamentItem = (row: PlayerAward) =>
         : undefined,
     },
     player: { id: row.player.id, name: row.player.name, slug: row.player.slug },
+    sourceUrl: row.sourceUrl,
   }) satisfies TournamentAwardListItem;
 
 export class CompetitionAwardQueries implements AwardQueries {

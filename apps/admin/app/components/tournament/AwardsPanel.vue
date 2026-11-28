@@ -15,11 +15,15 @@ const { tournamentId, participants } = defineProps<{
 const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const assigning = ref(false);
 const removingAwardId = ref<string | null>(null);
 const selectedPlayerId = ref<string>();
 const selectedAwardType = ref<PlayerAwardType>();
+const newSourceUrl = ref("");
+const sourceAward = ref<TournamentAwardListItem | null>(null);
+const sourceOpen = ref(false);
 
 const {
   data: awards,
@@ -102,6 +106,7 @@ const handleAssignAward = async () => {
       awardType,
       participantId: entry.participantId,
       playerId: entry.playerId,
+      sourceUrl: normalizeSourceUrl(newSourceUrl.value),
     });
     toast.add({
       color: "success",
@@ -111,6 +116,7 @@ const handleAssignAward = async () => {
       }),
     });
     selectedPlayerId.value = undefined;
+    newSourceUrl.value = "";
     await refreshAwards();
   } catch (assignError) {
     reportError(assignError);
@@ -137,6 +143,14 @@ const handleRemoveAward = async (award: TournamentAwardListItem) => {
     removingAwardId.value = null;
   }
 };
+
+const openSource = (award: TournamentAwardListItem) => {
+  sourceAward.value = award;
+  sourceOpen.value = true;
+};
+
+const saveAwardSource = (award: TournamentAwardListItem) => (sourceUrl: string | null) =>
+  setTournamentAwardSource(award.id, sourceUrl);
 
 defineExpose({ refreshAwards });
 </script>
@@ -167,15 +181,25 @@ defineExpose({ refreshAwards });
         <p v-if="award.participant.team?.name" class="text-sm text-muted">
           {{ award.participant.team.name }}
         </p>
+        <SourceLink :url="award.sourceUrl" />
       </div>
-      <SButton
-        variant="secondary"
-        danger
-        size="sm"
-        :loading="removingAwardId === award.id"
-        :label="$t('page.tournaments.awards.remove')"
-        @click="handleRemoveAward(award)"
-      />
+      <div class="flex shrink-0 flex-row gap-1">
+        <SButton
+          variant="secondary"
+          size="sm"
+          icon="i-fluent-link-24-regular"
+          :label="$t('source.action')"
+          @click="openSource(award)"
+        />
+        <SButton
+          variant="secondary"
+          danger
+          size="sm"
+          :loading="removingAwardId === award.id"
+          :label="$t('page.tournaments.awards.remove')"
+          @click="handleRemoveAward(award)"
+        />
+      </div>
     </div>
 
     <div
@@ -192,9 +216,16 @@ defineExpose({ refreshAwards });
           :placeholder="$t('page.tournaments.awards.selectPlayer')"
         />
       </SFormField>
+      <SFormField
+        :label="$t('common.sourceUrl')"
+        :error="sourceUrlError(newSourceUrl)"
+        class="min-w-0 flex-1"
+      >
+        <SInput v-model="newSourceUrl" type="url" autocomplete="off" class="w-full" />
+      </SFormField>
       <SButton
         :loading="assigning"
-        :disabled="!selectedPlayerId || !selectedAwardType"
+        :disabled="!selectedPlayerId || !selectedAwardType || !!sourceUrlError(newSourceUrl)"
         :label="$t('page.tournaments.awards.assignAction')"
         @click="handleAssignAward"
       />
@@ -207,5 +238,20 @@ defineExpose({ refreshAwards });
     <p v-else-if="availableAwardTypeOptions.length === 0" class="text-sm text-muted">
       {{ $t("page.tournaments.awards.allAssigned") }}
     </p>
+
+    <SourceDialog
+      v-if="sourceAward"
+      :key="sourceAward.id"
+      v-model:open="sourceOpen"
+      :name="
+        $t('page.tournaments.awards.sourceName', {
+          name: sourceAward.player.name,
+          type: $t(`page.tournaments.awards.types.${sourceAward.awardType}`),
+        })
+      "
+      :save="saveAwardSource(sourceAward)"
+      :source-url="sourceAward.sourceUrl"
+      @saved="refreshAwards()"
+    />
   </section>
 </template>

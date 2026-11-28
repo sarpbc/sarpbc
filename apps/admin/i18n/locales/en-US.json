@@ -26,6 +26,22 @@
     "uploadFailed": "Could not upload image",
     "uploadServerError": "The server could not store this image. Try again, or pick a smaller JPEG, PNG, WebP, or GIF"
   },
+  "source": {
+    "action": "Source",
+    "edit": "Edit Source",
+    "title": "Source · {name}",
+    "description": "The public page this information comes from. Leave empty to remove the source.",
+    "save": "Save Source",
+    "saved": "Source saved",
+    "saveError": "Could not save the source",
+    "none": "No source",
+    "descriptionRequired": "The public page this information comes from. A source is required.",
+    "correction": {
+      "label": "Source of the correction",
+      "reuseCurrent": "Correcting PandaScore data needs a public source. Leave empty to reuse the current source below. Later syncs keep the corrected values.",
+      "needsSource": "Correcting PandaScore data needs a public source: the official rules, an organiser announcement or a VOD. Later syncs keep the corrected values."
+    }
+  },
   "page": {
     "home": {
       "logoAlt": "sarpbc.org logo",
@@ -365,15 +381,6 @@
         "pandascore": "PandaScore",
         "startgg": "start.gg"
       },
-      "matchSource": {
-        "action": "Source",
-        "title": "Source · {match}",
-        "description": "The page that backs this match's result. Leave empty to remove the source.",
-        "save": "Save Source",
-        "saved": "Match source saved",
-        "saveError": "Could not save the match source",
-        "none": "No source"
-      },
       "matchForfeit": {
         "action": "Forfeit",
         "title": "Forfeit · {match}",
@@ -395,7 +402,7 @@
         "action": "Edit Tournament",
         "title": "Edit Tournament",
         "subtitleManual": "Update tournament details and participating teams.",
-        "subtitlePandascore": "You can change the image. Other details are synced from PandaScore. Your image is kept when the tournament syncs.",
+        "subtitlePandascore": "You can correct the name, tier, league, dates and image. PandaScore keeps the event, slug, format, participants and bracket; a roster is corrected with set_tournament_roster.",
         "saved": "Tournament saved"
       },
       "delete": {
@@ -414,6 +421,7 @@
         "leaguePlaceholder": "Select a league",
         "beginAt": "Start Date",
         "endAt": "End Date",
+        "endAtSyncedHelp": "Leave empty to let PandaScore set the end date again.",
         "image": "Tournament Image",
         "imageUrl": "Image URL",
         "imageUrlPlaceholder": "https://…",
@@ -540,7 +548,8 @@
           "offensive_mvp": "Offensive MVP",
           "defensive_mvp": "Defensive MVP",
           "breakthrough_player": "Breakthrough Player"
-        }
+        },
+        "sourceName": "{type} · {name}"
       },
       "vods": {
         "action": "VODs",
@@ -847,7 +856,7 @@
         "edit": {
           "title": "Edit Event",
           "subtitle": "Renaming the event or changing its slug updates the public URL of every stage.",
-          "synced": "The PandaScore sync manages this event, so it cannot be edited here.",
+          "synced": "PandaScore syncs this event. A corrected name or league needs a source and is kept by later syncs. A synced event cannot be deleted.",
           "saved": "Event saved",
           "unchanged": "Nothing to save"
         },
@@ -871,7 +880,7 @@
       },
       "leagues": {
         "title": "Leagues",
-        "subtitle": "Leagues appear on events and tournaments. Manual leagues can be fully edited. Leagues synced from PandaScore only accept a new image.",
+        "subtitle": "Leagues appear on events and tournaments. Manual leagues can be fully edited. Leagues synced from PandaScore can be corrected too: a new name or website needs a source.",
         "empty": "No leagues yet.",
         "loadError": "Could not load leagues.",
         "create": "Create League",
@@ -880,7 +889,7 @@
         "created": "League created",
         "saved": "League saved",
         "saveFailed": "Could not save the league. Check the fields and try again.",
-        "syncedHint": "PandaScore manages this league. You can only change its image.",
+        "syncedHint": "PandaScore syncs this league. A corrected name or website needs a source and is kept by later syncs.",
         "form": {
           "name": "Name",
           "nameRequired": "Enter a league name before saving.",

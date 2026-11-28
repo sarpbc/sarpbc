@@ -102,13 +102,56 @@ export const buildManualTournamentPayload = (
   return payload;
 };
 
-export const validateManualTournamentForm = (state: ManualTournamentFormState) => {
+/** Sends only the details that changed, so an unchanged PandaScore value never counts as a correction. */
+export const buildSyncedTournamentPayload = (
+  state: ManualTournamentFormState,
+  original: TournamentDetail,
+) => {
+  const before = tournamentToFormState(original);
+  const payload: Partial<ManualTournamentInput> = { imageUrl: state.imageUrl.trim() || null };
+  const name = state.name.trim();
+  const tier = state.tier.trim();
+
+  if (name !== before.name) {
+    payload.name = name;
+  }
+
+  if (tier !== before.tier) {
+    payload.tier = tier || null;
+  }
+
+  if (state.leagueId !== before.leagueId) {
+    payload.leagueId = state.leagueId || null;
+  }
+
+  if (state.beginAt !== before.beginAt) {
+    payload.beginAt = state.beginAt || null;
+  }
+
+  if (state.endAt !== before.endAt) {
+    payload.endAt = state.endAt || null;
+  }
+
+  return payload;
+};
+
+export const validateTournamentDetails = (state: ManualTournamentFormState) => {
   if (!state.name.trim()) {
     return "nameRequired";
   }
 
   if (state.beginAt && state.endAt && state.endAt < state.beginAt) {
     return "endBeforeStart";
+  }
+
+  return null;
+};
+
+export const validateManualTournamentForm = (state: ManualTournamentFormState) => {
+  const detailsError = validateTournamentDetails(state);
+
+  if (detailsError) {
+    return detailsError;
   }
 
   if (

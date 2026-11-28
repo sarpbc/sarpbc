@@ -45,6 +45,7 @@ export interface SeasonStore {
   ) => Promise<boolean>;
   saveAward: (seasonId: string, playerId: string, award: SeasonAwardFields) => Promise<SeasonAward>;
   removeAward: (seasonId: string, awardId: string) => Promise<boolean>;
+  setAwardSource: (awardId: string, sourceUrl: string) => Promise<SeasonAward | null>;
   team: (id: string) => Promise<SeasonParticipantTeam | null>;
   tournamentExists: (id: string) => Promise<boolean>;
   participants: (seasonId: string) => Promise<SeasonParticipant[]>;

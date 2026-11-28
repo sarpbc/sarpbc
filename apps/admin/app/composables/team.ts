@@ -12,6 +12,7 @@ export interface UpdateTeamDto {
   location?: string;
   imageUrl?: string;
   national?: boolean;
+  sourceUrl?: string | null;
 }
 
 interface TeamContractDto {

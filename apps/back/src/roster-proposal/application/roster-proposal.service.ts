@@ -9,6 +9,7 @@ import {
 import { ForbiddenError } from "../../common/domain/errors/forbidden-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
+import { nonBlank } from "../../common/domain/text";
 import type { ContractService } from "../../roster/application/contract.service";
 import type { PlayerService } from "../../roster/application/player.service";
 import type { RosterMergeService } from "../../roster/application/roster-merge.service";
@@ -156,8 +157,8 @@ export class RosterProposalService {
     }
 
     if (change.kind === "award_player") {
-      const { tournamentId, teamId, playerId, awardType } = change;
-      await this.awards.requireProposable(tournamentId, teamId, playerId, awardType);
+      const { tournamentId, teamId, playerId } = change;
+      await this.awards.requireProposable(tournamentId, teamId, playerId);
     }
 
     if (change.kind === "award_season_player") {
@@ -388,8 +389,8 @@ export class RosterProposalService {
 
         return change.teamId;
       },
-      award_player: async ({ tournamentId, teamId, playerId, awardType }) =>
-        await idOf(this.awards.createForTeam(tournamentId, teamId, playerId, awardType)),
+      award_player: async ({ tournamentId, teamId, playerId, awardType }, sourceUrl) =>
+        await idOf(this.awards.createForTeam(tournamentId, teamId, playerId, awardType, sourceUrl)),
       award_season_player: async (change, sourceUrl) => {
         const { kind: _, seasonId, ...award } = change;
 
@@ -412,6 +413,7 @@ export class RosterProposalService {
           name,
           nationality,
           source: sourceFromUrl(sourceUrl),
+          sourceUrl: nonBlank(sourceUrl),
           status,
         });
 
@@ -429,7 +431,13 @@ export class RosterProposalService {
       create_team: async (change, sourceUrl) => {
         const { kind: _, ...input } = change;
 
-        return await idOf(this.teams.create({ ...input, source: sourceFromUrl(sourceUrl) }));
+        return await idOf(
+          this.teams.create({
+            ...input,
+            source: sourceFromUrl(sourceUrl),
+            sourceUrl: nonBlank(sourceUrl),
+          }),
+        );
       },
       delete_match: async (change) => {
         await this.matches.deleteMatch(change.matchId);
@@ -508,15 +516,17 @@ export class RosterProposalService {
             teamId,
           }),
         ),
-      update_player: async (change) => {
+      update_player: async (change, sourceUrl) => {
         const { kind: _, playerId, ...input } = change;
 
-        return await idOf(this.players.update(playerId, input));
+        return await idOf(
+          this.players.update(playerId, { ...input, sourceUrl: nonBlank(sourceUrl) }),
+        );
       },
-      update_team: async (change) => {
+      update_team: async (change, sourceUrl) => {
         const { kind: _, teamId, ...input } = change;
 
-        return await idOf(this.teams.update(teamId, input));
+        return await idOf(this.teams.update(teamId, { ...input, sourceUrl: nonBlank(sourceUrl) }));
       },
       update_team_alias: async ({ teamId, aliasId, alias }, sourceUrl) => {
         await this.teamAliases.update(teamId, aliasId, { ...alias, sourceUrl });

@@ -67,6 +67,8 @@ export class CompetitionEventWriter implements EventWriter {
       name: model.name,
       pandascoreSerieId: model.pandascoreSerieId,
       slug: model.slug,
+      sourceUrl: model.sourceUrl,
+      staffFields: unchangedJson(row.staffFields, model.staffFields),
       streams: unchangedJson(row.streams, model.streams),
       viewership: unchangedJson(row.viewership, model.viewership),
     });

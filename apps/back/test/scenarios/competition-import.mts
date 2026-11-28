@@ -33,7 +33,9 @@ const tournamentRecord = z.looseObject({
 });
 
 const playerRecord = z.looseObject({
+  firstName: z.string().nullable(),
   slug: z.string(),
+  sourceUrl: z.string().nullable(),
   team: idRow.nullable(),
 });
 
@@ -120,10 +122,11 @@ export const verifyCompetitionImport = async ({
 
   assert.ok(player.team, "the imported player has a current team");
   const currentTeamId = player.team.id;
+  await request("PATCH", `/player/${player.id}`, { firstName: "Local" }, staffCookie, 400);
   await request(
     "PATCH",
     `/player/${player.id}`,
-    { firstName: "Local", slug: "local-veteran" },
+    { firstName: "Local", slug: "local-veteran", sourceUrl: "https://x.com/veteran/status/1" },
     staffCookie,
   );
 
@@ -298,6 +301,8 @@ export const verifyCompetitionImport = async ({
   assert.equal(view.matches.find((m) => m.id === finalView.id)?.previousMatches.length, 1);
   const refreshedPlayer = await playerView();
   assert.equal(refreshedPlayer.slug, "local-veteran");
+  assert.equal(refreshedPlayer.firstName, "Local", "a staff-corrected name survives the sync");
+  assert.equal(refreshedPlayer.sourceUrl, "https://x.com/veteran/status/1");
   assert.equal(refreshedPlayer.team?.id, currentTeamId);
 
   const finalDetail = await read(`/matches/${finalView.id}`, matchDetail);

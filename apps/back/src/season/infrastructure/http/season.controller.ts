@@ -16,6 +16,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   UseGuards,
 } from "@nestjs/common";
 import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
@@ -25,6 +26,7 @@ import { SeasonArchiveService } from "../../application/season-archive.service";
 import { SeasonService } from "../../application/season.service";
 import {
   CreateSeasonAwardDto,
+  SetSeasonAwardSourceDto,
   CreateSeasonParticipantDto,
   CreateSeasonPathEntryDto,
   SeasonDto,
@@ -32,6 +34,7 @@ import {
 } from "./dto/season.dto";
 import type {
   CreateSeasonAwardInput,
+  SetSeasonAwardSourceInput,
   CreateSeasonParticipantInput,
   CreateSeasonPathEntryInput,
   SeasonInput,
@@ -84,6 +87,16 @@ export class SeasonController {
     @Body({ schema: CreateSeasonAwardDto }) dto: CreateSeasonAwardInput,
   ) {
     return { award: await this.seasons.addAward(id, dto) } satisfies { award: SeasonAward };
+  }
+
+  @Put("awards/:awardId/source")
+  async setAwardSource(
+    @Param("awardId", ParseUUIDPipe) awardId: string,
+    @Body({ schema: SetSeasonAwardSourceDto }) dto: SetSeasonAwardSourceInput,
+  ) {
+    return { award: await this.seasons.setAwardSource(awardId, dto.sourceUrl) } satisfies {
+      award: SeasonAward;
+    };
   }
 
   @Delete(":id/awards/:awardId")

@@ -1,4 +1,5 @@
 import { mapSequentially } from "../../../common/application/sequentially";
+import { isStaffField } from "../../../common/domain/staff-fields";
 import { League } from "../../domain/league";
 import { eventDisplayName } from "../../domain/tournament-event";
 import type {
@@ -17,9 +18,16 @@ export const applyLeague = async (scope: CompetitionWriteScope, command: UpsertL
     (await scope.tournaments.leagueByPandascoreId(command.pandascoreId)) ??
     Object.assign(new League(), { pandascoreId: command.pandascoreId });
 
-  league.name = command.name;
+  if (!isStaffField(league, "name")) {
+    league.name = command.name;
+  }
+
   league.slug ??= command.slug ?? null;
-  league.url = command.url ?? null;
+
+  if (!isStaffField(league, "url")) {
+    league.url = command.url ?? null;
+  }
+
   league.imageUrl ??= command.imageUrl ?? null;
   league.modifiedAt = command.modifiedAt ?? null;
   await scope.tournaments.saveLeague(league);
@@ -31,7 +39,7 @@ export const applySerie = async (events: EventWriter, command: UpsertSerieComman
   const event = await events.bySerieId(command.pandascoreId);
   const serieName = command.fullName?.trim();
 
-  if (!event || serieName === undefined || serieName === "") {
+  if (!event || serieName === undefined || serieName === "" || isStaffField(event, "name")) {
     return null;
   }
 
