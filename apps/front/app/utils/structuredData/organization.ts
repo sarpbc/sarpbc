@@ -15,6 +15,7 @@ export interface OrganizationLd extends JsonLdNode {
   "@type": "Organization";
   "@id": string;
   name: string;
+  description: string;
   url: string;
   logo: string;
   email: string;
@@ -24,9 +25,10 @@ export interface OrganizationLd extends JsonLdNode {
 
 export interface BuildOrganizationOptions {
   contactPagePath?: string;
+  description: string;
 }
 
-export const buildOrganization = (options: BuildOrganizationOptions = {}) => {
+export const buildOrganization = (options: BuildOrganizationOptions) => {
   const contactPagePath = options.contactPagePath ?? "/contact";
 
   return compactJsonLd({
@@ -41,10 +43,11 @@ export const buildOrganization = (options: BuildOrganizationOptions = {}) => {
         url: `${SITE_ORIGIN}${contactPagePath}`,
       }),
     ],
+    description: options.description,
     email: "contact@sarpbc.org",
     logo: `${SITE_ORIGIN}/sarpbc.svg`,
     name: "sarpbc.org",
-    sameAs: ["https://x.com/SARPBCorg"],
+    sameAs: ["https://x.com/SARPBCorg", "https://github.com/sarpbc/sarpbc"],
     url: SITE_ORIGIN,
   });
 };

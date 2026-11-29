@@ -1,7 +1,7 @@
 import type { H3Event } from "h3";
 import { htmlToMarkdown } from "@mdream/js";
 import { shouldServeMarkdown } from "@mdream/js/negotiate";
-import { filterPlugin, frontmatterPlugin } from "@mdream/js/plugins";
+import { extractionPlugin, filterPlugin } from "@mdream/js/plugins";
 import {
   htmlPathFromMarkdownPath,
   isMarkdownEligibleHtmlPath,
@@ -13,6 +13,19 @@ import { isNonEmptyString } from "@sarpbc/utils";
 
 const INTERNAL_HEADER = "x-sarpbc-markdown-internal";
 const LLMS_TXT_LINK = `<${SITE_ORIGIN}/llms.txt>; rel="describedby"`;
+const FRONTMATTER_FIELDS = ["title", "description", "canonical"] as const;
+
+type FrontmatterField = (typeof FRONTMATTER_FIELDS)[number];
+
+const formatFrontmatter = (frontmatter: Partial<Record<FrontmatterField, string>>) => {
+  const lines = FRONTMATTER_FIELDS.flatMap((field) => {
+    const value = frontmatter[field];
+
+    return value === undefined ? [] : [`${field}: ${JSON.stringify(value)}`];
+  });
+
+  return lines.length === 0 ? "" : `---\n${lines.join("\n")}\n---\n\n`;
+};
 
 const sendMarkdown = async (event: H3Event, htmlPath: string, search: string) => {
   const response = await useNitroApp().localFetch(`${htmlPath}${search}`, {
@@ -58,26 +71,43 @@ const sendMarkdown = async (event: H3Event, htmlPath: string, search: string) =>
   const html = await response.text();
   setResponseStatus(event, response.status);
 
-  await send(
-    event,
-    htmlToMarkdown(html, {
-      origin: getRequestURL(event).origin,
-      plugins: [
-        frontmatterPlugin(),
-        filterPlugin({
-          exclude: [
-            "header",
-            "footer",
-            "form",
-            "script",
-            "style",
-            "noscript",
-            "[data-markdown-exclude]",
-          ],
-        }),
-      ],
-    }),
-  );
+  const frontmatter: Partial<Record<FrontmatterField, string>> = {};
+
+  const keepFirst = (field: FrontmatterField, value: string | undefined) => {
+    if (frontmatter[field] === undefined && isNonEmptyString(value)) {
+      frontmatter[field] = value.trim();
+    }
+  };
+
+  const body = htmlToMarkdown(html, {
+    origin: getRequestURL(event).origin,
+    plugins: [
+      extractionPlugin({
+        'link[rel="canonical"]': (element) => {
+          keepFirst("canonical", element.attributes.href);
+        },
+        'meta[name="description"]': (element) => {
+          keepFirst("description", element.attributes.content);
+        },
+        title: (element) => {
+          keepFirst("title", element.textContent);
+        },
+      }),
+      filterPlugin({
+        exclude: [
+          "header",
+          "footer",
+          "form",
+          "script",
+          "style",
+          "noscript",
+          "[data-markdown-exclude]",
+        ],
+      }),
+    ],
+  });
+
+  await send(event, `${formatFrontmatter(frontmatter)}${body}`);
 };
 
 export default defineEventHandler(async (event) => {
