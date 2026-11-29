@@ -173,6 +173,7 @@ export const mapTournamentDetail = (tournament: Tournament) => ({
     ),
     previousMatches: match.previousMatches.map((link) => ({
       previousMatch: link.previousMatch.id,
+      slot: link.slot,
       type: link.type,
     })),
     publicId: match.publicId,
@@ -180,6 +181,7 @@ export const mapTournamentDetail = (tournament: Tournament) => ({
       participant: result.participant.id,
       score: result.score,
     })),
+    sides: match.sideIds(),
     slug: matchPublicSlug({ name: match.name, participants: match.participants, tournament }),
     sourceUrl: match.sourceUrl,
     status: match.status,

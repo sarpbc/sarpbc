@@ -1,4 +1,9 @@
-import type { ParticipantRef, TeamSummary, TournamentDetailMatch } from "@sarpbc/types";
+import type {
+  BracketLinkType,
+  ParticipantRef,
+  TeamSummary,
+  TournamentDetailMatch,
+} from "@sarpbc/types";
 import type { MatchResult } from "~/types/matches";
 
 export type BracketZone = "upper" | "lower";
@@ -14,6 +19,11 @@ export interface TournamentBracketRoundGroup {
   matches: TournamentDetailMatch[];
 }
 
+export interface BracketFeeder {
+  matchName: string;
+  type: BracketLinkType;
+}
+
 export interface BracketLayoutMatch {
   matchId: string;
   publicId: number;
@@ -26,6 +36,8 @@ export interface BracketLayoutMatch {
   participantB?: ParticipantRef<TeamSummary>;
   participantAId?: string;
   participantBId?: string;
+  feederA?: BracketFeeder;
+  feederB?: BracketFeeder;
   results?: MatchResult[];
   winnerParticipantId: string | null;
   forfeitedBy: string | null;
@@ -53,7 +65,6 @@ export interface TournamentBracketView {
   upperLayout: BracketSectionLayout | null;
   /** Lower bracket + cross-bracket semifinals/grand final on a single Liquipedia-like grid. */
   doubleEliminationLayout: BracketSectionLayout | null;
-  lowerBracketFlatMatches: TournamentDetailMatch[];
   flatMatches: TournamentDetailMatch[];
   groupedMatches: TournamentBracketRoundGroup[];
 }

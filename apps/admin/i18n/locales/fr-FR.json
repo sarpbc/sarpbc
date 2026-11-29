@@ -477,6 +477,7 @@
         "sameSides": "Choisissez deux participants différents",
         "sidesHelp": "Changez les adversaires de ce match depuis Arbre.",
         "status": "Statut",
+        "statusNeedsSides": "Un match ne peut pas commencer tant que ses deux adversaires ne sont pas connus.",
         "statuses": {
           "not_started": "Pas commencé",
           "running": "En direct",
@@ -499,24 +500,23 @@
       "bracket": {
         "action": "Arbre",
         "title": "Arbre · {match}",
-        "description": "Les adversaires de ce match et les matchs qui y mènent. La phase publique dessine l’arbre à partir de ces liens.",
+        "description": "Chaque adversaire est un participant, le vainqueur ou le perdant d’un match précédent, ou les deux une fois ce match joué. La phase publique dessine l’arbre à partir de ces liens.",
         "tbd": "À déterminer",
         "side": "Adversaire {number}",
-        "feeders": "Matchs précédents",
-        "noFeeders": "Aucun match précédent : ce match ouvre l’arbre.",
-        "previousMatch": "Match précédent",
-        "choosePreviousMatch": "Choisissez un match de cette phase",
+        "participant": "Participant",
+        "previousMatch": "Issu de",
+        "noFeeder": "Aucun match précédent",
         "type": "Envoie son",
         "types": {
           "winner": "Vainqueur",
           "loser": "Perdant"
         },
-        "addFeeder": "Ajouter un match précédent",
-        "removeFeeder": "Retirer le match précédent",
         "cancel": "Annuler",
         "save": "Enregistrer l’arbre",
         "saved": "Arbre enregistré",
-        "saveError": "Impossible d’enregistrer l’arbre"
+        "saveError": "Impossible d’enregistrer l’arbre",
+        "sameParticipant": "Choisissez deux participants différents",
+        "sameFeeder": "Reliez deux matchs précédents différents"
       },
       "emptyBracket": {
         "action": "Arbre vide",

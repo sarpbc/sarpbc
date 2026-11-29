@@ -70,7 +70,9 @@ export interface MatchFields {
   results?: { participantId: string | null; score: number }[];
 }
 
-export interface ManualMatchInput extends MatchFields {
+export interface ManualMatchInput extends Omit<MatchFields, "participantIds"> {
+  /** Participant on each side in side order, null for an empty side: at most two. */
+  participantIds: (string | null)[];
   previousMatches?: BracketLinkInput[];
   sourceUrl?: string | null;
 }
@@ -96,7 +98,7 @@ export interface UpdateMatchInput {
   endAt?: Date | null;
   status?: string;
   results?: { participantId: string; score: number }[];
-  participantIds?: string[];
+  participantIds?: (string | null)[];
   previousMatches?: BracketLinkInput[];
 }
 

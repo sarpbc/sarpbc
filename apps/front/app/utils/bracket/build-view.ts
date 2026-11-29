@@ -1,4 +1,4 @@
-import type { TournamentDetail, TournamentDetailMatch } from "@sarpbc/types";
+import type { TournamentDetail } from "@sarpbc/types";
 import { classifyTournamentBracket, groupMatchesByRound } from "./classify";
 import {
   buildUnifiedDoubleEliminationLayout,
@@ -6,24 +6,6 @@ import {
 } from "./double-elim-layout";
 import { sortMatchesByBeginAt } from "./rows";
 import { buildBracketSectionLayout } from "./single-elim-layout";
-
-const getOrphanMatches = (matches: TournamentDetailMatch[]) => {
-  const ids = new Set(matches.map((match) => match.id));
-  const connected = new Set<string>();
-
-  for (const match of matches) {
-    for (const link of match.previousMatches ?? []) {
-      const parentId = link.previousMatch;
-
-      if (ids.has(parentId)) {
-        connected.add(match.id);
-        connected.add(parentId);
-      }
-    }
-  }
-
-  return sortMatchesByBeginAt(matches.filter((match) => !connected.has(match.id)));
-};
 
 export const buildTournamentBracketView = (tournament: TournamentDetail) => {
   const format = classifyTournamentBracket(tournament);
@@ -36,7 +18,6 @@ export const buildTournamentBracketView = (tournament: TournamentDetail) => {
         flatMatches: sortMatchesByBeginAt(matches),
         format,
         groupedMatches: [],
-        lowerBracketFlatMatches: [],
         upperLayout: null,
       };
     }
@@ -47,7 +28,6 @@ export const buildTournamentBracketView = (tournament: TournamentDetail) => {
         flatMatches: [],
         format,
         groupedMatches: groupMatchesByRound(matches),
-        lowerBracketFlatMatches: [],
         upperLayout: null,
       };
     }
@@ -58,7 +38,6 @@ export const buildTournamentBracketView = (tournament: TournamentDetail) => {
         flatMatches: [],
         format,
         groupedMatches: [],
-        lowerBracketFlatMatches: [],
         upperLayout: buildBracketSectionLayout(matches),
       };
     }
@@ -72,7 +51,6 @@ export const buildTournamentBracketView = (tournament: TournamentDetail) => {
         flatMatches: [],
         format,
         groupedMatches: [],
-        lowerBracketFlatMatches: getOrphanMatches(lower),
         upperLayout: null,
       };
     }

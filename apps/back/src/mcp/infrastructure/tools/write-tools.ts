@@ -41,8 +41,15 @@ const matchResultSchema = z.object({
 });
 
 const previousMatchesInput = bracketLinksSchema.describe(
-  "Bracket feeders of this manual match: up to two { previousMatchId, type } entries, where previousMatchId is a match UUID of the same stage and type says whether its winner or loser plays here. The stage must have hasBracket enabled. Links must not form a cycle, and the winner (or loser) of a match feeds a single match.",
+  "Bracket feeders of this manual match: up to two { previousMatchId, type, slot } entries, where previousMatchId is a match UUID of the same stage, type says whether its winner or loser plays here and slot is the side it feeds (0 first, 1 second; when omitted, the first side with neither a participant nor another link). One link per side. The stage must have hasBracket enabled. Links must not form a cycle; the winner of a match feeds a single match, and so does its loser, so a double elimination upper match can send its winner and its loser to two different matches.",
 );
+
+const sidesInput = z
+  .array(z.string().min(1).nullable())
+  .max(2)
+  .describe(
+    "Tournament participant UUIDs from get_tournament, in side order (first side, then second side); null keeps a side empty, for example [null, id] when only the second side is known.",
+  );
 
 const NEWS_TYPE_MEANING =
   "short = follow the scene (results, rosters, announcements). article = understand the scene (analysis, context, stories).";
@@ -154,7 +161,7 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Create a tournament match. Pass participantIds (tournament participant UUIDs from get_tournament), teams (team UUIDs or slugs from search_teams or get_tournament) and/or players (player UUIDs or slugs, for 1v1 and 2v2 participants without a team). Every team or player must already be registered in the tournament. At least two different sides are required. results still use participant UUIDs. The response lists participants for manual and PandaScore tournaments. start.gg tournaments are not returned by get_tournament.",
+      "Create a tournament match. A match has two sides; each side is a participant, the winner or loser of an earlier match of the stage (previousMatches, on a bracket stage), or empty, so a bracket can be drawn before its teams are known. Pass participantIds (tournament participant UUIDs from get_tournament, in side order, null for an empty side), teams (team UUIDs or slugs from search_teams or get_tournament) and/or players (player UUIDs or slugs, for 1v1 and 2v2 participants without a team); teams and players take the sides after participantIds. Every team or player must already be registered in the tournament. Zero, one or two sides may be filled; a match without two participants is created not_started and takes no status past not_started, scores, winner, forfeit, lineups or replays until both are known. Fill a side later with update_match participantIds once the feeding match is played. numberOfGames may be omitted or null when the best-of is unknown. results still use participant UUIDs. The response lists participants for manual and PandaScore tournaments. start.gg tournaments are not returned by get_tournament.",
     handler: async ({
       tournamentId,
       name,
@@ -185,8 +192,8 @@ export const writeTools = ({
         beginAt: beginAt !== undefined && beginAt !== "" ? new Date(beginAt) : undefined,
         endAt: endAt !== undefined && endAt !== "" ? new Date(endAt) : undefined,
         name,
-        numberOfGames,
-        participantIds: participants.map((participant) => participant.id),
+        numberOfGames: numberOfGames ?? undefined,
+        participantIds: participants.map((participant) => participant?.id ?? null),
         previousMatches,
         results,
         sourceUrl,
@@ -199,7 +206,10 @@ export const writeTools = ({
           id: match.id,
           name: match.name,
           tournamentId,
-          ...mapListedParticipants(tournament.source, participants),
+          ...mapListedParticipants(
+            tournament.source,
+            participants.filter((participant) => participant !== null),
+          ),
           url: matchUrl(match.publicId, matchPublicSlug(match)),
         },
       };
@@ -211,13 +221,15 @@ export const writeTools = ({
         .string()
         .min(1)
         .describe("Match display name carrying its round (e.g. Semi-final 1, Grand Final)."),
-      numberOfGames: z.number().int().optional().describe("Best-of series length."),
-      participantIds: z
-        .array(z.string().min(1))
+      numberOfGames: z
+        .number()
+        .int()
+        .min(1)
+        .max(9)
+        .nullable()
         .optional()
-        .describe(
-          "Tournament participant UUIDs from get_tournament. Optional when teams or players is set. At least two different sides in total.",
-        ),
+        .describe("Best-of series length, or null when unknown."),
+      participantIds: sidesInput.optional(),
       players: z
         .array(z.string().min(1))
         .optional()
@@ -313,7 +325,7 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Correct the name, best-of length, score, status, dates, participants or bracket links of a match. A PandaScore match (pandascoreId set) accepts every correction except bracket links: it needs a sourceUrl (or a source already recorded on the match), and later syncs keep each corrected value instead of PandaScore's. sourceUrl alone is recorded as the match source. Scores replace all existing scores; on a finished match they also set the winner. A status other than finished clears the winner. participantIds fills or replaces the sides of a match, for example an empty bracket slot once its teams are known; changing the sides of a scored match needs its new results in the same call. previousMatches replaces every bracket link of the match; pass an empty list to clear them. On a forfeited match (forfeitedBy set), scores that make the forfeiting side the winner, sides that leave it out or a status other than finished clear the forfeit.",
+      "Correct the name, best-of length, score, status, dates, participants or bracket links of a match. A PandaScore match (pandascoreId set) accepts every correction except bracket links: it needs a sourceUrl (or a source already recorded on the match), and later syncs keep each corrected value instead of PandaScore's. sourceUrl alone is recorded as the match source. Scores replace all existing scores; on a finished match they also set the winner. A status other than finished clears the winner. participantIds replaces the participants of both sides in side order (null for an empty side, an empty list empties the match), for example to put the winner of a played feeder on the side its link feeds; changing the sides of a scored match needs its new results in the same call. previousMatches replaces every bracket link of the match, each on its slot; pass an empty list to clear them. A match without two participants stays not_started, without scores, winner or forfeit. On a forfeited match (forfeitedBy set), scores that make the forfeiting side the winner, sides that leave it out or a status other than finished clear the forfeit.",
     handler: async ({ matchId, beginAt, endAt, ...fields }) => {
       requireUpdateFields({ beginAt, endAt, ...fields });
 
@@ -351,13 +363,7 @@ export const writeTools = ({
         .nullable()
         .optional()
         .describe("Best-of series length, or null when unknown."),
-      participantIds: z
-        .array(z.string().min(1))
-        .max(2)
-        .optional()
-        .describe(
-          "Every side of the match, as tournament participant UUIDs from get_tournament, in display order. Replaces the current sides; an empty list empties the match.",
-        ),
+      participantIds: sidesInput.optional(),
       previousMatches: previousMatchesInput.optional(),
       results: z
         .array(z.object({ participantId: z.string().min(1), score: z.number().int().min(0) }))

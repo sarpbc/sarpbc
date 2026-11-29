@@ -205,7 +205,9 @@
         "round": "Ronda {number}",
         "final": "Final",
         "upper": "Upper bracket",
-        "lower": "Lower bracket"
+        "lower": "Lower bracket",
+        "winnerOf": "Ganador de {match}",
+        "loserOf": "Perdedor de {match}"
       }
     },
     "discussion": {

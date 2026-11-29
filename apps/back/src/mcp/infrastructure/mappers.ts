@@ -190,8 +190,10 @@ export const mapMatchListResponse = (match: Match) => {
     pandascoreId: match.pandascoreId,
     previousMatches: match.previousMatches.map((link) => ({
       previousMatchId: link.previousMatch.id,
+      slot: link.slot,
       type: link.type,
     })),
+    sides: match.sideIds(),
     sourceUrl: match.sourceUrl,
     status: match.status,
     streams: redistributableStreams(match.watchStreams()),

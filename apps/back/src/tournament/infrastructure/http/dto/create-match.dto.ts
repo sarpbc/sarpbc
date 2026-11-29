@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isoDateSchema } from "../../../../common/infrastructure/http/dto/iso-date.schema";
-import { EMPTY_BRACKET_SIZES } from "@sarpbc/types";
+import { BRACKET_SLOTS, EMPTY_BRACKET_SIZES } from "@sarpbc/types";
 import { DATA_SOURCE_URL_MAX_LENGTH } from "@sarpbc/utils";
 import { MAX_INCOMING_BRACKET_LINKS } from "../../../domain/bracket";
 
@@ -8,17 +8,20 @@ export const bracketLinksSchema = z
   .array(
     z.strictObject({
       previousMatchId: z.string().min(1),
+      slot: z.literal(BRACKET_SLOTS).optional(),
       type: z.enum(["winner", "loser"]),
     }),
   )
   .max(MAX_INCOMING_BRACKET_LINKS);
+
+export const matchSidesSchema = z.array(z.string().min(1).nullable()).max(BRACKET_SLOTS.length);
 
 export const CreateMatchDto = z.strictObject({
   beginAt: isoDateSchema.optional(),
   endAt: isoDateSchema.optional(),
   name: z.string(),
   numberOfGames: z.number().optional(),
-  participantIds: z.array(z.string()).min(2),
+  participantIds: matchSidesSchema,
   previousMatches: bracketLinksSchema.optional(),
   sourceUrl: z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable().optional(),
   status: z.string().optional(),
@@ -73,7 +76,7 @@ export const SetMatchVodsDto = z.strictObject({
 export type SetMatchVodsInput = z.infer<typeof SetMatchVodsDto>;
 
 export const SetMatchBracketDto = z.strictObject({
-  participantIds: z.array(z.string().min(1)).max(2),
+  participantIds: matchSidesSchema,
   previousMatches: bracketLinksSchema,
 });
 

@@ -477,6 +477,7 @@
         "sameSides": "Choose two different participants",
         "sidesHelp": "Change the sides of this match with Bracket.",
         "status": "Status",
+        "statusNeedsSides": "A match cannot start until both sides have a participant.",
         "statuses": {
           "not_started": "Not started",
           "running": "Live",
@@ -499,24 +500,23 @@
       "bracket": {
         "action": "Bracket",
         "title": "Bracket · {match}",
-        "description": "Sides of this match and the matches that feed it. The public stage draws a tree from these links.",
+        "description": "Each side holds a participant, the winner or loser of a previous match, or both once that match is played. The public stage draws its tree from these links.",
         "tbd": "TBD",
         "side": "Side {number}",
-        "feeders": "Previous matches",
-        "noFeeders": "No previous match. This match opens the bracket.",
-        "previousMatch": "Previous match",
-        "choosePreviousMatch": "Choose a match of this stage",
+        "participant": "Participant",
+        "previousMatch": "Fed by",
+        "noFeeder": "No previous match",
         "type": "Sends its",
         "types": {
           "winner": "Winner",
           "loser": "Loser"
         },
-        "addFeeder": "Add Previous Match",
-        "removeFeeder": "Remove previous match",
         "cancel": "Cancel",
         "save": "Save Bracket",
         "saved": "Bracket saved",
-        "saveError": "Could not save the bracket"
+        "saveError": "Could not save the bracket",
+        "sameParticipant": "Choose two different participants",
+        "sameFeeder": "Link two different previous matches"
       },
       "emptyBracket": {
         "action": "Empty Bracket",

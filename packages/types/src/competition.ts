@@ -12,10 +12,20 @@ export type TournamentFormat = (typeof TOURNAMENT_FORMATS)[number];
 
 export type BracketLinkType = "winner" | "loser";
 
+export const BRACKET_SLOTS = [0, 1] as const;
+
+/** Side of a match a bracket link feeds: 0 is the first (top) side, 1 the second. */
+export type BracketSlot = (typeof BRACKET_SLOTS)[number];
+
 export interface BracketLinkInput {
   previousMatchId: string;
   type: BracketLinkType;
+  /** Omitted: the first side with neither a participant nor another link. */
+  slot?: BracketSlot;
 }
+
+/** Participant id on each side of a match, null for an empty side. */
+export type MatchSides = [string | null, string | null];
 
 export const EMPTY_BRACKET_SIZES = [4, 8, 16] as const;
 
@@ -92,7 +102,8 @@ export interface TournamentDetailMatch {
   participants: ParticipantRef<TeamSummary>[];
   results: { participant: string; score: number }[];
   forfeitedBy: string | null;
-  previousMatches: { previousMatch: string; type: BracketLinkType }[];
+  previousMatches: { previousMatch: string; type: BracketLinkType; slot: BracketSlot }[];
+  sides: MatchSides;
   sourceUrl: string | null;
 }
 

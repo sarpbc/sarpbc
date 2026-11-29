@@ -3,7 +3,10 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import {
   assertBracketLinks,
   assertManualBracketMatch,
+  assignBracketSlots,
   emptySingleEliminationBracket,
+  placeSides,
+  toMatchSides,
 } from "./bracket";
 import type { BracketLinkInput } from "@sarpbc/types";
 
@@ -20,8 +23,8 @@ const stage = () => ({
 
 describe("bracket links", () => {
   const semis = [
-    { previousMatchId: "semi-1", type: "winner" },
-    { previousMatchId: "semi-2", type: "winner" },
+    { previousMatchId: "semi-1", slot: 0, type: "winner" },
+    { previousMatchId: "semi-2", slot: 1, type: "winner" },
   ] as const;
 
   it("links two semifinals into a final", () => {
@@ -44,7 +47,11 @@ describe("bracket links", () => {
 
   it("refuses a previous match from another stage", () => {
     expect(() => {
-      assertBracketLinks("final", [{ previousMatchId: "elsewhere", type: "winner" }], stage());
+      assertBracketLinks(
+        "final",
+        [{ previousMatchId: "elsewhere", slot: 0, type: "winner" }],
+        stage(),
+      );
     }).toThrow(/same stage/u);
   });
 
@@ -52,7 +59,7 @@ describe("bracket links", () => {
     expect(() => {
       assertBracketLinks(
         "final",
-        [...semis, { previousMatchId: "third", type: "winner" }],
+        [...semis, { previousMatchId: "third", slot: 0, type: "winner" }],
         stage(),
       );
     }).toThrow(/at most 2/u);
@@ -63,14 +70,14 @@ describe("bracket links", () => {
       assertBracketLinks(
         "final",
         [
-          { previousMatchId: "semi-1", type: "winner" },
-          { previousMatchId: "semi-1", type: "loser" },
+          { previousMatchId: "semi-1", slot: 0, type: "winner" },
+          { previousMatchId: "semi-1", slot: 1, type: "loser" },
         ],
         stage(),
       );
     }).toThrow(InvalidInputError);
     expect(() => {
-      assertBracketLinks("final", [{ previousMatchId: "final", type: "winner" }], stage());
+      assertBracketLinks("final", [{ previousMatchId: "final", slot: 0, type: "winner" }], stage());
     }).toThrow(/itself/u);
   });
 
@@ -80,7 +87,7 @@ describe("bracket links", () => {
       match.id === "final" ? { ...match, previousMatches: [...semis] } : match,
     );
     expect(() => {
-      assertBracketLinks("semi-1", [{ previousMatchId: "final", type: "loser" }], linked);
+      assertBracketLinks("semi-1", [{ previousMatchId: "final", slot: 0, type: "loser" }], linked);
     }).toThrow(/cycle/u);
   });
 
@@ -90,17 +97,42 @@ describe("bracket links", () => {
       match.id === "final" ? { ...match, previousMatches: [...semis] } : match,
     );
     expect(() => {
-      assertBracketLinks("third", [{ previousMatchId: "semi-1", type: "winner" }], linked);
+      assertBracketLinks("third", [{ previousMatchId: "semi-1", slot: 0, type: "winner" }], linked);
     }).toThrow(/already goes/u);
     expect(() => {
       assertBracketLinks(
         "third",
         [
-          { previousMatchId: "semi-1", type: "loser" },
-          { previousMatchId: "semi-2", type: "loser" },
+          { previousMatchId: "semi-1", slot: 0, type: "loser" },
+          { previousMatchId: "semi-2", slot: 1, type: "loser" },
         ],
         linked,
       );
+    }).not.toThrow();
+  });
+
+  it("refuses two links on the same side", () => {
+    expect(() => {
+      assertBracketLinks(
+        "final",
+        [
+          { previousMatchId: "semi-1", slot: 1, type: "winner" },
+          { previousMatchId: "semi-2", slot: 1, type: "winner" },
+        ],
+        stage(),
+      );
+    }).toThrow(/same side/u);
+  });
+
+  it("sends the winner and the loser of one match to two different matches", () => {
+    const linked = stage();
+    linked.matches = linked.matches.map((match) =>
+      match.id === "final"
+        ? { ...match, previousMatches: [{ previousMatchId: "semi-1", type: "winner" as const }] }
+        : match,
+    );
+    expect(() => {
+      assertBracketLinks("third", [{ previousMatchId: "semi-1", slot: 0, type: "loser" }], linked);
     }).not.toThrow();
   });
 
@@ -149,8 +181,8 @@ describe("empty single-elimination bracket", () => {
       {
         name: "Grand Final",
         previousMatches: [
-          { index: 0, type: "winner" },
-          { index: 1, type: "winner" },
+          { index: 0, slot: 0, type: "winner" },
+          { index: 1, slot: 1, type: "winner" },
         ],
       },
     ]);
@@ -168,12 +200,63 @@ describe("empty single-elimination bracket", () => {
       "Grand Final",
     ]);
     expect(matches[5]?.previousMatches).toStrictEqual([
-      { index: 2, type: "winner" },
-      { index: 3, type: "winner" },
+      { index: 2, slot: 0, type: "winner" },
+      { index: 3, slot: 1, type: "winner" },
     ]);
   });
 
   it("builds fifteen matches for sixteen teams", () => {
     expect(emptySingleEliminationBracket(16)).toHaveLength(15);
+  });
+});
+
+const winnerOf = (previousMatchId: string) => ({ previousMatchId, type: "winner" as const });
+
+describe("match sides", () => {
+  const falcons = { id: "falcons" };
+  const vitality = { id: "vitality" };
+
+  it("reads up to two sides in order and refuses a third or a repeated participant", () => {
+    expect(toMatchSides([])).toStrictEqual([null, null]);
+    expect(toMatchSides(["falcons"])).toStrictEqual(["falcons", null]);
+    expect(toMatchSides([null, "falcons"])).toStrictEqual([null, "falcons"]);
+    expect(() => toMatchSides(["a", "b", "c"])).toThrow(/at most 2 sides/u);
+    expect(() => toMatchSides(["a", "a"])).toThrow(/only play a match once/u);
+  });
+
+  it("puts a feeder without a slot on the first side without a participant or a link", () => {
+    expect(assignBracketSlots(["falcons", null], [winnerOf("wr1-m1")])).toStrictEqual([
+      { previousMatchId: "wr1-m1", slot: 1, type: "winner" },
+    ]);
+    expect(assignBracketSlots([null, null], [winnerOf("a"), winnerOf("b")])).toStrictEqual([
+      { previousMatchId: "a", slot: 0, type: "winner" },
+      { previousMatchId: "b", slot: 1, type: "winner" },
+    ]);
+    expect(
+      assignBracketSlots([null, null], [winnerOf("a"), { ...winnerOf("b"), slot: 0 }]),
+    ).toStrictEqual([
+      { previousMatchId: "a", slot: 1, type: "winner" },
+      { previousMatchId: "b", slot: 0, type: "winner" },
+    ]);
+    expect(assignBracketSlots(["falcons", "vitality"], [winnerOf("a")])).toStrictEqual([
+      { previousMatchId: "a", slot: 0, type: "winner" },
+    ]);
+  });
+
+  it("refuses a third feeder once both sides are linked", () => {
+    expect(() =>
+      assignBracketSlots([null, null], [winnerOf("a"), winnerOf("b"), winnerOf("c")]),
+    ).toThrow(/one previous match per side/u);
+  });
+
+  it("fills the sides in the stored order", () => {
+    expect(placeSides([falcons, vitality], false)).toStrictEqual([falcons, vitality]);
+    expect(placeSides([vitality, falcons], false)).toStrictEqual([vitality, falcons]);
+    expect(placeSides([falcons], false)).toStrictEqual([falcons, null]);
+    expect(placeSides([], false)).toStrictEqual([null, null]);
+  });
+
+  it("keeps a lone participant on the second side when the first side is empty", () => {
+    expect(placeSides([falcons], true)).toStrictEqual([null, falcons]);
   });
 });

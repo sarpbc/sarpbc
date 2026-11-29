@@ -125,6 +125,7 @@ export const toMatch = (row: MatchRow) => {
     beginAt: row.beginAt,
     createdAt: row.createdAt,
     endAt: row.endAt,
+    firstSideEmpty: row.firstSideEmpty,
     // WARNING: no read populates the forfeiter relation; it is always one of the participants.
     forfeitedBy: participants.find((p) => p.id === row.forfeitedBy?.id) ?? null,
     id: row.id,
@@ -138,6 +139,7 @@ export const toMatch = (row: MatchRow) => {
           id: r.id,
           match: { id: row.id },
           previousMatch: { id: r.previousMatch.id },
+          slot: r.slot,
           type: r.type,
         }))
       : [],

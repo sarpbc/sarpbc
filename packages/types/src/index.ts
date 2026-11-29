@@ -67,11 +67,18 @@ export { SITEMAP_KINDS } from "./sitemap";
 
 export type { SitemapEntry, SitemapKind } from "./sitemap";
 
-export { DATA_SOURCES, EMPTY_BRACKET_SIZES, TOURNAMENT_FORMATS } from "./competition";
+export {
+  BRACKET_SLOTS,
+  DATA_SOURCES,
+  EMPTY_BRACKET_SIZES,
+  TOURNAMENT_FORMATS,
+} from "./competition";
 
 export type {
   BracketLinkInput,
   BracketLinkType,
+  BracketSlot,
+  MatchSides,
   EmptyBracketSize,
   CountedMatchListItem,
   MatchListItem,

@@ -22,7 +22,7 @@ const getMatchDayKey = (match: TournamentDetailMatch) => {
   return Number.isNaN(date.getTime()) ? null : date.toDateString();
 };
 
-export const compressColumnIndices = (columns: Map<string, number>) => {
+const compressColumnIndices = (columns: Map<string, number>) => {
   const usedColumns = [...new Set(columns.values())].toSorted((a, b) => a - b);
   const columnRemap = new Map(usedColumns.map((column, index) => [column, index]));
   const compressed = new Map<string, number>();
@@ -140,90 +140,25 @@ export const computeChronologicalColumns = (matches: TournamentDetailMatch[]) =>
   return compressColumnIndices(columns);
 };
 
-export const computeLowerProgressionDepths = (
-  matches: TournamentDetailMatch[],
-  crossBracketFinalIds: Set<string>,
-) => {
+/** Columns follow the bracket graph only: a match sits one column after its latest feeder. */
+export const computeGraphColumns = (matches: TournamentDetailMatch[]) => {
   const matchIds = new Set(matches.map((match) => match.id));
-  const depths = new Map<string, number>();
-  const progressionMatches = matches.filter((match) => !crossBracketFinalIds.has(match.id));
-
-  for (const match of progressionMatches) {
-    const parentsInSection = getParentIds(match, matchIds).filter(
-      (parentId) => !crossBracketFinalIds.has(parentId),
-    );
-
-    if (parentsInSection.length === 0) {
-      depths.set(match.id, 0);
-    }
-  }
-
+  const columns = new Map(matches.map((match) => [match.id, 0]));
   let changed = true;
-  let iterations = 0;
 
-  while (changed && iterations < progressionMatches.length + 1) {
+  for (let pass = 0; changed && pass < matches.length; pass += 1) {
     changed = false;
-    iterations += 1;
 
-    for (const match of progressionMatches) {
-      const parentsInSection = getParentIds(match, matchIds).filter(
-        (parentId) => !crossBracketFinalIds.has(parentId),
-      );
+    for (const match of matches) {
+      const parentColumns = getParentIds(match, matchIds).map((id) => columns.get(id) ?? 0);
+      const column = parentColumns.length > 0 ? Math.max(...parentColumns) + 1 : 0;
 
-      if (parentsInSection.length === 0) {
-        continue;
-      }
-
-      const parentDepths = parentsInSection
-        .map((parentId) => depths.get(parentId))
-        .filter((depth): depth is number => depth !== undefined);
-
-      if (parentDepths.length !== parentsInSection.length) {
-        continue;
-      }
-
-      const nextDepth = Math.max(...parentDepths) + 1;
-
-      if (depths.get(match.id) !== nextDepth) {
-        depths.set(match.id, nextDepth);
+      if (columns.get(match.id) !== column) {
+        columns.set(match.id, column);
         changed = true;
       }
     }
   }
 
-  for (const match of progressionMatches) {
-    if (!depths.has(match.id)) {
-      depths.set(match.id, 0);
-    }
-  }
-
-  return depths;
-};
-
-export const remapDepthsToColumnRange = (depths: Map<string, number>, targetMaxColumn: number) => {
-  if (depths.size === 0) {
-    return new Map<string, number>();
-  }
-
-  const usedDepths = [...new Set(depths.values())].toSorted((a, b) => a - b);
-
-  const depthRemap = new Map(
-    usedDepths.map((depth, index) => {
-      if (usedDepths.length === 1) {
-        return [depth, 0] as const;
-      }
-
-      const ratio = index / (usedDepths.length - 1);
-
-      return [depth, Math.round(ratio * targetMaxColumn)] as const;
-    }),
-  );
-
-  const remapped = new Map<string, number>();
-
-  for (const [matchId, depth] of depths) {
-    remapped.set(matchId, depthRemap.get(depth) ?? 0);
-  }
-
-  return remapped;
+  return columns;
 };

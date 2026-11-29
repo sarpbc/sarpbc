@@ -19,6 +19,7 @@ import {
 import { verifyPlayerAwards } from "./scenarios/player-awards.mts";
 import { verifyPlayerTournaments } from "./scenarios/player-tournaments.mts";
 import { verifyManualBrackets } from "./scenarios/manual-brackets.mts";
+import { verifyDoubleEliminationBracket } from "./scenarios/double-elimination-bracket.mts";
 import { verifyMatchStats } from "./scenarios/match-stats.mts";
 import { verifyOnThisDay } from "./scenarios/on-this-day.mts";
 import { verifyRecords } from "./scenarios/records.mts";
@@ -2292,6 +2293,19 @@ describe("backend integration", () => {
           await callTool(
             "create_match",
             {
+              name: "MCP three sides",
+              participantIds: [null],
+              teams: slugs,
+              tournamentId: manualCup,
+            },
+            toolFailure,
+          ),
+          { error: true },
+        );
+        assert.deepEqual(
+          await callTool(
+            "create_match",
+            {
               name: "MCP missing team",
               teams: ["not-a-team", slugs[0]],
               tournamentId: manualCup,
@@ -2957,6 +2971,13 @@ describe("backend integration", () => {
         "manual stages link their matches into a bracket and keep PandaScore brackets out of reach",
         async () => {
           await verifyManualBrackets({ competition, memberCookie, request, staffCookie });
+        },
+      );
+
+      await check(
+        "staff draw a 24-team double elimination with byes match by match before its teams are known",
+        async () => {
+          await verifyDoubleEliminationBracket({ competition, request, staffCookie });
         },
       );
 

@@ -52,19 +52,31 @@ describe(resolveMatchParticipantIds, () => {
       { players: noPlayers, teams: lookup },
     );
 
-    expect(resolved.map((entry) => entry.id)).toStrictEqual(["p-kc", "p-m8"]);
+    expect(resolved.map((entry) => entry?.id ?? null)).toStrictEqual(["p-kc", "p-m8"]);
   });
 
-  it("resolves team slugs and ids and ignores duplicates", async () => {
+  it("resolves team slugs and ids", async () => {
     const { cup, kc, lookup } = tournament();
 
     const resolved = await resolveMatchParticipantIds(
       cup,
-      { participantIds: ["p-kc"], teams: [kc.id, "gentle-mates", "karmine-corp"] },
+      { teams: [kc.id, "gentle-mates"] },
       { players: noPlayers, teams: lookup },
     );
 
-    expect(resolved.map((entry) => entry.id)).toStrictEqual(["p-kc", "p-m8"]);
+    expect(resolved.map((entry) => entry?.id ?? null)).toStrictEqual(["p-kc", "p-m8"]);
+  });
+
+  it("refuses a participant named twice instead of dropping a side", async () => {
+    const { cup, kc, lookup } = tournament();
+    const lookups = { players: noPlayers, teams: lookup };
+
+    await expect(
+      resolveMatchParticipantIds(cup, { participantIds: ["p-kc", "p-kc"] }, lookups),
+    ).rejects.toThrow(/named twice/u);
+    await expect(
+      resolveMatchParticipantIds(cup, { participantIds: ["p-kc"], teams: [kc.id] }, lookups),
+    ).rejects.toThrow(/named twice/u);
   });
 
   it("rejects an unknown participant, a missing team, and a team that is not registered", async () => {
@@ -103,18 +115,34 @@ describe(resolveMatchParticipantIds, () => {
     ).rejects.toThrow(/participant id for Karmine Corp\. Pass it in participantIds/u);
   });
 
-  it("requires two different participants", async () => {
+  it("keeps empty sides, a lone side and no side at all", async () => {
     const { cup, lookup } = tournament();
-    await expect(
-      resolveMatchParticipantIds(cup, {}, { players: noPlayers, teams: lookup }),
-    ).rejects.toThrow(/at least two different participants/u);
+    const lookups = { players: noPlayers, teams: lookup };
+
+    await expect(resolveMatchParticipantIds(cup, {}, lookups)).resolves.toStrictEqual([]);
+
+    const lone = await resolveMatchParticipantIds(cup, { teams: ["karmine-corp"] }, lookups);
+
+    expect(lone.map((entry) => entry?.id ?? null)).toStrictEqual(["p-kc"]);
+
+    const second = await resolveMatchParticipantIds(
+      cup,
+      { participantIds: [null], teams: ["gentle-mates"] },
+      lookups,
+    );
+
+    expect(second.map((entry) => entry?.id ?? null)).toStrictEqual([null, "p-m8"]);
+  });
+
+  it("refuses more than two sides", async () => {
+    const { cup, lookup } = tournament();
     await expect(
       resolveMatchParticipantIds(
         cup,
-        { teams: ["karmine-corp", "karmine-corp"] },
+        { participantIds: [null, null], teams: ["karmine-corp"] },
         { players: noPlayers, teams: lookup },
       ),
-    ).rejects.toThrow(/at least two different participants/u);
+    ).rejects.toThrow(/at most two participants/u);
   });
 
   it("resolves the 1v1 participants of players without creating a team", async () => {
@@ -146,7 +174,7 @@ describe(resolveMatchParticipantIds, () => {
       { players, teams: tournament().lookup },
     );
 
-    expect(resolved.map((entry) => entry.id)).toStrictEqual(["p-zen", "p-vatira"]);
+    expect(resolved.map((entry) => entry?.id ?? null)).toStrictEqual(["p-zen", "p-vatira"]);
     await expect(
       resolveMatchParticipantIds(
         knockout,

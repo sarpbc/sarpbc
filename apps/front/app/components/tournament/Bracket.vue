@@ -57,17 +57,6 @@ const bracketView = computed(() => buildTournamentBracketView(tournament));
         :layout="bracketView.doubleEliminationLayout"
         :tournament-id="tournament.id"
       />
-      <div
-        v-if="bracketView.lowerBracketFlatMatches.length"
-        class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3"
-      >
-        <TournamentFlatMatchRow
-          v-for="match in bracketView.lowerBracketFlatMatches"
-          :key="match.id"
-          :match="match"
-          :tournament-id="tournament.id"
-        />
-      </div>
     </template>
 
     <template v-else>

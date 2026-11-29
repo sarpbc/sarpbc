@@ -19,6 +19,7 @@ export class Match {
   endAt: Date | null = null;
   status: string | null = null;
   participants = new Collection<TournamentParticipant>(this);
+  firstSideEmpty: Opt<boolean> = false;
   winner: TournamentParticipant | null = null;
   forfeitedBy: TournamentParticipant | null = null;
   numberOfGames: number | null = null;

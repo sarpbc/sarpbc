@@ -159,6 +159,7 @@ export class CompetitionMatchWriter implements MatchWriter {
     Object.assign(row, {
       beginAt: model.beginAt,
       endAt: model.endAt,
+      firstSideEmpty: model.firstSideEmpty,
       name: model.name,
       numberOfGames: model.numberOfGames,
       // WARNING: jsonb reorders keys, so the ORM would see an equal value as a change and bump updatedAt.
@@ -223,6 +224,7 @@ export class CompetitionMatchWriter implements MatchWriter {
         link.match = row;
         link.previousMatch = this.em.getReference(MatchRow, l.previousMatch.id);
         link.type = l.type;
+        link.slot = l.slot;
         this.em.persist(link);
 
         return link;
