@@ -14,7 +14,11 @@ setPageSeo({
   title: t("page.home.seo.title"),
 });
 
-setJsonLd("ld-json-organization", () => buildOrganization());
+setJsonLd("ld-json-organization", () =>
+  buildOrganization({
+    description: t("page.home.seo.description"),
+  }),
+);
 
 setJsonLd("ld-json-website", () =>
   buildWebSite({
