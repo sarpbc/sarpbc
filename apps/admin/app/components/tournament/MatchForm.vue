@@ -42,7 +42,7 @@ const scoreOf = (participantId: string | undefined) =>
 
 const reset = () => {
   name.value = match?.name ?? "";
-  sides.value = [0, 1].map((index) => match?.participants[index]?.id ?? "");
+  sides.value = match ? match.sides.map((side) => side ?? "") : ["", ""];
   numberOfGames.value = match?.numberOfGames ?? null;
   beginAt.value = formatDateTimeForInput(match?.beginAt);
   endAt.value = formatDateTimeForInput(match?.endAt);
@@ -88,10 +88,21 @@ const drawnFinished = computed(
   () => scored.value && status.value === "finished" && scores.value[0] === scores.value[1],
 );
 
+const knownSides = computed(() =>
+  match ? match.sides.every((side) => side !== null) : hasSides.value,
+);
+
+watch(knownSides, (known) => {
+  if (!known) {
+    status.value = "not_started";
+  }
+});
+
 const canSave = computed(
   () =>
     name.value.trim() !== "" &&
-    (match !== null || (hasSides.value && !sameSides.value)) &&
+    !sameSides.value &&
+    (knownSides.value || status.value === "not_started") &&
     !drawnFinished.value &&
     !sourceUrlError(correctionSource.value),
 );
@@ -152,7 +163,7 @@ const save = async () => {
         endAt: toIso(endAt.value) ?? undefined,
         name: name.value.trim(),
         numberOfGames: numberOfGames.value ?? undefined,
-        participantIds: sides.value,
+        participantIds: sides.value.map((side) => (side === "" ? null : side)),
         results: results(),
         status: status.value,
       });
@@ -196,7 +207,6 @@ const save = async () => {
             :key="index"
             :label="t('page.tournaments.matchForm.side', { number: index + 1 })"
             :error="index === 1 && sameSides ? t('page.tournaments.matchForm.sameSides') : null"
-            required
           >
             <SSelect
               v-model="sides[index]"
@@ -209,8 +219,11 @@ const save = async () => {
         <p v-else class="text-sm text-muted">{{ t("page.tournaments.matchForm.sidesHelp") }}</p>
 
         <div class="grid gap-2 sm:grid-cols-2">
-          <SFormField :label="t('page.tournaments.matchForm.status')">
-            <SSelect v-model="status" :items="statusItems" class="w-full" />
+          <SFormField
+            :label="t('page.tournaments.matchForm.status')"
+            :help="knownSides ? undefined : t('page.tournaments.matchForm.statusNeedsSides')"
+          >
+            <SSelect v-model="status" :items="statusItems" :disabled="!knownSides" class="w-full" />
           </SFormField>
           <SFormField
             :label="t('page.tournaments.matchForm.numberOfGames')"

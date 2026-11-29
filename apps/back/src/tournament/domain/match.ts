@@ -1,8 +1,17 @@
 import { v4 } from "uuid";
 import { isMatchFinished, matchSlug, participantName, winsNeeded } from "@sarpbc/utils";
 import type { NamedParticipant } from "@sarpbc/utils";
-import type { MatchVod, Stream, TournamentEventRef, Viewership, DataSource } from "@sarpbc/types";
+import type {
+  BracketSlot,
+  MatchSides,
+  MatchVod,
+  Stream,
+  TournamentEventRef,
+  Viewership,
+  DataSource,
+} from "@sarpbc/types";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
+import { placeSides } from "./bracket";
 import type { League } from "./league";
 import type { OfficialMatchStream } from "./official-match-stream";
 import { effectiveStreams, pandascoreStreams } from "./stream";
@@ -13,6 +22,7 @@ export interface BracketLink {
   match: { id: string };
   previousMatch: { id: string };
   type: "winner" | "loser";
+  slot: BracketSlot;
 }
 
 export interface MatchResult {
@@ -59,6 +69,7 @@ export class Match {
   forfeitedBy: TournamentParticipant | null = null;
   numberOfGames: number | null = null;
   previousMatches: BracketLink[] = [];
+  firstSideEmpty = false;
   results: MatchResult[] = [];
   officialStreams: OfficialMatchStream[] = [];
   streams: Stream[] = [];
@@ -131,6 +142,27 @@ export class Match {
 
     if (!stands) {
       this.forfeitedBy = null;
+    }
+  }
+  sides() {
+    return placeSides(this.participants, this.firstSideEmpty);
+  }
+  sideIds() {
+    const [first, second] = this.sides();
+
+    return [first?.id ?? null, second?.id ?? null] satisfies MatchSides;
+  }
+  assertUndecidedWithoutBothSides() {
+    if (this.participants.length >= 2) {
+      return;
+    }
+
+    const started = this.status !== null && this.status !== "not_started";
+
+    if (started || this.results.length > 0 || this.winner !== null || this.forfeitedBy !== null) {
+      throw new InvalidInputError(
+        "This match does not have two participants yet. Keep it not_started, without scores, winner or forfeit, until both sides are known.",
+      );
     }
   }
   isDecided() {

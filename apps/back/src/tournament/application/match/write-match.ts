@@ -18,9 +18,13 @@ import type { MatchVodInput, MatchVodLink } from "../../domain/match-vod";
 import {
   assertBracketLinks,
   assertManualBracketMatch,
+  assignBracketSlots,
   emptySingleEliminationBracket,
+  toMatchSides,
 } from "../../domain/bracket";
-import type { BracketLinkInput } from "@sarpbc/types";
+import type { BracketLinkSpec } from "../../domain/bracket";
+import { BRACKET_SLOTS } from "@sarpbc/types";
+import type { BracketLinkInput, BracketSlot, MatchSides } from "@sarpbc/types";
 import { parseDataSourceUrl } from "../../../common/domain/data-source";
 import { isStaffField, recordCorrection } from "../../../common/domain/staff-fields";
 import type { MatchStaffField } from "../../domain/match";
@@ -41,22 +45,29 @@ const requireParticipants = async (
   return participants;
 };
 
-const toBracketLinks = (matchId: string, links: readonly BracketLinkInput[]) =>
+const toBracketLinks = (matchId: string, links: readonly BracketLinkSpec[]) =>
   links.map((link) => ({
     id: v4(),
     match: { id: matchId },
     previousMatch: { id: link.previousMatchId },
+    slot: link.slot,
     type: link.type,
   }));
 
-const setBracketLinks = async (
+const presentIds = (sides: MatchSides) => sides.filter((id) => id !== null);
+
+const isFirstSideEmpty = (sides: MatchSides) => sides[0] === null && sides[1] !== null;
+
+const linkSides = async (
   writer: MatchWriter,
   match: Match,
+  sides: MatchSides,
   links: readonly BracketLinkInput[],
 ) => {
+  const slotted = assignBracketSlots(sides, links);
   assertManualBracketMatch(match);
-  assertBracketLinks(match.id, links, await writer.bracket(match.tournament.id));
-  match.previousMatches = toBracketLinks(match.id, links);
+  assertBracketLinks(match.id, slotted, await writer.bracket(match.tournament.id));
+  match.previousMatches = toBracketLinks(match.id, slotted);
 };
 
 const persist = async (writer: MatchWriter, match: Match) => {
@@ -124,17 +135,33 @@ export const createMatchInTransaction = async (
     throw new NotFoundError("Tournament not found");
   }
 
-  const participants = await requireParticipants(writer, tournamentId, input.participantIds);
+  const sides = toMatchSides(input.participantIds);
+  const ids = presentIds(sides);
+  const available = await requireParticipants(writer, tournamentId, ids);
+  const participants = ids.flatMap((id) => available.find((p) => p.id === id) ?? []);
+
+  if (tournament.source === "pandascore" && participants.length < 2) {
+    throw new InvalidInputError(
+      "A match added to a PandaScore stage needs both participants: its sides cannot be filled later.",
+    );
+  }
+
   const match = new Match();
   match.tournament = tournament;
   match.source = tournament.source === "startgg" ? "startgg" : "manual";
   match.sourceUrl = parseDataSourceUrl(input.sourceUrl ?? null);
+  match.firstSideEmpty = isFirstSideEmpty(sides);
 
   if (input.previousMatches?.length !== undefined && input.previousMatches.length !== 0) {
-    await setBracketLinks(writer, match, input.previousMatches);
+    await linkSides(writer, match, sides, input.previousMatches);
   }
 
-  applyMatchFields(match, participants, input);
+  applyMatchFields(match, participants, {
+    ...input,
+    participantIds: ids,
+    status: input.status ?? (participants.length < 2 ? "not_started" : undefined),
+  });
+  match.assertUndecidedWithoutBothSides();
   await persist(writer, match);
 
   return match;
@@ -178,10 +205,12 @@ export const createEmptyBracketInTransaction = async (
   await mapSequentially(planned, async ({ slot, match }) => {
     match.previousMatches = toBracketLinks(
       match.id,
-      slot.previousMatches.flatMap(({ index, type }) => {
+      slot.previousMatches.flatMap(({ index, type, slot: side }) => {
         const previous: (typeof planned)[number] | undefined = planned[index];
 
-        return previous === undefined ? [] : [{ previousMatchId: previous.match.id, type }];
+        return previous === undefined
+          ? []
+          : [{ previousMatchId: previous.match.id, slot: side, type }];
       }),
     );
     applyMatchFields(match, [], {
@@ -250,21 +279,29 @@ export const upsertSyncedMatchInTransaction = async (
       previous: await writer.byPandascoreId(link.matchPandascoreId),
     }));
 
-    match.previousMatches = previousMatches.flatMap(({ link, previous }) =>
-      previous
+    match.previousMatches = previousMatches.flatMap(({ link, previous }, index) => {
+      const slot: BracketSlot | undefined = BRACKET_SLOTS[index];
+
+      return previous && slot !== undefined
         ? [
             {
               id: v4(),
               match: { id: match.id },
               previousMatch: { id: previous.id },
+              slot,
               type: link.type,
             },
           ]
-        : [],
-    );
+        : [];
+    });
   }
 
   const priorForfeiter = match.forfeitedBy;
+
+  if (!isStaffField(match, "participants")) {
+    match.firstSideEmpty = false;
+  }
+
   applyMatchFields(
     match,
     isStaffField(match, "participants") ? match.participants : participants,
@@ -340,6 +377,7 @@ export const setWinnerInTransaction = async (writer: MatchWriter, id: string, wi
 
   match.winner = winner;
   match.status = "finished";
+  match.assertUndecidedWithoutBothSides();
   match.stampEnd(new Date());
   await persist(writer, match);
 
@@ -352,10 +390,6 @@ const replaceParticipants = async (
   participantIds: readonly string[],
   rescored: boolean,
 ) => {
-  if (new Set(participantIds).size !== participantIds.length) {
-    throw new InvalidInputError("Each participant can only play a match once.");
-  }
-
   const participants = await requireParticipants(writer, match.tournament.id, [...participantIds]);
   const current = new Set(match.participants.map((p) => p.id));
 
@@ -416,7 +450,7 @@ const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
       [
         "participants",
         match.participants.map(({ id }) => id).join(","),
-        input.participantIds?.join(","),
+        input.participantIds?.filter((id) => id !== null).join(","),
       ],
       [
         "results",
@@ -440,6 +474,20 @@ const prepareMatchUpdate = (match: Match, input: UpdateMatchInput) => {
   }
 };
 
+const rewriteSides = async (writer: MatchWriter, match: Match, input: UpdateMatchInput) => {
+  const sides =
+    input.participantIds === undefined ? match.sideIds() : toMatchSides(input.participantIds);
+
+  if (input.participantIds !== undefined) {
+    await replaceParticipants(writer, match, presentIds(sides), input.results !== undefined);
+    match.firstSideEmpty = isFirstSideEmpty(sides);
+  }
+
+  if (input.previousMatches !== undefined) {
+    await linkSides(writer, match, sides, input.previousMatches);
+  }
+};
+
 export const updateMatchInTransaction = async (
   writer: MatchWriter,
   id: string,
@@ -453,13 +501,7 @@ export const updateMatchInTransaction = async (
 
   prepareMatchUpdate(match, input);
 
-  if (input.participantIds !== undefined) {
-    await replaceParticipants(writer, match, input.participantIds, input.results !== undefined);
-  }
-
-  if (input.previousMatches !== undefined) {
-    await setBracketLinks(writer, match, input.previousMatches);
-  }
+  await rewriteSides(writer, match, input);
 
   applyScheduleFields(match, input);
 
@@ -503,6 +545,13 @@ export const updateMatchInTransaction = async (
     }
   } else {
     match.winner = null;
+  }
+
+  const playing =
+    input.status !== undefined || input.results !== undefined || input.participantIds !== undefined;
+
+  if (match.pandascoreId === null || playing) {
+    match.assertUndecidedWithoutBothSides();
   }
 
   match.stampEnd(new Date());

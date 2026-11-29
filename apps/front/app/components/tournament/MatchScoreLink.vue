@@ -17,6 +17,8 @@ const {
   teamBName = null,
   teamALogo = null,
   teamBLogo = null,
+  teamAPlaceholder = null,
+  teamBPlaceholder = null,
   participantAId = null,
   participantBId = null,
   results = null,
@@ -35,6 +37,8 @@ const {
   teamBName?: string | null;
   teamALogo?: ThemedLogo | null;
   teamBLogo?: ThemedLogo | null;
+  teamAPlaceholder?: string | null;
+  teamBPlaceholder?: string | null;
   participantAId?: string | null;
   participantBId?: string | null;
   results?: MatchResult[] | null;
@@ -88,7 +92,7 @@ const onMatchClick = () => {
 
 const displayTeamA = computed(() => {
   if (!teamAName) {
-    return t("components.match.tbd");
+    return teamAPlaceholder ?? t("components.match.tbd");
   }
 
   return bracket ? shortTeamName(teamAName) : teamAName;
@@ -96,7 +100,7 @@ const displayTeamA = computed(() => {
 
 const displayTeamB = computed(() => {
   if (!teamBName) {
-    return t("components.match.tbd");
+    return teamBPlaceholder ?? t("components.match.tbd");
   }
 
   return bracket ? shortTeamName(teamBName) : teamBName;
@@ -134,7 +138,11 @@ const participantRowClass = (participantId: string | null) => {
         ]"
       >
         <TeamImg :team-name="teamAName" :logo="teamALogo" size="xs" />
-        <span class="truncate text-xs">{{ displayTeamA }}</span>
+        <span
+          :class="['truncate text-xs', !teamAName && teamAPlaceholder && 'text-muted']"
+          :title="teamAName ? undefined : (teamAPlaceholder ?? undefined)"
+          >{{ displayTeamA }}</span
+        >
         <template v-if="showScores">
           <SpoilerHidden v-if="concealed" />
           <MatchForfeitMark v-else-if="isForfeiter(participantAId)" class="text-xs" />
@@ -148,7 +156,11 @@ const participantRowClass = (participantId: string | null) => {
         ]"
       >
         <TeamImg :team-name="teamBName" :logo="teamBLogo" size="xs" />
-        <span class="truncate text-xs">{{ displayTeamB }}</span>
+        <span
+          :class="['truncate text-xs', !teamBName && teamBPlaceholder && 'text-muted']"
+          :title="teamBName ? undefined : (teamBPlaceholder ?? undefined)"
+          >{{ displayTeamB }}</span
+        >
         <template v-if="showScores">
           <SpoilerHidden v-if="concealed" />
           <MatchForfeitMark v-else-if="isForfeiter(participantBId)" class="text-xs" />
@@ -165,7 +177,14 @@ const participantRowClass = (participantId: string | null) => {
         ]"
       >
         <div class="flex min-w-0 items-center gap-1">
-          <span :class="['truncate', compact ? 'text-xs' : 'text-sm']">{{ displayTeamA }}</span>
+          <span
+            :class="[
+              'truncate',
+              compact ? 'text-xs' : 'text-sm',
+              !teamAName && teamAPlaceholder && 'text-muted',
+            ]"
+            >{{ displayTeamA }}</span
+          >
         </div>
         <span :class="['tabular-nums', compact ? 'text-xs' : 'text-sm']">
           <template v-if="showScores">
@@ -182,7 +201,14 @@ const participantRowClass = (participantId: string | null) => {
         ]"
       >
         <div class="flex min-w-0 items-center gap-1">
-          <span :class="['truncate', compact ? 'text-xs' : 'text-sm']">{{ displayTeamB }}</span>
+          <span
+            :class="[
+              'truncate',
+              compact ? 'text-xs' : 'text-sm',
+              !teamBName && teamBPlaceholder && 'text-muted',
+            ]"
+            >{{ displayTeamB }}</span
+          >
         </div>
         <span :class="['tabular-nums', compact ? 'text-xs' : 'text-sm']">
           <template v-if="showScores">

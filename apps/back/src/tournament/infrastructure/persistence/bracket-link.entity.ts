@@ -1,4 +1,5 @@
 import { v4 } from "uuid";
+import type { BracketSlot } from "@sarpbc/types";
 import type { Match } from "./match.entity";
 
 export class BracketLink {
@@ -6,4 +7,5 @@ export class BracketLink {
   match!: Match;
   previousMatch!: Match;
   type!: "winner" | "loser";
+  slot!: BracketSlot;
 }

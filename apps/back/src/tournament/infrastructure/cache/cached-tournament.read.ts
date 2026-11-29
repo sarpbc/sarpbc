@@ -2,7 +2,13 @@ import { log } from "evlog";
 import { z } from "zod";
 import type { RedisService } from "../../../infrastructure/redis/redis.service";
 import type { TournamentQueries } from "../../application/ports";
-import { DATA_SOURCES, STREAM_KINDS, STREAM_PLATFORMS, TOURNAMENT_FORMATS } from "@sarpbc/types";
+import {
+  BRACKET_SLOTS,
+  DATA_SOURCES,
+  STREAM_KINDS,
+  STREAM_PLATFORMS,
+  TOURNAMENT_FORMATS,
+} from "@sarpbc/types";
 import { mapTournamentDetail } from "../http/tournament.mapper";
 import type { TournamentDetailResponse } from "../http/tournament.mapper";
 
@@ -59,10 +65,15 @@ const match = z.strictObject({
   numberOfGames: z.number().nullable(),
   participants: z.array(participantRef),
   previousMatches: z.array(
-    z.strictObject({ previousMatch: z.string(), type: z.enum(["winner", "loser"]) }),
+    z.strictObject({
+      previousMatch: z.string(),
+      slot: z.literal(BRACKET_SLOTS),
+      type: z.enum(["winner", "loser"]),
+    }),
   ),
   publicId: z.number().int().positive(),
   results: z.array(z.strictObject({ participant: z.string(), score: z.number() })),
+  sides: z.tuple([z.string().nullable(), z.string().nullable()]),
   slug: z.string(),
   sourceUrl: nullableText,
   status: nullableText,

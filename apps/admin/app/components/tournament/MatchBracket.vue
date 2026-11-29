@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { BRACKET_SLOTS } from "@sarpbc/types";
 import type {
   BracketLinkType,
   TournamentDetailMatch,
@@ -6,14 +7,13 @@ import type {
 } from "@sarpbc/types";
 import { participantName } from "@sarpbc/utils";
 
-interface LinkRow {
-  key: number;
+interface SideRow {
+  participantId: string;
   previousMatchId: string;
   type: BracketLinkType;
 }
 
-const MAX_LINKS = 2;
-const TBD = "tbd";
+const NONE = "none";
 
 const { match, label, participants, stageMatches } = defineProps<{
   match: TournamentDetailMatch;
@@ -29,18 +29,19 @@ const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
 
-const sides = ref<string[]>([]);
-const links = ref<LinkRow[]>([]);
+const sides = ref<SideRow[]>([]);
 const saving = ref(false);
-let nextKey = 0;
 
 const reset = () => {
-  sides.value = [0, 1].map((index) => match.participants[index]?.id ?? TBD);
-  links.value = match.previousMatches.map(({ previousMatch, type }) => ({
-    key: (nextKey += 1),
-    previousMatchId: previousMatch,
-    type,
-  }));
+  sides.value = BRACKET_SLOTS.map((slot) => {
+    const link = match.previousMatches.find((candidate) => candidate.slot === slot);
+
+    return {
+      participantId: match.sides[slot] ?? NONE,
+      previousMatchId: link?.previousMatch ?? NONE,
+      type: link?.type ?? "winner",
+    };
+  });
 };
 
 watch(
@@ -54,55 +55,73 @@ watch(
 );
 
 const participantItems = computed(() => [
-  { label: t("page.tournaments.bracket.tbd"), value: TBD },
+  { label: t("page.tournaments.bracket.tbd"), value: NONE },
   ...participants.map((participant) => ({
     label: participantName(participant),
     value: participant.id,
   })),
 ]);
 
-const stageMatchLabel = (candidate: TournamentDetailMatch) => {
-  const [first, second] = candidate.participants;
-  const tbd = t("page.tournaments.bracket.tbd");
+const sideLabel = (candidate: TournamentDetailMatch, participantId: string | null) => {
+  const participant = candidate.participants.find(({ id }) => id === participantId);
 
-  return `${candidate.name} · ${first ? participantName(first) : tbd} vs ${second ? participantName(second) : tbd}`;
+  return participant ? participantName(participant) : t("page.tournaments.bracket.tbd");
 };
 
-const matchItems = computed(() =>
-  stageMatches
+const stageMatchLabel = (candidate: TournamentDetailMatch) => {
+  const [first, second] = candidate.sides;
+
+  return `${candidate.name} · ${sideLabel(candidate, first)} vs ${sideLabel(candidate, second)}`;
+};
+
+const matchItems = computed(() => [
+  { label: t("page.tournaments.bracket.noFeeder"), value: NONE },
+  ...stageMatches
     .filter((candidate) => candidate.id !== match.id)
     .map((candidate) => ({ label: stageMatchLabel(candidate), value: candidate.id })),
-);
+]);
 
 const typeItems = computed(() => [
   { label: t("page.tournaments.bracket.types.winner"), value: "winner" },
   { label: t("page.tournaments.bracket.types.loser"), value: "loser" },
 ]);
 
-const chosenSides = computed(() => sides.value.filter((side) => side !== TBD));
+const chosen = (values: string[]) => values.filter((value) => value !== NONE);
 
-const canSave = computed(
-  () =>
-    new Set(chosenSides.value).size === chosenSides.value.length &&
-    links.value.every((link) => link.previousMatchId) &&
-    new Set(links.value.map((link) => link.previousMatchId)).size === links.value.length,
-);
+const repeated = (values: string[]) => new Set(chosen(values)).size !== chosen(values).length;
 
-const addLink = () => {
-  links.value.push({ key: (nextKey += 1), previousMatchId: "", type: "winner" });
+const sameParticipant = computed(() => repeated(sides.value.map((side) => side.participantId)));
+const sameFeeder = computed(() => repeated(sides.value.map((side) => side.previousMatchId)));
+
+const sideError = (index: number) => {
+  if (index !== 1) {
+    return null;
+  }
+
+  if (sameParticipant.value) {
+    return t("page.tournaments.bracket.sameParticipant");
+  }
+
+  return sameFeeder.value ? t("page.tournaments.bracket.sameFeeder") : null;
 };
 
-const removeLink = (key: number) => {
-  links.value = links.value.filter((link) => link.key !== key);
-};
+const canSave = computed(() => !sameParticipant.value && !sameFeeder.value);
 
 const save = async () => {
   saving.value = true;
 
   try {
     await setMatchBracket(match.id, {
-      participantIds: chosenSides.value,
-      previousMatches: links.value.map(({ previousMatchId, type }) => ({ previousMatchId, type })),
+      participantIds: sides.value.map(({ participantId }) =>
+        participantId === NONE ? null : participantId,
+      ),
+      previousMatches: BRACKET_SLOTS.flatMap((slot) => {
+        const side = sides.value[slot];
+
+        return side === undefined || side.previousMatchId === NONE
+          ? []
+          : [{ previousMatchId: side.previousMatchId, slot, type: side.type }];
+      }),
     });
     toast.add({ color: "success", title: t("page.tournaments.bracket.saved") });
     open.value = false;
@@ -123,74 +142,46 @@ const save = async () => {
     size="lg"
   >
     <template #body>
-      <div class="flex flex-col gap-4">
-        <div class="grid gap-2 sm:grid-cols-2">
-          <SFormField
-            v-for="(_, index) in sides"
-            :key="index"
-            :label="t('page.tournaments.bracket.side', { number: index + 1 })"
-          >
-            <SSelect v-model="sides[index]" :items="participantItems" class="w-full" />
+      <div class="grid gap-3 sm:grid-cols-2">
+        <fieldset
+          v-for="(side, index) in sides"
+          :key="index"
+          class="flex flex-col gap-2 border border-default p-3"
+        >
+          <legend class="px-1 text-sm font-medium text-highlighted">
+            {{ t("page.tournaments.bracket.side", { number: index + 1 }) }}
+          </legend>
+          <SFormField :label="t('page.tournaments.bracket.participant')" :error="sideError(index)">
+            <SSelect v-model="side.participantId" :items="participantItems" class="w-full" />
           </SFormField>
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <p class="text-sm font-medium text-highlighted">
-            {{ t("page.tournaments.bracket.feeders") }}
-          </p>
-          <p v-if="links.length === 0" class="text-sm text-muted">
-            {{ t("page.tournaments.bracket.noFeeders") }}
-          </p>
-          <div
-            v-for="link in links"
-            :key="link.key"
-            class="grid grid-cols-1 gap-2 border border-default p-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end"
-          >
-            <SFormField :label="t('page.tournaments.bracket.previousMatch')">
-              <SSelect
-                v-model="link.previousMatchId"
-                :items="matchItems"
-                class="w-full"
-                :placeholder="t('page.tournaments.bracket.choosePreviousMatch')"
-              />
-            </SFormField>
-            <SFormField :label="t('page.tournaments.bracket.type')">
-              <SSelect v-model="link.type" :items="typeItems" class="w-full" />
-            </SFormField>
-            <SButton
-              variant="tertiary"
-              danger
-              icon="i-fluent-delete-24-regular"
-              :aria-label="t('page.tournaments.bracket.removeFeeder')"
-              @click="removeLink(link.key)"
+          <SFormField :label="t('page.tournaments.bracket.previousMatch')">
+            <SSelect v-model="side.previousMatchId" :items="matchItems" class="w-full" />
+          </SFormField>
+          <SFormField :label="t('page.tournaments.bracket.type')">
+            <SSelect
+              v-model="side.type"
+              :items="typeItems"
+              :disabled="side.previousMatchId === NONE"
+              class="w-full"
             />
-          </div>
-        </div>
+          </SFormField>
+        </fieldset>
       </div>
     </template>
 
     <template #footer>
-      <div class="flex w-full flex-row flex-wrap justify-between gap-2">
+      <div class="flex w-full flex-row justify-end gap-2">
         <SButton
-          variant="secondary"
-          icon="i-fluent-add-24-regular"
-          :label="t('page.tournaments.bracket.addFeeder')"
-          :disabled="links.length >= MAX_LINKS || matchItems.length === 0"
-          @click="addLink"
+          variant="tertiary"
+          :label="t('page.tournaments.bracket.cancel')"
+          @click="open = false"
         />
-        <div class="flex flex-row gap-2">
-          <SButton
-            variant="tertiary"
-            :label="t('page.tournaments.bracket.cancel')"
-            @click="open = false"
-          />
-          <SButton
-            :label="t('page.tournaments.bracket.save')"
-            :loading="saving"
-            :disabled="!canSave"
-            @click="save"
-          />
-        </div>
+        <SButton
+          :label="t('page.tournaments.bracket.save')"
+          :loading="saving"
+          :disabled="!canSave"
+          @click="save"
+        />
       </div>
     </template>
   </SModal>

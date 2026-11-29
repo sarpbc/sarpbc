@@ -537,6 +537,135 @@ describe("Manual bracket writes", () => {
     ).rejects.toThrow(/scores/u);
   });
 
+  it("creates a bye match with a team on the first side and a feeder winner on the second", async () => {
+    const match = await createMatchInTransaction(writer, stage.id, {
+      name: "Upper Round 2",
+      numberOfGames: 5,
+      participantIds: ["a"],
+      previousMatches: [{ previousMatchId: "semi-1", type: "winner" }],
+    });
+
+    expect(match.sideIds()).toStrictEqual(["a", null]);
+    expect(
+      match.previousMatches.map(({ previousMatch, slot }) => [previousMatch.id, slot]),
+    ).toStrictEqual([["semi-1", 1]]);
+    expect(match.status).toBe("not_started");
+    expect(match.numberOfGames).toBe(5);
+  });
+
+  it("creates a match fed by two losers before any team is known, without a best-of", async () => {
+    const match = await createMatchInTransaction(writer, stage.id, {
+      name: "Lower Round 1",
+      participantIds: [],
+      previousMatches: [
+        { previousMatchId: "semi-1", type: "loser" },
+        { previousMatchId: "semi-2", type: "loser" },
+      ],
+    });
+
+    expect(match.previousMatches.map(({ slot, type }) => [slot, type])).toStrictEqual([
+      [0, "loser"],
+      [1, "loser"],
+    ]);
+    expect(match.sideIds()).toStrictEqual([null, null]);
+    expect(match.numberOfGames).toBeNull();
+  });
+
+  it("refuses a status, scores or a winner until both sides have a participant", async () => {
+    await expect(
+      createMatchInTransaction(writer, stage.id, {
+        name: "Upper Quarterfinal",
+        participantIds: [],
+        previousMatches: [...semis],
+        status: "finished",
+      }),
+    ).rejects.toThrow(/two participants/u);
+    await expect(
+      createMatchInTransaction(writer, stage.id, {
+        name: "Upper Quarterfinal",
+        participantIds: ["a"],
+        results: [{ participantId: "a", score: 3 }],
+      }),
+    ).rejects.toThrow(/two participants/u);
+    writer.matches.set("final", emptyMatch({ participants: participants.slice(0, 1) }));
+    await expect(setWinnerInTransaction(writer, "final", "a")).rejects.toThrow(/two participants/u);
+    await expect(updateMatchInTransaction(writer, "final", { status: "running" })).rejects.toThrow(
+      /two participants/u,
+    );
+    expect(writer.savedMatches).toStrictEqual([]);
+  });
+
+  it("fills the side its played feeder sends a team to, leaving the other side linked", async () => {
+    writer.matches.set("final", emptyMatch());
+
+    const linked = await updateMatchInTransaction(writer, "final", {
+      previousMatches: [...semis],
+    });
+
+    writer.matches.set("final", linked);
+
+    const filled = await updateMatchInTransaction(writer, "final", {
+      participantIds: [null, "b"],
+    });
+
+    expect(filled.sideIds()).toStrictEqual([null, "b"]);
+    expect(filled.previousMatches.map(({ slot }) => slot)).toStrictEqual([0, 1]);
+
+    writer.matches.set("final", filled);
+
+    const unlinked = await updateMatchInTransaction(writer, "final", { previousMatches: [] });
+
+    expect(unlinked.previousMatches).toStrictEqual([]);
+    expect(unlinked.sideIds()).toStrictEqual([null, "b"]);
+  });
+
+  it("keeps a lone participant on the second side without any link", async () => {
+    const match = await createMatchInTransaction(writer, stage.id, {
+      name: "Final",
+      participantIds: [null, "a"],
+    });
+
+    expect(match.sideIds()).toStrictEqual([null, "a"]);
+    writer.matches.set(match.id, match);
+
+    const completed = await updateMatchInTransaction(writer, match.id, {
+      participantIds: ["b", "a"],
+    });
+
+    expect(completed.sideIds()).toStrictEqual(["b", "a"]);
+  });
+
+  it("refuses a one-sided match on a PandaScore stage, whose sides could never be filled", async () => {
+    writer.summaries.set(
+      "synced",
+      Object.assign(new Tournament(), { id: "synced", pandascoreId: 7, source: "pandascore" }),
+    );
+    writer.participantsByTournament.set("synced", participants);
+    await expect(
+      createMatchInTransaction(writer, "synced", { name: "Final", participantIds: ["a"] }),
+    ).rejects.toThrow(/needs both participants/u);
+  });
+
+  it("corrects the sides of a PandaScore match as written, without starting a one-sided match", async () => {
+    const sourceUrl = "https://www.rocketleague.com/en/news/rlcs-official-rules";
+
+    writer.matches.set(
+      "synced",
+      emptyMatch({ id: "synced", pandascoreId: 42, source: "pandascore" }),
+    );
+
+    const corrected = await updateMatchInTransaction(writer, "synced", {
+      participantIds: [null, "b"],
+      sourceUrl,
+    });
+
+    expect(corrected.sideIds()).toStrictEqual([null, "b"]);
+    writer.matches.set("synced", corrected);
+    await expect(
+      updateMatchInTransaction(writer, "synced", { sourceUrl, status: "running" }),
+    ).rejects.toThrow(/two participants/u);
+  });
+
   it("generates an empty four-team bracket", async () => {
     writer.bracketsByTournament.set(stage.id, { hasBracket: true, matches: [] });
 
@@ -551,9 +680,11 @@ describe("Manual bracket writes", () => {
       ["Semifinal 2", 0],
       ["Grand Final", 0],
     ]);
-    expect(final?.previousMatches.map(({ previousMatch }) => previousMatch.id)).toStrictEqual([
-      semi1?.id,
-      semi2?.id,
+    expect(
+      final?.previousMatches.map(({ previousMatch, slot }) => [previousMatch.id, slot]),
+    ).toStrictEqual([
+      [semi1?.id, 0],
+      [semi2?.id, 1],
     ]);
     expect(matches.every((match) => match.numberOfGames === 7 && match.source === "manual")).toBe(
       true,

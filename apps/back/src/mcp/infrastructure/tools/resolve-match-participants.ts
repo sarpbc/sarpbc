@@ -10,7 +10,7 @@ import { findByIdOrSlug } from "./find-by-id-or-slug";
 import type { IdOrSlugLookup } from "./find-by-id-or-slug";
 
 export interface MatchParticipantsInput {
-  participantIds?: readonly string[];
+  participantIds?: readonly (string | null)[];
   teams?: readonly string[];
   players?: readonly string[];
 }
@@ -43,12 +43,14 @@ export const resolveMatchParticipantIds = async (
     ),
   );
 
-  const resolved: TournamentParticipant[] = [];
+  const resolved: (TournamentParticipant | null)[] = [];
   const seen = new Set<string>();
 
   const add = (participant: TournamentParticipant) => {
     if (seen.has(participant.id)) {
-      return;
+      throw new InvalidInputError(
+        `${participantName(participant)} is named twice. Each participant can only play a match once.`,
+      );
     }
 
     seen.add(participant.id);
@@ -68,6 +70,11 @@ export const resolveMatchParticipantIds = async (
   };
 
   for (const id of input.participantIds ?? []) {
+    if (id === null) {
+      resolved.push(null);
+      continue;
+    }
+
     const participant = byParticipantId.get(id);
 
     if (!participant) {
@@ -135,9 +142,9 @@ export const resolveMatchParticipantIds = async (
     add(participant);
   }
 
-  if (resolved.length < 2) {
+  if (resolved.length > 2) {
     throw new InvalidInputError(
-      "A match needs at least two different participants. Pass participantIds (from get_tournament), teams (team UUIDs or slugs from search_teams) and/or players (player UUIDs or slugs from search_players).",
+      "A match has two sides. Pass at most two participants across participantIds, teams and players.",
     );
   }
 

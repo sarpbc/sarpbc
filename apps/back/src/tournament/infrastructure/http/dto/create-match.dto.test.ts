@@ -8,6 +8,31 @@ describe("create-match body", () => {
     expect(CreateMatchDto.safeParse(valid).success).toBe(true);
   });
 
+  it("accepts a match with one side, no side or an empty first side", () => {
+    expect(CreateMatchDto.safeParse({ ...valid, participantIds: ["a"] }).success).toBe(true);
+    expect(CreateMatchDto.safeParse({ ...valid, participantIds: [] }).success).toBe(true);
+    expect(CreateMatchDto.safeParse({ ...valid, participantIds: [null, "b"] }).success).toBe(true);
+  });
+
+  it("accepts a bracket link on a chosen side and refuses a third side", () => {
+    const linked = {
+      ...valid,
+      participantIds: ["a"],
+      previousMatches: [{ previousMatchId: "m1", slot: 1, type: "winner" }],
+    };
+
+    expect(CreateMatchDto.safeParse(linked).success).toBe(true);
+    expect(
+      CreateMatchDto.safeParse({
+        ...linked,
+        previousMatches: [{ previousMatchId: "m1", slot: 2, type: "winner" }],
+      }).success,
+    ).toBe(false);
+    expect(CreateMatchDto.safeParse({ ...valid, participantIds: ["a", "b", "c"] }).success).toBe(
+      false,
+    );
+  });
+
   it("refuses a staff-supplied PandaScore identity", () => {
     expect(CreateMatchDto.safeParse({ ...valid, pandascoreId: 12 }).success).toBe(false);
   });

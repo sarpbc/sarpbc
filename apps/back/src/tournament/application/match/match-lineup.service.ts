@@ -42,6 +42,10 @@ const validLineups = async (
   lineups: LineupWriter,
   inputs: readonly MatchLineupInput[],
 ) => {
+  if (inputs.length > 0 && match.participants.length < 2) {
+    throw new InvalidInputError("Lineups wait until both sides of the match have a participant");
+  }
+
   const normalized = normalizeLineups(
     match.participants.map(({ id }) => id),
     inputs,

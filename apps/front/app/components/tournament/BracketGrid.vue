@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { participantLogo, participantName } from "@sarpbc/utils";
-import type { BracketSectionLayout } from "~/utils/bracket/types";
+import type { BracketFeeder, BracketSectionLayout } from "~/utils/bracket/types";
 import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
 import {
   BRACKET_COLUMN_GAP,
@@ -68,6 +68,28 @@ const bracketMatchStatus = (match: (typeof layout.matches)[number]) =>
 const { t } = useI18n();
 
 type LayoutMatch = BracketSectionLayout["matches"][number];
+
+const feederLabel = (feeder: BracketFeeder | undefined) => {
+  if (!feeder) {
+    return null;
+  }
+
+  switch (feeder.type) {
+    case "winner": {
+      return t("components.tournament.bracket.winnerOf", { match: feeder.matchName });
+    }
+
+    case "loser": {
+      return t("components.tournament.bracket.loserOf", { match: feeder.matchName });
+    }
+
+    default: {
+      const exhaustiveCheck: never = feeder.type;
+
+      return exhaustiveCheck;
+    }
+  }
+};
 
 const zoneOrder = (match: LayoutMatch) => (match.zone === "lower" ? 1 : 0);
 
@@ -153,6 +175,8 @@ const selectedGroups = computed(() => {
         :team-b-name="match.participantB && participantName(match.participantB)"
         :team-a-logo="match.participantA && participantLogo(match.participantA)"
         :team-b-logo="match.participantB && participantLogo(match.participantB)"
+        :team-a-placeholder="feederLabel(match.feederA)"
+        :team-b-placeholder="feederLabel(match.feederB)"
         :participant-a-id="match.participantAId"
         :participant-b-id="match.participantBId"
         :results="match.results"
@@ -209,6 +233,8 @@ const selectedGroups = computed(() => {
           :team-b-name="match.participantB && participantName(match.participantB)"
           :team-a-logo="match.participantA && participantLogo(match.participantA)"
           :team-b-logo="match.participantB && participantLogo(match.participantB)"
+          :team-a-placeholder="feederLabel(match.feederA)"
+          :team-b-placeholder="feederLabel(match.feederB)"
           :participant-a-id="match.participantAId"
           :participant-b-id="match.participantBId"
           :results="match.results"

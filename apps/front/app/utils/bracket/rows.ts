@@ -45,7 +45,9 @@ export const nextAvailableRow = (idealRow: number, takenRows: number[]) => {
 
 export const assignMatchRows = (matches: TournamentDetailMatch[], columns: Map<string, number>) => {
   const matchIds = new Set(matches.map((match) => match.id));
-  const maxColumn = Math.max(0, ...columns.values());
+  const usedColumns = matches.map((match) => columns.get(match.id) ?? 0);
+  const firstColumn = Math.min(...usedColumns);
+  const maxColumn = Math.max(...usedColumns);
   const rows = new Map<string, number>();
   const byColumn = new Map<number, TournamentDetailMatch[]>();
 
@@ -56,13 +58,13 @@ export const assignMatchRows = (matches: TournamentDetailMatch[], columns: Map<s
     byColumn.set(column, columnMatches);
   }
 
-  const firstRound = sortMatchesByBeginAt(byColumn.get(0) ?? []);
+  const firstRound = sortMatchesByBeginAt(byColumn.get(firstColumn) ?? []);
 
   for (const [index, match] of firstRound.entries()) {
     rows.set(match.id, index * MIN_ROW_GAP);
   }
 
-  for (let column = 1; column <= maxColumn; column += 1) {
+  for (let column = firstColumn + 1; column <= maxColumn; column += 1) {
     const columnMatches = sortMatchesByBeginAt(byColumn.get(column) ?? []);
     const takenRows: number[] = [];
 

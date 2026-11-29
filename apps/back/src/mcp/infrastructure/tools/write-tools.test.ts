@@ -254,7 +254,9 @@ const setupCreateMatch = (
       tournamentId?: string;
       name?: string;
       teams?: string[];
-      participantIds?: string[];
+      participantIds?: (string | null)[];
+      numberOfGames?: number | null;
+      previousMatches?: { previousMatchId: string; type: string }[];
       beginAt?: string;
       endAt?: string;
       source?: "manual" | "startgg";
@@ -421,6 +423,39 @@ describe("create_match participants", () => {
     expect(callResult.result.isError).toBe(true);
     expect(matchService.calls).toStrictEqual([]);
   });
+
+  it("creates a bye match with one team and the winner of a feeder on the other side", async () => {
+    const { matchService, call } = setupCreateMatch();
+    const previousMatches = [{ previousMatchId: "wr1-m1", type: "winner" }];
+
+    const { result } = await call("create_match", {
+      name: "Upper Round 2",
+      numberOfGames: 5,
+      previousMatches,
+      teams: ["karmine-corp"],
+      tournamentId: "cup",
+    });
+
+    expect(result.isError).not.toBe(true);
+    expect(matchService.calls).toContainEqual({
+      args: [
+        "cup",
+        expect.objectContaining({ numberOfGames: 5, participantIds: ["p-kc"], previousMatches }),
+      ],
+      method: "createMatch",
+    });
+  });
+
+  it("creates a match with no team and an unknown best-of", async () => {
+    const { matchService, call } = setupCreateMatch();
+
+    await call("create_match", { name: "Grand Final", numberOfGames: null, tournamentId: "cup" });
+
+    expect(matchService.calls).toContainEqual({
+      args: ["cup", expect.objectContaining({ numberOfGames: undefined, participantIds: [] })],
+      method: "createMatch",
+    });
+  });
 });
 
 const setupBracket = (source: "manual" | "pandascore" | "startgg") => {
@@ -431,7 +466,13 @@ const setupBracket = (source: "manual" | "pandascore" | "startgg") => {
     id: "final",
     name: "Grand Final",
     previousMatches: [
-      { id: "l1", match: { id: "final" }, previousMatch: { id: "semi-1" }, type: "winner" },
+      {
+        id: "l1",
+        match: { id: "final" },
+        previousMatch: { id: "semi-1" },
+        slot: 0,
+        type: "winner",
+      },
     ],
     publicId: 3,
     source,
@@ -458,19 +499,20 @@ const setupBracket = (source: "manual" | "pandascore" | "startgg") => {
 describe("bracket tools", () => {
   it("forwards bracket links and participants to update_match", async () => {
     const { matchService, run } = setupBracket("manual");
-    const previousMatches = [{ previousMatchId: "semi-1", type: "winner" }];
+    const previousMatches = [{ previousMatchId: "semi-1", slot: 0, type: "winner" }];
 
     const result = await run("update_match", {
       matchId: "final",
-      participantIds: ["a"],
+      participantIds: [null, "a"],
       previousMatches,
     });
 
     expect(matchService.calls).toContainEqual({
-      args: ["final", expect.objectContaining({ participantIds: ["a"], previousMatches })],
+      args: ["final", expect.objectContaining({ participantIds: [null, "a"], previousMatches })],
       method: "updateMatch",
     });
     expect(jsonOf(result)).toHaveProperty("previousMatches", previousMatches);
+    expect(jsonOf(result)).toHaveProperty("sides", [null, null]);
   });
 
   it("forwards a new name, best-of length and schedule to update_match", async () => {
@@ -549,7 +591,7 @@ describe("bracket tools", () => {
     const body = jsonOf(await run("create_empty_bracket", { teams: 4, tournamentId: "finals" }));
 
     expect(body).toMatchObject({
-      matches: [{ previousMatches: [{ previousMatchId: "semi-1", type: "winner" }] }],
+      matches: [{ previousMatches: [{ previousMatchId: "semi-1", slot: 0, type: "winner" }] }],
     });
   });
 });

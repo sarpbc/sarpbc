@@ -7,8 +7,8 @@ export const getMatchWinnerParticipantId = (match: TournamentDetailMatch) => {
     return match.winnerId;
   }
 
-  const participantAId = match.participants?.[0]?.id;
-  const participantBId = match.participants?.[1]?.id;
+  const participantAId = match.sides[0] ?? undefined;
+  const participantBId = match.sides[1] ?? undefined;
   const scoreA = getMatchParticipantScore(match.results, participantAId);
   const scoreB = getMatchParticipantScore(match.results, participantBId);
 
@@ -40,8 +40,3 @@ export const getWinnerParentIdsFromLinks = (match: TournamentDetailMatch) =>
   (match.previousMatches ?? [])
     .filter((link) => link.type === "winner")
     .map((link) => link.previousMatch);
-
-export const hasUpperWinnerFeed = (match: TournamentDetailMatch, upperIds: Set<string>) =>
-  (match.previousMatches ?? []).some(
-    (link) => link.type === "winner" && upperIds.has(link.previousMatch),
-  );

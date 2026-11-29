@@ -7,7 +7,14 @@ import type { LeagueStaffField } from "../../domain/league";
 import type { MatchStaffField } from "../../domain/match";
 import type { TournamentStaffField } from "../../domain/tournament";
 import type { EventStaffField } from "../../domain/tournament-event";
-import type { DataSource, TournamentFormat, MatchVod, Stream, Viewership } from "@sarpbc/types";
+import type {
+  BracketSlot,
+  DataSource,
+  TournamentFormat,
+  MatchVod,
+  Stream,
+  Viewership,
+} from "@sarpbc/types";
 import { League } from "./league.entity";
 import { TournamentEvent } from "./tournament-event.entity";
 import { Tournament } from "./tournament.entity";
@@ -120,14 +127,15 @@ export const MatchSchema = defineEntity({
     beginAt: p.datetime().type("timestamptz").nullable(),
     createdAt: p.datetime().type("timestamptz"),
     endAt: p.datetime().type("timestamptz").nullable(),
+    firstSideEmpty: p.boolean().default(false),
     forfeitedBy: p.manyToOne(TournamentParticipant).nullable(),
     id: p.string().primary(),
     name: p.string(),
     numberOfGames: p.integer().nullable(),
     officialStreams: p.json().$type<OfficialMatchStream[]>().default([]),
     pandascoreId: p.integer().nullable().unique(),
-    participants: p.manyToMany(TournamentParticipant),
-    previousMatches: p.oneToMany(BracketLink).mappedBy("match"),
+    participants: p.manyToMany(TournamentParticipant).fixedOrder(),
+    previousMatches: p.oneToMany(BracketLink).mappedBy("match").orderBy({ slot: "asc" }),
     publicId: p.integer().autoincrement().generated("identity").unique(),
     results: p.oneToMany(MatchResult).mappedBy("match"),
     source: p.string().$type<DataSource>().default("manual"),
@@ -153,6 +161,7 @@ export const BracketLinkSchema = defineEntity({
     id: p.string().primary(),
     match: p.manyToOne(Match),
     previousMatch: p.manyToOne(Match),
+    slot: p.smallint().$type<BracketSlot>(),
     type: p.string().$type<"winner" | "loser">(),
   },
 });

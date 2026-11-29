@@ -205,7 +205,9 @@
         "round": "Rodada {number}",
         "final": "Final",
         "upper": "Upper bracket",
-        "lower": "Lower bracket"
+        "lower": "Lower bracket",
+        "winnerOf": "Vencedor de {match}",
+        "loserOf": "Perdedor de {match}"
       }
     },
     "discussion": {

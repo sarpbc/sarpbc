@@ -1,42 +1,58 @@
-import type { TournamentDetailMatch } from "@sarpbc/types";
+import type { BracketSlot, TournamentDetailMatch } from "@sarpbc/types";
 import { getMatchWinnerParticipantId } from "./graph";
 import type { BracketConnector, BracketLayoutMatch, BracketZone } from "./types";
 
-export const buildConnectors = (matches: TournamentDetailMatch[], matchIds: Set<string>) => {
-  const connectors: BracketConnector[] = [];
+export const buildConnectors = (matches: TournamentDetailMatch[], matchIds: Set<string>) =>
+  matches.flatMap((match) =>
+    (match.previousMatches ?? [])
+      .filter((link) => matchIds.has(link.previousMatch))
+      .map(
+        (link) =>
+          ({
+            fromMatchId: link.previousMatch,
+            linkType: link.type,
+            targetSlot: link.slot === 0 ? "a" : "b",
+            toMatchId: match.id,
+          }) satisfies BracketConnector,
+      ),
+  );
 
-  for (const match of matches) {
-    const links = (match.previousMatches ?? []).filter((link) => matchIds.has(link.previousMatch));
+const sideParticipant = (match: TournamentDetailMatch, slot: BracketSlot) =>
+  match.participants?.find((participant) => participant.id === match.sides[slot]);
 
-    for (const [index, link] of links.entries()) {
-      connectors.push({
-        fromMatchId: link.previousMatch,
-        linkType: link.type,
-        targetSlot: index === 0 ? "a" : "b",
-        toMatchId: match.id,
-      });
-    }
-  }
+const sideFeeder = (
+  match: TournamentDetailMatch,
+  slot: BracketSlot,
+  names: ReadonlyMap<string, string>,
+) => {
+  const link = match.previousMatches?.find((candidate) => candidate.slot === slot);
+  const matchName = link === undefined ? undefined : names.get(link.previousMatch);
 
-  return connectors;
+  return link === undefined || matchName === undefined ? undefined : { matchName, type: link.type };
 };
+
+export const matchNames = (matches: readonly TournamentDetailMatch[]) =>
+  new Map(matches.map((match) => [match.id, match.name]));
 
 export const toLayoutMatch = (
   match: TournamentDetailMatch,
   column: number,
   row: number,
+  names: ReadonlyMap<string, string>,
   zone?: BracketZone,
 ) => ({
   beginAt: match.beginAt,
   column,
   endAt: match.endAt,
+  feederA: sideFeeder(match, 0, names),
+  feederB: sideFeeder(match, 1, names),
   forfeitedBy: match.forfeitedBy,
   matchId: match.id,
   name: match.name,
-  participantA: match.participants?.[0],
-  participantAId: match.participants?.[0]?.id,
-  participantB: match.participants?.[1],
-  participantBId: match.participants?.[1]?.id,
+  participantA: sideParticipant(match, 0),
+  participantAId: match.sides[0] ?? undefined,
+  participantB: sideParticipant(match, 1),
+  participantBId: match.sides[1] ?? undefined,
   publicId: match.publicId,
   results: match.results,
   row,
