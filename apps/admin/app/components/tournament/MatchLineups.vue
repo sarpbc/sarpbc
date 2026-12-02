@@ -383,10 +383,7 @@ const save = async () => {
             :loading="searching"
             autocomplete="off"
           />
-          <div
-            v-if="query.trim() && !searching"
-            class="max-h-56 overflow-y-auto overscroll-contain"
-          >
+          <SScrollArea v-if="query.trim() && !searching" class="max-h-56">
             <ul v-if="available.length > 0" class="divide-y divide-default">
               <li
                 v-for="player in available"
@@ -409,7 +406,7 @@ const save = async () => {
               </li>
             </ul>
             <p v-else class="text-sm text-muted">{{ t("page.tournaments.lineups.searchEmpty") }}</p>
-          </div>
+          </SScrollArea>
         </div>
       </div>
     </template>

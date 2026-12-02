@@ -140,10 +140,7 @@ defineExpose({ reset });
             autocomplete="off"
             class="w-full"
           />
-          <div
-            v-if="query.trim() && !searching"
-            class="max-h-56 overflow-y-auto overscroll-contain"
-          >
+          <SScrollArea v-if="query.trim() && !searching" class="max-h-56">
             <ul v-if="results.length" class="flex flex-col gap-1">
               <li v-for="candidate in results" :key="candidate.id">
                 <SButton
@@ -158,7 +155,7 @@ defineExpose({ reset });
               </li>
             </ul>
             <p v-else class="text-sm text-muted">{{ $t("page.seasons.awards.noPlayers") }}</p>
-          </div>
+          </SScrollArea>
         </template>
       </div>
     </SFormField>

@@ -26,6 +26,7 @@ import {
   Popover,
   Radio,
   RadioGroup,
+  ScrollArea,
   Select,
   Separator,
   Skeleton,
@@ -724,6 +725,24 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
           ...(sample.groups === true ? { groups: TEAM_GROUPS } : { items: TEAMS }),
           style: "width:16rem",
         }),
+    },
+  ],
+  [
+    "ScrollArea",
+    {
+      category: "Element",
+      controls: [],
+      description:
+        "Scrolls long content vertically. The thin scrollbar overlays the content on hover or scroll, so text never shifts when it appears.",
+      render: () =>
+        h(
+          ScrollArea,
+          { style: "width:16rem;height:10rem;box-shadow:inset 0 0 0 1px var(--sb-border)" },
+          () =>
+            Array.from({ length: 12 }, (_, index) =>
+              h("p", { style: "padding:0.25rem 0.75rem" }, `Paragraph ${index + 1}`),
+            ),
+        ),
     },
   ],
   [

@@ -21,6 +21,7 @@ const items = [
 const columns: TableColumn<NewsArticleAdmin>[] = [
   {
     accessorKey: "title",
+    cell: ({ row }) => row.original.title || row.original.titleFr,
     header: t("page.news.columns.title"),
   },
   {
@@ -28,13 +29,20 @@ const columns: TableColumn<NewsArticleAdmin>[] = [
     header: t("page.news.columns.author"),
   },
   {
-    cell: ({ row }) =>
-      hasFrenchTranslation({
+    cell: ({ row }) => {
+      const english = row.original.title.trim() !== "" && row.original.content.trim() !== "";
+
+      const french = hasFrenchTranslation({
         contentFr: row.original.contentFr ?? null,
         titleFr: row.original.titleFr ?? null,
-      })
-        ? t("page.news.locale.enFr")
-        : t("page.news.locale.enOnly"),
+      });
+
+      if (english && french) {
+        return t("page.news.locale.enFr");
+      }
+
+      return french ? t("page.news.locale.frOnly") : t("page.news.locale.enOnly");
+    },
     header: t("page.news.columns.languages"),
     id: "languages",
   },
@@ -200,7 +208,7 @@ const articleActions = (article: NewsArticleAdmin) => [
 ];
 
 const saveTitle = async () => {
-  if (!articleToRename.value || !renameTitle.value.trim()) {
+  if (!articleToRename.value || (!renameTitle.value.trim() && !renameTitleFr.value.trim())) {
     return;
   }
 
@@ -246,7 +254,7 @@ const onDeleted = async () => {
         :to="localePath('/news/create')"
       />
     </template>
-    <DashboardContent class="overflow-hidden px-0 py-0">
+    <div class="flex size-full flex-col">
       <SErrorState
         v-if="status === 'error'"
         :message="getApiErrorMessage(error) ?? $t('common.loadFailed')"
@@ -333,7 +341,7 @@ const onDeleted = async () => {
       >
         <template #body>
           <div class="flex flex-col gap-4">
-            <SFormField :label="$t('page.news.locale.titleEn')" required>
+            <SFormField :label="$t('page.news.locale.titleEn')">
               <SInput
                 v-model="renameTitle"
                 class="w-full"
@@ -375,10 +383,13 @@ const onDeleted = async () => {
         v-model:target="articleToDelete"
         :title="$t('page.news.actions.delete')"
         :confirm-label="$t('page.news.actions.delete')"
-        :message="(article) => $t('page.news.actions.deleteConfirm', { title: article.title })"
+        :message="
+          (article) =>
+            $t('page.news.actions.deleteConfirm', { title: article.title || article.titleFr })
+        "
         :remove="(article) => deleteNewsArticle(article.slug)"
         @deleted="onDeleted"
       />
-    </DashboardContent>
+    </div>
   </NuxtLayout>
 </template>

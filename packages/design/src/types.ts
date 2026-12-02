@@ -25,6 +25,8 @@ export type OverlaySide = "top" | "right" | "bottom" | "left";
 
 export type OverlayAlign = "start" | "center" | "end";
 
+export type ScrollOrientation = "vertical" | "horizontal" | "both";
+
 /** md fits a form; the larger sizes hold tables and editors. */
 export type ModalSize = "md" | "lg" | "xl" | "2xl";
 

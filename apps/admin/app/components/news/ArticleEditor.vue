@@ -33,15 +33,21 @@ import type { Editor } from "@tiptap/core";
 
 const content = defineModel<string>({ required: true });
 
-const { notes = [], activeNoteId = null } = defineProps<{
+const {
+  notes = [],
+  activeNoteId = null,
+  commentable = false,
+} = defineProps<{
   notes?: ReviewNoteAnchor[];
   activeNoteId?: string | null;
+  commentable?: boolean;
 }>();
 
 const emit = defineEmits<{
   selectNote: [id: string];
   selectionQuote: [quote: string];
   anchoredNotes: [ids: Set<string>];
+  comment: [];
 }>();
 
 const { t } = useI18n();
@@ -96,6 +102,17 @@ const toolbarItems = computed(() => [
       label: t("page.news.editor.code"),
     },
   ],
+  ...(commentable
+    ? [
+        [
+          {
+            icon: "i-lucide-message-square-plus",
+            label: t("page.news.notes.comment"),
+            onClick: () => emit("comment"),
+          },
+        ],
+      ]
+    : []),
 ]);
 
 const slashGroups = () => [

@@ -16,6 +16,7 @@ import { useDesignAdapters } from "../adapters.ts";
 import type { ModalSize } from "../types.ts";
 
 import Button from "./Button.vue";
+import ScrollArea from "./ScrollArea.vue";
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -76,9 +77,11 @@ const keepOpen = (event: Event) => {
               />
             </DialogClose>
           </header>
-          <div v-if="$slots.body" class="sb-modal__body">
-            <slot name="body" />
-          </div>
+          <ScrollArea v-if="$slots.body" class="sb-modal__body">
+            <div class="sb-modal__body-content">
+              <slot name="body" />
+            </div>
+          </ScrollArea>
           <footer v-if="$slots.footer" class="sb-modal__footer">
             <slot name="footer" />
           </footer>
@@ -173,7 +176,10 @@ const keepOpen = (event: Event) => {
 
   .sb-modal__body {
     flex: 1;
-    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .sb-modal__body-content {
     padding: 1rem;
   }
 
@@ -188,13 +194,12 @@ const keepOpen = (event: Event) => {
 
   @media (width >= 40rem) {
     .sb-modal__header,
-    .sb-modal__body,
     .sb-modal__footer {
       padding-inline: 1.5rem;
     }
 
-    .sb-modal__body {
-      padding-block: 1.5rem;
+    .sb-modal__body-content {
+      padding: 1.5rem;
     }
   }
 }

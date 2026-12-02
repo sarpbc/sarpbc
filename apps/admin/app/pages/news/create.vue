@@ -27,9 +27,10 @@ const imageUrl = ref<string | null>(null);
 const articleType = ref<NewsType>("short");
 const isSaving = ref(false);
 const isModalOpen = ref(false);
-const { contentError, titleError, validate } = useArticleValidation({ content, title });
+const { titleError, validate } = useArticleValidation({ title, titleFr });
+const slugSource = computed(() => title.value.trim() || titleFr.value.trim());
 
-watch(title, (next) => {
+watch(slugSource, (next) => {
   if (!slugTouched.value) {
     articleSlug.value = toSlug(next);
   }
@@ -41,8 +42,8 @@ const onSlugInput = (value: string) => {
 };
 
 const openSaveModal = () => {
-  if (!slugTouched.value && title.value) {
-    articleSlug.value = toSlug(title.value);
+  if (!slugTouched.value && slugSource.value) {
+    articleSlug.value = toSlug(slugSource.value);
   }
 
   isModalOpen.value = true;
@@ -97,8 +98,7 @@ const saveArticle = async () => {
 
         <template #body>
           <div class="flex flex-col gap-4">
-            <p v-if="contentError" role="alert" class="text-sm text-error">{{ contentError }}</p>
-            <SFormField :label="$t('page.news.locale.titleEn')" required :error="titleError">
+            <SFormField :label="$t('page.news.locale.titleEn')" :error="titleError">
               <SInput v-model="title" class="w-full" autocomplete="off" spellcheck="false" />
             </SFormField>
             <SFormField
@@ -136,7 +136,7 @@ const saveArticle = async () => {
                 target="news"
                 v-model:image-url="imageUrl"
                 :article-slug="articleSlug"
-                :article-title="title"
+                :article-title="title || titleFr"
               />
             </SFormField>
           </div>

@@ -12,6 +12,11 @@
   --spacing-resize-handle: 2px;
 }
 
+/* WARNING: admin pages scroll inside their layout, never the document; a reserved gutter only leaves an empty strip. */
+html {
+  scrollbar-gutter: auto;
+}
+
 .ProseMirror table {
   @apply w-full border-collapse my-4 text-sm;
 }

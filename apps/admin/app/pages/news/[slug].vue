@@ -20,7 +20,7 @@ const items = computed(() => [
     to: localePath("/news"),
   },
   {
-    label: article.value?.title ?? slug,
+    label: article.value?.title || article.value?.titleFr || slug,
   },
 ]);
 
@@ -56,10 +56,10 @@ const isSaving = ref(false);
 const isPublishing = ref(false);
 const isModalOpen = ref(false);
 
-const { contentError, slugError, titleError, validate } = useArticleValidation({
-  content,
+const { slugError, titleError, validate } = useArticleValidation({
   slug: articleSlug,
   title,
+  titleFr,
 });
 
 const openSaveModal = () => {
@@ -105,6 +105,15 @@ const togglePublish = async () => {
     return;
   }
 
+  if (isDraft.value && (title.value.trim() === "" || content.value.trim() === "")) {
+    toast.add({
+      color: "danger",
+      title: t("page.news.validation.englishRequiredToPublish"),
+    });
+
+    return;
+  }
+
   isPublishing.value = true;
 
   try {
@@ -146,8 +155,7 @@ const togglePublish = async () => {
 
         <template #body>
           <div class="flex flex-col gap-4">
-            <p v-if="contentError" role="alert" class="text-sm text-error">{{ contentError }}</p>
-            <SFormField :label="$t('page.news.locale.titleEn')" required :error="titleError">
+            <SFormField :label="$t('page.news.locale.titleEn')" :error="titleError">
               <SInput v-model="title" class="w-full" autocomplete="off" spellcheck="false" />
             </SFormField>
             <SFormField
@@ -186,7 +194,7 @@ const togglePublish = async () => {
                 target="news"
                 v-model:image-url="imageUrl"
                 :article-slug="articleSlug"
-                :article-title="title"
+                :article-title="title || titleFr"
               />
             </SFormField>
           </div>

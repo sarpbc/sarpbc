@@ -11,6 +11,7 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { sanitizeNewsHtml, sanitizePlainText } from "../../common/domain/html";
 import { assertValidMatchBlocks } from "../domain/news-content.util";
 import { DEFAULT_NEWS_TYPE } from "../domain/news-type";
+import { assertNewsHasTitle, assertNewsPublishable, draftTitle } from "../domain/news-publication";
 import type {
   NewsAdminFilters,
   NewsArticleRecord,
@@ -156,6 +157,13 @@ export class NewsService {
         throw new NotFoundError(`User with id "${userId}" not found`);
       }
 
+      const title = sanitizePlainText(dto.title);
+
+      const titleFr =
+        dto.titleFr === null || dto.titleFr === undefined ? null : sanitizePlainText(dto.titleFr);
+
+      assertNewsHasTitle({ title, titleFr });
+
       let slug: string;
 
       if (dto.slug !== undefined && dto.slug !== "") {
@@ -169,7 +177,7 @@ export class NewsService {
 
         await assertSlugAvailable(scope.articles, slug);
       } else {
-        slug = await generateUniqueSlug(dto.title, scope.articles);
+        slug = await generateUniqueSlug(draftTitle({ title, titleFr }), scope.articles);
       }
 
       const article: NewsArticleRecord = {
@@ -183,9 +191,8 @@ export class NewsService {
         isDraft: true,
         publishedAt: null,
         slug,
-        title: sanitizePlainText(dto.title),
-        titleFr:
-          dto.titleFr === null || dto.titleFr === undefined ? null : sanitizePlainText(dto.titleFr),
+        title,
+        titleFr,
         type: dto.type ?? DEFAULT_NEWS_TYPE,
         updatedAt: null,
       };
@@ -350,6 +357,12 @@ export class NewsService {
         article.type = dto.type;
       }
 
+      assertNewsHasTitle(article);
+
+      if (!article.isDraft) {
+        assertNewsPublishable(article);
+      }
+
       await scope.articles.save(article);
 
       return mapAdminArticle(article);
@@ -368,6 +381,10 @@ export class NewsService {
 
       if (!article) {
         throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
+      }
+
+      if (!isDraft) {
+        assertNewsPublishable(article);
       }
 
       const wasDraft = article.isDraft;

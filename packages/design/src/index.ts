@@ -48,6 +48,8 @@ export { default as Radio } from "./components/Radio.vue";
 
 export { default as RadioGroup } from "./components/RadioGroup.vue";
 
+export { default as ScrollArea } from "./components/ScrollArea.vue";
+
 export { default as Select } from "./components/Select.vue";
 
 export { default as Separator } from "./components/Separator.vue";

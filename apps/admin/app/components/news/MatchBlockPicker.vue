@@ -287,13 +287,15 @@ const close = () => {
                   : t('page.news.editor.matches.tournamentPlaceholder')
               "
             />
-            <ul v-if="results.length > 0" class="flex max-h-56 flex-col gap-1 overflow-y-auto">
-              <li v-for="result in results" :key="result.id">
-                <SButton variant="tertiary" class="w-full justify-start" @click="choose(result)">
-                  <span class="truncate" translate="no">{{ result.label }}</span>
-                </SButton>
-              </li>
-            </ul>
+            <SScrollArea v-if="results.length > 0" class="max-h-56">
+              <ul class="flex flex-col gap-1">
+                <li v-for="result in results" :key="result.id">
+                  <SButton variant="tertiary" class="w-full justify-start" @click="choose(result)">
+                    <span class="truncate" translate="no">{{ result.label }}</span>
+                  </SButton>
+                </li>
+              </ul>
+            </SScrollArea>
             <p v-else-if="query.trim() && !searching" class="text-sm text-muted">
               {{ t("page.news.editor.picker.empty") }}
             </p>
@@ -316,16 +318,18 @@ const close = () => {
             <SSkeleton class="h-5 w-full" />
             <SSkeleton class="h-5 w-4/5" />
           </div>
-          <ul v-else-if="matches.length > 0" class="flex max-h-72 flex-col gap-2 overflow-y-auto">
-            <li v-for="match in matches" :key="match.id">
-              <SCheckbox
-                :model-value="matchIds.includes(match.id)"
-                :disabled="!canToggle(match.id)"
-                :label="matchLabel(match)"
-                @update:model-value="toggleMatch(match.id, $event)"
-              />
-            </li>
-          </ul>
+          <SScrollArea v-else-if="matches.length > 0" class="max-h-72">
+            <ul class="flex flex-col gap-2">
+              <li v-for="match in matches" :key="match.id">
+                <SCheckbox
+                  :model-value="matchIds.includes(match.id)"
+                  :disabled="!canToggle(match.id)"
+                  :label="matchLabel(match)"
+                  @update:model-value="toggleMatch(match.id, $event)"
+                />
+              </li>
+            </ul>
+          </SScrollArea>
           <p v-else class="text-sm text-muted">{{ t("newsTag.matchesEmpty") }}</p>
         </SFormField>
 

@@ -269,11 +269,12 @@ const confirmRevoke = async () => {
 
           <SFormField :label="$t('page.tokens.reveal.tokenLabel')">
             <div class="flex flex-row gap-2">
-              <code
-                class="min-w-0 flex-1 overflow-x-auto rounded border border-default bg-muted px-3 py-2 font-mono text-sm"
+              <SScrollArea
+                orientation="horizontal"
+                class="min-w-0 flex-1 rounded border border-default bg-muted"
               >
-                {{ revealedToken }}
-              </code>
+                <code class="block px-3 py-2 font-mono text-sm">{{ revealedToken }}</code>
+              </SScrollArea>
               <SButton
                 :icon="copied === 'token' ? 'i-lucide-copy-check' : 'i-lucide-copy'"
                 :label="
@@ -293,9 +294,9 @@ const confirmRevoke = async () => {
               {{ $t("page.tokens.reveal.configHint") }}
             </p>
             <div class="flex flex-col gap-2">
-              <pre
-                class="overflow-x-auto rounded border border-default bg-muted p-3 font-mono text-sm whitespace-pre-wrap"
-                >{{ mcpConfigSnippet }}</pre>
+              <SScrollArea orientation="horizontal" class="rounded border border-default bg-muted">
+                <pre class="p-3 font-mono text-sm">{{ mcpConfigSnippet }}</pre>
+              </SScrollArea>
               <SButton
                 :icon="copied === 'config' ? 'i-lucide-copy-check' : 'i-lucide-copy'"
                 :label="

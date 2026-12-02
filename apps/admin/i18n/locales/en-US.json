@@ -983,6 +983,7 @@
         "en": "English",
         "fr": "Français",
         "enOnly": "EN",
+        "frOnly": "FR",
         "enFr": "EN, FR",
         "tabs": "Article language",
         "titleEn": "English Title",
@@ -1102,6 +1103,7 @@
       },
       "notes": {
         "title": "Review notes",
+        "comment": "Comment",
         "toggle": "Review notes",
         "toggleCount": "Open review notes: {count}",
         "close": "Close review notes",
@@ -1134,9 +1136,9 @@
       },
       "emptyFiltered": "No articles match these filters.",
       "validation": {
-        "titleRequired": "Enter the English title. It is required, even when you write the French version first.",
+        "titleRequired": "Enter a title in English or French.",
         "slugRequired": "Enter a URL slug.",
-        "contentRequired": "The English body is empty. Write it in the English tab: it is required, and French readers see it until the French version is complete."
+        "englishRequiredToPublish": "Add the English title and body before publishing. Every language without a complete translation shows the English version."
       }
     },
     "players": {
