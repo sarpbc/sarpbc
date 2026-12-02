@@ -111,7 +111,7 @@ const remove = (index: number) => {
       autocomplete="off"
     />
 
-    <div v-if="query.trim() && !pending" class="max-h-56 overflow-y-auto overscroll-contain">
+    <SScrollArea v-if="query.trim() && !pending" class="max-h-56">
       <ul v-if="available.length" class="space-y-1">
         <li v-for="player in available" :key="player.id">
           <SButton
@@ -125,6 +125,6 @@ const remove = (index: number) => {
         </li>
       </ul>
       <p v-else class="text-sm text-muted">{{ $t("page.tournaments.form.playersEmpty") }}</p>
-    </div>
+    </SScrollArea>
   </div>
 </template>

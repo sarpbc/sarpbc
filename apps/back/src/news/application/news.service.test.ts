@@ -174,3 +174,51 @@ describe("news publication notifications", () => {
     expect(submissions).toStrictEqual([]);
   });
 });
+
+describe("NewsService English requirement", () => {
+  let store: MemoryNewsStore;
+  let article: NewsArticleRecord;
+  let service: NewsService;
+
+  beforeEach(() => {
+    article = draftArticle({ content: "", isDraft: true, publishedAt: null, title: "" });
+    store = new MemoryNewsStore([article]);
+    store.scope.users.findById = async () =>
+      await Promise.resolve({ id: "editor", userName: "Editor" });
+    service = serviceOver(store);
+  });
+
+  it("creates a French-only draft with a slug from the French title", async () => {
+    const created = await service.create(
+      { content: "", contentFr: "Corps", title: "", titleFr: "Finale RLCS" },
+      "editor",
+    );
+
+    expect(created.slug).toBe("finale-rlcs");
+    expect(created.isDraft).toBe(true);
+  });
+
+  it("rejects a draft without a title in any locale", async () => {
+    await expect(
+      service.create({ content: "", contentFr: "Corps", title: " ", titleFr: null }, "editor"),
+    ).rejects.toBeInstanceOf(InvalidInputError);
+  });
+
+  it("refuses to publish an article without the English version", async () => {
+    article.titleFr = "Finale";
+    article.contentFr = "Corps";
+
+    await expect(service.setDraftStatus("old-slug", false)).rejects.toBeInstanceOf(
+      InvalidInputError,
+    );
+    expect(article.isDraft).toBe(true);
+  });
+
+  it("refuses to remove the English body from a published article", async () => {
+    Object.assign(article, { content: "Final results", isDraft: false, title: "RLCS final" });
+
+    await expect(service.update("old-slug", { content: " " })).rejects.toBeInstanceOf(
+      InvalidInputError,
+    );
+  });
+});

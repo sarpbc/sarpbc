@@ -983,6 +983,7 @@
         "en": "English",
         "fr": "Français",
         "enOnly": "EN",
+        "frOnly": "FR",
         "enFr": "EN, FR",
         "tabs": "Langue de l’article",
         "titleEn": "Titre anglais",
@@ -1102,6 +1103,7 @@
       },
       "notes": {
         "title": "Notes de relecture",
+        "comment": "Commenter",
         "toggle": "Notes de relecture",
         "toggleCount": "Notes de relecture ouvertes : {count}",
         "close": "Fermer les notes de relecture",
@@ -1134,9 +1136,9 @@
       },
       "emptyFiltered": "Aucun article ne correspond à ces filtres.",
       "validation": {
-        "titleRequired": "Saisissez le titre anglais. Il est obligatoire, même si vous rédigez d’abord en français.",
+        "titleRequired": "Saisissez un titre en anglais ou en français.",
         "slugRequired": "Saisissez un slug d’URL.",
-        "contentRequired": "Le corps anglais est vide. Rédigez-le dans l’onglet English : il est obligatoire, et les lecteurs francophones le voient tant que la version française n’est pas complète."
+        "englishRequiredToPublish": "Ajoutez le titre et le corps anglais avant de publier : toute langue sans traduction complète affiche la version anglaise."
       }
     },
     "players": {

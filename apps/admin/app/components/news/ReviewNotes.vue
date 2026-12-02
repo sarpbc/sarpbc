@@ -31,6 +31,7 @@ const user = useUser();
 const dateFormatter = useDateFormatter({ dateStyle: "medium", timeStyle: "short" });
 
 const body = ref("");
+const composer = useTemplateRef("composer");
 const adding = ref(false);
 const showResolved = ref(false);
 
@@ -52,6 +53,8 @@ const submit = async () => {
 
   adding.value = false;
 };
+
+defineExpose({ focusComposer: () => composer.value?.focus() });
 
 const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has(note.id);
 </script>
@@ -78,6 +81,7 @@ const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has
           {{ quote }}
         </blockquote>
         <STextarea
+          ref="composer"
           v-model="body"
           :maxlength="NEWS_NOTE_BODY_MAX_LENGTH"
           :rows="2"
@@ -100,7 +104,7 @@ const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has
       <p v-else class="text-sm text-muted">{{ $t("page.news.notes.selectHint") }}</p>
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto">
+    <SScrollArea class="min-h-0 flex-1">
       <SErrorState
         v-if="error"
         :message="getApiErrorMessage(error) ?? $t('page.news.notes.loadFailed')"
@@ -188,6 +192,6 @@ const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has
           @click="showResolved = !showResolved"
         />
       </template>
-    </div>
+    </SScrollArea>
   </aside>
 </template>

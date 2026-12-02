@@ -9,7 +9,7 @@ export const NewsCoverImageUrl = z
   .pipe(z.url({ message: "Enter a valid cover image URL.", protocol: /^(?:https?|ftp)$/u }));
 
 export const createNewsArticleFields = {
-  content: z.string().min(1),
+  content: z.string(),
   contentFr: z
     .string()
     .trim()
@@ -22,7 +22,7 @@ export const createNewsArticleFields = {
     .min(1, "Enter a slug, or leave empty to generate one from the title.")
     .max(NEWS_TEXT_MAX_LENGTH)
     .optional(),
-  title: z.string().min(1).max(NEWS_TEXT_MAX_LENGTH),
+  title: z.string().trim().max(NEWS_TEXT_MAX_LENGTH),
   titleFr: z
     .string()
     .trim()

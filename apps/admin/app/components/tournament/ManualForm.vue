@@ -261,23 +261,25 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
             {{ $t("page.tournaments.form.teamsLoading") }}
           </p>
 
-          <div v-else class="max-h-56 space-y-2 overflow-y-auto overscroll-contain">
-            <label
-              v-for="team in filteredTeams"
-              :key="team.id"
-              class="flex items-center gap-2 text-sm"
-            >
-              <SCheckbox
-                :model-value="isTeamSelected(team.id)"
-                @update:model-value="toggleTeam(team.id, Boolean($event))"
-              />
-              <span>{{ team.name }}</span>
-            </label>
+          <SScrollArea v-else class="max-h-56">
+            <div class="space-y-2">
+              <label
+                v-for="team in filteredTeams"
+                :key="team.id"
+                class="flex items-center gap-2 text-sm"
+              >
+                <SCheckbox
+                  :model-value="isTeamSelected(team.id)"
+                  @update:model-value="toggleTeam(team.id, Boolean($event))"
+                />
+                <span>{{ team.name }}</span>
+              </label>
 
-            <p v-if="filteredTeams.length === 0" class="text-sm text-muted">
-              {{ $t("page.tournaments.form.teamsEmpty") }}
-            </p>
-          </div>
+              <p v-if="filteredTeams.length === 0" class="text-sm text-muted">
+                {{ $t("page.tournaments.form.teamsEmpty") }}
+              </p>
+            </div>
+          </SScrollArea>
         </div>
       </SFormField>
     </template>

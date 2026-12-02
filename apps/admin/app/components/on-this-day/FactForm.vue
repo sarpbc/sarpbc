@@ -294,22 +294,21 @@ const submit = () => {
             <p v-if="loadingMatches" class="text-sm text-muted">
               {{ $t("page.onThisDay.form.link.loadingMatches") }}
             </p>
-            <ul
-              v-else-if="stageMatches.length"
-              class="flex max-h-56 flex-col gap-1 overflow-y-auto"
-            >
-              <li v-for="match in stageMatches" :key="match.id">
-                <SButton
-                  type="button"
-                  variant="tertiary"
-                  size="sm"
-                  block
-                  class="justify-start"
-                  :label="match.label"
-                  @click="linked = match"
-                />
-              </li>
-            </ul>
+            <SScrollArea v-else-if="stageMatches.length" class="max-h-56">
+              <ul class="flex flex-col gap-1">
+                <li v-for="match in stageMatches" :key="match.id">
+                  <SButton
+                    type="button"
+                    variant="tertiary"
+                    size="sm"
+                    block
+                    class="justify-start"
+                    :label="match.label"
+                    @click="linked = match"
+                  />
+                </li>
+              </ul>
+            </SScrollArea>
             <p v-else class="text-sm text-muted">{{ $t("page.onThisDay.form.link.noMatches") }}</p>
           </div>
           <template v-else>
@@ -330,10 +329,7 @@ const submit = () => {
               autocomplete="off"
               class="w-full"
             />
-            <div
-              v-if="query.trim() && !searching"
-              class="max-h-56 overflow-y-auto overscroll-contain"
-            >
+            <SScrollArea v-if="query.trim() && !searching" class="max-h-56">
               <ul v-if="results.length" class="flex flex-col gap-1">
                 <li v-for="candidate in results" :key="candidate.id">
                   <SButton
@@ -350,7 +346,7 @@ const submit = () => {
               <p v-else class="text-sm text-muted">
                 {{ $t("page.onThisDay.form.link.noResults") }}
               </p>
-            </div>
+            </SScrollArea>
           </template>
         </template>
       </div>

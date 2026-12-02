@@ -102,21 +102,29 @@ const itemLogoSrc = (item: Player | Team) => {
           :loading="pending"
         />
 
-        <ul v-if="results.length > 0" class="flex max-h-72 flex-col gap-1 overflow-y-auto">
-          <li v-for="item in results" :key="item.id">
-            <SButton variant="tertiary" class="w-full justify-start gap-3" @click="onSelect(item)">
-              <SAvatar
-                :src="itemLogoSrc(item)"
-                :alt="item.name"
-                size="sm"
-                :icon="
-                  kind === 'team' ? 'i-fluent-people-team-24-regular' : 'i-fluent-person-24-regular'
-                "
-              />
-              <span class="truncate" translate="no">{{ item.name }}</span>
-            </SButton>
-          </li>
-        </ul>
+        <SScrollArea v-if="results.length > 0" class="max-h-72">
+          <ul class="flex flex-col gap-1">
+            <li v-for="item in results" :key="item.id">
+              <SButton
+                variant="tertiary"
+                class="w-full justify-start gap-3"
+                @click="onSelect(item)"
+              >
+                <SAvatar
+                  :src="itemLogoSrc(item)"
+                  :alt="item.name"
+                  size="sm"
+                  :icon="
+                    kind === 'team'
+                      ? 'i-fluent-people-team-24-regular'
+                      : 'i-fluent-person-24-regular'
+                  "
+                />
+                <span class="truncate" translate="no">{{ item.name }}</span>
+              </SButton>
+            </li>
+          </ul>
+        </SScrollArea>
 
         <p v-else-if="query.trim() && !pending" class="text-sm text-muted">
           {{ t("page.news.editor.picker.empty") }}

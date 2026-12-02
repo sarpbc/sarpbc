@@ -14,6 +14,7 @@ import { useDesignAdapters } from "../adapters.ts";
 import type { CommandGroup, CommandItem } from "../types.ts";
 
 import Spinner from "./Spinner.vue";
+import ScrollArea from "./ScrollArea.vue";
 
 const searchTerm = defineModel<string>("searchTerm", { default: "" });
 
@@ -64,36 +65,38 @@ const visibleGroups = computed(() => {
         auto-focus
       />
     </div>
-    <ListboxContent class="sb-command__list">
-      <p v-if="visibleGroups.length === 0" class="sb-command__empty">{{ empty }}</p>
-      <ListboxGroup v-for="group in visibleGroups" :key="group.id" class="sb-command__group">
-        <ListboxGroupLabel class="sb-command__heading">{{ group.label }}</ListboxGroupLabel>
-        <ListboxItem
-          v-for="item in group.items"
-          :key="item.id"
-          :value="item.id"
-          class="sb-command__item"
-          @select="item.onSelect"
-        >
-          <Spinner v-if="item.loading" class="sb-command__icon" />
-          <img
-            v-else-if="item.image"
-            :src="item.image"
-            alt=""
-            class="sb-command__image"
-            loading="lazy"
-          />
-          <component
-            :is="adapters.icon"
-            v-else-if="item.icon"
-            :name="item.icon"
-            class="sb-command__icon"
-          />
-          <span class="sb-command__label">{{ item.label }}</span>
-          <span v-if="item.suffix" class="sb-command__suffix">{{ item.suffix }}</span>
-        </ListboxItem>
-      </ListboxGroup>
-    </ListboxContent>
+    <ScrollArea class="sb-command__list">
+      <ListboxContent class="sb-command__content">
+        <p v-if="visibleGroups.length === 0" class="sb-command__empty">{{ empty }}</p>
+        <ListboxGroup v-for="group in visibleGroups" :key="group.id" class="sb-command__group">
+          <ListboxGroupLabel class="sb-command__heading">{{ group.label }}</ListboxGroupLabel>
+          <ListboxItem
+            v-for="item in group.items"
+            :key="item.id"
+            :value="item.id"
+            class="sb-command__item"
+            @select="item.onSelect"
+          >
+            <Spinner v-if="item.loading" class="sb-command__icon" />
+            <img
+              v-else-if="item.image"
+              :src="item.image"
+              alt=""
+              class="sb-command__image"
+              loading="lazy"
+            />
+            <component
+              :is="adapters.icon"
+              v-else-if="item.icon"
+              :name="item.icon"
+              class="sb-command__icon"
+            />
+            <span class="sb-command__label">{{ item.label }}</span>
+            <span v-if="item.suffix" class="sb-command__suffix">{{ item.suffix }}</span>
+          </ListboxItem>
+        </ListboxGroup>
+      </ListboxContent>
+    </ScrollArea>
   </ListboxRoot>
 </template>
 
@@ -145,7 +148,10 @@ const visibleGroups = computed(() => {
 
   .sb-command__list {
     flex: 1;
-    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .sb-command__content {
     padding: 0.25rem;
   }
 

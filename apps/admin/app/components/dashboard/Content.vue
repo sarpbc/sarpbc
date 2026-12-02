@@ -1,5 +1,7 @@
 <template>
-  <div class="scroll-m-2.5 flex size-full flex-col overflow-auto p-4">
-    <slot />
-  </div>
+  <SScrollArea class="size-full">
+    <div class="flex flex-col p-4">
+      <slot />
+    </div>
+  </SScrollArea>
 </template>

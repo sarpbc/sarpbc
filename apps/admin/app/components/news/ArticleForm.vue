@@ -38,13 +38,11 @@ const localeNotes = computed(() =>
   (review?.notes.value ?? []).filter((note) => note.locale === editorLocale.value),
 );
 
-const openNoteCount = computed(
-  () => (review?.notes.value ?? []).filter((note) => note.resolvedAt === null).length,
-);
-
 const highlightedNotes = computed(() =>
   localeNotes.value.filter((note) => note.resolvedAt === null),
 );
+
+const openNoteCount = computed(() => highlightedNotes.value.length);
 
 const addNote = async (body: string) => {
   const note = await review?.add({
@@ -58,6 +56,14 @@ const addNote = async (body: string) => {
   }
 
   return Boolean(note);
+};
+
+const notesPanel = useTemplateRef("notesPanel");
+
+const startNote = async () => {
+  reviewing.value = true;
+  await nextTick();
+  notesPanel.value?.focusComposer();
 };
 
 const selectNote = (id: string) => {
@@ -95,7 +101,7 @@ const preview = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div class="flex h-full min-h-0 flex-col">
     <div class="flex items-center justify-between gap-3 border-b border-default px-4 py-2">
       <STabs
         :model-value="editorLocale"
@@ -121,7 +127,7 @@ const preview = computed(() =>
           "
         >
           <SButton
-            icon="i-lucide-eye"
+            :icon="previewing ? 'i-lucide-eye-off' : 'i-lucide-eye'"
             size="sm"
             :variant="previewing ? 'secondary' : 'tertiary'"
             :aria-pressed="previewing"
@@ -135,35 +141,36 @@ const preview = computed(() =>
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col sm:flex-row">
-      <DashboardContent
-        v-show="!previewing"
-        class="flex min-h-0 flex-1 flex-col gap-3 p-0 px-0 py-4"
-      >
-        <NewsArticleEditor
-          :key="editorLocale"
-          v-model="editorContent"
-          :notes="highlightedNotes"
-          :active-note-id="activeNoteId"
-          @select-note="selectNote"
-          @selection-quote="selectedQuote = $event"
-          @anchored-notes="anchoredNoteIds = $event"
-        />
-      </DashboardContent>
-
-      <DashboardContent
-        v-show="previewing"
-        class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-0 px-0 py-4"
-      >
-        <div :class="[newsSurfaceClass, 'sm:px-4']">
-          <NewsMarkdownPreview v-if="preview.content" :value="preview.content" />
-          <p v-else class="text-muted italic">
-            {{ $t("page.news.create.preview.empty") }}
-          </p>
+      <SScrollArea v-show="!previewing" class="min-h-0 flex-1">
+        <div class="py-4">
+          <NewsArticleEditor
+            :key="editorLocale"
+            v-model="editorContent"
+            :notes="highlightedNotes"
+            :active-note-id="activeNoteId"
+            :commentable="review !== null"
+            @comment="startNote"
+            @select-note="selectNote"
+            @selection-quote="selectedQuote = $event"
+            @anchored-notes="anchoredNoteIds = $event"
+          />
         </div>
-      </DashboardContent>
+      </SScrollArea>
+
+      <SScrollArea v-show="previewing" class="min-h-0 flex-1">
+        <div class="py-4">
+          <div :class="[newsSurfaceClass, 'sm:px-4']">
+            <NewsMarkdownPreview v-if="preview.content" :value="preview.content" />
+            <p v-else class="text-muted italic">
+              {{ $t("page.news.create.preview.empty") }}
+            </p>
+          </div>
+        </div>
+      </SScrollArea>
 
       <NewsReviewNotes
         v-if="review && reviewing"
+        ref="notesPanel"
         v-model:active="activeNoteId"
         :notes="localeNotes"
         :anchored="anchoredNoteIds"

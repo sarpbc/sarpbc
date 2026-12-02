@@ -32,7 +32,7 @@ watch(
       variant="tertiary"
       icon="i-fluent-navigation-24-regular"
       :aria-label="$t('page.nav.openMenu')"
-      class="lg:hidden"
+      class="lg:pointer-fine:hidden"
     />
 
     <template #body>

@@ -16,7 +16,7 @@
         <slot name="action" />
       </div>
     </div>
-    <div class="flex-1 overflow-y-auto">
+    <div class="min-h-0 flex-1">
       <slot />
     </div>
   </div>

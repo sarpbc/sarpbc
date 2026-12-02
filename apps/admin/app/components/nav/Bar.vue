@@ -71,7 +71,7 @@ onKeyStroke("Escape", () => {
   <!-- native-control: invisible edge zone that reveals the navigation -->
   <button
     type="button"
-    class="fixed inset-y-0 left-0 z-40 hidden w-3 lg:block"
+    class="fixed inset-y-0 left-0 z-40 hidden w-3 lg:pointer-fine:block"
     :aria-label="$t('page.nav.openMenu')"
     :aria-expanded="navOpen"
     aria-controls="admin-nav"
@@ -83,7 +83,7 @@ onKeyStroke("Escape", () => {
 
   <aside
     id="admin-nav"
-    class="fixed inset-y-0 left-0 z-50 hidden h-svh w-52 flex-col border-r border-default bg-default p-2 transition-transform duration-normal ease-emphasized motion-reduce:transition-none lg:flex"
+    class="fixed inset-y-0 left-0 z-50 hidden h-svh w-52 flex-col border-r border-default bg-default p-2 transition-transform duration-normal ease-emphasized motion-reduce:transition-none lg:pointer-fine:flex"
     :class="navOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full'"
     :aria-hidden="!navOpen"
     @mouseenter="onNavEnter"
@@ -105,11 +105,13 @@ onKeyStroke("Escape", () => {
       <span class="text-sm font-semibold tracking-tight">{{ $t("page.nav.admin") }}</span>
     </SLink>
 
-    <SNavigationMenu
-      orientation="vertical"
-      :items="links"
-      class="min-h-0 flex-1 overflow-y-auto data-[orientation=vertical]:w-full"
-    />
+    <SScrollArea class="min-h-0 flex-1">
+      <SNavigationMenu
+        orientation="vertical"
+        :items="links"
+        class="data-[orientation=vertical]:w-full"
+      />
+    </SScrollArea>
 
     <SPopover v-if="user" v-model:open="userMenuOpen" align="start" side="top">
       <SButton

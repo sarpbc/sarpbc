@@ -9,6 +9,7 @@ import type { Column, Header, RowSelectionState, Updater } from "@tanstack/vue-t
 import type { VNode } from "vue";
 
 import Checkbox from "./Checkbox.vue";
+import ScrollArea from "./ScrollArea.vue";
 import Spinner from "./Spinner.vue";
 
 const {
@@ -146,7 +147,7 @@ const table = useVueTable({
 </script>
 
 <template>
-  <div class="sb-table" :data-sticky="sticky || undefined">
+  <ScrollArea class="sb-table" orientation="both" :data-sticky="sticky || undefined">
     <table class="sb-table__base">
       <caption v-if="caption !== null" class="sb-table__caption">
         {{ caption }}
@@ -216,16 +217,11 @@ const table = useVueTable({
         </tr>
       </tbody>
     </table>
-  </div>
+  </ScrollArea>
 </template>
 
 <style scoped>
 @layer components {
-  .sb-table {
-    position: relative;
-    overflow: auto;
-  }
-
   .sb-table__base {
     min-width: 100%;
     border-collapse: collapse;

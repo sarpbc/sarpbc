@@ -84,7 +84,7 @@ const add = async (team: Team) => {
         autocomplete="off"
         class="w-full"
       />
-      <div v-if="query.trim() && !searching" class="max-h-56 overflow-y-auto overscroll-contain">
+      <SScrollArea v-if="query.trim() && !searching" class="max-h-56">
         <ul v-if="candidates.length" class="flex flex-col gap-1">
           <li v-for="team in candidates" :key="team.id">
             <SButton
@@ -101,7 +101,7 @@ const add = async (team: Team) => {
           </li>
         </ul>
         <p v-else class="text-sm text-muted">{{ $t("page.seasons.participants.noTeams") }}</p>
-      </div>
+      </SScrollArea>
     </div>
 
     <p v-if="participants.length === 0" class="text-sm text-muted">

@@ -13,6 +13,7 @@ import {
 import { useDesignAdapters } from "../adapters.ts";
 
 import Button from "./Button.vue";
+import ScrollArea from "./ScrollArea.vue";
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -52,9 +53,11 @@ const adapters = useDesignAdapters();
             />
           </DialogClose>
         </header>
-        <div class="sb-slideover__body">
-          <slot name="body" />
-        </div>
+        <ScrollArea class="sb-slideover__body">
+          <div class="sb-slideover__body-content">
+            <slot name="body" />
+          </div>
+        </ScrollArea>
         <footer v-if="$slots.footer" class="sb-slideover__footer">
           <slot name="footer" />
         </footer>
@@ -132,7 +135,10 @@ const adapters = useDesignAdapters();
 
   .sb-slideover__body {
     flex: 1;
-    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .sb-slideover__body-content {
     padding: 1rem;
   }
 
