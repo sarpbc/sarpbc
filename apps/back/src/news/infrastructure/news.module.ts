@@ -18,7 +18,7 @@ import { IndexNowService } from "./indexnow.service";
 
 @Module({
   controllers: [NewsController, NewsNoteController],
-  exports: [NewsService],
+  exports: [NewsService, NewsNoteService],
   imports: [ReplyModule],
   providers: [
     IndexNowService,

@@ -8,6 +8,7 @@ import { redistributableCompetition } from "./redistributable-competition";
 import { circuitTools } from "./tools/circuit-tools";
 import { eventTools } from "./tools/event-tools";
 import { gameStatsTools } from "./tools/game-stats-tools";
+import { newsNoteTools } from "./tools/news-note-tools";
 import { readTools } from "./tools/read-tools";
 import { prizeTools } from "./tools/prize-tools";
 import { rosterTools } from "./tools/roster-tools";
@@ -34,6 +35,7 @@ export class McpServerFactory {
       ...readTools({ ...this.services, competition }),
       ...eventTools({ ...this.services, competition }),
       ...writeTools(this.services),
+      ...newsNoteTools(this.services),
       ...sourceTools(this.services),
       ...rosterTools(this.services),
       ...prizeTools(this.services),

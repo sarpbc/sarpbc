@@ -5,6 +5,7 @@ import { StatsImportService } from "../../match-stats/application/stats-import.s
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../../match-stats/application/tournament-player-stats.service";
 import { NewsService } from "../../news/application/news.service";
+import { NewsNoteService } from "../../news/application/news-note.service";
 import { ContractService } from "../../roster/application/contract.service";
 import { PlayerService } from "../../roster/application/player.service";
 import { TeamService } from "../../roster/application/team.service";
@@ -45,6 +46,7 @@ const SERVICES = {
   manualTournamentService: ManualTournamentService,
   matchLineupService: MatchLineupService,
   matchService: MatchService,
+  newsNoteService: NewsNoteService,
   newsService: NewsService,
   pandascoreNewTournamentsSync: SyncNewTournamentsUseCase,
   pandascoreTournamentSync: SyncPandascoreTournamentUseCase,
