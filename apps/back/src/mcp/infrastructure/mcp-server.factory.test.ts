@@ -8,6 +8,7 @@ import { StatsImportService } from "../../match-stats/application/stats-import.s
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../../match-stats/application/tournament-player-stats.service";
 import { NewsService } from "../../news/application/news.service";
+import { NewsNoteService } from "../../news/application/news-note.service";
 import { ContractService } from "../../roster/application/contract.service";
 import { PlayerService } from "../../roster/application/player.service";
 import { TeamService } from "../../roster/application/team.service";
@@ -42,6 +43,10 @@ const TOOL_NAMES = [
   "get_matches",
   "list_news_articles",
   "get_news_article",
+  "list_news_notes",
+  "add_news_note",
+  "resolve_news_note",
+  "delete_news_note",
   "list_leagues",
   "create_league",
   "update_league",
@@ -114,6 +119,7 @@ const services: McpServices = {
   manualTournamentService: unconstructed(ManualTournamentService),
   matchLineupService: unconstructed(MatchLineupService),
   matchService: unconstructed(MatchService),
+  newsNoteService: unconstructed(NewsNoteService),
   newsService: unconstructed(NewsService),
   pandascoreNewTournamentsSync: unconstructed(SyncNewTournamentsUseCase),
   pandascoreTournamentSync: unconstructed(SyncPandascoreTournamentUseCase),
