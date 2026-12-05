@@ -102,6 +102,7 @@ const matchDate = (row: MatchRow) => row.beginAt ?? stageDate(row.tournament);
 
 const toTournamentSummary = (row: TournamentRow) => ({
   beginAt: row.beginAt,
+  country: row.country,
   event: eventRefOf(row.event),
   eventStreams: row.event.streams ?? [],
   id: row.id,
@@ -112,6 +113,7 @@ const toTournamentSummary = (row: TournamentRow) => ({
   slug: row.slug,
   source: row.source,
   streams: row.streams ?? [],
+  type: row.type,
 });
 
 export const toMatch = (row: MatchRow) => {

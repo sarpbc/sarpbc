@@ -24,6 +24,7 @@ describe("MatchService decided events", () => {
 
   const cup: TournamentSummary = {
     beginAt: null,
+    country: null,
     event: { id: "event", name: "Event", slug: "event" },
     eventStreams: [],
     id: "cup",
@@ -34,6 +35,7 @@ describe("MatchService decided events", () => {
     slug: "cup",
     source: "manual",
     streams: [],
+    type: null,
   };
 
   const storedMatch = (fields: Partial<Match> = {}) =>
