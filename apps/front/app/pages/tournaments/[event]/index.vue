@@ -21,8 +21,8 @@ const {
   error,
   refresh,
 } = await useAsyncData(
-  () => `tournament-path-${eventParam.value}`,
-  () => resolveTournamentPath([eventParam.value]),
+  () => tournamentPathData.key([eventParam.value]),
+  async () => await tournamentPathData.load([eventParam.value]),
   {
     default: () => null,
     watch: [eventParam],
@@ -110,9 +110,7 @@ const stageMeta = (stage: TournamentDetail) => {
     nonDefaultFormatLabel(stage.format),
     formatTournamentShortDateRange(stage.beginAt, stage.endAt, locale.value),
     status ? t(tournamentStatusLabelKey(status)) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
 };
 
 watch(
@@ -218,12 +216,11 @@ watch(
                     {{ stage.name }}
                   </SLink>
                 </h2>
-                <span
-                  v-if="stageMeta(stage)"
-                  class="shrink-0 truncate text-xs font-normal text-muted tabular-nums"
-                >
-                  {{ stageMeta(stage) }}
-                </span>
+                <HubMeta
+                  v-if="stageMeta(stage).length > 0"
+                  :parts="stageMeta(stage)"
+                  class="shrink-0 text-xs font-normal text-muted tabular-nums"
+                />
               </div>
             </template>
             <HubCard class="overflow-x-auto p-2">

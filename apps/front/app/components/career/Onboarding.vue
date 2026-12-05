@@ -5,8 +5,10 @@ import type {
   CareerCountry,
   CareerRegion,
   CareerRole,
+  CareerStats,
   OnboardingStep,
 } from "~/types/career";
+import { getBackgroundBaseStats, getRoleDelta } from "~/utils/career/stats";
 
 const { step, playerName, region, country, role, background } = defineProps<{
   step: OnboardingStep;
@@ -28,11 +30,13 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const countryName = useCountryName();
 
 const roleItems = computed(() =>
   CAREER_ROLES.map((value) => ({
     description: t(`page.game.career.onboarding.roles.${value}.description`),
     label: t(`page.game.career.onboarding.roles.${value}.label`),
+    selected: role === value,
     value,
   })),
 );
@@ -41,9 +45,29 @@ const backgroundItems = computed(() =>
   CAREER_BACKGROUNDS.map((value) => ({
     description: t(`page.game.career.onboarding.backgrounds.${value}.description`),
     label: t(`page.game.career.onboarding.backgrounds.${value}.label`),
+    selected: background === value,
     value,
   })),
 );
+
+const roleDeltas: Record<string, Partial<CareerStats>> = Object.fromEntries(
+  CAREER_ROLES.map((value) => [value, getRoleDelta(value)]),
+);
+
+const backgroundStats: Record<string, CareerStats> = Object.fromEntries(
+  CAREER_BACKGROUNDS.map((value) => [value, getBackgroundBaseStats(value)]),
+);
+
+const recapRows = computed(() => [
+  { key: "name", value: playerName },
+  { key: "region", value: region ? t(`page.game.career.onboarding.regions.${region}`) : "" },
+  { key: "country", value: country ? countryName(country) : "" },
+  { key: "role", value: role ? t(`page.game.career.onboarding.roles.${role}.label`) : "" },
+  {
+    key: "background",
+    value: background ? t(`page.game.career.onboarding.backgrounds.${background}.label`) : "",
+  },
+]);
 
 const localName = computed({
   get: () => playerName,
@@ -54,39 +78,37 @@ const countriesForRegion = computed<readonly CareerCountry[]>(() =>
   region ? CAREER_COUNTRIES[region] : [],
 );
 
-const goTo = (nextStep: OnboardingStep) => {
-  emit("update:step", nextStep);
-};
-
 const onIntroNext = () => {
-  if (!playerName.trim()) {
-    return;
-  }
-
-  goTo("region");
-};
-
-const onRegionNext = () => {
-  if (region) {
-    goTo("country");
+  if (playerName.trim()) {
+    emit("update:step", "region");
   }
 };
 
-const onCountryNext = () => {
-  if (country) {
-    goTo("role");
+const chooseRegion = (value: CareerRegion) => {
+  emit("selectRegion", value);
+  emit("update:step", "country");
+};
+
+const chooseCountry = (value: CareerCountry) => {
+  emit("selectCountry", value);
+  emit("update:step", "role");
+};
+
+const chooseRole = (value: string) => {
+  const match = CAREER_ROLES.find((option) => option === value);
+
+  if (match) {
+    emit("selectRole", match);
+    emit("update:step", "background");
   }
 };
 
-const onRoleNext = () => {
-  if (role) {
-    goTo("background");
-  }
-};
+const chooseBackground = (value: string) => {
+  const match = CAREER_BACKGROUNDS.find((option) => option === value);
 
-const onStart = () => {
-  if (background) {
-    emit("complete");
+  if (match) {
+    emit("selectBackground", match);
+    emit("update:step", "recap");
   }
 };
 </script>
@@ -100,7 +122,7 @@ const onStart = () => {
         </h2>
         <p class="text-sm text-muted">{{ t("page.game.career.onboarding.introBody") }}</p>
       </div>
-      <form class="flex w-full flex-col gap-4" @submit.prevent="onIntroNext">
+      <form class="mx-auto flex w-full max-w-xs flex-col gap-4" @submit.prevent="onIntroNext">
         <SFormField class="w-full" :label="t('page.game.career.onboarding.playerNameLabel')">
           <SInput
             v-model="localName"
@@ -111,7 +133,7 @@ const onStart = () => {
             spellcheck="false"
           />
         </SFormField>
-        <SButton type="submit" block>
+        <SButton type="submit" block :disabled="!playerName.trim()">
           {{ t("page.game.career.onboarding.next") }}
         </SButton>
       </form>
@@ -131,14 +153,11 @@ const onStart = () => {
           variant="secondary"
           class="selectable"
           :aria-pressed="region === regionOption"
-          @click="emit('selectRegion', regionOption)"
+          @click="chooseRegion(regionOption)"
         >
           {{ t(`page.game.career.onboarding.regions.${regionOption}`) }}
         </SButton>
       </div>
-      <SButton block :disabled="!region" @click="onRegionNext">
-        {{ t("page.game.career.onboarding.next") }}
-      </SButton>
     </div>
 
     <div v-else-if="step === 'country'" class="flex flex-col gap-4">
@@ -155,14 +174,16 @@ const onStart = () => {
           variant="secondary"
           class="selectable"
           :aria-pressed="country === countryOption"
-          @click="emit('selectCountry', countryOption)"
+          @click="chooseCountry(countryOption)"
         >
-          {{ t(`page.game.career.onboarding.countries.${countryOption}`) }}
+          <span class="flex min-w-0 items-center gap-2">
+            <FlagIcon :nationality="countryOption" class="shrink-0" />
+            <span class="truncate">
+              {{ countryName(countryOption) }}
+            </span>
+          </span>
         </SButton>
       </div>
-      <SButton block :disabled="!country" @click="onCountryNext">
-        {{ t("page.game.career.onboarding.next") }}
-      </SButton>
     </div>
 
     <div v-else-if="step === 'role'" class="flex flex-col gap-4">
@@ -172,15 +193,11 @@ const onStart = () => {
         </h2>
         <p class="text-sm text-muted">{{ t("page.game.career.onboarding.roleBody") }}</p>
       </div>
-      <SRadioGroup
-        :model-value="role"
-        :items="roleItems"
-        :aria-label="t('page.game.career.onboarding.roleTitle')"
-        @update:model-value="$event !== null && emit('selectRole', $event)"
-      />
-      <SButton block :disabled="!role" @click="onRoleNext">
-        {{ t("page.game.career.onboarding.next") }}
-      </SButton>
+      <SActionList :items="roleItems" @select="chooseRole">
+        <template #trailing="{ item }">
+          <CareerStatPreview :stats="roleDeltas[item.value] ?? {}" signed />
+        </template>
+      </SActionList>
     </div>
 
     <div v-else-if="step === 'background'" class="flex flex-col gap-4">
@@ -190,15 +207,43 @@ const onStart = () => {
         </h2>
         <p class="text-sm text-muted">{{ t("page.game.career.onboarding.backgroundBody") }}</p>
       </div>
-      <SRadioGroup
-        :model-value="background"
-        :items="backgroundItems"
-        :aria-label="t('page.game.career.onboarding.backgroundTitle')"
-        @update:model-value="$event !== null && emit('selectBackground', $event)"
-      />
-      <SButton block :disabled="!background" @click="onStart">
-        {{ t("page.game.career.onboarding.startCareer") }}
-      </SButton>
+      <SActionList :items="backgroundItems" @select="chooseBackground">
+        <template #trailing="{ item }">
+          <CareerStatPreview :stats="backgroundStats[item.value] ?? {}" />
+        </template>
+      </SActionList>
+    </div>
+
+    <div v-else-if="step === 'recap'" class="flex flex-col gap-4">
+      <div class="space-y-2 text-center">
+        <h2 class="text-lg font-medium tracking-tight">
+          {{ t("page.game.career.onboarding.recapTitle") }}
+        </h2>
+        <p class="text-sm text-muted">{{ t("page.game.career.onboarding.recapBody") }}</p>
+      </div>
+      <dl class="overflow-hidden rounded-control border border-default text-sm">
+        <div
+          v-for="(row, index) in recapRows"
+          :key="row.key"
+          class="flex h-row-dense items-center justify-between gap-4 px-3"
+          :class="index > 0 && 'row-separator'"
+        >
+          <dt class="text-muted">{{ t(`page.game.career.onboarding.recap.${row.key}`) }}</dt>
+          <dd class="flex min-w-0 items-center gap-2 font-medium text-highlighted">
+            <FlagIcon v-if="row.key === 'country'" :nationality="country" class="shrink-0" />
+            <span class="truncate">{{ row.value }}</span>
+          </dd>
+        </div>
+      </dl>
+      <div class="flex justify-end">
+        <SButton
+          trailing-icon="i-lucide-arrow-right"
+          class="justify-center max-sm:h-11 max-sm:w-full"
+          @click="emit('complete')"
+        >
+          {{ t("page.game.career.onboarding.startCareer") }}
+        </SButton>
+      </div>
     </div>
   </div>
 </template>

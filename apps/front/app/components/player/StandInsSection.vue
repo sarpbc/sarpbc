@@ -33,9 +33,7 @@ const rows = computed(() =>
       meta: [
         tournamentStageLabel(match.tournament),
         match.beginAt ? mediumDate.value.format(new Date(match.beginAt)) : null,
-      ]
-        .filter((part) => part !== null)
-        .join(" · "),
+      ],
       path: matchPath(match.publicId, match.slug),
       title: t("page.player.slug.standIns.forTeam", {
         opponent: opponent ? participantName(opponent) : t("components.match.tbd"),
@@ -78,7 +76,7 @@ const hasStartgg = computed(() => standIns.some((standIn) => standIn.startgg));
                 <p class="truncate text-sm text-default group-hover:text-highlighted">
                   {{ row.title }}
                 </p>
-                <p class="truncate text-xs text-muted">{{ row.meta }}</p>
+                <HubMeta :parts="row.meta" class="text-xs text-muted" />
               </div>
             </HubListItem>
           </li>

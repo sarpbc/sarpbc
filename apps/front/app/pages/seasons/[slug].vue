@@ -25,18 +25,15 @@ if (!season.value) {
 const awardTitle = (award: SeasonArchiveAward) => {
   const type = seasonAwardTypeLabel(award.awardType);
 
-  return award.region ? `${type} · ${award.region}` : type;
+  return award.region ? `${type} (${award.region})` : type;
 };
 
-const awardMeta = (award: SeasonArchiveAward) =>
-  [
-    award.presentedBy
-      ? t("page.seasons.archive.awards.presentedBy", { name: award.presentedBy })
-      : null,
-    t("page.seasons.archive.awards.officialSource"),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+const awardMeta = (award: SeasonArchiveAward) => [
+  award.presentedBy
+    ? t("page.seasons.archive.awards.presentedBy", { name: award.presentedBy })
+    : null,
+  t("page.seasons.archive.awards.officialSource"),
+];
 
 watch(
   season,
@@ -210,11 +207,11 @@ watch(
                 aria-hidden="true"
               />
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-highlighted">
-                  {{ awardTitle(award) }} ·
-                  <span translate="no">{{ award.player.name }}</span>
+                <p class="flex min-w-0 gap-3 text-sm font-medium text-highlighted">
+                  <span class="truncate">{{ awardTitle(award) }}</span>
+                  <span class="truncate" translate="no">{{ award.player.name }}</span>
                 </p>
-                <p class="truncate text-xs text-muted">{{ awardMeta(award) }}</p>
+                <HubMeta :parts="awardMeta(award)" class="text-xs text-muted" />
               </div>
               <Icon
                 name="i-fluent-open-24-regular"

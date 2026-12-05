@@ -47,7 +47,7 @@ const linkLabel = (vod: MatchVod) =>
 
 <template>
   <HubCard>
-    <ul v-if="games.length > 0" class="flex flex-col">
+    <ul class="flex flex-col">
       <li
         v-for="{ game, links } in games"
         :key="game"
@@ -66,15 +66,12 @@ const linkLabel = (vod: MatchVod) =>
               :aria-label="linkLabel(vod)"
               class="inline-flex items-center gap-1"
             >
-              {{ sourceLabel(vod.source) }} · {{ vod.language.toUpperCase() }}
+              {{ sourceLabel(vod.source) }} ({{ vod.language.toUpperCase() }})
               <Icon name="i-lucide-arrow-up-right" class="size-4" aria-hidden="true" />
             </SLink>
           </li>
         </ul>
       </li>
     </ul>
-    <HubListItem v-else class="text-sm text-muted">
-      {{ t("page.match.detail.watch.noReplay") }}
-    </HubListItem>
   </HubCard>
 </template>

@@ -176,7 +176,9 @@ setPageSeo({
           </div>
           <div class="flex min-w-0 flex-col gap-1 p-6 pb-2">
             <span class="text-xs text-muted">{{ t("page.player.slug.kicker") }}</span>
-            <h1 class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance">
+            <h1
+              class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+            >
               {{ currentPlayer.name }}
             </h1>
             <div
@@ -281,12 +283,6 @@ setPageSeo({
       </div>
 
       <template v-if="tab === 'info'">
-        <EntityOverview
-          kind="player"
-          :past-matches="pastMatches"
-          :past-events="pastEvents"
-          :trophies="trophies"
-        />
         <PlayerFormerTeams v-if="oldTeams && oldTeams.length > 0" :contracts="oldTeams" />
         <PlayerFaqSection :player="currentPlayer" :trophies="trophies" />
       </template>

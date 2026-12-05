@@ -23,7 +23,7 @@ const {
   () => `match-${matchRef.value}`,
   async () => {
     try {
-      return await getMatchById(matchRef.value);
+      return await matchDetailData.load(matchRef.value);
     } catch (error_: unknown) {
       if (getApiErrorStatus(error_) === 404) {
         return null;
@@ -135,6 +135,35 @@ const heroScore = (participant: TournamentParticipant | undefined) => {
 
 const heroScoreA = computed(() => heroScore(teamA.value));
 const heroScoreB = computed(() => heroScore(teamB.value));
+
+const discussionPrompts = computed(() => {
+  const teams = participants.value
+    .map((participant) => participantName(participant))
+    .filter(Boolean);
+
+  const players = new Set([
+    ...lineups.value.flatMap((lineup) => lineup.players.map((player) => player.name)),
+    ...participants.value.flatMap((participant) =>
+      (participant.players ?? []).map((player) => player.name),
+    ),
+  ]);
+
+  const [first, second] = teams;
+
+  return [
+    ...[...players].flatMap((player) => [
+      t("components.discussion.prompts.player1", { player }),
+      t("components.discussion.prompts.player2", { player }),
+    ]),
+    ...teams.flatMap((team) => [
+      t("components.discussion.prompts.team1", { team }),
+      t("components.discussion.prompts.team2", { team }),
+    ]),
+    ...(first && second
+      ? [t("components.discussion.prompts.matchup", { teamA: first, teamB: second })]
+      : []),
+  ];
+});
 
 const onVodsSaved = (vods: MatchVod[]) => {
   if (!matchDetail.value) {
@@ -327,8 +356,15 @@ const scoreboardLabel = computed(() => {
     <div class="w-full flex min-w-0 flex-col gap-8">
       <h1 class="sr-only">{{ scoreboardLabel }}</h1>
 
-      <HubCrossCard class="min-h-row-triple h-row-grid">
+      <HubCrossCard class="relative min-h-row-triple h-row-grid">
+        <ClientOnly>
+          <div class="absolute top-2 right-2 flex gap-1">
+            <MatchStaffEdit :match="match" @saved="refresh()" />
+            <MatchVodAdd v-if="matchStatus === 'finished'" :match="match" @saved="onVodsSaved" />
+          </div>
+        </ClientOnly>
         <div class="flex w-full flex-col gap-4 px-2 py-4 sm:px-4">
+          <MatchContext :match="match" class="px-10" />
           <div
             class="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] items-center gap-x-2 text-base sm:gap-x-6"
           >
@@ -358,8 +394,13 @@ const scoreboardLabel = computed(() => {
                 <span class="text-dimmed">–</span>
                 <span :class="heroScoreClass(teamB?.id)">{{ heroScoreB }}</span>
               </p>
-              <MatchLiveBadge v-if="matchStatus === 'live'" />
-              <p v-else class="text-sm text-muted">{{ t("page.match.detail.matchOver") }}</p>
+              <p class="flex flex-wrap items-center justify-center gap-x-3 text-sm text-muted">
+                <MatchLiveBadge v-if="matchStatus === 'live'" />
+                <span v-else>{{ t("page.match.detail.matchOver") }}</span>
+                <span v-if="match.numberOfGames">
+                  {{ t("page.match.detail.format", { count: match.numberOfGames }) }}
+                </span>
+              </p>
             </div>
 
             <MatchTeamResult
@@ -371,49 +412,30 @@ const scoreboardLabel = computed(() => {
         </div>
       </HubCrossCard>
 
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <HubRail>
-          <template #caption>
-            <div class="flex w-full items-center justify-between gap-2">
-              {{ t("page.match.detail.sections.information") }}
-              <ClientOnly>
-                <MatchStaffEdit :match="match" @saved="refresh()" />
-              </ClientOnly>
-            </div>
-          </template>
-          <MatchInfoCard :match="match" class="flex-1" />
-        </HubRail>
-        <HubRail v-if="forfeiter" :title="t('page.match.detail.sections.result')">
-          <HubCard class="flex-1">
-            <HubListItem class="gap-2">
-              <SBadge class="shrink-0">
-                {{ t("components.match.forfeit") }}
-              </SBadge>
-              <span class="min-w-0 text-sm text-default">
-                {{ t("page.match.detail.forfeitNote", { team: participantLabel(forfeiter) }) }}
-              </span>
-            </HubListItem>
-          </HubCard>
-        </HubRail>
-        <HubRail v-else-if="matchStatus === 'finished'">
-          <template #caption>
-            <div class="flex w-full items-center justify-between gap-2">
-              {{ t("page.match.detail.sections.replay") }}
-              <ClientOnly>
-                <MatchVodAdd :match="match" @saved="onVodsSaved" />
-              </ClientOnly>
-            </div>
-          </template>
-          <MatchVods :vods="match.vods ?? []" class="flex-1" />
-        </HubRail>
-        <HubRail v-else :title="t('page.match.detail.sections.watch')">
-          <StreamList
-            :streams="match.watchStreams ?? []"
-            :live="matchStatus === 'live'"
-            class="flex-1"
-          />
-        </HubRail>
-      </div>
+      <HubRail v-if="forfeiter" :title="t('page.match.detail.sections.result')">
+        <HubCard class="flex-1">
+          <HubListItem class="gap-2">
+            <SBadge class="shrink-0">
+              {{ t("components.match.forfeit") }}
+            </SBadge>
+            <span class="min-w-0 text-sm text-default">
+              {{ t("page.match.detail.forfeitNote", { team: participantLabel(forfeiter) }) }}
+            </span>
+          </HubListItem>
+        </HubCard>
+      </HubRail>
+      <HubRail
+        v-else-if="matchStatus === 'finished' && match.vods?.length"
+        :title="t('page.match.detail.sections.replay')"
+      >
+        <MatchVods :vods="match.vods" />
+      </HubRail>
+      <HubRail
+        v-else-if="matchStatus !== 'finished'"
+        :title="t('page.match.detail.sections.watch')"
+      >
+        <StreamList :streams="match.watchStreams ?? []" :live="matchStatus === 'live'" />
+      </HubRail>
 
       <HubRail v-if="match.viewership" :title="t('components.viewership.title')">
         <ViewershipStats
@@ -426,7 +448,10 @@ const scoreboardLabel = computed(() => {
         <PickemMatchCta :match="match" :match-status="matchStatus" />
 
         <HubRail v-if="games.length > 0 && !concealed" :title="t('page.match.detail.stats.title')">
-          <MatchStatsTable :games="games" :participants="participants" />
+          <div class="flex flex-col gap-4">
+            <MatchGameScores :games="games" :participants="participants" />
+            <MatchStatsTable :games="games" :participants="participants" />
+          </div>
         </HubRail>
 
         <HubRail
@@ -497,7 +522,12 @@ const scoreboardLabel = computed(() => {
       </template>
 
       <HubRail :title="t('components.discussion.heading')">
-        <DiscussionCommentThread target-type="match" :target-id="match.id" flush-top />
+        <DiscussionCommentThread
+          target-type="match"
+          :target-id="match.id"
+          :prompts="discussionPrompts"
+          flush-top
+        />
       </HubRail>
     </div>
   </HubPageBody>

@@ -106,12 +106,11 @@ const metaParts = (award: PlayerProfileAward) => {
           <div class="flex w-full min-w-0 items-center gap-2">
             <Icon name="i-fluent-star-24-filled" class="size-5 shrink-0 text-primary" />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-highlighted">
-                {{ seasonAwardTypeLabel(award.awardType) }} · {{ award.season.name }}
-              </p>
-              <p class="truncate text-xs text-muted">
-                {{ seasonMetaParts(award).join(" · ") }}
-              </p>
+              <HubMeta
+                :parts="[seasonAwardTypeLabel(award.awardType), award.season.name]"
+                class="text-sm font-medium text-highlighted"
+              />
+              <HubMeta :parts="seasonMetaParts(award)" class="text-xs text-muted" />
             </div>
             <Icon
               name="i-fluent-open-24-regular"
@@ -129,12 +128,15 @@ const metaParts = (award: PlayerProfileAward) => {
           <div class="flex w-full min-w-0 items-center gap-2">
             <Icon name="i-fluent-star-24-filled" class="size-5 shrink-0 text-primary" />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-highlighted">
-                {{ awardTypeLabel(award.awardType) }} · {{ award.tournament.event.name }}
-              </p>
-              <p v-if="metaParts(award).length > 0" class="truncate text-xs text-muted">
-                {{ metaParts(award).join(" · ") }}
-              </p>
+              <HubMeta
+                :parts="[awardTypeLabel(award.awardType), award.tournament.event.name]"
+                class="text-sm font-medium text-highlighted"
+              />
+              <HubMeta
+                v-if="metaParts(award).length > 0"
+                :parts="metaParts(award)"
+                class="text-xs text-muted"
+              />
             </div>
           </div>
         </HubListItem>

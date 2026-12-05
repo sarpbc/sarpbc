@@ -22,10 +22,10 @@ const formerNameFor = (team: Team) => {
 
 <template>
   <div v-if="teams.length > 0" class="flex flex-col">
-    <h4 v-if="title" class="text-muted text-sm mb-2">
+    <h4 v-if="title" class="mb-1 px-2 text-xs text-muted">
       {{ title }}
     </h4>
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-col">
       <TeamRow
         v-for="team in teams"
         :key="team.id"

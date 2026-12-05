@@ -2,21 +2,39 @@
   "page": {
     "game": {
       "career": {
-        "subtitle": "Play a Rocket League esports career from 16 until you retire: events, splits, Worlds, transfers, and a world ranking shaped by your choices.",
         "seo": {
           "title": "RL Career: Text-Based Rocket League Career Simulator",
-          "description": "Build a Rocket League esports career from age 16: regionals, majors, Worlds, transfer offers and a living world ranking. No account required."
+          "description": "Free Rocket League career simulator: pick your region and playstyle, make choices that shape your form, qualify for Majors and Worlds, and climb the world ranking."
         },
         "menu": {
+          "tagline": "Build a pro Rocket League career, from your first split to the day you retire.",
           "newCareer": "New Career",
           "continue": "Continue Career",
-          "newCareerConfirm": "Start a new career? Current progress will be lost."
+          "newCareerConfirm": "Start a new career? Current progress will be lost.",
+          "features": {
+            "competitions": {
+              "title": "Splits, Majors and Worlds",
+              "description": "Qualify through regionals and chase a world title, season after season."
+            },
+            "decisions": {
+              "title": "Decisions that count",
+              "description": "Bootcamps, rivalries and team drama shift your rating, form and morale."
+            },
+            "transfers": {
+              "title": "Transfers",
+              "description": "Each offseason, renew with your team or sign with a contender."
+            },
+            "rankings": {
+              "title": "World ranking",
+              "description": "Climb a ranking of 16 teams and their players."
+            }
+          }
         },
         "onboarding": {
           "playerNameLabel": "Player Name",
           "playerNamePlaceholder": "Your gamertag",
           "introTitle": "Name Your Player",
-          "introBody": "Enter the gamertag you'll compete under. Region, country, and playstyle come next.",
+          "introBody": "Enter the gamertag you'll compete under.",
           "regionTitle": "Choose Your Region",
           "regionBody": "The circuit you compete on. Your first team plays here.",
           "countryTitle": "Choose Your Country",
@@ -27,6 +45,16 @@
           "backgroundBody": "How you got here sets your starting rating, form and morale.",
           "next": "Continue",
           "startCareer": "Start Season 1",
+          "back": "Back",
+          "recapTitle": "Ready to Compete",
+          "recapBody": "Check your player before the first split. Go back to change anything.",
+          "recap": {
+            "name": "Player",
+            "region": "Region",
+            "country": "Country",
+            "role": "Playstyle",
+            "background": "Path"
+          },
           "regions": {
             "na": "North America",
             "eu": "Europe",
@@ -36,66 +64,36 @@
             "mena": "MENA",
             "apac": "Asia-Pacific"
           },
-          "countries": {
-            "us": "United States",
-            "ca": "Canada",
-            "mx": "Mexico",
-            "fr": "France",
-            "gb": "United Kingdom",
-            "de": "Germany",
-            "es": "Spain",
-            "nl": "Netherlands",
-            "se": "Sweden",
-            "dk": "Denmark",
-            "it": "Italy",
-            "au": "Australia",
-            "nz": "New Zealand",
-            "br": "Brazil",
-            "ar": "Argentina",
-            "cl": "Chile",
-            "pe": "Peru",
-            "sa": "Saudi Arabia",
-            "ae": "United Arab Emirates",
-            "ma": "Morocco",
-            "eg": "Egypt",
-            "jp": "Japan",
-            "kr": "South Korea",
-            "sg": "Singapore",
-            "in": "India",
-            "za": "South Africa",
-            "ng": "Nigeria",
-            "ke": "Kenya"
-          },
           "roles": {
             "offense": {
               "label": "Offensive",
-              "description": "First man, ball-carrier, finisher. Higher mechanics, streakier form. Rating +3 · Form −2"
+              "description": "First man, ball-carrier, finisher.\nHigher mechanics, streakier form."
             },
             "technical": {
               "label": "Technical",
-              "description": "Flip resets and air dribbles on demand. Consistency is everything. Form +3 · Morale −2"
+              "description": "Flip resets and air dribbles on demand.\nConsistency is everything."
             },
             "defense": {
               "label": "Defensive",
-              "description": "Last line: saves, clears, calm rotations. Mentality matters more. Morale +3 · Rating −2"
+              "description": "Last line: saves, clears, calm rotations.\nMentality matters more."
             }
           },
           "backgrounds": {
             "prodigy": {
               "label": "Prodigy",
-              "description": "SSL at fifteen, raw but gifted. Rating 72 · Form 55 · Morale 60"
+              "description": "SSL at fifteen, raw but gifted."
             },
             "grinder": {
               "label": "Grinder",
-              "description": "Ten thousand hours of training packs. Rating 62 · Form 70 · Morale 65"
+              "description": "Ten thousand hours of training packs."
             },
             "oneVOne": {
               "label": "1v1 Player",
-              "description": "Ranked duelist: mechanics and reads forged in 1s. Rating 70 · Form 68 · Morale 55"
+              "description": "Ranked duelist: mechanics and reads forged in 1s."
             },
             "freestyler": {
               "label": "Freestyler",
-              "description": "Clips over consistency, flair over free play. Rating 66 · Form 52 · Morale 78"
+              "description": "Clips over consistency, flair over free play."
             }
           }
         },
@@ -106,7 +104,7 @@
           "morale": "Morale"
         },
         "season": {
-          "introTitle": "Season {season} · Age {age}",
+          "introTitle": "Season {season}, Age {age}",
           "recapTitle": "Season {season}",
           "introBody": "You suit up for {team}, currently world No. {rank}.",
           "begin": "Begin Season"
@@ -185,7 +183,7 @@
         },
         "end": {
           "title": "Career Complete",
-          "retiredAt": "Retired at {age} · {seasons} seasons",
+          "retiredAt": "Retired at {age}, {seasons} seasons",
           "finalRating": "Final Rating",
           "palmarès": "Palmarès",
           "trophies": {

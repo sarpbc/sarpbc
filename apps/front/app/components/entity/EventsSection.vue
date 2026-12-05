@@ -52,9 +52,7 @@ const eventMeta = (event: EntityEventListItem) =>
     distinctStageName(event),
     event.formatLabel,
     formatTournamentDateRange(event.beginAt, event.endAt, locale.value),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
 </script>
 
 <template>
@@ -104,9 +102,11 @@ const eventMeta = (event: EntityEventListItem) =>
             >
               <div class="flex-1 min-w-0">
                 <p class="font-medium truncate">{{ event.event.name }}</p>
-                <p v-if="eventMeta(event)" class="text-sm text-muted truncate">
-                  {{ eventMeta(event) }}
-                </p>
+                <HubMeta
+                  v-if="eventMeta(event).length > 0"
+                  :parts="eventMeta(event)"
+                  class="text-sm text-muted"
+                />
               </div>
               <MatchLiveBadge />
             </SLink>
@@ -125,9 +125,11 @@ const eventMeta = (event: EntityEventListItem) =>
           >
             <div class="flex-1 min-w-0">
               <p class="font-medium truncate">{{ event.event.name }}</p>
-              <p v-if="eventMeta(event)" class="text-sm text-muted truncate">
-                {{ eventMeta(event) }}
-              </p>
+              <HubMeta
+                v-if="eventMeta(event).length > 0"
+                :parts="eventMeta(event)"
+                class="text-sm text-muted"
+              />
             </div>
             <div class="flex shrink-0 items-center gap-2">
               <span v-if="tab === 'upcoming'" class="text-xs text-muted">

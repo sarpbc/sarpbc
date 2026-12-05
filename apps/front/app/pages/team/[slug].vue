@@ -126,7 +126,9 @@ setPageSeo({
           <TeamImg class="shrink-0" :team-name="team.name" :logo="team" size="lg" priority />
           <div class="flex min-w-0 flex-col items-start gap-1">
             <span class="text-xs text-muted">{{ t("page.team.slug.kicker") }}</span>
-            <h1 class="text-3xl font-medium tracking-tight text-highlighted text-balance">
+            <h1
+              class="text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+            >
               {{ team.name }}
             </h1>
             <FlagNationalities
@@ -151,12 +153,6 @@ setPageSeo({
       </div>
 
       <template v-if="tab === 'info'">
-        <EntityOverview
-          kind="team"
-          :past-matches="pastMatches"
-          :past-events="pastEvents"
-          :trophies="trophies"
-        />
         <TeamStaffSection v-if="staff.length > 0" :staff="staff" />
         <TeamNameHistory v-if="team.aliases.length > 0" :aliases="team.aliases" />
         <TeamRosterTimeline

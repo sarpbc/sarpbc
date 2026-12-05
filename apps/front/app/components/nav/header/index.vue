@@ -19,6 +19,8 @@ const isExactPath = (path: string) => {
   return current === target;
 };
 
+const isSection = (path: string) => isExactPath(path) || route.path.startsWith(`${path}/`);
+
 const isNewsSection = () => {
   if (isExactPath(homePath.value)) {
     return true;
@@ -77,10 +79,6 @@ const items = computed<NavigationItem[]>(() => [
     to: localePath("/tournaments"),
   },
   {
-    label: t("general.circuits"),
-    to: localePath("/circuits"),
-  },
-  {
     label: t("general.stats"),
     to: localePath("/stats"),
   },
@@ -88,6 +86,14 @@ const items = computed<NavigationItem[]>(() => [
 
 const mobileItems = computed<NavigationItem[]>(() => [
   ...items.value,
+  {
+    label: t("general.circuits"),
+    to: localePath("/circuits"),
+  },
+  {
+    label: t("general.streamers"),
+    to: localePath("/streamers"),
+  },
   {
     label: t("general.teams"),
     to: localePath("/team"),
@@ -113,7 +119,7 @@ const menuToggleLabel = computed(() =>
 
 <template>
   <header
-    class="w-full flex flex-col justify-start fixed top-0 z-50 bg-default overflow-hidden lg:overflow-visible border-b border-default"
+    class="w-full flex flex-col justify-start fixed top-0 z-50 bg-default overflow-hidden lg:overflow-visible"
   >
     <nav
       class="w-full max-w-7xl px-2 xl:px-0 h-header flex flex-row items-center justify-between mx-auto"

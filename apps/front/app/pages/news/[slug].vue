@@ -20,8 +20,8 @@ const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 
 const { data: article, error: articleError } = await useAsyncData(
-  () => `news-${slug.value}-${locale.value}`,
-  () => getNewsArticle(slug.value, locale.value),
+  () => newsArticleData.key(slug.value, locale.value),
+  async () => await newsArticleData.load(slug.value, locale.value),
   { watch: [slug, locale] },
 );
 

@@ -129,8 +129,8 @@ const stateLabel = useMatchStateLabel(t, (beginAt) =>
 
       <ul class="hidden" data-markdown-only>
         <li v-for="item in items" :key="item.id">
-          <a :href="localePath(matchPath(item.publicId, item.slug))">{{ summary(item) }}</a>
-          · {{ tournamentStageLabel(item.tournament) }} · {{ stateLabel(item) }}
+          <a :href="localePath(matchPath(item.publicId, item.slug))">{{ summary(item) }}</a
+          >{{ `, ${tournamentStageLabel(item.tournament)}, ${stateLabel(item)}` }}
         </li>
       </ul>
 

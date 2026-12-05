@@ -327,10 +327,13 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
               <span class="truncate text-row text-default group-hover:text-highlighted">
                 {{ row.player.name }}
               </span>
-              <span class="truncate text-xs text-muted">
-                <template v-if="!overall && row.teams[0]">{{ row.teams[0].name }} · </template>
-                {{ t("page.tournaments.stats.gamesCount", row.games) }}
-              </span>
+              <HubMeta
+                :parts="[
+                  overall ? null : row.teams[0]?.name,
+                  t('page.tournaments.stats.gamesCount', row.games),
+                ]"
+                class="text-xs text-muted"
+              />
             </span>
             <span class="shrink-0 font-medium text-highlighted tabular-nums">
               {{ display(row, metric) }}

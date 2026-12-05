@@ -97,7 +97,7 @@ setPageSeo({
             >
               <a
                 :href="`#${item.slug}`"
-                class="decoration-dashed underline-offset-3 hover:underline"
+                class="decoration-dashed decoration-1 underline-offset-3 hover:underline"
               >
                 {{ item.title }}
               </a>

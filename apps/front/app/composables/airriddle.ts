@@ -1,3 +1,4 @@
+import type { AirRiddleAnswer } from "@sarpbc/types";
 import type { AirRiddleResultEnum } from "~/enums/airriddle-result.enum";
 
 export const getTodayAirRiddleLength = async () => {
@@ -19,7 +20,7 @@ export const guessAirRiddle = async (guess: string, last?: boolean) => {
     const res = await apiFetch<{
       results: AirRiddleResultEnum[];
       error?: string;
-      answer?: string;
+      answer?: AirRiddleAnswer;
     }>(`/air-riddle/guess`, {
       body: { guess, last },
       method: "POST",

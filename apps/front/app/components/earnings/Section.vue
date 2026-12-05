@@ -38,7 +38,7 @@ const entryMeta = (entry: EarningsEntry) => {
     parts.push(entry.team.name);
   }
 
-  return parts.filter(Boolean).join(" · ");
+  return parts;
 };
 </script>
 
@@ -70,9 +70,10 @@ const entryMeta = (entry: EarningsEntry) => {
       <HubCard v-else-if="years.length > 0">
         <HubListItem class="justify-between gap-4">
           <span class="text-sm text-muted">{{ t("common.prizes.earnings.total") }}</span>
-          <span class="text-sm font-medium text-highlighted tabular-nums">
-            {{ formatTotals(totals) }}
-          </span>
+          <HubMeta
+            :parts="formatTotals(totals)"
+            class="text-sm font-medium text-highlighted tabular-nums"
+          />
         </HubListItem>
 
         <template v-for="year in years" :key="year.year ?? 'undated'">
@@ -80,7 +81,7 @@ const entryMeta = (entry: EarningsEntry) => {
             <h3 class="text-sm font-medium tabular-nums">
               {{ year.year ?? t("common.prizes.earnings.undated") }}
             </h3>
-            <span class="text-sm text-muted tabular-nums">{{ formatTotals(year.totals) }}</span>
+            <HubMeta :parts="formatTotals(year.totals)" class="text-sm text-muted tabular-nums" />
           </HubListItem>
           <HubListItem
             v-for="entry in year.entries"
@@ -94,7 +95,7 @@ const entryMeta = (entry: EarningsEntry) => {
               <p class="truncate text-sm font-medium text-highlighted">
                 {{ entry.tournament.event.name }}
               </p>
-              <p class="truncate text-xs text-muted">{{ entryMeta(entry) }}</p>
+              <HubMeta :parts="entryMeta(entry)" class="text-xs text-muted" />
             </div>
             <span class="shrink-0 text-sm tabular-nums">
               {{ formatAmount(entry.amount, entry.currency) }}

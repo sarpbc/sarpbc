@@ -68,9 +68,7 @@ const blocks = computed(() => {
 
         <HubCard
           class="flex flex-col"
-          :class="
-            variant === 'live' ? 'border-error/30 bg-error/5 ring-1 ring-error/15' : undefined
-          "
+          :class="variant === 'live' ? 'border-red-border bg-red-bg' : undefined"
         >
           <MatchLinkRows
             :matches="group.matches"

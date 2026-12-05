@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 const LATEST_TRANSFERS = 5;
 
-const { team = null } = defineProps<{
+const { team = null, stacked = false } = defineProps<{
   team?: string | null;
+  stacked?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -27,14 +28,9 @@ const allTransfersPath = computed(() => ({
 
 <template>
   <section v-if="visible" :aria-labelledby="headingId">
-    <HubRail>
-      <template #caption>
-        <div class="flex w-full items-end justify-between gap-2 pr-2">
-          <h2 :id="headingId">{{ t("components.transfer.latest.title") }}</h2>
-          <SLink :to="allTransfersPath" class="text-xs">
-            {{ t("components.transfer.latest.viewAll") }}
-          </SLink>
-        </div>
+    <HubRail :to="allTransfersPath">
+      <template #title>
+        <span :id="headingId">{{ t("components.transfer.latest.title") }}</span>
       </template>
 
       <HubCard v-if="pending" aria-live="polite">
@@ -56,7 +52,7 @@ const allTransfersPath = computed(() => ({
           v-for="transfer in transfers"
           :key="transfer.id"
           :transfer="transfer"
-          :show-team="!team"
+          :stacked
         />
       </HubCard>
 

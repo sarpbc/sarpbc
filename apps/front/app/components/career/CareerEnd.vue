@@ -12,6 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const countryName = useCountryName();
 const toast = useToast();
 
 const onShare = () => {
@@ -52,9 +53,11 @@ const majorSummary = (season: CareerSeasonRecord, split: number) => {
       <h2 class="text-lg font-medium tracking-tight">
         {{ shared ? t("page.game.career.end.viewShared") : t("page.game.career.end.title") }}
       </h2>
-      <p class="text-xl font-medium tracking-tight">
-        {{ result.playerName }}
-        <span class="font-medium text-muted"> · {{ nickname }}</span>
+      <p
+        class="flex flex-wrap items-baseline justify-center gap-x-3 text-xl font-medium tracking-tight"
+      >
+        <span>{{ result.playerName }}</span>
+        <span class="text-muted">{{ nickname }}</span>
       </p>
       <p class="text-sm text-muted">
         {{ t(`page.game.career.destiny.${result.destiny}.endLine`) }}
@@ -67,19 +70,19 @@ const majorSummary = (season: CareerSeasonRecord, split: number) => {
           })
         }}
       </p>
-      <p class="text-sm text-muted">
-        {{ t(`page.game.career.onboarding.countries.${result.country}`) }} ·
-        {{ t(`page.game.career.onboarding.regions.${result.region}`) }} ·
-        {{ t(`page.game.career.onboarding.roles.${result.role}.label`) }}
+      <p class="flex flex-wrap justify-center gap-x-3 text-sm text-muted">
+        <span>{{ countryName(result.country) }}</span>
+        <span>{{ t(`page.game.career.onboarding.regions.${result.region}`) }}</span>
+        <span>{{ t(`page.game.career.onboarding.roles.${result.role}.label`) }}</span>
       </p>
     </div>
 
-    <div class="border border-separator p-4 text-center">
+    <div class="overflow-hidden rounded-control border border-default p-4 text-center">
       <p class="text-xs text-muted">{{ t("page.game.career.end.finalRating") }}</p>
       <p class="text-3xl font-medium tabular-nums">{{ result.finalRating }}</p>
-      <p class="mt-2 text-sm text-muted tabular-nums">
-        {{ t("page.game.career.stats.form") }} {{ result.finalForm }} ·
-        {{ t("page.game.career.stats.morale") }} {{ result.finalMorale }}
+      <p class="mt-2 flex justify-center gap-x-3 text-sm text-muted tabular-nums">
+        <span>{{ t("page.game.career.stats.form") }} {{ result.finalForm }}</span>
+        <span>{{ t("page.game.career.stats.morale") }} {{ result.finalMorale }}</span>
       </p>
     </div>
 
@@ -89,7 +92,7 @@ const majorSummary = (season: CareerSeasonRecord, split: number) => {
           <li
             v-for="line in trophyLines"
             :key="line.type"
-            class="border-b border-separator px-2 py-1.5 text-sm"
+            class="border-b border-default px-2 py-1.5 text-sm"
           >
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 font-medium">
@@ -100,7 +103,7 @@ const majorSummary = (season: CareerSeasonRecord, split: number) => {
           </li>
           <li
             v-if="trophyLines.length === 0"
-            class="border-b border-separator px-2 py-1.5 text-sm text-muted"
+            class="border-b border-default px-2 py-1.5 text-sm text-muted"
           >
             {{ t("page.game.career.end.noTrophies") }}
           </li>
@@ -114,7 +117,7 @@ const majorSummary = (season: CareerSeasonRecord, split: number) => {
           <li
             v-for="season in result.seasons"
             :key="season.season"
-            class="border-b border-separator px-2 py-1.5 text-sm"
+            class="border-b border-default px-2 py-1.5 text-sm"
           >
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 font-medium">
@@ -125,12 +128,11 @@ const majorSummary = (season: CareerSeasonRecord, split: number) => {
                 {{ t("page.game.career.results.points", { points: season.points }) }}
               </p>
             </div>
-            <p class="text-muted">
-              <template v-for="(split, index) in season.splits" :key="split.split">
-                <span v-if="index > 0"> · </span>
+            <p class="flex flex-wrap gap-x-3 text-muted">
+              <span v-for="split in season.splits" :key="split.split">
                 {{ t("page.game.career.results.major", { split: split.split }) }}:
                 {{ majorSummary(season, split.split) }}
-              </template>
+              </span>
             </p>
             <p class="text-muted">
               {{ t("page.game.career.results.worldsPlacementLabel") }}:

@@ -35,7 +35,7 @@ const nameClass = computed(() => {
     <SLink
       v-if="href"
       :to="$localePath(href)"
-      class="flex max-w-full flex-col items-center justify-center gap-2 text-center text-balance break-words"
+      class="flex max-w-full flex-col items-center justify-center gap-2 text-center text-balance wrap-anywhere"
       :class="nameClass"
     >
       <TeamImg :team-name="name" :logo="participant && participantLogo(participant)" size="md" />
@@ -43,7 +43,7 @@ const nameClass = computed(() => {
     </SLink>
     <span
       v-else-if="participant && !participant.team && name"
-      class="flex max-w-full flex-col items-center justify-center gap-2 text-center text-balance break-words"
+      class="flex max-w-full flex-col items-center justify-center gap-2 text-center text-balance wrap-anywhere"
       :class="nameClass"
     >
       <TeamImg :team-name="name" size="md" />

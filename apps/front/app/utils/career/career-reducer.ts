@@ -181,6 +181,14 @@ const startStageEvents = (state: CareerState) => {
   return pickNextEvent(next);
 };
 
+const beginSeason = (state: CareerState) =>
+  startStageEvents({
+    ...state,
+    currentSplits: [],
+    currentStage: "split1",
+    currentWorlds: null,
+  });
+
 const runStageSimulation = (
   state: CareerState,
   skip: { skipRegionals: number; skipMajor: boolean },
@@ -412,15 +420,16 @@ const completeOnboarding = (state: CareerState) => {
     hashString(`${state.id}:start`),
   );
 
-  return reduced({
-    ...state,
-    currentTeamId: teamId,
-    onboardingStep: "intro",
-    phase: "season_intro",
-    resumePhase: "season_intro",
-    stats,
-    world,
-  });
+  return reduced(
+    beginSeason({
+      ...state,
+      currentTeamId: teamId,
+      onboardingStep: "intro",
+      resumePhase: null,
+      stats,
+      world,
+    }),
+  );
 };
 
 const continueFromMenu = (state: CareerState) => {
@@ -637,14 +646,7 @@ const acceptOffer = (state: CareerState, teamId: string) => {
 const reduceSeason = (state: CareerState, action: SeasonAction) => {
   switch (action.type) {
     case "START_SEASON": {
-      return reduced(
-        startStageEvents({
-          ...state,
-          currentSplits: [],
-          currentStage: "split1",
-          currentWorlds: null,
-        }),
-      );
+      return reduced(beginSeason(state));
     }
 
     case "RESOLVE_EVENT_CHOICE": {

@@ -66,7 +66,7 @@ export const applyStatDelta = (
   rating: applyStatChange(stats.rating, delta.rating ?? 0, rng),
 });
 
-const getBackgroundBaseStats = (background: CareerBackground) => {
+export const getBackgroundBaseStats = (background: CareerBackground) => {
   switch (background) {
     case "prodigy": {
       return { form: 55, morale: 60, rating: 72 };
@@ -92,7 +92,7 @@ const getBackgroundBaseStats = (background: CareerBackground) => {
   }
 };
 
-const getRoleDelta = (role: CareerRole) => {
+export const getRoleDelta = (role: CareerRole) => {
   switch (role) {
     case "offense": {
       return { form: -2, rating: 3 };

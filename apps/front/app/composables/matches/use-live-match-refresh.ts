@@ -12,9 +12,17 @@ export const useLiveMatchRefresh = function useLiveMatchRefresh(
 
   const visibility = useDocumentVisibility();
 
+  const refresh = async () => {
+    try {
+      await refreshNuxtData(toValue(key));
+    } catch (error) {
+      console.error("Error refreshing live match:", error);
+    }
+  };
+
   const poll = useIntervalFn(
     () => {
-      refreshNuxtData(toValue(key)).catch(() => null);
+      void refresh();
     },
     LIVE_MATCH_REFRESH_INTERVAL_MS,
     {

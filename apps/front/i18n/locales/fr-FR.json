@@ -119,7 +119,8 @@
     "timeline": "Frise RLCS",
     "seasons": "Saisons",
     "countries": "Pays",
-    "formerly": "Anciennement {name}"
+    "formerly": "Anciennement {name}",
+    "streamers": "Streamers"
   },
   "components": {
     "cookiePopup": {
@@ -135,25 +136,20 @@
       "privacyPolicy": "Confidentialité",
       "termsOfService": "Conditions",
       "legalNotice": "Légales",
-      "disclaimer": "sarpbc.org n'est pas affilié à Rocket League, Psyonix ou Epic Games.",
-      "dataSource": "Données et images : PandaScore",
-      "copyright": "© {year} sarpbc.org",
+      "disclaimer": "sarpbc.org n’est pas affilié à Rocket League, Psyonix ou Epic Games. Les données et images des matchs sont fournies par {pandascore}. Les stats des joueurs viennent des replays {ballchasing}.",
       "navLabel": "Pied de page",
       "brand": "Marque",
       "socialX": "X (Twitter)",
       "socialGitHub": "GitHub",
       "contribute": "Contribuer",
+      "copyright": "© {year} sarpbc.org",
       "switchToLight": "Passer en mode clair",
       "switchToDark": "Passer en mode sombre",
       "columns": {
+        "competition": "Compétition",
         "explore": "Explorer",
         "community": "Communauté",
-        "company": "Entreprise"
-      },
-      "live": {
-        "title": "En direct sur Twitch",
-        "viewers": "{count} spectateur | {count} spectateurs",
-        "linkLabel": "{name} est en direct sur Twitch avec {viewers} : {title}"
+        "project": "Projet"
       }
     },
     "legal": {
@@ -161,15 +157,16 @@
       "seoTitle": "{title} {'|'} sarpbc.org, l’esport Rocket League"
     },
     "forum": {
-      "createPost": "Créer un post",
       "recentPosts": "Activités récentes",
       "recentPostsError": "Impossible de charger l'activité récente. Vérifiez votre connexion et réessayez.",
       "signInToCreate": "Connectez-vous pour créer un post"
     },
     "game": {
       "sidebarPromo": {
-        "heading": "Minijeux",
-        "play": "Jouer"
+        "heading": "Jeux",
+        "airriddle": "Devine le joueur du jour",
+        "career": "Construis ta carrière pro",
+        "pickems": "Pronostique les tournois"
       }
     },
     "header": {
@@ -212,7 +209,6 @@
     },
     "discussion": {
       "heading": "Discussion",
-      "commentCountAria": "{count} commentaires",
       "loadMore": "Charger plus de commentaires",
       "loadingMore": "Chargement…",
       "permalink": "Lien vers le commentaire",
@@ -220,6 +216,14 @@
       "error": "Impossible de charger les commentaires. Vérifiez votre connexion et réessayez.",
       "inputTitle": "Commentaire",
       "inputPlaceholder": "Écrire un commentaire…",
+      "replyPlaceholder": "Répondre à {name}…",
+      "prompts": {
+        "player1": "{player} est trop fort…",
+        "player2": "{player} mérite le MVP…",
+        "team1": "{team} gagne toujours…",
+        "team2": "{team} était injouable…",
+        "matchup": "Ton avis sur {teamA} contre {teamB}…"
+      },
       "submit": "Publier",
       "submitting": "Publication…",
       "reply": "Répondre",
@@ -275,20 +279,15 @@
       },
       "latest": {
         "title": "Derniers transferts",
-        "viewAll": "Tout voir",
         "error": "Impossible de charger les transferts. Vérifiez votre connexion et réessayez."
       },
       "empty": {
         "title": "Aucun transfert enregistré pour le moment.",
         "hint": "Les mouvements apparaissent ici dès que sarpbc.org les enregistre dans les effectifs des équipes."
-      }
+      },
+      "noTeam": "Sans équipe"
     },
-    "entity": {
-      "overview": {
-        "recentEvents": "Derniers événements",
-        "recentMatches": "Derniers matchs"
-      }
-    },
+    "entity": {},
     "spoiler": {
       "hidden": "Score masqué",
       "resultHidden": "Résultat masqué",
@@ -329,6 +328,11 @@
           "staff": "{player} rejoint le staff de {team}"
         }
       }
+    },
+    "streamer": {
+      "title": "En direct sur Twitch",
+      "viewers": "{count} spectateur | {count} spectateurs",
+      "linkLabel": "{name} est en direct sur Twitch avec {viewers} : {title}"
     }
   },
   "timeAgo": {
@@ -406,10 +410,15 @@
         "submitting": "Envoi en cours…",
         "guess": "Deviner",
         "enterGuess": "Entrez votre proposition...",
-        "congratulations": "Félicitations !",
-        "guessedInAttempts": "Vous l'avez trouvé en {attempts} tentatives !",
-        "gameOver": "Fin de partie !",
+        "guessedInAttempts": "Trouvé en {attempts} essai | Trouvé en {attempts} essais",
         "playersNameWas": "Le joueur à deviner était {name}",
+        "answerLost": "Il fallait trouver",
+        "viewProfile": "Voir le profil",
+        "score": "{attempts} / {max}",
+        "nextIn": "Prochain joueur dans {time}",
+        "share": "Partager",
+        "shareCopied": "Résultat copié",
+        "answerRow": "Réponse : {name}",
         "attemptsLeft": "Tentatives : {current} / {max}",
         "howToPlay": "Comment Jouer",
         "howToPlayLabel": "Comment jouer",
@@ -463,7 +472,7 @@
             "leaderboard": "Classement"
           },
           "leaderboard": {
-            "yourRank": "Votre rang : #{rank} sur {total} · {points} pts",
+            "yourRank": "Votre rang : #{rank} sur {total}, {points} pts",
             "noRankYet": "Faites vos picks et attendez les résultats pour apparaître au classement.",
             "points": "{points} pts",
             "empty": "Le classement apparaît après les matchs."
@@ -476,6 +485,11 @@
       },
       "career": {
         "title": "RL Career"
+      },
+      "index": {
+        "title": "Jeux",
+        "seoTitle": "Jeux esport Rocket League {'|'} sarpbc.org",
+        "description": "Jouez aux jeux esport Rocket League de sarpbc.org : devinez le joueur du jour, construisez une carrière pro et pronostiquez les tournois."
       }
     },
     "news": {
@@ -1009,15 +1023,9 @@
           "rosters": "Rosters",
           "lineups": "Alignements",
           "headToHead": "Face-à-face",
-          "information": "Informations",
           "watch": "Regarder",
           "replay": "Revoir",
           "result": "Résultat"
-        },
-        "info": {
-          "event": "Tournoi",
-          "format": "Format",
-          "round": "Phase"
         },
         "staffEdit": {
           "open": "Modifier le match",
@@ -1054,7 +1062,6 @@
         },
         "watch": {
           "noStream": "Aucun stream officiel annoncé",
-          "noReplay": "Aucune rediffusion disponible",
           "linkLabel": "Regarder {channel} sur {platform}, {language} (s’ouvre dans un nouvel onglet)",
           "dataFrom": "Streams référencés par",
           "platforms": {
@@ -1099,8 +1106,8 @@
           "games": "Choisir une game",
           "game": "Game {number}",
           "caption": "Stats des joueurs pour la game {number}",
-          "player": "Joueur",
-          "teamScore": "{team}, aucun but | {team}, 1 but | {team}, {goals} buts",
+          "total": "Total",
+          "totalCaption": "Stats des joueurs sur toute la série",
           "columns": {
             "goals": {
               "short": "B",
@@ -1122,11 +1129,7 @@
               "short": "Dé",
               "label": "Démolitions"
             }
-          },
-          "source": "Stats issues des replays sur Ballchasing",
-          "replayLink": "Replay de la game {number} sur Ballchasing (s’ouvre dans un nouvel onglet)",
-          "segment": "Replay {position}",
-          "segmentLink": "Game {number}, replay {position} sur Ballchasing (s’ouvre dans un nouvel onglet)"
+          }
         },
         "forfeitNote": "Forfait ou disqualification de {team}."
       }
@@ -1170,7 +1173,14 @@
         "createNewPost": "Créer un nouveau post",
         "noPosts": "Aucun post disponible",
         "error": "Impossible de charger le forum. Vérifiez votre connexion et réessayez.",
-        "emptyHint": "Lancez la première discussion de la communauté."
+        "emptyHint": "Lancez la première discussion de la communauté.",
+        "columns": {
+          "topic": "Sujet",
+          "author": "Auteur",
+          "replies": "Réponses",
+          "date": "Publié"
+        },
+        "repliesAria": "{count} réponse | {count} réponses"
       },
       "new": {
         "title": "Créer un nouveau post",
@@ -1214,6 +1224,7 @@
     "profile": {
       "title": "Profil",
       "description": "Gérez votre profil et vos paramètres sur sarpbc.org.",
+      "account": "Compte",
       "logout": "Se déconnecter",
       "logoutFailed": "Déconnexion impossible. Réessayez.",
       "staff": "Staff",
@@ -1223,7 +1234,6 @@
         "description": "Affiche les actions du staff, comme la correction d'un match, sur les pages publiques dans ce navigateur"
       },
       "editProfile": "Modifier le profil",
-      "actions": "Actions du profil",
       "username": {
         "label": "Nom d'utilisateur",
         "save": "Enregistrer",
@@ -1238,7 +1248,8 @@
       "notifications": {
         "title": "Notifications",
         "markAllRead": "Tout marquer comme lu",
-        "replied": "{user} a répondu sur {target}"
+        "replied": "{user} a répondu sur {target}",
+        "empty": "Aucune notification pour l’instant."
       }
     },
     "authentication": {
@@ -1438,6 +1449,14 @@
         "patch": "Patch",
         "format": "Format"
       }
+    },
+    "streamers": {
+      "title": "Streamers en direct",
+      "seoTitle": "Streamers Rocket League en direct sur Twitch {'|'} sarpbc.org",
+      "description": "Les joueurs, équipes et commentateurs de l’esport Rocket League en direct sur Twitch en ce moment, triés par nombre de spectateurs.",
+      "empty": "Personne n’est en direct pour le moment.",
+      "emptyHint": "Les chaînes Rocket League suivies apparaissent ici dès qu’elles lancent un live.",
+      "error": "Impossible de charger les streamers en direct. Vérifiez votre connexion et réessayez."
     }
   }
 }

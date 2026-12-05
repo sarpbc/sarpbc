@@ -6,6 +6,14 @@ export const longDateTimeFormatter = (locale: string) =>
     timeStyle: "short",
   });
 
+export const shortDateTimeFormatter = (locale: string) =>
+  new DateFormatter(locale, {
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    month: "short",
+  });
+
 export const mediumDateFormatter = (locale: string) =>
   new DateFormatter(locale, { dateStyle: "medium" });
 

@@ -28,7 +28,7 @@ const errorMessage = ref<string | null>(null);
 
 onMounted(leaveIfSignedIn);
 
-// oxlint-disable-next-line landmines-style/no-comments
+// oxlint-disable-next-line landmines/no-comments
 /**
  * Create a sarpbc.org account. Use when the user has no account yet and wants to comment, post on the forum or play pick'ems.
  * @tool confirm
@@ -91,7 +91,7 @@ const createAccount = async (event: Event) => {
             <SInput v-model="state.password" type="password" class="w-full" />
           </SFormField>
 
-          <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-error">
+          <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-red-text">
             {{ errorMessage }}
           </p>
 

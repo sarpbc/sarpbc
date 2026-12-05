@@ -65,7 +65,7 @@ const rows = computed(() =>
 
     return {
       channel: stream.channel,
-      details: [platform, language, kindLabel(stream.kind)].join(" · "),
+      details: [platform, language, kindLabel(stream.kind)],
       label: t("page.match.detail.watch.linkLabel", {
         channel: stream.channel,
         language,
@@ -99,7 +99,7 @@ const hasStartgg = computed(() => streams.some((stream) => stream.source === "st
               <MatchLiveDot v-if="live" />
               <span class="truncate">{{ row.channel }}</span>
             </span>
-            <span class="truncate text-xs text-muted">{{ row.details }}</span>
+            <HubMeta :parts="row.details" class="text-xs text-muted" />
           </span>
           <Icon
             name="i-lucide-arrow-up-right"

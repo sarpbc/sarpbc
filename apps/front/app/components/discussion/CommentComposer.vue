@@ -7,11 +7,13 @@ const {
   targetId,
   replyToId = null,
   autofocus = false,
+  placeholder = null,
 } = defineProps<{
   targetType: ReplyTargetType;
   targetId: string;
   replyToId?: string | null;
   autofocus?: boolean;
+  placeholder?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -118,7 +120,7 @@ const submitComment = async () => {
   });
 };
 
-// oxlint-disable-next-line landmines-style/no-comments
+// oxlint-disable-next-line landmines/no-comments
 /**
  * Post a comment in the discussion on this page. Use when the user wants to react to this news article, match or forum post.
  * @tool confirm
@@ -143,16 +145,13 @@ const onEnterKey = (event: KeyboardEvent) => {
       novalidate
       @submit.prevent="postComment"
     >
-      <SFormField
-        :label="$t('components.discussion.inputTitle')"
-        :error="errors.content"
-        required
-        class="w-full"
-      >
+      <SFormField :label="null" :error="errors.content" class="w-full">
         <STextarea
           ref="contentInput"
           v-model="state.content"
-          :placeholder="$t('components.discussion.inputPlaceholder')"
+          :aria-label="$t('components.discussion.inputTitle')"
+          aria-required="true"
+          :placeholder="placeholder ?? $t('components.discussion.inputPlaceholder')"
           class="w-full text-base"
           autoresize
           :disabled="isSubmitting"

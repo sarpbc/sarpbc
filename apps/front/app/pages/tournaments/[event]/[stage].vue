@@ -26,8 +26,8 @@ const {
   error,
   refresh,
 } = await useAsyncData(
-  () => `tournament-path-${stagePath.value}`,
-  () => resolveTournamentPath(stagePath.value.split("/")),
+  () => tournamentPathData.key(stagePath.value.split("/")),
+  async () => await tournamentPathData.load(stagePath.value.split("/")),
   {
     default: () => null,
     watch: [stagePath],

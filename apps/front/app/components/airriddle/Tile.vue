@@ -6,11 +6,13 @@ const {
   result = null,
   variant = "filled",
   revealDelay = null,
+  compact = false,
 } = defineProps<{
   letter?: string;
   result?: AirRiddleResultEnum | null;
-  variant?: "empty" | "current" | "filled";
+  variant?: "empty" | "current" | "filled" | "answer";
   revealDelay?: number | null;
+  compact?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -18,21 +20,25 @@ const { t } = useI18n();
 const tileClass = computed(() => {
   switch (result) {
     case AirRiddleResultEnum.CORRECT: {
-      return "bg-success text-ink-950";
+      return "border-transparent bg-green-bg text-green-text";
     }
 
     case AirRiddleResultEnum.MISPLACED: {
-      return "bg-warning text-ink-950";
+      return "border-transparent bg-amber-bg text-amber-text";
     }
 
     case AirRiddleResultEnum.INCORRECT: {
-      return "bg-elevated text-highlighted";
+      return "border-transparent text-dimmed";
     }
 
     default: {
+      if (variant === "answer") {
+        return "border-green-border text-green-text";
+      }
+
       return variant === "current" && letter
-        ? "bg-default text-highlighted"
-        : "bg-default text-dimmed";
+        ? "border-accented text-highlighted"
+        : "border-default text-dimmed";
     }
   }
 });
@@ -62,8 +68,12 @@ const displayLetter = computed(() => letter.toUpperCase());
 
 <template>
   <div
-    class="flex aspect-square w-full min-w-0 items-center justify-center border-r border-b border-separator font-mono text-base font-medium tabular-nums select-none sm:text-2xl"
-    :class="[tileClass, revealDelay !== undefined && 'tile-reveal']"
+    class="flex aspect-square w-full min-w-0 items-center justify-center rounded-control border font-mono font-medium tabular-nums select-none"
+    :class="[
+      tileClass,
+      compact ? 'text-sm' : 'text-base sm:text-2xl',
+      revealDelay !== undefined && 'tile-reveal',
+    ]"
     :style="revealDelay !== undefined ? { animationDelay: `${revealDelay}ms` } : undefined"
   >
     <span aria-hidden="true">{{ displayLetter }}</span>

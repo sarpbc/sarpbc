@@ -37,6 +37,14 @@ const {
       <SErrorState :message="t('page.forum.index.error')" @retry="refresh()" />
     </HubCard>
     <HubCard v-else-if="posts?.length">
+      <HubListItem size="compact" class="gap-3 text-xs text-muted" aria-hidden="true">
+        <span class="min-w-0 flex-1">{{ t("page.forum.index.columns.topic") }}</span>
+        <span class="hidden w-32 shrink-0 sm:block">{{
+          t("page.forum.index.columns.author")
+        }}</span>
+        <span class="w-16 shrink-0 text-end">{{ t("page.forum.index.columns.replies") }}</span>
+        <span class="w-24 shrink-0 text-end sm:w-28">{{ t("page.forum.index.columns.date") }}</span>
+      </HubListItem>
       <ForumPostCard v-for="post in posts" :key="post.id" :post="post" />
     </HubCard>
     <HubCard v-else class="flex min-h-row-stack h-row-grid items-center">

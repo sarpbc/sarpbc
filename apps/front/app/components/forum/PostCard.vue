@@ -21,8 +21,17 @@ const { post } = defineProps<Props>();
     <span class="hidden w-32 shrink-0 truncate text-xs text-muted sm:block">
       {{ post.author }}
     </span>
-    <span class="flex w-10 shrink-0 justify-end">
-      <DiscussionCommentCount :count="post.commentCount" />
+    <span
+      class="w-16 shrink-0 text-end text-xs text-muted tabular-nums"
+      :aria-label="
+        $t(
+          'page.forum.index.repliesAria',
+          { count: post.commentCount },
+          post.commentCount === 1 ? 1 : 2,
+        )
+      "
+    >
+      {{ post.commentCount }}
     </span>
     <span class="w-24 shrink-0 truncate text-end text-xs text-muted tabular-nums sm:w-28">
       {{ formatLocaleTimeAgo(new Date(post.createdAt)) }}

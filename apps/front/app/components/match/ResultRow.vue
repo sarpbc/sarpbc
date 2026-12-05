@@ -1,12 +1,13 @@
 <script lang="ts" setup>
 import { participantLogo } from "@sarpbc/utils";
 import type { MatchRowItem } from "~/types/matches";
+import { parseMatchDate } from "~/utils/calendar-day";
 import { getMatchParticipantScore } from "~/utils/match-score";
 import { shortTeamName } from "~/utils/short-team-name";
 
-const { match, compact = false } = defineProps<{
+const { match, stacked = false } = defineProps<{
   match: MatchRowItem;
-  compact?: boolean;
+  stacked?: boolean;
 }>();
 
 const teamA = computed(() => match.participants?.[0]);
@@ -49,13 +50,51 @@ const participantClass = (participantId: string | undefined) => {
 
   return winnerParticipantId.value ? "text-muted" : "text-toned";
 };
+
+const { locale } = useI18n();
+
+const date = computed(() => {
+  const beginAt = parseMatchDate(match.beginAt);
+
+  return beginAt
+    ? new Intl.DateTimeFormat(locale.value, { day: "numeric", month: "short" }).format(beginAt)
+    : null;
+});
+
+const sides = computed(() =>
+  [
+    { name: nameA.value, participant: teamA.value },
+    { name: nameB.value, participant: teamB.value },
+  ].flatMap(({ name, participant }) => (participant ? [{ name, participant }] : [])),
+);
 </script>
 
 <template>
-  <HubListItem :size="compact ? 'compact' : 'default'" class="min-w-0">
+  <HubListItem v-if="stacked" class="min-w-0">
+    <div v-if="sides.length === 2" class="flex w-full min-w-0 flex-col gap-1 text-sm">
+      <div
+        v-for="side in sides"
+        :key="side.participant.id"
+        class="grid min-w-0 grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-2"
+      >
+        <TeamImg :team-name="side.name" :logo="participantLogo(side.participant)" size="xs" />
+        <span class="truncate" :class="participantClass(side.participant.id)" :title="side.name">
+          {{ side.name || $t("components.match.tbd") }}
+        </span>
+        <SpoilerHidden v-if="concealed" />
+        <span v-else class="tabular-nums" :class="participantClass(side.participant.id)">
+          <MatchForfeitMark v-if="match.forfeitedBy === side.participant.id" />
+          <template v-else>
+            {{ getMatchParticipantScore(match.results, side.participant.id) ?? "–" }}
+          </template>
+        </span>
+      </div>
+    </div>
+  </HubListItem>
+  <HubListItem v-else class="min-w-0">
     <div
       v-if="teamA && teamB"
-      class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(2rem,auto)_auto_minmax(0,1fr)] items-center gap-x-1 text-xs"
+      class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(2.5rem,auto)_auto_minmax(0,1fr)] items-center gap-x-2 text-sm sm:grid-cols-[minmax(0,10rem)_auto_minmax(2.5rem,auto)_auto_minmax(0,10rem)_minmax(0,1fr)]"
     >
       <span class="truncate text-end" :class="participantClass(teamA.id)" :title="nameA">
         {{ shortTeamName(nameA) || $t("components.match.tbd") }}
@@ -77,6 +116,13 @@ const participantClass = (participantId: string | undefined) => {
       <span class="truncate" :class="participantClass(teamB.id)" :title="nameB">
         {{ shortTeamName(nameB) || $t("components.match.tbd") }}
       </span>
+      <time
+        v-if="date"
+        :datetime="parseMatchDate(match.beginAt)?.toISOString()"
+        class="hidden text-end text-xs text-muted tabular-nums sm:block"
+      >
+        {{ date }}
+      </time>
     </div>
   </HubListItem>
 </template>

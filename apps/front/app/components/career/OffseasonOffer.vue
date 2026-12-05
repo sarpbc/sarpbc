@@ -111,7 +111,7 @@ const offerRowClass = (teamId: string, withBottomBorder: boolean) => {
   return [
     "grid grid-cols-[minmax(0,1fr)_max-content] items-center border-l-2",
     "hover:border-l-primary hover:bg-elevated",
-    withBottomBorder ? "border-b border-separator" : "",
+    withBottomBorder ? "border-b border-default" : "",
     highlighted ? "border-l-primary bg-elevated" : "border-l-transparent",
   ];
 };
@@ -171,7 +171,7 @@ const onRowFocusOut = (event: FocusEvent, teamId: string) => {
     </template>
 
     <template v-else>
-      <div v-if="showChoiceList" class="border border-separator">
+      <div v-if="showChoiceList" class="overflow-hidden rounded-control border border-default">
         <div
           v-for="(offer, index) in offers"
           :key="offer.teamId"
@@ -238,7 +238,7 @@ const onRowFocusOut = (event: FocusEvent, teamId: string) => {
           </div>
         </div>
       </div>
-      <div v-else class="border border-separator p-3 text-center">
+      <div v-else class="overflow-hidden rounded-control border border-default p-3 text-center">
         <p class="text-sm text-muted">{{ t("page.game.career.offseason.noOffer") }}</p>
       </div>
 

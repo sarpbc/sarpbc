@@ -92,7 +92,9 @@ setPageSeo({
           </div>
           <div class="flex min-w-0 flex-col gap-1 p-6 pb-2">
             <span class="text-xs text-muted">{{ t("page.staff.slug.kicker") }}</span>
-            <h1 class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance">
+            <h1
+              class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+            >
               {{ person.name }}
             </h1>
             <div

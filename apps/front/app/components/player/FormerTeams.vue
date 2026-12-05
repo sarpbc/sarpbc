@@ -37,9 +37,8 @@ const roleLabel = (role: ContractRole) => t(`common.contractRole.${role}`);
             <SLink :to="$localePath(teamPath(contract.team.slug))">
               {{ contract.team.name }}
             </SLink>
-            <div class="text-sm text-muted">
+            <div class="flex flex-wrap gap-x-3 text-sm text-muted">
               <span>{{ roleLabel(contract.role) }}</span>
-              <span class="mx-1" aria-hidden="true">·</span>
               <span>
                 {{ formatContractDate(contract.startDate) }}
                 {{ t("page.player.slug.contractTo") }}

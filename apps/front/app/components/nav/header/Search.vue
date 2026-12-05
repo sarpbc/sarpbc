@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { Player, Team } from "@sarpbc/types";
-import { useTimeoutFn } from "@vueuse/core";
+import type { Player, Team, TournamentEventSummary } from "@sarpbc/types";
+import { onKeyStroke, useTimeoutFn } from "@vueuse/core";
 
 const { block = false } = defineProps<{
   block?: boolean;
@@ -17,6 +17,7 @@ const searching = ref(false);
 const teamList = ref<Team[]>([]);
 const teamQuery = ref("");
 const playerList = ref<Player[]>([]);
+const eventList = ref<TournamentEventSummary[]>([]);
 
 const DEBOUNCE_MS = 150;
 
@@ -26,7 +27,7 @@ const refreshSearch = async () => {
   latestRequest += 1;
   const request = latestRequest;
   const query = search.value;
-  const { teams, players } = await searchTeamsAndPlayers({ query });
+  const { events, teams, players } = await searchSite({ query });
 
   if (request !== latestRequest) {
     return;
@@ -35,6 +36,7 @@ const refreshSearch = async () => {
   teamList.value = teams;
   teamQuery.value = query;
   playerList.value = players;
+  eventList.value = events;
   searching.value = false;
 };
 
@@ -46,10 +48,15 @@ const resetResults = () => {
   searching.value = false;
   teamList.value = [];
   playerList.value = [];
+  eventList.value = [];
 };
 
+const hasResults = computed(
+  () => teamList.value.length > 0 || playerList.value.length > 0 || eventList.value.length > 0,
+);
+
 const handleFocus = () => {
-  open.value = teamList.value.length > 0 || playerList.value.length > 0 || search.value.length > 0;
+  open.value = hasResults.value || search.value.length > 0;
 };
 
 const updateSearch = (value: string | null) => {
@@ -73,6 +80,15 @@ const handleMouseDown = (event: MouseEvent) => {
   event.preventDefault();
 };
 
+onKeyStroke("/", (event) => {
+  if (block || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) {
+    return;
+  }
+
+  event.preventDefault();
+  inputRef.value?.focus();
+});
+
 const handleLinkClick = (event: MouseEvent) => {
   if (event.target instanceof Element && event.target.closest("a")) {
     search.value = "";
@@ -89,6 +105,7 @@ const handleLinkClick = (event: MouseEvent) => {
       <InputSearch
         ref="inputRef"
         :search="search"
+        :shortcut="block ? null : '/'"
         :class="block ? 'w-full' : 'md:w-48 lg:w-64'"
         @update:search="updateSearch"
         @focus="handleFocus"
@@ -97,7 +114,7 @@ const handleLinkClick = (event: MouseEvent) => {
     </template>
     <template #content>
       <div
-        class="flex flex-col p-4 gap-2"
+        class="flex flex-col gap-3 p-1.5"
         :class="block ? 'w-(--reka-popper-anchor-width)' : 'w-48 lg:w-64'"
         @mousedown="handleMouseDown"
         @click="handleLinkClick"
@@ -106,8 +123,10 @@ const handleLinkClick = (event: MouseEvent) => {
 
         <TeamList :teams="teamList" :title="t('general.teams')" :query="teamQuery" />
 
+        <TournamentEventList :events="eventList" :title="t('general.tournaments')" />
+
         <div
-          v-if="search.length > 0 && teamList.length === 0 && playerList.length === 0"
+          v-if="search.length > 0 && !hasResults"
           class="text-muted text-sm text-center py-4"
           :role="searching ? 'status' : undefined"
         >

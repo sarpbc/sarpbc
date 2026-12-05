@@ -53,6 +53,7 @@ export const formatTournamentShortDateRange = (
   beginAt: Date | string | null | undefined,
   endAt: Date | string | null | undefined,
   locale: string,
+  { withYear = false }: { withYear?: boolean } = {},
 ) => {
   const begin = isNonEmptyDateInput(beginAt) ? new Date(beginAt) : null;
 
@@ -60,7 +61,12 @@ export const formatTournamentShortDateRange = (
     return null;
   }
 
-  const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  const formatter = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: withYear ? "numeric" : undefined,
+  });
+
   const end = isNonEmptyDateInput(endAt) ? new Date(endAt) : null;
 
   if (!end || Number.isNaN(end.getTime()) || end < begin) {

@@ -7,10 +7,12 @@ const {
   targetType,
   targetId,
   flushTop = false,
+  prompts = [],
 } = defineProps<{
   targetType: ReplyTargetType;
   targetId: string;
   flushTop?: boolean;
+  prompts?: readonly string[];
 }>();
 
 const { t } = useI18n();
@@ -120,7 +122,10 @@ watch(
   },
 );
 
+const prompt = ref<string | null>(null);
+
 onMounted(() => {
+  prompt.value = prompts[Math.floor(Math.random() * prompts.length)] ?? null;
   void nextTick(() => {
     void resolveHashTarget();
   });
@@ -174,10 +179,11 @@ onMounted(() => {
         </div>
       </div>
 
-      <HubCard class="min-h-row h-row-grid px-3" :class="user ? 'pb-3' : 'flex items-center'">
+      <HubCard class="min-h-row h-row-grid px-2" :class="user ? 'pb-3' : 'flex items-center'">
         <DiscussionCommentComposer
           :target-type="targetType"
           :target-id="targetId"
+          :placeholder="prompt"
           @comment-created="onChanged"
         />
       </HubCard>
