@@ -104,7 +104,7 @@ Text links in news and legal prose, and player or team mentions, look like `SLin
 
 ## Typography
 
-Prefer the system sans. Mono for IDs, codes, and aligned stats (`font-mono`, `tabular-nums`).
+Text uses Geist (`font-sans`). Headings `h1`–`h3` use Funnel Display (`font-display`, set in `main.css`), so give every title a real heading element rather than a styled `div`. Mono for IDs, codes, and aligned stats (`font-mono`, `tabular-nums`).
 
 | Role                  | Classes                                                                 |
 | --------------------- | ----------------------------------------------------------------------- |

@@ -10,6 +10,7 @@
 /* Hub grid module — row heights on the 4px scale. See apps/front/DESIGN.md */
 /* `static`: scoped SFC styles read these via var() and Tailwind would otherwise tree-shake them. */
 @theme static {
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-row: 0.9375rem;
   --spacing-row: 3.25rem; /* 52px — news / match / toolbar row */
   /* Exact 2/3 of row so 3 forum rails = 2 news rows. */
@@ -34,6 +35,12 @@
 @layer base {
   body {
     overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 }
 
