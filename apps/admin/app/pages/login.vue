@@ -3,6 +3,7 @@ import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
 
 const toast = useToast();
 const { t } = useI18n();
+const route = useRoute();
 
 interface LoginState {
   email: string;
@@ -24,7 +25,7 @@ onMounted(async () => {
     user.value = profile;
   }
 
-  if (isStaffUser(user.value)) {
+  if (isStaffUser(user.value) && !isOAuthSignIn(route.query)) {
     await navigateTo("/");
   }
 });
@@ -39,17 +40,28 @@ const onSubmit = async (event: Event) => {
   pending.value = true;
 
   try {
-    await apiFetch("/auth/sign-in/email", {
-      body: { email: state.email.trim(), password: state.password },
-      method: "POST",
+    const { data, error } = await useAuthClient().signIn.email({
+      email: state.email.trim(),
+      password: state.password,
     });
+
+    if (error) {
+      toast.add({
+        color: "danger",
+        title: error.message ?? t("page.authentication.errors.loginFailed"),
+      });
+
+      return;
+    }
 
     const user = useUser();
     const profile = await getProfile();
     user.value = profile;
 
     if (isStaffUser(profile)) {
-      await navigateTo("/");
+      if (!followOAuthRedirect(data)) {
+        await navigateTo("/");
+      }
 
       return;
     }
@@ -70,16 +82,11 @@ const onSubmit = async (event: Event) => {
 };
 
 const googleLogin = async () => {
-  const { url } = await apiFetch<{ url: string }>("/auth/sign-in/social", {
-    body: {
-      callbackURL: window.location.origin,
-      errorCallbackURL: new URL("/login", window.location.origin).href,
-      provider: "google",
-    },
-    method: "POST",
+  await useAuthClient().signIn.social({
+    callbackURL: window.location.origin,
+    errorCallbackURL: new URL("/login", window.location.origin).href,
+    provider: "google",
   });
-
-  window.location.href = url;
 };
 </script>
 

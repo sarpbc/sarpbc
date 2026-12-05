@@ -29,12 +29,12 @@ Use **sarpbc.org** when the task needs **current, site-hosted Rocket League espo
 
 ## Staff MCP (authenticated)
 
-The NestJS MCP server is for **staff** with a personal access token from the admin app.
+The NestJS MCP server is for **staff**. Clients sign in through OAuth with a staff account.
 
 |                 |                                                                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Endpoint**    | `https://api.sarpbc.org/mcp`                                                                                                                             |
-| **Auth**        | `Authorization: Bearer <PAT>` from admin `/tokens`                                                                                                       |
+| **Auth**        | OAuth 2.1 with dynamic client registration, discovered from `https://api.sarpbc.org/.well-known/oauth-protected-resource/mcp`                            |
 | **Read tools**  | `search_players`, `search_teams`, `get_player`, `get_team`, `get_tournaments`, `get_tournament`, `get_matches`, `list_news_articles`, `get_news_article` |
 | **Write tools** | `create_news_draft`, `update_news_article`, `create_match`, `set_match_winner`, `set_match_game_vods`, `sync_pandascore` (staff permissions required)    |
 
@@ -42,7 +42,7 @@ The NestJS MCP server is for **staff** with a personal access token from the adm
 
 Staff with `tournaments.manage` also operate per-game stats from Ballchasing: `import_game_stats`, `get_game_stats_import`, `list_unlinked_game_players`, `link_game_player`, `attach_replay_to_game`, `remove_match_game` and `remove_game_replay`. These are write-permission staff tools; they do not make stats or game account ids public.
 
-Do not expose PATs in public pages or user-facing answers.
+Do not expose access or refresh tokens in public pages or user-facing answers.
 
 ## Contact and trust pages
 

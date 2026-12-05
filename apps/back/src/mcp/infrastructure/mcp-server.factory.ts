@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { PatUser } from "../../pat/application/pat.service";
+import type { McpUser } from "./mcp-user";
 import { registerTools } from "./define-tool";
 import { MCP_SERVICES } from "./mcp-services";
 import type { McpServices } from "./mcp-services";
@@ -21,7 +21,7 @@ import { writeTools } from "./tools/write-tools";
 export class McpServerFactory {
   constructor(@Inject(MCP_SERVICES) private readonly services: McpServices) {}
 
-  createServer(user: PatUser) {
+  createServer(user: McpUser) {
     const server = new McpServer(
       {
         name: "sarpbc-staff-mcp",

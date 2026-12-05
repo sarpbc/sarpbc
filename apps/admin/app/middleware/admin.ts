@@ -12,7 +12,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const localePath = useLocalePath();
 
   if (!isStaffUser(user.value)) {
-    return await navigateTo(localePath("/login"));
+    return await navigateTo({
+      path: localePath("/login"),
+      query: baseName === "oauth-consent" ? to.query : undefined,
+    });
   }
 
   if (!canAccessRoute(user.value, baseName?.toString())) {

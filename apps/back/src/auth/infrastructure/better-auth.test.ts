@@ -21,6 +21,7 @@ const config = toConfiguration(
 const pool = new Pool();
 
 const auth = createBetterAuth(pool, {
+  adminUrl: config.admin_url,
   apiUrl: config.api_url,
   cookieDomain: config.authCookie.domain,
   google: { clientId: "id", clientSecret: "secret" },

@@ -13,6 +13,7 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
+    "@better-auth/oauth-provider": "catalog:",
     "@floating-ui/dom": "^1.8.0",
     "@nuxt/fonts": "^1.2.2",
     "@nuxt/icon": "^2.6.4",
@@ -38,10 +39,10 @@
     "@tiptap/suggestion": "catalog:",
     "@tiptap/vue-3": "catalog:",
     "@vueuse/core": "^15.1.0",
+    "better-auth": "catalog:",
     "nuxt": "catalog:",
     "tailwindcss": "^4.3.5",
     "vue": "catalog:",
-    "vue-i18n": "catalog:",
     "vue-router": "catalog:"
   },
   "devDependencies": {

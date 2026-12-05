@@ -1,10 +1,10 @@
 import { Controller, Delete, Get, HttpCode, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyReply } from "fastify";
 import { log } from "evlog";
-import { PatAuthGuard } from "../../pat/infrastructure/http/pat.guard";
-import type { PatUser } from "../../pat/application/pat.service";
+import { McpAuthGuard } from "./auth/mcp-auth.guard";
+import type { McpRequest } from "./auth/mcp-auth.guard";
 import { McpServerFactory } from "./mcp-server.factory";
 
 const METHOD_NOT_ALLOWED_BODY = {
@@ -18,12 +18,12 @@ const METHOD_NOT_ALLOWED_BODY = {
 
 @SkipThrottle()
 @Controller("mcp")
-@UseGuards(PatAuthGuard)
+@UseGuards(McpAuthGuard)
 export class McpController {
   constructor(private readonly mcpServerFactory: McpServerFactory) {}
 
   @Post()
-  async handlePost(@Req() request: FastifyRequest & { user: PatUser }, @Res() reply: FastifyReply) {
+  async handlePost(@Req() request: McpRequest, @Res() reply: FastifyReply) {
     const server = this.mcpServerFactory.createServer(request.user);
 
     const transport = new StreamableHTTPServerTransport({

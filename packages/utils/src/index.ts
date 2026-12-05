@@ -18,8 +18,6 @@ export { INDEXNOW_KEY_PATTERN } from "./indexnow";
 
 export { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "./pagination";
 
-export { TOKEN_NAME_MAX_LENGTH } from "./token";
-
 export {
   TRACKED_STREAMER_NAME_MAX_LENGTH,
   TWITCH_LOGIN_MAX_LENGTH,

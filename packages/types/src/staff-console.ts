@@ -7,18 +7,11 @@ export interface TrackedStreamer {
   createdAt: string;
 }
 
-export interface PatToken {
-  id: string;
-  name: string;
-  createdAt: string;
-  lastUsedAt: string | null;
-}
-
-export interface CreatedPatToken {
-  id: string;
-  name: string;
-  createdAt: string;
-  token: string;
+/** An MCP client the staff member authorized through OAuth. */
+export interface McpConnection {
+  clientId: string;
+  name: string | null;
+  connectedAt: string;
 }
 
 export interface ModerationReply {

@@ -1,7 +1,7 @@
 import type { RosterChange, StaffPermission } from "@sarpbc/types";
 import { requiredPermission } from "@sarpbc/utils";
 import { ForbiddenError } from "../../../common/domain/errors/forbidden-error";
-import type { PatUser } from "../../../pat/application/pat.service";
+import type { McpUser } from "../mcp-user";
 import type { RosterProposalService } from "../../../roster-proposal/application/roster-proposal.service";
 import type { RosterProposal } from "../../../roster-proposal/domain/roster-proposal";
 import { roleHasPermission } from "../../../user/domain/staff-access";
@@ -33,7 +33,7 @@ export const proposer =
   async (change: RosterChange, sourceUrl: string, userId: string) =>
     proposed(await proposals.propose(change, sourceUrl, userId), sourceUrl);
 
-export const requirePermission = (user: PatUser, permission: StaffPermission) => {
+export const requirePermission = (user: McpUser, permission: StaffPermission) => {
   if (!roleHasPermission(user.role, permission)) {
     throw new ForbiddenError(
       `You need the ${permission} permission. Ask an admin to update your staff role.`,
@@ -41,6 +41,6 @@ export const requirePermission = (user: PatUser, permission: StaffPermission) =>
   }
 };
 
-export const requireChangePermission = (user: PatUser, change: RosterChange) => {
+export const requireChangePermission = (user: McpUser, change: RosterChange) => {
   requirePermission(user, requiredPermission(change));
 };

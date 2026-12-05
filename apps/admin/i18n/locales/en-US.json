@@ -85,7 +85,7 @@
       "forum": "Forum",
       "moderation": "Moderation",
       "proposals": "Roster proposals",
-      "tokens": "API Tokens",
+      "mcp": "MCP Connections",
       "admin": "Admin",
       "openMenu": "Open navigation",
       "drawerDescription": "Staff navigation",
@@ -108,46 +108,32 @@
       "tournaments": "Tournaments",
       "refreshEmptyTournaments": "Refresh Empty Tournaments"
     },
-    "tokens": {
-      "title": "API Tokens",
+    "mcp": {
+      "title": "MCP Connections",
       "loading": "Loading…",
-      "loadError": "Could not load tokens. Check your connection and try again.",
-      "tokensCount": "{count} token | {count} tokens",
-      "lastUsedNever": "Never",
-      "copyFailed": "Could not copy to clipboard. Select the text and copy it manually.",
+      "loadError": "Could not load your MCP connections. Check your connection and try again.",
+      "unnamedClient": "Unnamed client",
+      "copyFailed": "Could not copy to clipboard. Select the URL and copy it manually.",
+      "server": {
+        "title": "MCP Server",
+        "description": "Add this URL as a remote MCP server in your AI assistant. It opens a sign-in page: use your staff account, then allow access.",
+        "copy": "Copy URL",
+        "copied": "Copied"
+      },
       "columns": {
-        "name": "Name",
-        "createdAt": "Created",
-        "lastUsedAt": "Last Used"
+        "name": "Client",
+        "connectedAt": "Connected"
       },
       "empty": {
-        "title": "No API Tokens Yet",
-        "description": "API tokens let you connect an AI assistant to sarpbc.org via MCP."
+        "title": "No Connected Assistants",
+        "description": "Assistants you allow appear here. You can disconnect them at any time."
       },
-      "create": {
-        "title": "Create Token",
-        "button": "Create Token",
-        "nameLabel": "Token Name",
-        "namePlaceholder": "e.g. AI assistant on my laptop",
-        "submit": "Create Token",
-        "failed": "Could not create token. Check the name and try again."
-      },
-      "reveal": {
-        "title": "Token Created",
-        "warning": "Copy this token now. You won't be able to see it again.",
-        "tokenLabel": "Your Token",
-        "copy": "Copy Token",
-        "copied": "Copied",
-        "configHint": "MCP Client Configuration",
-        "copyConfig": "Copy Configuration",
-        "dismiss": "Done"
-      },
-      "revoke": {
-        "title": "Revoke Token",
-        "confirm": "Revoke \"{name}\"? The connected assistant will lose access immediately.",
-        "confirmButton": "Revoke Token",
-        "success": "Token revoked",
-        "failed": "Could not revoke token. Try again."
+      "disconnect": {
+        "title": "Disconnect Client",
+        "confirm": "Disconnect \"{name}\"? It will lose access immediately and need a new sign-in.",
+        "confirmButton": "Disconnect",
+        "success": "Client disconnected",
+        "failed": "Could not disconnect the client. Try again."
       }
     },
     "streamers": {
@@ -1711,6 +1697,19 @@
         "sourceUrl": "Official source",
         "sourceUrlHint": "Required. Liquipedia and BLAST.tv are not accepted."
       }
+    },
+    "oauthConsent": {
+      "loading": "Loading…",
+      "title": "Allow {client}?",
+      "unknownClient": "An unknown client",
+      "description": "This assistant asks to use the sarpbc.org staff MCP server on your behalf.",
+      "permissions": "It reads data and proposes changes with your current staff permissions.",
+      "revoke": "It stays connected until you disconnect it in MCP Connections.",
+      "redirectsTo": "You will return to",
+      "signedInAs": "Signed in as {email}",
+      "allow": "Allow",
+      "deny": "Deny",
+      "failed": "Could not save your choice. Start the sign-in again from your assistant."
     }
   },
   "newsTag": {

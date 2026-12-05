@@ -13,6 +13,7 @@ export const betterAuthProvider = {
     const cookie = config.getOrThrow<AuthCookieConfig>("authCookie");
 
     return createBetterAuth(database.pool, {
+      adminUrl: config.getOrThrow<string>("admin_url"),
       apiUrl: config.getOrThrow<string>("api_url"),
       cookieDomain: cookie.domain,
       google: {
