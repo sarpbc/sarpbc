@@ -1,0 +1,15 @@
+/*
+ * The public site's theme (apps/front), loaded after tokens.css: soft corners,
+ * status colors read from the role hues, and lists that separate rows with
+ * space instead of rules. The staff app keeps the default sharp theme.
+ */
+:root,
+.dark {
+  --sb-radius-control: 0.5rem;
+  --sb-radius-surface: 0.625rem;
+  --sb-radius-overlay: 0.75rem;
+  --sb-separator: transparent;
+  --sb-success: var(--sb-green-solid);
+  --sb-warning: var(--sb-amber-solid);
+  --sb-error: var(--sb-red-solid);
+}

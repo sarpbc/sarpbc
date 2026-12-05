@@ -105,6 +105,7 @@ const keepOpen = (event: Event) => {
   .sb-modal {
     position: fixed;
     z-index: 50;
+    border-radius: var(--sb-radius-overlay);
     inset: 1rem 1rem auto;
     display: flex;
     flex-direction: column;

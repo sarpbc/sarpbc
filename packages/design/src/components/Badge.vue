@@ -28,6 +28,7 @@ const adapters = useDesignAdapters();
 <style scoped>
 @layer components {
   .sb-badge {
+    border-radius: var(--sb-radius-control);
     --tone: var(--sb-text);
 
     display: inline-flex;

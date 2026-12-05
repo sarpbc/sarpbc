@@ -1,11 +1,13 @@
-<script setup lang="ts" generic="T">
-import { FlexRender, functionalUpdate, getCoreRowModel, useVueTable } from "@tanstack/vue-table";
+<script setup lang="ts" generic="T extends RowData">
+import { FlexRender, functionalUpdate, useTable } from "@tanstack/vue-table";
 import { computed, h } from "vue";
 
 import { useDesignAdapters } from "../adapters.ts";
+import { TABLE_FEATURES } from "../table-features.ts";
 
 import type { TableColumn, TableRow, TableSort } from "../types.ts";
-import type { Column, Header, RowSelectionState, Updater } from "@tanstack/vue-table";
+import type { TableFeatureSet } from "../table-features.ts";
+import type { Column, Header, RowData, RowSelectionState, Updater } from "@tanstack/vue-table";
 import type { VNode } from "vue";
 
 import Checkbox from "./Checkbox.vue";
@@ -60,16 +62,16 @@ const selectRow = (event: MouseEvent, row: TableRow<T>) => {
   onSelect?.(event, row);
 };
 
-const isSortable = (header: Header<T, unknown>) =>
+const isSortable = (header: Header<TableFeatureSet, T>) =>
   sorting !== null && header.column.columnDef.enableSorting !== false;
 
-const ariaSort = (header: Header<T, unknown>) => {
+const ariaSort = (header: Header<TableFeatureSet, T>) => {
   const direction = sorting?.desc === true ? "descending" : "ascending";
 
   return sorting?.id === header.column.id ? direction : undefined;
 };
 
-const sortBy = (header: Header<T, unknown>) => {
+const sortBy = (header: Header<TableFeatureSet, T>) => {
   const { id } = header.column;
 
   const desc =
@@ -78,7 +80,7 @@ const sortBy = (header: Header<T, unknown>) => {
   emit("update:sorting", { desc, id });
 };
 
-const alignOf = (column: Column<T, unknown>) => column.columnDef.meta?.align ?? "start";
+const alignOf = (column: Column<TableFeatureSet, T>) => column.columnDef.meta?.align ?? "start";
 
 const headerState = (all: boolean, some: boolean) => {
   if (all) {
@@ -126,23 +128,15 @@ const updateSelection = (updater: Updater<RowSelectionState>) => {
   );
 };
 
-const table = useVueTable({
-  get columns() {
-    return visibleColumns.value;
-  },
-  get data() {
-    return data;
-  },
+const table = useTable<TableFeatureSet, T>({
+  columns: visibleColumns,
+  data: computed(() => data),
   enableRowSelection: (row) => canCheck?.(row.original) ?? true,
-  getCoreRowModel: getCoreRowModel(),
+  features: TABLE_FEATURES,
   getRowId: (row, index) => rowId?.(row) ?? String(index),
   manualSorting: true,
   onRowSelectionChange: updateSelection,
-  state: {
-    get rowSelection() {
-      return rowSelection.value;
-    },
-  },
+  state: computed(() => ({ rowSelection: rowSelection.value })),
 });
 </script>
 
@@ -170,19 +164,15 @@ const table = useVueTable({
               :data-active="sorting?.id === header.column.id || undefined"
               @click="sortBy(header)"
             >
-              <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
+              <FlexRender :header="header" />
               <component
                 :is="adapters.icon"
                 v-if="sorting?.id === header.column.id"
-                :name="sorting.desc ? 'i-lucide-arrow-down' : 'i-lucide-arrow-up'"
+                :name="sorting?.desc ? 'i-lucide-arrow-down' : 'i-lucide-arrow-up'"
                 class="sb-table__sort-icon"
               />
             </button>
-            <FlexRender
-              v-else-if="!header.isPlaceholder"
-              :render="header.column.columnDef.header"
-              :props="header.getContext()"
-            />
+            <FlexRender v-else-if="!header.isPlaceholder" :header="header" />
           </th>
         </tr>
       </thead>
@@ -197,7 +187,7 @@ const table = useVueTable({
         >
           <component
             :is="cell.column.columnDef.meta?.rowHeader ? 'th' : 'td'"
-            v-for="cell in row.getVisibleCells()"
+            v-for="cell in row.getAllCells()"
             :key="cell.id"
             :scope="cell.column.columnDef.meta?.rowHeader ? 'row' : undefined"
             class="sb-table__td"
@@ -205,7 +195,7 @@ const table = useVueTable({
             :data-check="cell.column.id === checkColumn.id || undefined"
           >
             <slot :name="`${cell.column.id}-cell`" :row="row">
-              <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
+              <FlexRender :cell="cell" />
             </slot>
           </component>
         </tr>

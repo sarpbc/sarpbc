@@ -95,7 +95,7 @@ watch(model, fitContent);
     /* 28px tall, aligned with a md button. */
     padding: 0.25rem 0.625rem;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--sb-radius-control);
     appearance: none;
     background: var(--sb-bg);
     box-shadow: inset 0 0 0 1px var(--sb-border);

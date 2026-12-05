@@ -41,6 +41,7 @@ const toggleOnTouch = (event: PointerEvent) => {
 @layer components {
   .sb-hover-card {
     z-index: 50;
+    border-radius: var(--sb-radius-overlay);
     overflow: hidden;
     background: var(--sb-bg);
     box-shadow:

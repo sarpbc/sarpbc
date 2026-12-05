@@ -1,5 +1,7 @@
 import type { ColumnDef, Row, RowData } from "@tanstack/vue-table";
 
+import type { TableFeatureSet } from "./table-features.ts";
+
 /** primary: the screen's main action. secondary: other actions. tertiary: quiet ones (row icons, toolbars). */
 export const BUTTON_VARIANTS = ["primary", "secondary", "tertiary"] as const;
 
@@ -61,9 +63,9 @@ export interface SelectGroup<T extends SelectValue = SelectValue> {
 }
 
 /** TanStack column definitions: `accessorKey`, `header`, `cell`, or an `id` filled by a `#<id>-cell` slot. */
-export type TableColumn<T> = ColumnDef<T>;
+export type TableColumn<T extends RowData> = ColumnDef<TableFeatureSet, T>;
 
-export type TableRow<T> = Row<T>;
+export type TableRow<T extends RowData> = Row<TableFeatureSet, T>;
 
 export interface BreadcrumbItem {
   label: string;
@@ -114,6 +116,8 @@ export interface ActionItem {
   danger?: boolean;
   description?: string;
   label: string;
+  /** Marks the choice made earlier, for a list the user can come back to. */
+  selected?: boolean;
   value: string;
 }
 
@@ -121,12 +125,4 @@ export interface ActionItem {
 export interface TableSort {
   desc: boolean;
   id: string;
-}
-
-declare module "@tanstack/vue-table" {
-  /** Per-column presentation: numbers align at the end; a row header names the row for screen readers. */
-  interface ColumnMeta<TData extends RowData, TValue> {
-    align?: "start" | "end";
-    rowHeader?: boolean;
-  }
 }

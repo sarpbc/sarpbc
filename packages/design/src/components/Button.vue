@@ -120,7 +120,7 @@ const onClick = (event: MouseEvent) => {
     height: 1.75rem;
     padding: 0 0.625rem;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--sb-radius-control);
     background: var(--fill);
     box-shadow: var(--ring);
     color: var(--ink);

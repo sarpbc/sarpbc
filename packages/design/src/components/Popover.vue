@@ -53,12 +53,12 @@ const keepOpen = (event: Event) => {
 @layer components {
   .sb-popover {
     z-index: 50;
+    border-radius: var(--sb-radius-overlay);
     overflow: hidden;
     background: var(--sb-bg);
     box-shadow:
       inset 0 0 0 1px var(--sb-border),
       0 4px 12px rgb(0 0 0 / 0.12);
-    animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
   }
 
   .sb-popover:focus-visible {

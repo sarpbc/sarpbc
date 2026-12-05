@@ -39,6 +39,7 @@ const adapters = useDesignAdapters();
 
   .sb-link[data-variant="secondary"] {
     text-decoration: underline dashed var(--sb-text-dimmed);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
   }
 

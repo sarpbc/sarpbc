@@ -52,6 +52,7 @@ const id = useId();
   }
 
   .sb-checkbox__box {
+    border-radius: calc(var(--sb-radius-control) / 2);
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;

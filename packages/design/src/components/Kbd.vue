@@ -54,6 +54,7 @@ const label = computed(() => {
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.25rem;
+    border-radius: var(--sb-radius-control);
     background: var(--sb-bg);
     box-shadow: inset 0 0 0 1px var(--sb-border);
     color: var(--sb-text);

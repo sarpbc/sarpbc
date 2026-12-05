@@ -118,6 +118,7 @@ const selectedLabel = computed(
     height: 1.75rem;
     padding: 0 0.375rem 0 0.625rem;
     border: 0;
+    border-radius: var(--sb-radius-control);
     background: var(--sb-bg);
     box-shadow: inset 0 0 0 1px var(--sb-border);
     color: var(--sb-text-highlighted);
@@ -176,6 +177,7 @@ const selectedLabel = computed(
 
   /* Shared by Select and Combobox lists. */
   .sb-listbox {
+    border-radius: var(--sb-radius-overlay);
     z-index: 50;
     min-width: var(--reka-select-trigger-width, var(--reka-combobox-trigger-width));
     max-height: min(20rem, var(--reka-select-content-available-height, 20rem));
@@ -185,7 +187,6 @@ const selectedLabel = computed(
     box-shadow:
       inset 0 0 0 1px var(--sb-border),
       0 4px 12px rgb(0 0 0 / 0.12);
-    animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
   }
 
   .sb-listbox__item {
