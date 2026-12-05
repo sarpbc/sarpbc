@@ -990,6 +990,14 @@
         "titleFr": "French Title",
         "fallbackHint": "French readers see English until both the French title and body are filled."
       },
+      "seo": {
+        "titleEn": "English SEO title",
+        "titleFr": "French SEO title",
+        "descriptionEn": "English SEO description",
+        "descriptionFr": "French SEO description",
+        "titleHint": "Shown in search results and the browser tab. Leave empty to use the article title.",
+        "descriptionHint": "Shown under the title in search results. Leave empty to use the opening of the article."
+      },
       "type": {
         "label": "Format",
         "short": "Short",

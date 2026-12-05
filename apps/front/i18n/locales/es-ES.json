@@ -683,6 +683,7 @@
         "viewStaffProfile": "Ver perfil de staff",
         "compare": "Comparar",
         "compareCareers": "Comparar carreras",
+        "controls": "Controles y ajustes",
         "seoTitleWithTeam": "{name} ({team}): perfil del jugador de Rocket League {'|'} sarpbc.org",
         "seoDescriptionLead": "{name}: perfil de esports de Rocket League.",
         "seoFactRealName": "Nombre real: {realName}.",
@@ -975,6 +976,14 @@
         "unlinked": "No se muestra {count} cuenta de juego sin vincular a un jugador. | No se muestran {count} cuentas de juego sin vincular a un jugador.",
         "formerTeams": "También jugó con {teams}",
         "error": "No se pudieron cargar las estadísticas de jugadores. Revisa tu conexión e inténtalo de nuevo."
+      },
+      "leagueSeo": {
+        "coupeDeFrance": {
+          "eventTitle": "Coupe de France RL {year}: clasificación y resultados {'|'} sarpbc.org",
+          "eventDescription": "Clasificación, cuadro y resultados de la Coupe de France de Rocket League {year} (Coupe de France Slash): todas las fases, fechas y marcadores en sarpbc.org.",
+          "stageTitle": "Coupe de France RL {year} {stageName}: cuadro y resultados {'|'} sarpbc.org",
+          "stageDescription": "{stageName} de la Coupe de France de Rocket League {year}: cuadro, clasificación y resultados de los partidos de la Coupe de France Slash en sarpbc.org."
+        }
       }
     },
     "matches": {

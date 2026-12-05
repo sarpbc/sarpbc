@@ -62,6 +62,10 @@ News tools (`news.manage`):
 | `get_news_article`    | Full EN/FR article by slug or id                                                                 |
 | `create_news_draft`   | EN/FR news draft using `:player` / `:team` / `:tweet` / `:matches` MDC tags (human must publish) |
 | `update_news_article` | Patch an existing article (does not publish)                                                     |
+| `list_news_notes`     | Staff review notes on an article, resolved ones included                                         |
+| `add_news_note`       | Review note anchored on a verbatim passage of the EN or FR body, signed by the token owner       |
+| `resolve_news_note`   | Resolve or reopen a review note                                                                  |
+| `delete_news_note`    | Delete a review note the token owner wrote                                                       |
 
 Write tools (staff permission required):
 

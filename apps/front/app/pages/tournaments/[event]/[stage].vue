@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { TournamentTab } from "@sarpbc/types";
-import { tournamentEventPath, tournamentStageLabel } from "@sarpbc/utils";
+import { distinctStageName, tournamentEventPath, tournamentStageLabel } from "@sarpbc/utils";
 import { tournamentCalendarPath } from "~/utils/calendar/ics";
+import { leagueSeo } from "~/utils/league-seo";
 import {
   buildTournamentSportsEvent,
   getTournamentChampion,
@@ -81,21 +82,45 @@ const tabSeoKeys: Record<TournamentTab, { title: string; description: string }> 
   },
 };
 
-const title = computed(() =>
-  tournament.value
+const overviewLeagueSeo = computed(() => {
+  const stage = tournament.value;
+
+  if (!stage || activeTab.value !== "overview") {
+    return null;
+  }
+
+  const league = leagueSeo(stage.league, stage.beginAt);
+
+  return league ? { ...league, stageName: distinctStageName(stage) ?? stage.name.trim() } : null;
+});
+
+const title = computed(() => {
+  if (overviewLeagueSeo.value) {
+    const { key, stageName, year } = overviewLeagueSeo.value;
+
+    return t(`${key}.stageTitle`, { stageName, year });
+  }
+
+  return tournament.value
     ? t(tabSeoKeys[activeTab.value].title, {
         tournamentName: tournamentStageLabel(tournament.value),
       })
-    : t("page.tournaments.id.seoTitleDefault"),
-);
+    : t("page.tournaments.id.seoTitleDefault");
+});
 
-const description = computed(() =>
-  tournament.value
+const description = computed(() => {
+  if (overviewLeagueSeo.value) {
+    const { key, stageName, year } = overviewLeagueSeo.value;
+
+    return t(`${key}.stageDescription`, { stageName, year });
+  }
+
+  return tournament.value
     ? t(tabSeoKeys[activeTab.value].description, {
         tournamentName: tournamentStageLabel(tournament.value),
       })
-    : t("page.tournaments.id.seoDescriptionDefault"),
-);
+    : t("page.tournaments.id.seoDescriptionDefault");
+});
 
 watch(
   [title, description],

@@ -29,6 +29,10 @@ const titleFr = ref("");
 const articleSlug = ref("");
 const content = ref("");
 const contentFr = ref("");
+const seoTitle = ref("");
+const seoDescription = ref("");
+const seoTitleFr = ref("");
+const seoDescriptionFr = ref("");
 const imageUrl = ref<string | null>(null);
 const articleType = ref<NewsType>("short");
 const isDraft = ref(true);
@@ -45,6 +49,10 @@ watch(
     articleSlug.value = loaded.slug;
     content.value = loaded.content;
     contentFr.value = loaded.contentFr ?? "";
+    seoTitle.value = loaded.seoTitle ?? "";
+    seoDescription.value = loaded.seoDescription ?? "";
+    seoTitleFr.value = loaded.seoTitleFr ?? "";
+    seoDescriptionFr.value = loaded.seoDescriptionFr ?? "";
     imageUrl.value = loaded.imageUrl ?? null;
     articleType.value = loaded.type ?? "short";
     isDraft.value = loaded.isDraft;
@@ -78,6 +86,10 @@ const saveArticle = async () => {
       content: content.value,
       contentFr: contentFr.value.trim() || null,
       imageUrl: imageUrl.value,
+      seoDescription: seoDescription.value.trim() || null,
+      seoDescriptionFr: seoDescriptionFr.value.trim() || null,
+      seoTitle: seoTitle.value.trim() || null,
+      seoTitleFr: seoTitleFr.value.trim() || null,
       slug: articleSlug.value.trim(),
       title: title.value,
       titleFr: titleFr.value.trim() || null,
@@ -188,6 +200,24 @@ const togglePublish = async () => {
                   { value: 'short', label: $t('page.news.type.short') },
                 ]"
               />
+            </SFormField>
+            <SFormField :label="$t('page.news.seo.titleEn')" :hint="$t('page.news.seo.titleHint')">
+              <SInput v-model="seoTitle" class="w-full" autocomplete="off" />
+            </SFormField>
+            <SFormField
+              :label="$t('page.news.seo.descriptionEn')"
+              :hint="$t('page.news.seo.descriptionHint')"
+            >
+              <STextarea v-model="seoDescription" class="w-full" :rows="2" />
+            </SFormField>
+            <SFormField :label="$t('page.news.seo.titleFr')" :hint="$t('page.news.seo.titleHint')">
+              <SInput v-model="seoTitleFr" class="w-full" autocomplete="off" />
+            </SFormField>
+            <SFormField
+              :label="$t('page.news.seo.descriptionFr')"
+              :hint="$t('page.news.seo.descriptionHint')"
+            >
+              <STextarea v-model="seoDescriptionFr" class="w-full" :rows="2" />
             </SFormField>
             <SFormField :label="$t('page.news.cover.label')">
               <ImageUpload

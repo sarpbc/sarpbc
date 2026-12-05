@@ -99,7 +99,13 @@ const tournament = z.strictObject({
   id: z.string(),
   imageUrl: nullableText,
   league: z
-    .object({ id: z.string(), imageUrl: nullableText, name: z.string(), url: nullableText })
+    .object({
+      id: z.string(),
+      imageUrl: nullableText,
+      name: z.string(),
+      slug: nullableText,
+      url: nullableText,
+    })
     .nullable(),
   matches: z.array(match),
   name: z.string(),

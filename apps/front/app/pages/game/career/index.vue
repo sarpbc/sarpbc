@@ -141,6 +141,10 @@ const handleContinue = () => {
       <CareerEnd :result="state.result" @share="handleShare" @play-again="handlePlayAgain" />
     </div>
 
+    <div v-if="!hydrated || state.phase === 'menu'" class="mx-auto w-full max-w-2xl pb-8">
+      <CareerRealScene />
+    </div>
+
     <SModal v-model:open="confirmOpen" :title="confirmCopy.title">
       <template #footer>
         <SButton danger :label="confirmCopy.action" @click="confirmPending" />

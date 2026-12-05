@@ -4,12 +4,15 @@ import type { Match, MatchDetailResponse } from "~/types/matches";
 import { displayMatchScore, getMatchParticipantScore } from "~/utils/match-score";
 import type { TournamentParticipant } from "~/types/tournament";
 import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
+import { buildMatchSportsEvent } from "~/utils/structuredData/tournament-sports-event";
 import { getApiErrorStatus, matchPath, participantName, tournamentStageLabel } from "@sarpbc/utils";
+import { SITE_ORIGIN } from "@sarpbc/ui/config";
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const localePath = useLocalePath();
 const { setPageSeo, getCanonicalUrl } = useSarpbcSeo();
+const { setJsonLd } = useStructuredData();
 
 const matchRef = computed(() => String(route.params.ref));
 const { trackMatchDetailViewed } = useMatchDiscoveryAnalytics();
@@ -292,6 +295,35 @@ watch(
     });
   },
   { immediate: true },
+);
+
+setJsonLd(
+  "ld-json-match",
+  computed(() => {
+    if (!match.value || isBothTeamsTbd.value) {
+      return null;
+    }
+
+    const { tournament } = match.value;
+
+    return buildMatchSportsEvent({
+      beginAt: match.value.beginAt,
+      endAt: match.value.endAt,
+      name: `${participantLabel(teamA.value)} vs ${participantLabel(teamB.value)}`,
+      stage: {
+        country: tournament.country,
+        eventSlug: tournament.event.slug,
+        league: tournament.league,
+        slug: tournament.slug,
+        type: tournament.type,
+      },
+      status: matchStatus.value,
+      teams: participants.value.flatMap((participant) =>
+        participant.team ? [{ name: participant.team.name, slug: participant.team.slug }] : [],
+      ),
+      url: `${SITE_ORIGIN}${matchPath(match.value.publicId, match.value.slug)}`,
+    });
+  }),
 );
 
 const scoreboardLabel = computed(() => {

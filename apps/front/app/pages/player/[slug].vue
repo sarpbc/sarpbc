@@ -284,6 +284,7 @@ setPageSeo({
 
       <template v-if="tab === 'info'">
         <PlayerFormerTeams v-if="oldTeams && oldTeams.length > 0" :contracts="oldTeams" />
+        <PlayerControlsSection :slug="currentPlayer.slug" />
         <PlayerFaqSection :player="currentPlayer" :trophies="trophies" />
       </template>
 

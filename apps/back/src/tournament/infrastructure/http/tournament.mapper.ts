@@ -158,6 +158,7 @@ export const mapTournamentDetail = (tournament: Tournament) => ({
         id: tournament.league.id,
         imageUrl: tournament.league.imageUrl,
         name: tournament.league.name,
+        slug: tournament.league.slug,
         url: tournament.league.url,
       }
     : null,

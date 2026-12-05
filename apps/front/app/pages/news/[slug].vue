@@ -3,6 +3,7 @@ import {
   NEWS_SEO_DESCRIPTION_MAX_LENGTH,
   contentLocale,
   excerptFromNewsContent,
+  isNonEmptyString,
   readingTimeMinutes,
 } from "@sarpbc/utils";
 import { newsCoverTransitionName } from "~/utils/news-cover-transition";
@@ -40,9 +41,17 @@ provideNewsMatchBlocks(
 const newsType = computed(() => resolveNewsType(article.value?.type));
 const minutes = computed(() => readingTimeMinutes(article.value?.content ?? ""));
 
-const seoTitle = computed(() => t("page.news.seoTitle", { title: article.value?.title ?? "" }));
+const seoTitle = computed(() =>
+  t("page.news.seoTitle", { title: article.value?.seoTitle ?? article.value?.title ?? "" }),
+);
 
 const seoDescription = computed(() => {
+  const override = article.value?.seoDescription;
+
+  if (isNonEmptyString(override)) {
+    return override;
+  }
+
   const excerpt = excerptFromNewsContent(
     article.value?.content ?? "",
     NEWS_SEO_DESCRIPTION_MAX_LENGTH,

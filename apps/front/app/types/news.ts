@@ -16,6 +16,8 @@ export type NewsArticle = NewsArticleListItem & {
   author: string;
   content: string;
   isDraft: boolean;
+  seoTitle: string | null;
+  seoDescription: string | null;
 };
 
 export interface PaginatedNewsArticles {

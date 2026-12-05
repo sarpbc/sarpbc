@@ -13,6 +13,10 @@ export interface NewsArticleAdmin {
   type: NewsType;
   titleFr: string | null;
   contentFr: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  seoTitleFr: string | null;
+  seoDescriptionFr: string | null;
   hasFrench: boolean;
 }
 

@@ -41,6 +41,10 @@ export const editNewsArticle = async (
     imageUrl?: string | null;
     titleFr?: string | null;
     contentFr?: string | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+    seoTitleFr?: string | null;
+    seoDescriptionFr?: string | null;
     type?: NewsType;
   },
 ) => await apiFetch<NewsArticleAdmin>(`/news/${slug}`, { body, method: "PATCH" });
