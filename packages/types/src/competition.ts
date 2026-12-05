@@ -123,7 +123,13 @@ export interface TournamentDetail {
   endAt: Date | string | null;
   pickemsEnabled: boolean;
   hasBracket: boolean;
-  league: { id: string; name: string; imageUrl: string | null; url: string | null } | null;
+  league: {
+    id: string;
+    name: string;
+    slug: string | null;
+    imageUrl: string | null;
+    url: string | null;
+  } | null;
   winner: ParticipantRef<TeamSummary> | null;
   participants: TournamentDetailParticipant[];
   matches: TournamentDetailMatch[];
