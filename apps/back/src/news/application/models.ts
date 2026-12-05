@@ -7,6 +7,10 @@ export interface NewsArticleRecord {
   content: string;
   titleFr: string | null;
   contentFr: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  seoTitleFr: string | null;
+  seoDescriptionFr: string | null;
   author: { id: string; userName: string };
   createdAt: Date;
   updatedAt: Date | null;
@@ -27,6 +31,10 @@ export interface CreateNewsArticleInput {
   content: string;
   titleFr?: string | null;
   contentFr?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  seoTitleFr?: string | null;
+  seoDescriptionFr?: string | null;
   imageUrl?: string;
   slug?: string;
   type?: NewsType;
