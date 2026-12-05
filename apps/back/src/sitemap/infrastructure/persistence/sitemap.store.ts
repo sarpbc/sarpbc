@@ -56,11 +56,20 @@ export class SitemapStore implements SitemapQueries {
     const rows = await this.em.find(
       Tournament,
       {},
-      { fields: ["slug", "updatedAt", "endAt", "event.slug"], populate: ["event"] },
+      { fields: ["id", "slug", "updatedAt", "endAt", "event.slug"], populate: ["event"] },
     );
+
+    const played = await this.em.find(
+      Tournament,
+      { id: { $in: this.em.createQueryBuilder(Match, "m").select("m.tournament") } },
+      { fields: ["id"] },
+    );
+
+    const playedIds = new Set(played.map((row) => row.id));
 
     return rows.map((row) => ({
       eventSlug: row.event.slug,
+      hasMatches: playedIds.has(row.id),
       lastmod: contentLastmod(row.updatedAt, row.endAt),
       slug: row.slug,
     }));

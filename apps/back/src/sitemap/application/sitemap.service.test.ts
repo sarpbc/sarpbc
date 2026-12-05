@@ -68,11 +68,12 @@ describe(SitemapService, () => {
     ]);
   });
 
-  it("links each event once, dated by its latest stage, and each of its stages", async () => {
+  it("links each event once, dated by its latest stage, and each stage with matches", async () => {
     const service = serviceOver({
       stages: [
-        { eventSlug: "rlcs-2026", lastmod: older, slug: "major-1" },
-        { eventSlug: "rlcs-2026", lastmod, slug: "major-2" },
+        { eventSlug: "rlcs-2026", hasMatches: true, lastmod: older, slug: "major-1" },
+        { eventSlug: "rlcs-2026", hasMatches: true, lastmod, slug: "major-2" },
+        { eventSlug: "rlcs-2026", hasMatches: false, lastmod: older, slug: "major-3" },
       ],
     });
 

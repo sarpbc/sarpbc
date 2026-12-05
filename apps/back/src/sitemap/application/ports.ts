@@ -14,6 +14,7 @@ export interface StageSitemapRow {
   slug: string;
   eventSlug: string;
   lastmod: Date;
+  hasMatches: boolean;
 }
 
 export interface MatchSitemapRow extends MatchSlugSource {
