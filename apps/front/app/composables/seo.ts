@@ -1,3 +1,4 @@
+import type { MaybeRefOrGetter } from "vue";
 import { contentLocale, localizedPath, uiLocale, unlocalizedPath } from "@sarpbc/utils";
 import { markdownPathFromHtmlPath } from "~/utils/markdown-path";
 import { resolveSiteUrl } from "~/utils/site-url";
@@ -16,20 +17,13 @@ const OG_IMAGE_HEIGHT = 630;
 type OgImageMime = "image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif";
 
 interface PageSeoMeta {
-  title: string;
-  ogTitle: string;
   ogSiteName: string;
-  description: string;
-  ogDescription: string;
-  ogUrl: string;
   ogImage: string;
   ogImageWidth: number;
   ogImageHeight: number;
   ogImageType?: OgImageMime;
   ogType: "website";
   twitterCard: "summary" | "summary_large_image";
-  twitterTitle: string;
-  twitterDescription: string;
   twitterImage: string;
   robots: "noindex, nofollow" | "noindex, follow" | "index, follow";
 }
@@ -68,14 +62,14 @@ export const useSarpbcSeo = () => {
   };
 
   const setPageSeo = (opts?: {
-    title?: string;
-    description?: string;
+    title?: MaybeRefOrGetter<string | undefined>;
+    description?: MaybeRefOrGetter<string | undefined>;
     image?: string | null;
     noIndex?: boolean;
     twitterCard?: "summary" | "summary_large_image";
   }) => {
-    const title = opts?.title ?? DEFAULT_TITLE;
-    const description = opts?.description ?? DEFAULT_DESCRIPTION;
+    const title = () => toValue(opts?.title) ?? DEFAULT_TITLE;
+    const description = () => toValue(opts?.description) ?? DEFAULT_DESCRIPTION;
     const image = resolveImageUrl(opts?.image);
     const imageType = resolveImageType(image);
     const noIndex = opts?.noIndex ?? false;
@@ -119,21 +113,14 @@ export const useSarpbcSeo = () => {
     });
 
     const seoMeta: PageSeoMeta = {
-      description,
-      ogDescription: description,
       ogImage: image,
       ogImageHeight: OG_IMAGE_HEIGHT,
       ogImageWidth: OG_IMAGE_WIDTH,
       ogSiteName: DEFAULT_SITE_NAME,
-      ogTitle: title,
       ogType: "website",
-      ogUrl: getCanonicalUrl(),
       robots: noIndex ? "noindex, nofollow" : "index, follow",
-      title,
       twitterCard,
-      twitterDescription: description,
       twitterImage: image,
-      twitterTitle: title,
     };
 
     if (imageType) {
@@ -144,7 +131,15 @@ export const useSarpbcSeo = () => {
     const robots = () =>
       !noIndex && Object.keys(route.query).length > 0 ? "noindex, follow" : seoMeta.robots;
 
-    useSeoMeta({ ...seoMeta, ogUrl: getCanonicalUrl, robots });
+    useSeoMeta({
+      ...seoMeta,
+      description,
+      ogDescription: description,
+      ogTitle: title,
+      ogUrl: getCanonicalUrl,
+      robots,
+      title,
+    });
   };
 
   return {
