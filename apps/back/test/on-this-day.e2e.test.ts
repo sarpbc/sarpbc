@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { sessionAuth } from "./doubles";
 import { Test } from "@nestjs/testing";
 import { APP_FILTER } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
@@ -7,7 +8,6 @@ import { FastifyAdapter } from "@nestjs/platform-fastify";
 import request from "supertest";
 import type { StaffPermission } from "@sarpbc/types";
 import { z } from "zod";
-import { AuthService } from "../src/auth/application/auth.service";
 import { AllExceptionsFilter } from "../src/common/infrastructure/http/filters/all-exceptions.filter";
 import { configureApp } from "../src/configure-app";
 import { OnThisDayFactService } from "../src/on-this-day/application/on-this-day-fact.service";
@@ -22,8 +22,8 @@ import {
   onThisDaySources,
 } from "./on-this-day.fixture";
 
-const STAFF = "access_token=staff";
-const MEMBER = "access_token=member";
+const STAFF = "session=staff";
+const MEMBER = "session=member";
 
 const fact = {
   day: 5,
@@ -49,14 +49,7 @@ describe("on this day (e2e)", () => {
       providers: [
         { provide: OnThisDayFactService, useValue: new OnThisDayFactService(store) },
         { provide: OnThisDayService, useValue: new OnThisDayService({ ...sources, facts: store }) },
-        {
-          provide: AuthService,
-          useValue: {
-            authenticate: async (token: string) =>
-              ["staff", "member"].includes(token) ? { email: `${token}@test`, id: token } : null,
-            refreshSession: async () => null,
-          },
-        },
+        sessionAuth(["staff", "member"]),
         {
           provide: UserService,
           useValue: {

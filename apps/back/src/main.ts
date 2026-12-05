@@ -5,6 +5,7 @@ import { initLogger } from "evlog";
 import { AppModule } from "./app.module";
 import { loadEnv } from "./infrastructure/config/env.validation";
 import { configureApp } from "./configure-app";
+import { registerAuthRoutes } from "./auth/infrastructure/http/auth.routes";
 import { createHttpAdapter } from "./infrastructure/http/fastify-adapter";
 
 const { NODE_ENV, production } = loadEnv();
@@ -38,6 +39,7 @@ const bootstrap = async () => {
 
   const configService = app.get(ConfigService);
   await configureApp(app, configService.getOrThrow<string[]>("corsOrigins"));
+  await registerAuthRoutes(app);
 
   await app.listen(configService.getOrThrow<number>("port"), "0.0.0.0");
 };

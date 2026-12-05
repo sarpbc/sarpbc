@@ -1,26 +1,21 @@
 import { isNonEmptyString } from "@sarpbc/utils";
 import { getCookie } from "h3";
-import {
-  ACCESS_TOKEN_COOKIE,
-  REFRESH_TOKEN_COOKIE,
-  getProfile,
-  useAuthHydrated,
-} from "~/composables/user";
+import { SESSION_COOKIES, getProfile, useAuthHydrated } from "~/composables/user";
 
 /**
  * `undefined` = unknown, `null` = guest, `User` = authenticated.
  *
- * SSR skips the profile request when the httpOnly access_token cookie is absent.
+ * SSR skips the profile request when the httpOnly session cookie is absent.
  *
  * Nitro SWR routeRules ignore request cookies, so cached SSR can stamp `user = null`
- * even when a valid access_token cookie exists. Do **not** revalidate
+ * even when a valid session cookie exists. Do **not** revalidate
  * that stamp in this middleware on the client — mutating `user` before / during
  * hydration (especially with `Lazy*` + `hydrate-on-idle` in the default layout)
  * mismatches the SWR HTML and can crash the app. Post-hydrate revalidation lives in
  * `plugins/session-revalidate.client.ts` (`onNuxtReady` → after suspense + idle).
  *
  * Read the token with h3 `getCookie` (not `useCookie`) so Nuxt never tries to
- * re-serialize the httpOnly JWT into the payload / Set-Cookie.
+ * re-serialize the httpOnly session token into the payload / Set-Cookie.
  */
 export default defineNuxtRouteMiddleware(async () => {
   const user = useUser();
@@ -40,10 +35,12 @@ export default defineNuxtRouteMiddleware(async () => {
 
   if (import.meta.server) {
     const event = useRequestEvent();
-    const accessToken = event ? getCookie(event, ACCESS_TOKEN_COOKIE) : undefined;
-    const refreshToken = event ? getCookie(event, REFRESH_TOKEN_COOKIE) : undefined;
 
-    if (!isNonEmptyString(accessToken) && !isNonEmptyString(refreshToken)) {
+    const signedIn = SESSION_COOKIES.some((name) =>
+      isNonEmptyString(event ? getCookie(event, name) : undefined),
+    );
+
+    if (!signedIn) {
       user.value = null;
 
       return;

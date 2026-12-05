@@ -30,8 +30,8 @@ export const useLogout = () => {
       let confirmed = false;
 
       try {
-        const res = await apiFetch<{ success?: boolean }>("/auth/logout", {
-          method: "GET",
+        const res = await apiFetch<{ success?: boolean }>("/auth/sign-out", {
+          method: "POST",
         });
 
         confirmed = res.success === true;

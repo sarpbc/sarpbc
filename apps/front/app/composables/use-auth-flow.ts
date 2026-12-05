@@ -5,7 +5,6 @@ export const useAuthFlow = () => {
   const localePath = useLocalePath();
   const posthog = usePostHog();
   const user = useUser();
-  const { apiBase } = useRuntimeConfig().public;
 
   const redirectTarget = () => {
     const raw = route.query.redirect;
@@ -34,30 +33,38 @@ export const useAuthFlow = () => {
   };
 
   const submit = async (
-    path: "/auth/login" | "/auth/signup",
+    path: "/auth/sign-in/email" | "/auth/sign-up/email",
     body: Record<string, string>,
     event: AuthEvent,
   ) => {
-    const res = await apiFetch<{ success?: boolean }>(path, { body, method: "POST" });
-
-    if (res.success !== true) {
-      return false;
-    }
+    await apiFetch(path, { body, method: "POST" });
 
     const profile = await getProfile();
     user.value = profile;
 
-    if (profile) {
-      posthog?.capture(event);
+    if (!profile) {
+      return false;
     }
 
+    posthog?.capture(event);
     void navigateTo(redirectTarget());
 
     return true;
   };
 
-  const googleLogin = () => {
-    window.location.href = `${apiBase}/auth/google`;
+  const googleLogin = async () => {
+    const { origin } = window.location;
+
+    const { url } = await apiFetch<{ url: string }>("/auth/sign-in/social", {
+      body: {
+        callbackURL: new URL(redirectTarget(), origin).href,
+        errorCallbackURL: new URL("/?authError=google", origin).href,
+        provider: "google",
+      },
+      method: "POST",
+    });
+
+    window.location.href = url;
   };
 
   return { googleLogin, leaveIfSignedIn, submit };

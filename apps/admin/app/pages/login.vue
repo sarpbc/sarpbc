@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
 
-const config = useRuntimeConfig();
 const toast = useToast();
 const { t } = useI18n();
 
@@ -40,38 +39,25 @@ const onSubmit = async (event: Event) => {
   pending.value = true;
 
   try {
-    const res = await $fetch<{ success?: boolean }>(`${config.public.apiBase}/auth/login`, {
-      body: {
-        email: state.email.trim(),
-        password: state.password,
-      },
-      credentials: "include",
+    await apiFetch("/auth/sign-in/email", {
+      body: { email: state.email.trim(), password: state.password },
       method: "POST",
     });
 
-    if (res.success === true) {
-      const user = useUser();
-      const profile = await getProfile();
-      user.value = profile;
+    const user = useUser();
+    const profile = await getProfile();
+    user.value = profile;
 
-      if (isStaffUser(profile)) {
-        await navigateTo("/");
-
-        return;
-      }
-
-      user.value = null;
-      toast.add({
-        color: "danger",
-        title: t("page.authentication.errors.notAdmin"),
-      });
+    if (isStaffUser(profile)) {
+      await navigateTo("/");
 
       return;
     }
 
+    user.value = null;
     toast.add({
       color: "danger",
-      title: t("page.authentication.errors.loginFailed"),
+      title: t("page.authentication.errors.notAdmin"),
     });
   } catch (error) {
     toast.add({
@@ -83,8 +69,17 @@ const onSubmit = async (event: Event) => {
   }
 };
 
-const googleLogin = () => {
-  window.location.href = `${config.public.apiBase}/auth/google?returnTo=admin`;
+const googleLogin = async () => {
+  const { url } = await apiFetch<{ url: string }>("/auth/sign-in/social", {
+    body: {
+      callbackURL: window.location.origin,
+      errorCallbackURL: new URL("/login", window.location.origin).href,
+      provider: "google",
+    },
+    method: "POST",
+  });
+
+  window.location.href = url;
 };
 </script>
 

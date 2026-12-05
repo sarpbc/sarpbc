@@ -6,14 +6,9 @@ import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { FastifyAdapter } from "@nestjs/platform-fastify";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { JwtService } from "@nestjs/jwt";
-import { ConfigService } from "@nestjs/config";
 import request from "supertest";
 import { z } from "zod";
 import type { MatchGameStats } from "@sarpbc/types";
-import { AuthController } from "../src/auth/infrastructure/http/auth.controller";
-import { authServiceProvider } from "../src/auth/infrastructure/auth.module";
-import { AuthGuard } from "../src/auth/infrastructure/http/auth.guard";
 import { UserService } from "../src/user/application/user.service";
 import { PostHogService } from "../src/infrastructure/telemetry/posthog.service";
 import { NewsController } from "../src/news/infrastructure/http/news.controller";
@@ -40,20 +35,13 @@ import { Match } from "../src/tournament/domain/match";
 import { TournamentParticipant } from "../src/tournament/domain/tournament-participant";
 import { Team } from "../src/roster/domain/team";
 import { User } from "../src/user/domain/user";
+import { sessionAuth } from "./doubles";
 
 describe("API smoke (e2e)", () => {
   let app: NestFastifyApplication;
-  const user = Object.assign(new User("fan@sarpbc.org", "fan", "hash"), { id: "user-1" });
+  const user = Object.assign(new User("fan@sarpbc.org", "fan"), { id: "user-1" });
 
-  const userService = {
-    create: vi.fn<UserService["create"]>(),
-    createGoogleUser: vi.fn<UserService["createGoogleUser"]>(),
-    findById: async () => user,
-    findOneByEmail: vi.fn<UserService["findOneByEmail"]>(),
-    findOneByGoogleId: vi.fn<UserService["findOneByGoogleId"]>(),
-    linkGoogleAccount: vi.fn<UserService["linkGoogleAccount"]>(),
-    signIn: async () => user,
-  };
+  const userService = { findById: async () => user };
 
   const newsService = {
     findAllPublishedArticle: async () => ({
@@ -185,28 +173,14 @@ describe("API smoke (e2e)", () => {
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      controllers: [AuthController, NewsController, MatchController, TransferController],
+      controllers: [NewsController, MatchController, TransferController],
       imports: [
         ThrottlerModule.forRoot({
           throttlers: [{ limit: 1000, name: "default", ttl: 60_000 }],
         }),
       ],
       providers: [
-        authServiceProvider,
-        AuthGuard,
-        JwtService,
-        {
-          provide: ConfigService,
-          useValue: new ConfigService({
-            admin_url: "http://localhost:4002",
-            front_url: "http://localhost:4000",
-            google_client_id: "client-id",
-            google_client_secret: "secret",
-            google_redirect_uri: "http://localhost/callback",
-            jwt_token: "test-jwt-key-for-e2e",
-            production: false,
-          }),
-        },
+        sessionAuth([]),
         { provide: UserService, useValue: userService },
         {
           provide: PostHogService,
@@ -246,19 +220,6 @@ describe("API smoke (e2e)", () => {
 
   afterAll(async () => {
     await app.close();
-  });
-
-  it("sets httpOnly access and refresh cookies on login", async () => {
-    const response = await request(app.getHttpServer())
-      .post("/auth/login")
-      .send({ email: "fan@sarpbc.org", password: "password12" })
-      .expect(200);
-
-    const cookies = response.headers["set-cookie"];
-    const cookieHeader = Array.isArray(cookies) ? cookies.join(";") : (cookies ?? "");
-    expect(cookieHeader).toContain("access_token=");
-    expect(cookieHeader).toContain("refresh_token=");
-    expect(cookieHeader).toContain("HttpOnly");
   });
 
   it("lists published news", async () => {

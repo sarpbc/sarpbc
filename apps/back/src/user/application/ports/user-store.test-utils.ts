@@ -30,20 +30,8 @@ export class MemoryUserStore implements UserQueries, UserWriter {
     return await Promise.resolve(this.users.find((user) => user.email === email) ?? null);
   }
 
-  async findByEmailWithPassword(email: string) {
-    return await this.findByEmail(email);
-  }
-
   async findById(id: string) {
     return await Promise.resolve(this.users.find((user) => user.id === id) ?? null);
-  }
-
-  async findByGoogleId(googleId: string) {
-    return await Promise.resolve(this.users.find((user) => user.googleId === googleId) ?? null);
-  }
-
-  async existsByEmail(email: string) {
-    return (await this.findByEmail(email)) !== null;
   }
 
   async existsByUserName(userName: string, excludeUserId?: string) {

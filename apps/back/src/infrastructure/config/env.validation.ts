@@ -28,20 +28,20 @@ const databaseSchema = z.object({
 
 const envSchema = databaseSchema.extend({
   ADMIN_URL: urlSchema,
+  API_URL: urlSchema,
   BALLCHASING_API_KEY: optionalText,
+  BETTER_AUTH_SECRET: z.string().min(32),
   CLOUDFLARE_ACCOUNT_HASH: blankAsUndefined(z.string().optional()),
   CLOUDFLARE_ACCOUNT_ID: blankAsUndefined(z.string().optional()),
   CLOUDFLARE_API_TOKEN: blankAsUndefined(z.string().optional()),
   FRONT_URL: urlSchema,
   GOOGLE_CLIENT_ID: z.string(),
   GOOGLE_CLIENT_SECRET: z.string(),
-  GOOGLE_REDIRECT_URI: z.string(),
   INDEXNOW_KEY: z.union([z.literal(""), z.string().regex(INDEXNOW_KEY_PATTERN)]).optional(),
   INTERNAL_API_TOKEN: optionalText.refine(
     (value) => value === undefined || /^[\u0021-\u007E]{16,}$/u.test(value),
     { message: "must be at least 16 visible ASCII characters" },
   ),
-  JWT_KEY: z.string(),
   PANDASCORE_API_TOKEN: z.string(),
   PANDASCORE_SYNC_ON_BOOT: z.string().optional(),
   PORT: z.coerce.number().int().positive().default(4001),
@@ -61,13 +61,13 @@ const envSchema = databaseSchema.extend({
 });
 
 const SECRET_FILES = {
+  BETTER_AUTH_SECRET: "sarpbc_better_auth_secret",
   CLOUDFLARE_ACCOUNT_HASH: "sarpbc_cloudflare_account_hash",
   CLOUDFLARE_ACCOUNT_ID: "sarpbc_cloudflare_account_id",
   CLOUDFLARE_API_TOKEN: "sarpbc_cloudflare_api_token",
   DB_PASSWORD: "sarpbc_db_password",
   GOOGLE_CLIENT_ID: "sarpbc_google_id",
   GOOGLE_CLIENT_SECRET: "sarpbc_google_secret",
-  JWT_KEY: "sarpbc_jwt_key",
   PANDASCORE_API_TOKEN: "sarpbc_pandascore_token",
   R2_ACCESS_KEY_ID: "sarpbc_r2_access_key_id",
   R2_SECRET_ACCESS_KEY: "sarpbc_r2_secret_access_key",

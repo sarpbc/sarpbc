@@ -44,7 +44,7 @@ const signIn = async (event: Event) => {
 
   try {
     const signedIn = await submit(
-      "/auth/login",
+      "/auth/sign-in/email",
       { email: state.email.trim(), password: state.password },
       "user_logged_in",
     );
