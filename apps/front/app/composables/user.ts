@@ -36,7 +36,7 @@ export const logout = async () => {
   let confirmed = false;
 
   try {
-    const res = await apiFetch<{ success?: boolean }>("/api/auth/sign-out", {
+    const res = await apiFetch<{ success?: boolean }>("/auth/sign-out", {
       method: "POST",
     });
 

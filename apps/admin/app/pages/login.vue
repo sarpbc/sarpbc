@@ -39,7 +39,7 @@ const onSubmit = async (event: Event) => {
   pending.value = true;
 
   try {
-    await apiFetch("/api/auth/sign-in/email", {
+    await apiFetch("/auth/sign-in/email", {
       body: { email: state.email.trim(), password: state.password },
       method: "POST",
     });
@@ -70,7 +70,7 @@ const onSubmit = async (event: Event) => {
 };
 
 const googleLogin = async () => {
-  const { url } = await apiFetch<{ url: string }>("/api/auth/sign-in/social", {
+  const { url } = await apiFetch<{ url: string }>("/auth/sign-in/social", {
     body: {
       callbackURL: window.location.origin,
       errorCallbackURL: new URL("/login", window.location.origin).href,

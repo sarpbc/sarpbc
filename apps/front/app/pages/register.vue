@@ -39,7 +39,7 @@ const createAccount = async (event: Event) => {
 
   try {
     const signedUp = await submit(
-      "/api/auth/sign-up/email",
+      "/auth/sign-up/email",
       { email: state.email, name: state.userName, password: state.password },
       "user_signed_up",
     );

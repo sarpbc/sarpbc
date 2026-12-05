@@ -492,7 +492,7 @@ describe("backend integration", () => {
             cookies(
               await request(
                 "POST",
-                "/api/auth/sign-up/email",
+                "/auth/sign-up/email",
                 { email, name, password: "integration-password" },
                 undefined,
                 200,
@@ -515,7 +515,7 @@ describe("backend integration", () => {
             cookies(
               await request(
                 "POST",
-                "/api/auth/sign-in/email",
+                "/auth/sign-in/email",
                 { email, password: "integration-password" },
                 undefined,
                 200,
@@ -535,7 +535,7 @@ describe("backend integration", () => {
           memberCookie = await signIn("member@example.test");
           await request(
             "POST",
-            "/api/auth/sign-in/email",
+            "/auth/sign-in/email",
             { email: "staff@example.test", password: "incorrect" },
             undefined,
             401,
@@ -545,7 +545,7 @@ describe("backend integration", () => {
 
           const google = await request(
             "POST",
-            "/api/auth/sign-in/social",
+            "/auth/sign-in/social",
             { callbackURL: "http://127.0.0.1:4002/", provider: "google" },
             undefined,
             200,
@@ -557,7 +557,7 @@ describe("backend integration", () => {
           assert.equal(googleUrl.origin, "https://accounts.google.com");
           assert.equal(
             googleUrl.searchParams.get("redirect_uri"),
-            "http://127.0.0.1:4001/api/auth/callback/google",
+            "http://127.0.0.1:4001/auth/callback/google",
           );
 
           const response4 = await request(

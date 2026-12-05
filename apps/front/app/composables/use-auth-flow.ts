@@ -33,7 +33,7 @@ export const useAuthFlow = () => {
   };
 
   const submit = async (
-    path: "/api/auth/sign-in/email" | "/api/auth/sign-up/email",
+    path: "/auth/sign-in/email" | "/auth/sign-up/email",
     body: Record<string, string>,
     event: AuthEvent,
   ) => {
@@ -55,7 +55,7 @@ export const useAuthFlow = () => {
   const googleLogin = async () => {
     const { origin } = window.location;
 
-    const { url } = await apiFetch<{ url: string }>("/api/auth/sign-in/social", {
+    const { url } = await apiFetch<{ url: string }>("/auth/sign-in/social", {
       body: {
         callbackURL: new URL(redirectTarget(), origin).href,
         errorCallbackURL: new URL("/?authError=google", origin).href,

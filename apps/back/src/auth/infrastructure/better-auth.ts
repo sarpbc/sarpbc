@@ -5,7 +5,7 @@ import { comparePasswordHash, hashPassword } from "./password";
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const SESSION_REFRESH_SECONDS = 24 * 60 * 60;
 
-export const AUTH_BASE_PATH = "/api/auth";
+export const AUTH_BASE_PATH = "/auth";
 
 export interface AuthCookieConfig {
   secure: boolean;
