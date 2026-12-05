@@ -127,16 +127,11 @@ const description = computed(() => {
     : t("page.tournaments.id.seoDescriptionDefault");
 });
 
-watch(
-  [title, description],
-  () => {
-    setPageSeo({
-      description: description.value,
-      title: title.value,
-    });
-  },
-  { immediate: true },
-);
+setPageSeo({
+  description,
+  indexable: () => activeTab.value === "overview" && (tournament.value?.matches.length ?? 0) > 0,
+  title,
+});
 
 const { isConcealed } = useSpoilerFree();
 

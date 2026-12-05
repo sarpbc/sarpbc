@@ -66,6 +66,7 @@ export const useSarpbcSeo = () => {
     description?: MaybeRefOrGetter<string | undefined>;
     image?: string | null;
     noIndex?: boolean;
+    indexable?: MaybeRefOrGetter<boolean>;
     twitterCard?: "summary" | "summary_large_image";
   }) => {
     const title = () => toValue(opts?.title) ?? DEFAULT_TITLE;
@@ -129,7 +130,9 @@ export const useSarpbcSeo = () => {
 
     // WARNING: a query string only selects a tab, page or filter of the canonical path, so its URL stays out of the index while its links are still followed.
     const robots = () =>
-      !noIndex && Object.keys(route.query).length > 0 ? "noindex, follow" : seoMeta.robots;
+      !noIndex && (Object.keys(route.query).length > 0 || toValue(opts?.indexable) === false)
+        ? "noindex, follow"
+        : seoMeta.robots;
 
     useSeoMeta({
       ...seoMeta,
