@@ -91,6 +91,7 @@ export interface SportsEventLd extends JsonLdNode {
   performer?: CompetitorLd[];
   additionalProperty?: PropertyValueLd[];
   subEvent?: { "@id": string }[];
+  superEvent?: { "@id": string };
 }
 
 export interface BuildTournamentSportsEventOptions {
@@ -291,7 +292,7 @@ const buildDescription = (parts: {
   return `${sentences.join(". ")}.`;
 };
 
-const organizerFor = (league: TournamentDetail["league"]) => {
+const organizerFor = (league: { name: string; url?: string | null } | null | undefined) => {
   const name = league?.name?.trim();
 
   return isNonEmptyString(name)
@@ -379,5 +380,53 @@ export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number
       "@id": `${SITE_ORIGIN}${tournamentStagePath(event.slug, stage.slug)}`,
     })),
     url,
+  });
+};
+
+export interface MatchSportsEventInput {
+  url: string;
+  name: string;
+  beginAt?: Date | string | null;
+  endAt?: Date | string | null;
+  status: TournamentStatus;
+  stage: {
+    eventSlug: string;
+    slug: string;
+    type?: string | null;
+    country?: string | null;
+    league?: { name: string; url?: string | null } | null;
+  };
+  teams: { name: string; slug?: string | null }[];
+}
+
+/** The SportsEvent of a series, without its score so spoiler-free pages stay safe. */
+export const buildMatchSportsEvent = (match: MatchSportsEventInput) => {
+  const venue = eventVenue(match.stage.type ?? null, match.stage.country, match.url);
+
+  const competitors = match.teams.map((team) =>
+    compactJsonLd<SportsTeamLd>({
+      "@type": "SportsTeam",
+      name: team.name,
+      url: isNonEmptyString(team.slug) ? `${SITE_ORIGIN}${teamPath(team.slug)}` : undefined,
+    }),
+  );
+
+  return compactJsonLd<SportsEventLd>({
+    "@context": SCHEMA_ORG,
+    "@id": match.url,
+    "@type": "SportsEvent",
+    competitor: competitors.length > 0 ? competitors : undefined,
+    endDate: toIsoDate(match.endAt),
+    eventAttendanceMode: venue.eventAttendanceMode,
+    eventStatus: sportsEventStatusUrl(match.status),
+    location: venue.location,
+    name: match.name,
+    organizer: organizerFor(match.stage.league ?? null),
+    sport: ROCKET_LEAGUE_SPORT,
+    startDate: toIsoDate(match.beginAt),
+    superEvent: {
+      "@id": `${SITE_ORIGIN}${tournamentStagePath(match.stage.eventSlug, match.stage.slug)}`,
+    },
+    url: match.url,
   });
 };
