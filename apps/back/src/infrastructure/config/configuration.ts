@@ -33,6 +33,7 @@ const originWithWww = (url: string) => {
 
 export const toConfiguration = (env: Env) => ({
   admin_url: env.ADMIN_URL,
+  api_url: env.API_URL,
   authCookie: {
     domain: env.production ? sharedParentDomain([env.FRONT_URL, env.ADMIN_URL]) : undefined,
     secure: env.production,
@@ -40,6 +41,7 @@ export const toConfiguration = (env: Env) => ({
   ballchasing: {
     apiKey: env.BALLCHASING_API_KEY,
   },
+  betterAuthSecret: env.BETTER_AUTH_SECRET,
   cloudflare_account_hash: env.CLOUDFLARE_ACCOUNT_HASH,
   cloudflare_account_id: env.CLOUDFLARE_ACCOUNT_ID,
   cloudflare_api_token: env.CLOUDFLARE_API_TOKEN,
@@ -53,12 +55,10 @@ export const toConfiguration = (env: Env) => ({
   front_url: env.FRONT_URL,
   google_client_id: env.GOOGLE_CLIENT_ID,
   google_client_secret: env.GOOGLE_CLIENT_SECRET,
-  google_redirect_uri: env.GOOGLE_REDIRECT_URI,
   indexnow: {
     key: env.INDEXNOW_KEY ?? "",
   },
   internalApiToken: env.INTERNAL_API_TOKEN,
-  jwt_token: env.JWT_KEY,
   pandascore_api_token: env.PANDASCORE_API_TOKEN,
   pandascore_sync_on_boot: env.PANDASCORE_SYNC_ON_BOOT === "true",
   port: env.PORT,

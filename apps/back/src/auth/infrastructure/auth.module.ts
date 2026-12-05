@@ -1,39 +1,35 @@
 import { Global, Module } from "@nestjs/common";
-import { AuthService } from "../application/auth.service";
-import { UserModule } from "../../user/infrastructure/user.module";
-import { JwtModule, JwtService } from "@nestjs/jwt";
-import { AuthController } from "./http/auth.controller";
 import { ConfigService } from "@nestjs/config";
-import { JwtTokenGateway } from "./jwt-token.gateway";
-import { createGoogleOAuthSession, GoogleIdentityGateway } from "./google-identity.gateway";
-import { UserService } from "../../user/application/user.service";
+import { AuthDatabase } from "./auth-database";
+import { UserModule } from "../../user/infrastructure/user.module";
+import { BETTER_AUTH, createBetterAuth } from "./better-auth";
+import type { AuthCookieConfig } from "./better-auth";
+import { AuthGuard } from "./http/auth.guard";
 
-export const authServiceProvider = {
-  inject: [ConfigService, JwtService, UserService],
-  provide: AuthService,
-  useFactory: (config: ConfigService, jwt: JwtService, users: UserService) =>
-    new AuthService(
-      new JwtTokenGateway(jwt, config.getOrThrow<string>("jwt_token")),
-      new GoogleIdentityGateway(() =>
-        createGoogleOAuthSession(
-          config.getOrThrow<string>("google_client_id"),
-          config.getOrThrow<string>("google_client_secret"),
-          config.getOrThrow<string>("google_redirect_uri"),
-        ),
-      ),
-      users,
-      {
-        adminUrl: config.getOrThrow<string>("admin_url"),
-        frontUrl: config.getOrThrow<string>("front_url"),
+export const betterAuthProvider = {
+  inject: [ConfigService, AuthDatabase],
+  provide: BETTER_AUTH,
+  useFactory: (config: ConfigService, database: AuthDatabase) => {
+    const cookie = config.getOrThrow<AuthCookieConfig>("authCookie");
+
+    return createBetterAuth(database.pool, {
+      apiUrl: config.getOrThrow<string>("api_url"),
+      cookieDomain: cookie.domain,
+      google: {
+        clientId: config.getOrThrow<string>("google_client_id"),
+        clientSecret: config.getOrThrow<string>("google_client_secret"),
       },
-    ),
+      secret: config.getOrThrow<string>("betterAuthSecret"),
+      secureCookies: cookie.secure,
+      trustedOrigins: config.getOrThrow<string[]>("corsOrigins"),
+    });
+  },
 };
 
 @Global()
 @Module({
-  controllers: [AuthController],
-  exports: [AuthService, UserModule],
-  imports: [UserModule, JwtModule.register({})],
-  providers: [authServiceProvider],
+  exports: [BETTER_AUTH, AuthGuard, UserModule],
+  imports: [UserModule],
+  providers: [AuthDatabase, betterAuthProvider, AuthGuard],
 })
 export class AuthModule {}

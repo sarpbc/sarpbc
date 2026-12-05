@@ -3,54 +3,19 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { ForbiddenError } from "../../common/domain/errors/forbidden-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { UserService } from "./user.service";
-import type { PasswordHasher } from "./ports/password-hasher";
 import { User } from "../domain/user";
 import { MemoryUserStore } from "./ports/user-store.test-utils";
 
-const passwords: PasswordHasher = {
-  compare: async (password, hash) => hash === `hashed:${password}`,
-  hash: async (password) => `hashed:${password}`,
-};
-
 const alice = (overrides: Partial<User> = {}) =>
-  Object.assign(new User("a@b.com", "alice", "hash"), { id: "user-1" }, overrides);
+  Object.assign(new User("a@b.com", "alice"), { id: "user-1" }, overrides);
 
 const serviceOver = (...users: User[]) => {
   const store = new MemoryUserStore(users);
 
-  return { service: new UserService(store, store.transaction, passwords), store };
+  return { service: new UserService(store, store.transaction), store };
 };
 
 describe(UserService, () => {
-  describe("create", () => {
-    it("persists a new user with a hashed password", async () => {
-      const { service, store } = serviceOver();
-
-      const created = await service.create({
-        email: "new@example.com",
-        password: "Password1!",
-        userName: "newbie",
-      });
-
-      expect(created.email).toBe("new@example.com");
-      expect(created.userName).toBe("newbie");
-      expect(created.password).toBe("hashed:Password1!");
-      expect(store.users).toStrictEqual([created]);
-    });
-
-    it("throws ConflictError when email already exists", async () => {
-      const { service } = serviceOver(new User("taken@example.com", "other", "hash"));
-
-      await expect(
-        service.create({
-          email: "taken@example.com",
-          password: "Password1!",
-          userName: "taken",
-        }),
-      ).rejects.toBeInstanceOf(ConflictError);
-    });
-  });
-
   describe("updateUserName", () => {
     it("updates the username when it is available", async () => {
       const user = alice();
@@ -87,28 +52,6 @@ describe(UserService, () => {
       await expect(service.updateUserName("missing", "alice")).rejects.toBeInstanceOf(
         NotFoundError,
       );
-    });
-  });
-
-  describe("linkGoogleAccount", () => {
-    it("sets googleId and persists the user", async () => {
-      const user = alice();
-      const { service, store } = serviceOver(user);
-
-      const linked = await service.linkGoogleAccount(user, "google-123", "https://avatar");
-
-      expect(linked.googleId).toBe("google-123");
-      expect(linked.avatarUrl).toBe("https://avatar");
-      expect(store.saves).toStrictEqual([user]);
-    });
-
-    it("does not overwrite an existing avatarUrl", async () => {
-      const user = alice({ avatarUrl: "https://existing" });
-      const { service } = serviceOver(user);
-
-      await service.linkGoogleAccount(user, "google-123", "https://new");
-
-      expect(user.avatarUrl).toBe("https://existing");
     });
   });
 

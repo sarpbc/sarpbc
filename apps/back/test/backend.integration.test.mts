@@ -46,6 +46,7 @@ import type {
 } from "./scenarios/support.mts";
 import type { EntityClass, FilterQuery } from "@mikro-orm/core";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
+import { registerAuthRoutes } from "../src/auth/infrastructure/http/auth.routes.ts";
 import type { Contract as ContractEntity } from "../src/roster/infrastructure/persistence/contract.entity.ts";
 
 type Application = NestFastifyApplication;
@@ -217,13 +218,15 @@ const docker = (...args: string[]) =>
 
 const cookies = (response: JsonResponse) => {
   const values = response.headers["set-cookie"];
-  assert.ok(Array.isArray(values) && values.length >= 2, "access and refresh cookies are returned");
-  assert.ok(
-    values.every((value) => /HttpOnly/iu.test(value)),
-    "authentication cookies are HttpOnly",
+
+  const session = (Array.isArray(values) ? values : [values]).find(
+    (value) => value?.startsWith("sarpbc.session_token=") === true,
   );
 
-  return values.map((value) => value.split(";")[0]).join("; ");
+  assert.ok(session !== undefined, "a session cookie is returned");
+  assert.match(session, /HttpOnly/iu, "the session cookie is HttpOnly");
+
+  return session.split(";")[0];
 };
 
 const teamNames = (participants: { team: { name: string } }[]) =>
@@ -318,6 +321,8 @@ describe("backend integration", () => {
 
       Object.assign(process.env, {
         ADMIN_URL: "http://127.0.0.1:4002",
+        API_URL: "http://127.0.0.1:4001",
+        BETTER_AUTH_SECRET: "integration-only-secret-never-for-production",
         DB_HOST: "127.0.0.1",
         DB_NAME: "integration",
         DB_PASSWORD: "integration-only",
@@ -325,9 +330,7 @@ describe("backend integration", () => {
         DB_USER: "integration",
         FRONT_URL: "http://127.0.0.1:4000",
         GOOGLE_CLIENT_ID: "integration",
-        GOOGLE_CLIENT_SECRET: "",
-        GOOGLE_REDIRECT_URI: "http://127.0.0.1/auth/google/callback",
-        JWT_KEY: "integration-only-key-never-for-production",
+        GOOGLE_CLIENT_SECRET: "integration",
         NODE_ENV: "test",
         PANDASCORE_API_TOKEN: "integration-not-a-real-token",
         REDIS_HOST: "127.0.0.1",
@@ -357,6 +360,7 @@ describe("backend integration", () => {
 
       application = app;
       await configureApp(app, ["http://127.0.0.1:4000", "http://127.0.0.1:4002"]);
+      await registerAuthRoutes(app);
       const orm = app.get(MikroORM);
 
       const redirectOf = async (entity: EntityClass<Mergeable>, id: string) => {
@@ -480,15 +484,20 @@ describe("backend integration", () => {
       let staff: UserBody;
       let member: UserBody;
       await check(
-        "HTTP signup, login, refresh, safe profile mapping and staff authorization",
+        "Better Auth signup, login, Google redirect, safe profile mapping and staff authorization",
         async () => {
-          const signup = async (email: string, userName: string) =>
+          const fromFront = { origin: "http://127.0.0.1:4000" };
+
+          const signup = async (email: string, name: string) =>
             cookies(
-              await request("POST", "/auth/signup", {
-                email,
-                password: "integration-password",
-                userName,
-              }),
+              await request(
+                "POST",
+                "/api/auth/sign-up/email",
+                { email, name, password: "integration-password" },
+                undefined,
+                200,
+                fromFront,
+              ),
             );
 
           staffCookie = await signup("staff@example.test", "Integration Staff");
@@ -501,41 +510,55 @@ describe("backend integration", () => {
           await request("GET", "/user/profile", undefined, undefined, 401);
           await request("POST", "/team", { name: "Forbidden" }, memberCookie, 403);
           await orm.em.fork().nativeUpdate(User, { id: staff.id }, { role: "admin" });
-          staffCookie = cookies(
-            await request("POST", "/auth/login", {
-              email: "staff@example.test",
-              password: "integration-password",
-            }),
-          );
-          cookies(await request("POST", "/auth/refresh", undefined, staffCookie));
+
+          const signIn = async (email: string) =>
+            cookies(
+              await request(
+                "POST",
+                "/api/auth/sign-in/email",
+                { email, password: "integration-password" },
+                undefined,
+                200,
+                fromFront,
+              ),
+            );
+
+          staffCookie = await signIn("Staff@Example.test");
+          await orm.em
+            .fork()
+            .getConnection()
+            .execute(
+              `update "session" set "expires_at" = now() - interval '1 minute' where "user_id" = ?`,
+              [member.id],
+            );
+          await request("GET", "/user/profile", undefined, memberCookie, 401);
+          memberCookie = await signIn("member@example.test");
           await request(
             "POST",
-            "/auth/login",
+            "/api/auth/sign-in/email",
             { email: "staff@example.test", password: "incorrect" },
             undefined,
             401,
+            fromFront,
           );
           await request("POST", "/team", { name: "Invalid", unexpected: true }, staffCookie, 400);
 
-          const cancelledGoogle = await request(
-            "GET",
-            "/auth/google/callback?error=access_denied&state=admin",
+          const google = await request(
+            "POST",
+            "/api/auth/sign-in/social",
+            { callbackURL: "http://127.0.0.1:4002/", provider: "google" },
             undefined,
-            undefined,
-            302,
+            200,
+            { origin: "http://127.0.0.1:4002" },
           );
 
-          assert.equal(cancelledGoogle.headers.location, "http://127.0.0.1:4002");
+          const googleUrl = new URL(google.json(z.object({ url: z.string() })).url);
 
-          const failedGoogle = await request(
-            "GET",
-            "/auth/google/callback?error=server_error",
-            undefined,
-            undefined,
-            302,
+          assert.equal(googleUrl.origin, "https://accounts.google.com");
+          assert.equal(
+            googleUrl.searchParams.get("redirect_uri"),
+            "http://127.0.0.1:4001/api/auth/callback/google",
           );
-
-          assert.equal(failedGoogle.headers.location, "http://127.0.0.1:4000?authError=google");
 
           const response4 = await request(
             "PATCH",

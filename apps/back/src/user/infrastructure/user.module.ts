@@ -5,7 +5,6 @@ import { UsersController } from "./http/users.controller";
 import { UserService } from "../application/user.service";
 import { MikroUserStore } from "./persistence/user.store";
 import { MikroUserTransaction } from "./persistence/user.transaction";
-import { passwordHasher } from "./password-hasher";
 
 @Module({
   controllers: [UserController, UsersController],
@@ -25,7 +24,7 @@ import { passwordHasher } from "./password-hasher";
       inject: [MikroUserStore, MikroUserTransaction],
       provide: UserService,
       useFactory: (users: MikroUserStore, transaction: MikroUserTransaction) =>
-        new UserService(users, transaction, passwordHasher),
+        new UserService(users, transaction),
     },
   ],
 })

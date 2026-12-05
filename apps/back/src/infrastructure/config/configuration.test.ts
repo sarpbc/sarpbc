@@ -3,11 +3,11 @@ import { toConfiguration } from "./configuration";
 import { validateEnv } from "./env.validation";
 
 const requiredEnv = {
+  API_URL: "https://api.sarpbc.org",
+  BETTER_AUTH_SECRET: "0123456789abcdef0123456789abcdef",
   DB_PASSWORD: "db",
   GOOGLE_CLIENT_ID: "id",
   GOOGLE_CLIENT_SECRET: "secret",
-  GOOGLE_REDIRECT_URI: "https://api.sarpbc.org/auth/google/callback",
-  JWT_KEY: "jwt",
   PANDASCORE_API_TOKEN: "panda",
 };
 

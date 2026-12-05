@@ -1,9 +1,6 @@
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { ForbiddenError } from "../../common/domain/errors/forbidden-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import { User } from "../domain/user";
-import type { CreateAccountInput, SignInInput } from "./models/account-input";
-import type { PasswordHasher } from "./ports/password-hasher";
 import type { UserListQuery, UserQueries, UserTransaction } from "./ports/user-store";
 import type { StaffPermission, StaffRole } from "@sarpbc/types";
 import { roleHasAnyPermission } from "../domain/staff-access";
@@ -12,7 +9,6 @@ export class UserService {
   constructor(
     private readonly users: UserQueries,
     private readonly transaction: UserTransaction,
-    private readonly passwords: PasswordHasher,
   ) {}
 
   async list(query: UserListQuery) {
@@ -46,40 +42,6 @@ export class UserService {
     return await this.users.findById(id);
   }
 
-  async findOneByGoogleId(googleId: string) {
-    return await this.users.findByGoogleId(googleId);
-  }
-
-  async signIn(dto: SignInInput) {
-    const user = await this.users.findByEmailWithPassword(dto.email);
-
-    if (!user || user.password === null) {
-      return null;
-    }
-
-    if (!(await this.passwords.compare(dto.password, user.password))) {
-      return null;
-    }
-
-    return user;
-  }
-
-  async create(dto: CreateAccountInput) {
-    return await this.transaction.run(async ({ users }) => {
-      if (await users.existsByEmail(dto.email)) {
-        throw new ConflictError(
-          "An account with this email already exists. Log in or use a different email.",
-        );
-      }
-
-      const hash = await this.passwords.hash(dto.password);
-      const user = new User(dto.email, dto.userName, hash);
-      await users.save(user);
-
-      return user;
-    });
-  }
-
   async hasAnyPermission(id: string, permissions: StaffPermission[]) {
     const user = await this.users.findById(id);
 
@@ -88,26 +50,6 @@ export class UserService {
     }
 
     return roleHasAnyPermission(user.role, permissions);
-  }
-
-  async createGoogleUser(
-    email: string,
-    userName: string,
-    googleId: string,
-    avatarUrl: string | null | undefined,
-  ) {
-    return await this.transaction.run(async ({ users }) => {
-      if (await users.existsByEmail(email)) {
-        throw new ConflictError(
-          "An account with this email already exists. Log in or link Google from your profile.",
-        );
-      }
-
-      const user = new User(email, userName, null, googleId, avatarUrl ?? null);
-      await users.save(user);
-
-      return user;
-    });
   }
 
   async updateUserName(userId: string, userName: string) {
@@ -129,23 +71,5 @@ export class UserService {
 
       return user;
     });
-  }
-
-  async linkGoogleAccount(user: User, googleId: string, avatarUrl: string | null) {
-    user.googleId = googleId;
-
-    if (
-      avatarUrl !== null &&
-      avatarUrl !== "" &&
-      (user.avatarUrl === null || user.avatarUrl === "")
-    ) {
-      user.avatarUrl = avatarUrl;
-    }
-
-    await this.transaction.run(async ({ users }) => {
-      await users.save(user);
-    });
-
-    return user;
   }
 }

@@ -5,38 +5,29 @@ export class User {
   id!: string;
   role: StaffRole | null = null;
   email!: string;
+  emailVerified = false;
   userName!: string;
-  password!: string | null;
   avatarUrl: string | null;
   createdAt = new Date();
-  googleId: string | null;
+  updatedAt = new Date();
 
-  constructor(
-    email: string,
-    userName: string,
-    passwordhash: string | null = null,
-    googleId: string | null = null,
-    avatarUrl: string | null = null,
-  ) {
+  constructor(email: string, userName: string, avatarUrl: string | null = null) {
     this.email = email;
     this.userName = userName;
-    this.password = passwordhash;
-    this.googleId = googleId;
     this.avatarUrl = avatarUrl;
   }
 }
 
 export const UserSchema = defineEntity({
   class: User,
-  indexes: [{ properties: ["email"] }],
   properties: {
     avatarUrl: p.string().nullable(),
     createdAt: p.datetime().type("timestamptz").defaultRaw("now()"),
-    email: p.string(),
-    googleId: p.string().nullable().hidden(),
+    email: p.string().unique(),
+    emailVerified: p.boolean().default(false).hidden(),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
-    password: p.string().nullable().hidden(),
     role: p.string().nullable().hidden(),
+    updatedAt: p.datetime().type("timestamptz").defaultRaw("now()").hidden(),
     userName: p.string(),
   },
 });

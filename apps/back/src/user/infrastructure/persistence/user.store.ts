@@ -5,13 +5,7 @@ import type { UserListQuery, UserQueries, UserWriter } from "../../application/p
 import { User } from "./user.entity";
 
 const toAccount = (record: User) => {
-  const account = new Account(
-    record.email,
-    record.userName,
-    record.password,
-    record.googleId,
-    record.avatarUrl,
-  );
+  const account = new Account(record.email, record.userName, record.avatarUrl);
 
   account.id = record.id;
   account.role = record.role;
@@ -49,18 +43,6 @@ export class MikroUserStore implements UserQueries, UserWriter {
     return await this.find({ id });
   }
 
-  async findByGoogleId(googleId: string) {
-    return await this.find({ googleId });
-  }
-
-  async findByEmailWithPassword(email: string) {
-    return await this.find({ email, password: { $ne: null } });
-  }
-
-  async existsByEmail(email: string) {
-    return (await this.em.count(User, { email })) > 0;
-  }
-
   async existsByUserName(userName: string, excludeUserId?: string) {
     return (
       (await this.em.count(
@@ -75,18 +57,10 @@ export class MikroUserStore implements UserQueries, UserWriter {
   async save(account: Account) {
     const record = account.id
       ? await this.em.findOneOrFail(User, { id: account.id })
-      : new User(
-          account.email,
-          account.userName,
-          account.password,
-          account.googleId,
-          account.avatarUrl,
-        );
+      : new User(account.email, account.userName, account.avatarUrl);
 
     record.email = account.email;
     record.userName = account.userName;
-    record.password = account.password;
-    record.googleId = account.googleId;
     record.avatarUrl = account.avatarUrl;
     record.role = account.role;
     record.createdAt = account.createdAt;

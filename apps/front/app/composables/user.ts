@@ -1,7 +1,6 @@
 import type { User } from "@sarpbc/types";
 
-export const ACCESS_TOKEN_COOKIE = "access_token";
-export const REFRESH_TOKEN_COOKIE = "refresh_token";
+export const SESSION_COOKIES = ["__Secure-sarpbc.session_token", "sarpbc.session_token"];
 
 export const useAuthHydrated = () => useState<boolean>("auth-hydrated", () => false);
 
@@ -37,8 +36,8 @@ export const logout = async () => {
   let confirmed = false;
 
   try {
-    const res = await apiFetch<{ success?: boolean }>("/auth/logout", {
-      method: "GET",
+    const res = await apiFetch<{ success?: boolean }>("/api/auth/sign-out", {
+      method: "POST",
     });
 
     confirmed = res.success === true;

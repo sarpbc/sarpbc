@@ -45,6 +45,11 @@ import { MatchLineupPlayerSchema } from "./tournament/infrastructure/persistence
 import { ReplyNotificationSchema } from "./notification/infrastructure/persistence/reply-notification.entity";
 import { PersonalAccessTokenSchema } from "./pat/infrastructure/persistence/personal-access-token.entity";
 import { UserSchema } from "./user/infrastructure/persistence/user.entity";
+import {
+  AccountSchema,
+  SessionSchema,
+  VerificationSchema,
+} from "./auth/infrastructure/persistence/auth.schemas";
 import { RosterProposalSchema } from "./roster-proposal/infrastructure/persistence/roster-proposal.entity";
 import { TwitchStreamerSchema } from "./streamer/infrastructure/persistence/twitch-streamer.entity";
 import {
@@ -58,6 +63,9 @@ import {
 
 export const mikroOrmEntities = [
   UserSchema,
+  SessionSchema,
+  AccountSchema,
+  VerificationSchema,
   PersonalAccessTokenSchema,
   TeamSchema,
   TeamAliasSchema,

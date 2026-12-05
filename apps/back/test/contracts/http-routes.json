@@ -16,62 +16,6 @@
     "permissions": []
   },
   {
-    "controller": "\"auth\"",
-    "verb": "GET",
-    "path": "\"google/callback\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"auth\"",
-    "verb": "GET",
-    "path": "\"google\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"auth\"",
-    "verb": "GET",
-    "path": "\"logout\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"auth\"",
-    "verb": "GET",
-    "path": "\"profile\"",
-    "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"auth\"",
-    "verb": "POST",
-    "path": "\"login\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"auth\"",
-    "verb": "POST",
-    "path": "\"refresh\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"auth\"",
-    "verb": "POST",
-    "path": "\"signup\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
     "controller": "\"circuits\"",
     "verb": "DELETE",
     "path": "\":id/stages/:tournamentId\"",

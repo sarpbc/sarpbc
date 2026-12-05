@@ -54,6 +54,7 @@ catalog:
   "@mikro-orm/decorators": ^7.2.13
   "@mikro-orm/migrations": ^7.2.13
   "@mikro-orm/postgresql": ^7.2.13
+  better-auth: ^1.7.27
 
 minimumReleaseAgeExclude:
   - "@nuxt/image@2.2.1"

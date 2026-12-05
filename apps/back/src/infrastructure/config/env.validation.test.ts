@@ -3,12 +3,12 @@ import { readSecret, validateEnv as validate } from "./env.validation";
 
 const requiredEnv = {
   ADMIN_URL: "http://localhost:4002",
+  API_URL: "http://localhost:4001",
+  BETTER_AUTH_SECRET: "0123456789abcdef0123456789abcdef",
   DB_PASSWORD: "db",
   FRONT_URL: "http://localhost:4000",
   GOOGLE_CLIENT_ID: "id",
   GOOGLE_CLIENT_SECRET: "secret",
-  GOOGLE_REDIRECT_URI: "http://localhost:4001/auth/google/callback",
-  JWT_KEY: "jwt",
   PANDASCORE_API_TOKEN: "panda",
 };
 
@@ -42,12 +42,16 @@ describe("validateEnv", () => {
   });
 
   it("fails when a required secret is missing", () => {
-    expect(() => validate({ ...requiredEnv, JWT_KEY: undefined })).toThrow(/JWT_KEY/u);
+    expect(() => validate({ ...requiredEnv, BETTER_AUTH_SECRET: undefined })).toThrow(
+      /BETTER_AUTH_SECRET/u,
+    );
   });
 
   it("reads an absent secret file as missing", () => {
-    expect(readSecret({}, "JWT_KEY", "sarpbc_missing_secret")).toBeUndefined();
-    expect(readSecret({ JWT_KEY: "value" }, "JWT_KEY", "sarpbc_missing_secret")).toBe("value");
+    expect(readSecret({}, "BETTER_AUTH_SECRET", "sarpbc_missing_secret")).toBeUndefined();
+    expect(
+      readSecret({ BETTER_AUTH_SECRET: "value" }, "BETTER_AUTH_SECRET", "sarpbc_missing_secret"),
+    ).toBe("value");
   });
 
   it("rejects an invalid PORT", () => {

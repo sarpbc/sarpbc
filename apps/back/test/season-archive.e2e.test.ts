@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sessionAuth } from "./doubles";
 import { Test } from "@nestjs/testing";
 import { APP_FILTER } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
@@ -7,7 +8,6 @@ import { FastifyAdapter } from "@nestjs/platform-fastify";
 import request from "supertest";
 import type { StaffPermission } from "@sarpbc/types";
 import { z } from "zod";
-import { AuthService } from "../src/auth/application/auth.service";
 import { AllExceptionsFilter } from "../src/common/infrastructure/http/filters/all-exceptions.filter";
 import { configureApp } from "../src/configure-app";
 import { SeasonArchiveService } from "../src/season/application/season-archive.service";
@@ -17,8 +17,8 @@ import { SeasonController } from "../src/season/infrastructure/http/season.contr
 import { UserService } from "../src/user/application/user.service";
 import { memorySeasonStore } from "./season-store.memory";
 
-const STAFF = "access_token=staff";
-const MEMBER = "access_token=member";
+const STAFF = "session=staff";
+const MEMBER = "session=member";
 
 describe("season archives (e2e)", () => {
   let app: NestFastifyApplication;
@@ -34,14 +34,7 @@ describe("season archives (e2e)", () => {
       providers: [
         { provide: SeasonService, useValue: new SeasonService(store) },
         { provide: SeasonArchiveService, useValue: new SeasonArchiveService(store) },
-        {
-          provide: AuthService,
-          useValue: {
-            authenticate: async (token: string) =>
-              ["staff", "member"].includes(token) ? { email: `${token}@test`, id: token } : null,
-            refreshSession: async () => null,
-          },
-        },
+        sessionAuth(["staff", "member"]),
         {
           provide: UserService,
           useValue: {
