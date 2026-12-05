@@ -669,6 +669,7 @@
         "viewStaffProfile": "Ver perfil de staff",
         "compare": "Comparar",
         "compareCareers": "Comparar carreras",
+        "controls": "Controles y ajustes",
         "seoTitleWithTeam": "{name} ({team}): perfil del jugador de Rocket League {'|'} sarpbc.org",
         "seoDescriptionLead": "{name}: perfil de esports de Rocket League.",
         "seoFactRealName": "Nombre real: {realName}.",
