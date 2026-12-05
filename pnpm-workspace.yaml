@@ -20,40 +20,40 @@ allowBuilds:
 
 catalog:
   typescript: ^6.0.3
-  "@types/node": ^26.6.6
-  nuxt: ^4.7.0
-  "@nuxt/kit": ^4.7.0
+  "@types/node": ^26.6.11
+  nuxt: ^4.7.1
+  "@nuxt/kit": ^4.7.1
   vue: 3.5.46
-  vue-router: ^5.5.0
+  vue-router: ^5.6.0
   vue-i18n: 11.4.24
-  "@nuxtjs/i18n": ^10.6.0
-  "@tiptap/core": ^3.34.0
-  "@tiptap/extension-table": ^3.34.0
-  "@tiptap/extension-code": ^3.34.0
-  "@tiptap/extension-drag-handle-vue-3": ^3.34.0
-  "@tiptap/extension-horizontal-rule": ^3.34.0
-  "@tiptap/extension-image": ^3.34.0
-  "@tiptap/extension-placeholder": ^3.34.0
-  "@tiptap/markdown": ^3.34.0
-  "@tiptap/starter-kit": ^3.34.0
-  "@tiptap/suggestion": ^3.34.0
-  "@tiptap/pm": ^3.34.0
-  "@tiptap/vue-3": ^3.34.0
+  "@nuxtjs/i18n": ^10.7.0
+  "@tiptap/core": ^3.35.1
+  "@tiptap/extension-table": ^3.35.1
+  "@tiptap/extension-code": ^3.35.1
+  "@tiptap/extension-drag-handle-vue-3": ^3.35.1
+  "@tiptap/extension-horizontal-rule": ^3.35.1
+  "@tiptap/extension-image": ^3.35.1
+  "@tiptap/extension-placeholder": ^3.35.1
+  "@tiptap/markdown": ^3.35.1
+  "@tiptap/starter-kit": ^3.35.1
+  "@tiptap/suggestion": ^3.35.1
+  "@tiptap/pm": ^3.35.1
+  "@tiptap/vue-3": ^3.35.1
   vue-tsc: ^3.3.14
-  "@iconify-json/fluent": ^1.2.61
-  "@iconify-json/lucide": ^1.2.153
-  "@iconify-json/logos": ^1.2.19
-  evlog: ^2.35.1
+  "@iconify-json/fluent": ^1.2.62
+  "@iconify-json/lucide": ^1.2.163
+  "@iconify-json/logos": ^1.2.21
+  evlog: ^2.39.0
   fastify: 5.12.8
-  "@nestjs/common": 12.5.0
-  "@nestjs/core": 12.5.0
-  "@nestjs/platform-fastify": 12.5.0
-  "@nestjs/testing": 12.5.0
-  "@mikro-orm/cli": ^7.2.8
-  "@mikro-orm/core": ^7.2.8
-  "@mikro-orm/decorators": ^7.2.8
-  "@mikro-orm/migrations": ^7.2.8
-  "@mikro-orm/postgresql": ^7.2.8
+  "@nestjs/common": 12.6.3
+  "@nestjs/core": 12.6.3
+  "@nestjs/platform-fastify": 12.6.3
+  "@nestjs/testing": 12.6.3
+  "@mikro-orm/cli": ^7.2.13
+  "@mikro-orm/core": ^7.2.13
+  "@mikro-orm/decorators": ^7.2.13
+  "@mikro-orm/migrations": ^7.2.13
+  "@mikro-orm/postgresql": ^7.2.13
 
 minimumReleaseAgeExclude:
   - "@nuxt/image@2.2.1"
