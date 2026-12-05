@@ -1,7 +1,11 @@
 <script lang="ts" setup>
 import { stageMatchesPath, tournamentEventPath, tournamentStagePath } from "@sarpbc/utils";
-import type { TournamentDetail } from "@sarpbc/types";
-import { getTournamentChampion } from "~/utils/structuredData/tournament-sports-event";
+import type { TournamentDetail, TournamentEventDetail } from "@sarpbc/types";
+import { leagueSeo } from "~/utils/league-seo";
+import {
+  buildEventSportsEvent,
+  getTournamentChampion,
+} from "~/utils/structuredData/tournament-sports-event";
 import {
   formatTournamentShortDateRange,
   getTournamentStatus,
@@ -12,6 +16,7 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 const { setPageSeo } = useSarpbcSeo();
+const { setJsonLd } = useStructuredData();
 
 const eventParam = computed(() => String(route.params.event));
 
@@ -115,19 +120,38 @@ const stageMeta = (stage: TournamentDetail) => {
     .join(" · ");
 };
 
+const eventSeo = (current: TournamentEventDetail) => {
+  const league = leagueSeo(current.league, current.beginAt);
+
+  return league
+    ? {
+        description: t(`${league.key}.eventDescription`, { year: league.year }),
+        title: t(`${league.key}.eventTitle`, { year: league.year }),
+      }
+    : {
+        description: t("page.tournaments.event.seoDescription", { eventName: current.name }),
+        title: t("page.tournaments.event.seoTitle", { eventName: current.name }),
+      };
+};
+
 watch(
   event,
   (current) => {
-    setPageSeo({
-      description: current
-        ? t("page.tournaments.event.seoDescription", { eventName: current.name })
-        : t("page.tournaments.id.seoDescriptionDefault"),
-      title: current
-        ? t("page.tournaments.event.seoTitle", { eventName: current.name })
-        : t("page.tournaments.id.seoTitleDefault"),
-    });
+    setPageSeo(
+      current
+        ? eventSeo(current)
+        : {
+            description: t("page.tournaments.id.seoDescriptionDefault"),
+            title: t("page.tournaments.id.seoTitleDefault"),
+          },
+    );
   },
   { immediate: true },
+);
+
+setJsonLd(
+  "ld-json-tournament-event",
+  computed(() => (event.value ? buildEventSportsEvent(event.value) : null)),
 );
 </script>
 

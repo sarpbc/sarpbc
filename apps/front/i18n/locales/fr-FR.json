@@ -961,6 +961,14 @@
         "unlinked": "{count} compte de jeu non relié à un joueur n’est pas affiché. | {count} comptes de jeu non reliés à un joueur ne sont pas affichés.",
         "formerTeams": "A aussi joué pour {teams}",
         "error": "Impossible de charger les statistiques des joueurs. Vérifiez votre connexion et réessayez."
+      },
+      "leagueSeo": {
+        "coupeDeFrance": {
+          "eventTitle": "Coupe de France RL {year} : classement et résultats {'|'} sarpbc.org",
+          "eventDescription": "Classement, bracket et résultats de la Coupe de France Rocket League {year} (Coupe de France Slash) : toutes les phases, les dates et les scores sur sarpbc.org.",
+          "stageTitle": "Coupe de France RL {year} {stageName} : bracket et résultats {'|'} sarpbc.org",
+          "stageDescription": "{stageName} de la Coupe de France Rocket League {year} : bracket, classement et résultats des matchs de la Coupe de France Slash sur sarpbc.org."
+        }
       }
     },
     "matches": {
