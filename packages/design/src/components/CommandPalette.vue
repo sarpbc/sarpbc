@@ -177,6 +177,7 @@ const visibleGroups = computed(() => {
   }
 
   .sb-command__item {
+    border-radius: var(--sb-radius-control);
     display: flex;
     gap: 0.5rem;
     align-items: center;

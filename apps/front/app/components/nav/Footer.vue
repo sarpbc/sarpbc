@@ -4,8 +4,6 @@ import type { RouteLocationRaw } from "vue-router";
 const { t } = useI18n();
 const localePath = useLocalePath();
 
-const year = new Date().getFullYear();
-
 interface FooterLink {
   label: string;
   to: RouteLocationRaw;
@@ -14,12 +12,6 @@ interface FooterLink {
 interface FooterColumn {
   title: string;
   links: FooterLink[];
-}
-
-interface SocialLink {
-  label: string;
-  icon: string;
-  to: string;
 }
 
 const columns = computed<FooterColumn[]>(() => [
@@ -31,6 +23,11 @@ const columns = computed<FooterColumn[]>(() => [
       { label: t("general.tournaments"), to: localePath("/tournaments") },
       { label: t("general.circuits"), to: localePath("/circuits") },
       { label: t("general.seasons"), to: localePath("/seasons") },
+    ],
+    title: t("components.footer.columns.competition"),
+  },
+  {
+    links: [
       { label: t("general.teams"), to: localePath("/team") },
       { label: t("general.players"), to: localePath("/player") },
       { label: t("general.countries"), to: localePath("/countries") },
@@ -46,6 +43,7 @@ const columns = computed<FooterColumn[]>(() => [
       { label: t("page.game.pickems.title"), to: localePath("/game/pickems") },
       { label: t("page.game.career.title"), to: localePath("/game/career") },
       { label: t("general.forum"), to: localePath("/forum") },
+      { label: t("general.streamers"), to: localePath("/streamers") },
     ],
     title: t("components.footer.columns.community"),
   },
@@ -59,7 +57,7 @@ const columns = computed<FooterColumn[]>(() => [
         to: "https://github.com/sarpbc/sarpbc/blob/main/CONTRIBUTING.md",
       },
     ],
-    title: t("components.footer.columns.company"),
+    title: t("components.footer.columns.project"),
   },
 ]);
 
@@ -70,54 +68,76 @@ const legalLinks = computed<FooterLink[]>(() => [
   { label: t("components.footer.termsOfService"), to: localePath("/terms-of-service") },
 ]);
 
-const socialLinks = computed<SocialLink[]>(() => [
+const socialLinks = computed(() => [
   {
-    icon: "i-ri-twitter-x-fill",
+    icon: "i-ri-twitter-x-line",
     label: t("components.footer.socialX"),
     to: "https://x.com/SARPBCorg",
   },
   {
-    icon: "i-ri-github-fill",
+    icon: "i-ri-github-line",
     label: t("components.footer.socialGitHub"),
     to: "https://github.com/sarpbc/sarpbc",
   },
 ]);
+
+const year = new Date().getUTCFullYear();
+
+const sourceLink = { external: true, rel: "noopener noreferrer", target: "_blank" } as const;
 </script>
 
 <template>
-  <footer class="w-full">
-    <ClientOnly>
-      <LazyNavLiveStreamers />
-    </ClientOnly>
-    <div class="border-t border-default md:px-2 xl:px-0">
-      <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-(--ui-border) md:grid-cols-4">
-        <div class="col-span-2 flex flex-col gap-3 bg-default p-4 md:col-span-1 md:pl-0">
-          <SLink :to="localePath('/')" class="w-fit" :aria-label="$t('components.header.home')">
-            <img src="/sarpbc.svg" alt="" width="48" height="48" class="size-12" />
+  <footer class="w-full border-t border-default">
+    <div class="mx-auto max-w-7xl px-4 py-16 md:px-2 md:py-20 xl:px-0">
+      <div class="grid gap-12 md:grid-cols-12">
+        <div class="flex flex-col gap-6 md:col-span-4">
+          <SLink
+            :to="localePath('/')"
+            class="flex w-fit items-center gap-3"
+            :aria-label="$t('components.header.home')"
+          >
+            <img src="/sarpbc.svg" alt="" width="28" height="28" class="size-7" />
+            <span class="text-base font-medium text-highlighted">sarpbc.org</span>
           </SLink>
-          <p class="max-w-64 text-xs text-muted">{{ $t("page.home.seo.description") }}</p>
-          <ul class="flex items-center gap-3">
+
+          <i18n-t
+            keypath="components.footer.disclaimer"
+            tag="p"
+            scope="global"
+            class="max-w-sm text-sm leading-relaxed text-muted"
+          >
+            <template #pandascore>
+              <SLink to="https://pandascore.co" variant="secondary" v-bind="sourceLink"
+                >PandaScore</SLink
+              >
+            </template>
+            <template #ballchasing>
+              <SLink to="https://ballchasing.com" variant="secondary" v-bind="sourceLink"
+                >Ballchasing</SLink
+              >
+            </template>
+          </i18n-t>
+
+          <ul class="flex items-center gap-4">
             <li v-for="social in socialLinks" :key="social.to">
-              <SLink :to="social.to" :aria-label="social.label" class="flex transition-none">
-                <Icon :name="social.icon" class="size-4" aria-hidden="true" />
+              <SLink :to="social.to" :aria-label="social.label" v-bind="sourceLink">
+                <Icon :name="social.icon" class="size-5" aria-hidden="true" />
               </SLink>
             </li>
           </ul>
         </div>
 
-        <nav class="contents" :aria-label="$t('components.footer.navLabel')">
-          <div
-            v-for="(column, index) in columns"
-            :key="column.title"
-            class="flex flex-col gap-3 bg-default p-4"
-            :class="{ 'col-span-2 md:col-span-1': index === columns.length - 1 }"
-          >
-            <h2 class="text-xs font-medium text-toned">
+        <nav
+          class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 md:col-span-8"
+          :aria-label="$t('components.footer.navLabel')"
+        >
+          <div v-for="column in columns" :key="column.title" class="flex flex-col gap-4">
+            <h2 class="text-xs font-medium tracking-wide text-dimmed uppercase">
               {{ column.title }}
             </h2>
-            <ul class="flex flex-col items-start gap-2">
+            <ul class="flex flex-col items-start gap-2.5">
               <li v-for="link in column.links" :key="link.label">
-                <SLink :to="link.to" class="text-xs">
+                <SLink :to="link.to" class="text-sm">
                   {{ link.label }}
                 </SLink>
               </li>
@@ -125,34 +145,24 @@ const socialLinks = computed<SocialLink[]>(() => [
           </div>
         </nav>
       </div>
-    </div>
 
-    <div class="border-t border-default md:px-2 xl:px-0">
-      <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-(--ui-border) md:grid-cols-4">
-        <div
-          class="col-span-2 flex flex-wrap items-center justify-between gap-4 bg-default p-4 md:col-span-1 md:pl-0"
-        >
-          <SettingsLanguageToggle class="-ml-1.5" />
-          <SettingsThemeSelect />
-        </div>
-
-        <div class="col-span-2 flex flex-col gap-2 bg-default p-4 text-xs text-muted">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span>{{ $t("components.footer.copyright", { year }) }}</span>
-            <span>{{ $t("components.footer.dataSource") }}</span>
+      <div
+        class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-default pt-6 text-xs"
+      >
+        <span class="text-dimmed">{{ $t("components.footer.copyright", { year }) }}</span>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <li v-for="link in legalLinks" :key="link.label">
+              <SLink :to="link.to">
+                {{ link.label }}
+              </SLink>
+            </li>
+          </ul>
+          <div class="flex items-center gap-2">
+            <SettingsLanguageToggle />
+            <SettingsThemeSelect />
           </div>
-          <p>{{ $t("components.footer.disclaimer") }}</p>
         </div>
-
-        <ul
-          class="col-span-2 flex flex-wrap items-start gap-x-4 gap-y-2 bg-default p-4 text-xs text-muted md:col-span-1 md:pr-0"
-        >
-          <li v-for="link in legalLinks" :key="link.label">
-            <SLink :to="link.to">
-              {{ link.label }}
-            </SLink>
-          </li>
-        </ul>
       </div>
     </div>
   </footer>

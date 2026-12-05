@@ -155,18 +155,19 @@ export class MatchController {
 
   @Get(":ref")
   async findOne(@Param("ref", EntityRefPipe) ref: EntityRef) {
-    const detail = await this.matchService.findDetail(ref);
+    const match = await this.matchService.findDetail(ref);
 
-    const [games, lineups] = await Promise.all([
-      this.gameStats.byMatch(detail.match.id),
-      this.lineupService.forMatch(detail.match),
+    const [context, games, lineups] = await Promise.all([
+      this.matchService.findContext(match),
+      this.gameStats.byMatch(match.id),
+      this.lineupService.forMatch(match),
     ]);
 
     return {
-      ...detail,
+      ...context,
       games,
       lineups,
-      match: { ...withPublicSlug(detail.match), watchStreams: detail.match.watchStreams() },
+      match: { ...withPublicSlug(match), watchStreams: match.watchStreams() },
     };
   }
 }

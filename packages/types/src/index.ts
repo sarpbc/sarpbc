@@ -36,7 +36,9 @@ export { CONTRACT_ROLES, STAFF_CONTRACT_ROLES } from "./contract";
 
 export type { ContractRole, PlayerContract, StaffContractRole, TeamContract } from "./contract";
 
-export type { Transfer, TransferType } from "./transfer";
+export type { Transfer, TransferSide, TransferType } from "./transfer";
+
+export type { AirRiddleAnswer } from "./air-riddle";
 
 export type { CountryDetail, CountrySummary } from "./country";
 
@@ -48,6 +50,7 @@ export type {
   TournamentEvent,
   TournamentEventDetail,
   TournamentEventRef,
+  TournamentEventSummary,
   TournamentPathResponse,
   TournamentTab,
 } from "./tournament-event";

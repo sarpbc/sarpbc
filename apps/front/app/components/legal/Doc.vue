@@ -35,24 +35,25 @@ watch(
 </script>
 
 <template>
-  <div class="w-full flex flex-col">
-    <h1
-      :lang="localeCode"
-      class="flex text-xl font-medium tracking-tight h-16 justify-center items-center md:justify-start md:items-start"
-    >
-      {{ doc?.title }}
-    </h1>
-
-    <div class="w-full flex flex-col gap-4">
-      <div v-if="doc" :lang="localeCode" class="border border-separator p-2 md:p-4">
-        <ContentRenderer
-          :value="doc"
-          class="sb-prose legal-prose text-muted [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-highlighted [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:first:mt-0 [&_h3]:font-medium [&_h3]:text-highlighted [&_h3]:mb-2 [&_h3]:mt-4 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1 [&_ul]:mb-3 [&_strong]:font-medium [&_strong]:text-highlighted [&_em]:not-italic [&_em]:block [&_em]:mb-6"
-        />
-      </div>
-      <div v-else class="border border-separator p-4 text-muted">
-        {{ $t("components.legal.notFound") }}
-      </div>
+  <div class="mx-auto flex w-full max-w-3xl flex-col">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <h1
+        :lang="localeCode"
+        class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl"
+      >
+        {{ doc?.title }}
+      </h1>
+      <slot name="actions" />
     </div>
+
+    <ContentRenderer
+      v-if="doc"
+      :value="doc"
+      :lang="localeCode"
+      class="sb-prose legal-prose text-muted [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-highlighted [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:first:mt-0 [&_h3]:font-medium [&_h3]:text-highlighted [&_h3]:mb-2 [&_h3]:mt-4 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1 [&_ul]:mb-3 [&_strong]:font-medium [&_strong]:text-highlighted [&_em]:not-italic [&_em]:block [&_em]:mb-6"
+    />
+    <p v-else class="text-muted">
+      {{ $t("components.legal.notFound") }}
+    </p>
   </div>
 </template>

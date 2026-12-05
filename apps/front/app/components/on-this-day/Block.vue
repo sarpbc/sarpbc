@@ -32,9 +32,9 @@ const dayLabel = computed(() =>
     <HubRail :caption="standalone ? 'none' : 'section'">
       <template v-if="!standalone" #caption>
         <div class="flex w-full items-end justify-between gap-2 pr-2">
-          <h2 id="on-this-day-title">
-            {{ t("components.onThisDay.title") }}
-            <span v-if="dayLabel" class="font-normal text-muted">· {{ dayLabel }}</span>
+          <h2 id="on-this-day-title" class="flex gap-3">
+            <span>{{ t("components.onThisDay.title") }}</span>
+            <span v-if="dayLabel" class="font-normal text-muted">{{ dayLabel }}</span>
           </h2>
           <SLink v-if="hasMore" :to="localePath('/on-this-day')" class="text-xs">
             {{ t("components.onThisDay.viewAll", { count: events.length }) }}

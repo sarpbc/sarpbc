@@ -87,19 +87,21 @@ watch(
 
     <template v-else-if="post">
       <HubCard class="h-row-grid">
-        <div class="flex h-row items-center justify-between gap-3 border-y border-separator px-3">
-          <h1 class="min-w-0 truncate text-sm font-medium text-default">
+        <div class="flex flex-col gap-1 border-y border-separator px-3 py-3">
+          <h1 class="text-lg font-medium text-highlighted text-balance wrap-anywhere">
             {{ post.title }}
           </h1>
-          <div class="flex shrink-0 items-center gap-3 text-xs text-muted">
-            <span>{{ post.author }}</span>
-            <time :datetime="new Date(post.createdAt).toISOString()" class="tabular-nums">
+          <div class="flex min-w-0 items-center gap-3 text-xs text-muted">
+            <span class="min-w-0 truncate">{{ post.author }}</span>
+            <time :datetime="new Date(post.createdAt).toISOString()" class="shrink-0 tabular-nums">
               {{ longDateTimeFormatter(locale).format(new Date(post.createdAt)) }}
             </time>
           </div>
         </div>
         <div class="flex min-h-row items-center border-b border-separator px-3 py-2">
-          <p class="whitespace-pre-wrap text-sm leading-6 text-default">{{ post.content }}</p>
+          <p class="min-w-0 whitespace-pre-wrap text-sm leading-6 text-default">
+            {{ post.content }}
+          </p>
         </div>
       </HubCard>
 

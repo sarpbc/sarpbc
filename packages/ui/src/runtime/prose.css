@@ -53,6 +53,7 @@
     :scope :where(p, li, td, th, blockquote) a {
       color: var(--sb-text-muted);
       text-decoration: underline dashed var(--sb-text-dimmed);
+      text-decoration-thickness: 1px;
       text-underline-offset: 3px;
       transition-property: color, text-decoration-color;
       transition-duration: var(--sb-duration-fast);

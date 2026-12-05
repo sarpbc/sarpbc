@@ -15,7 +15,7 @@ export const usePrizeFormat = () => {
     formatPrizeAmount(amount, currency, locale.value);
 
   const formatTotals = (totals: PrizeAmount[]) =>
-    totals.map(({ amount, currency }) => formatAmount(amount, currency)).join(" · ");
+    totals.map(({ amount, currency }) => formatAmount(amount, currency));
 
   const formatPlacement = (placement: number) =>
     t(`common.placement.${ordinalRules.value.select(placement)}`, { n: placement });

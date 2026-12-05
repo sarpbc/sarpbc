@@ -9,25 +9,24 @@ const { data: results } = await useLazyAsyncData(
   `matches-results`,
   () => getSidebarMatchesResults(),
   {
-    getCachedData(key, nuxtApp) {
-      return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key];
-    },
+    getCachedData: (key, nuxtApp, { cause }) =>
+      canReuseSharedData(key, nuxtApp, cause) ? nuxtApp.payload.data[key] : undefined,
   },
 );
 
 const SOURCE = "lateral_bar" as const;
 const MAX_LIVE_MATCHES = 5;
+const MAX_RESULTS = 8;
 
 const liveMatches = computed(() => data.value?.live ?? []);
 const visibleLiveMatches = computed(() => liveMatches.value.slice(0, MAX_LIVE_MATCHES));
-const hasHiddenLive = computed(() => liveMatches.value.length > MAX_LIVE_MATCHES);
 const upcomingMatches = computed(() => filterMatchesTodayOrTomorrow(data.value?.upcoming ?? []));
 
 const hasSchedule = computed(
   () => liveMatches.value.length > 0 || upcomingMatches.value.length > 0,
 );
 
-const resultMatches = computed(() => results.value?.results ?? []);
+const resultMatches = computed(() => (results.value?.results ?? []).slice(0, MAX_RESULTS));
 const hasResults = computed(() => resultMatches.value.length > 0);
 
 const upcomingTitle = computed(() => {
@@ -57,9 +56,9 @@ const upcomingTitle = computed(() => {
 
 <template>
   <div class="w-full flex flex-col">
-    <HubRail v-if="hasSchedule" caption="lead" :title="upcomingTitle">
+    <HubRail v-if="hasSchedule" caption="lead" :title="upcomingTitle" :to="$localePath('/matches')">
       <HubCard>
-        <div class="w-full flex flex-col">
+        <div class="w-full flex flex-col gap-3">
           <MatchDiscoveryLink
             v-for="match in visibleLiveMatches"
             :key="match.id"
@@ -67,15 +66,8 @@ const upcomingTitle = computed(() => {
             :source="SOURCE"
             status="live"
           >
-            <MatchRow :match="match" :live="true" compact />
+            <MatchRow :match="match" :live="true" stacked />
           </MatchDiscoveryLink>
-          <HubListItem
-            v-if="hasHiddenLive"
-            :to="$localePath('/matches')"
-            class="text-xs font-medium text-muted hover:text-highlighted"
-          >
-            {{ $t("components.match.viewAll") }}
-          </HubListItem>
           <MatchDiscoveryLink
             v-for="match in upcomingMatches"
             :key="match.id"
@@ -83,7 +75,7 @@ const upcomingTitle = computed(() => {
             :source="SOURCE"
             status="upcoming"
           >
-            <MatchRow :match="match" compact />
+            <MatchRow :match="match" stacked />
           </MatchDiscoveryLink>
         </div>
       </HubCard>
@@ -92,9 +84,10 @@ const upcomingTitle = computed(() => {
       v-if="hasResults"
       :caption="hasSchedule ? 'section' : 'lead'"
       :title="$t('components.match.results')"
+      :to="$localePath('/results')"
     >
       <HubCard>
-        <div class="w-full flex flex-col">
+        <div class="w-full flex flex-col gap-3">
           <MatchDiscoveryLink
             v-for="match in resultMatches"
             :key="match.id"
@@ -102,7 +95,7 @@ const upcomingTitle = computed(() => {
             :source="SOURCE"
             status="finished"
           >
-            <MatchResultRow :match="match" compact />
+            <MatchResultRow :match="match" stacked />
           </MatchDiscoveryLink>
         </div>
       </HubCard>

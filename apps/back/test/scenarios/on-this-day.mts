@@ -275,9 +275,8 @@ export const verifyOnThisDay = async ({
     [
       ["transfer", 2023, "arrival", away.name],
       ["transfer", 2024, "arrival", home.name],
-      ["transfer", 2024, "departure", away.name],
     ],
-    "transfers are derived from the contracts that start or end on this day",
+    "transfers are derived from the contracts that start or end on this day; a same-day move is one arrival",
   );
   assert.ok(!JSON.stringify(body).includes(home.id), "the public payload carries no internal id");
 

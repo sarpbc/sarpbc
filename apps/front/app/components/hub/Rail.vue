@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from "vue-router";
+
 type RailCaption = "lead" | "section" | "none";
 
 type CaptionAlign = "start" | "center";
 
 const {
   title = null,
+  to = null,
   caption = "section",
   captionAlign = "start",
   class: className = null,
 } = defineProps<{
   title?: string | null;
+  to?: RouteLocationRaw | null;
   caption?: RailCaption;
   captionAlign?: CaptionAlign;
   class?: string | null;
@@ -67,7 +71,7 @@ const captionAlignClass = computed(() => {
     <div
       v-if="caption !== 'none'"
       :class="[
-        'flex-col-reverse pb-2 text-sm font-medium text-highlighted',
+        'flex-col-reverse pb-2 text-sm font-medium text-highlighted *:max-w-full',
         'rail-caption',
         hideEmptyLeadOnMobile ? 'hidden md:flex' : 'flex',
         captionHeightClass,
@@ -75,7 +79,15 @@ const captionAlignClass = computed(() => {
       ]"
     >
       <slot name="caption">
-        <slot name="title">{{ title }}</slot>
+        <h2 v-if="to">
+          <NuxtLink
+            :to
+            class="flex items-center gap-2 decoration-dashed decoration-1 underline-offset-3 hover:underline"
+          >
+            <slot name="title">{{ title }}</slot>
+          </NuxtLink>
+        </h2>
+        <slot v-else name="title">{{ title }}</slot>
       </slot>
     </div>
     <slot />

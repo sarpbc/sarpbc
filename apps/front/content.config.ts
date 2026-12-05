@@ -27,5 +27,9 @@ export default defineContentConfig({
       source: "legal/**/*.md",
       type: "page",
     }),
+    playerControls: defineCollection({
+      source: "player-controls/**/*.md",
+      type: "page",
+    }),
   },
 });

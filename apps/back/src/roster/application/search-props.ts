@@ -8,4 +8,5 @@ export interface DirectorySearchProps {
 export interface ContractMovementFilter {
   teamId?: string;
   playerId?: string;
+  playerIds?: readonly string[];
 }

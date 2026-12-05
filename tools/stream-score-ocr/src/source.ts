@@ -87,9 +87,13 @@ export const streamFrames = async function* streamFrames(settings: SourceSetting
 
   const exited = Promise.withResolvers<number | null>();
 
-  decoder.once("error", exited.reject);
+  const failures: Error[] = [];
+
+  decoder.once("error", (error) => {
+    failures.push(error);
+    exited.resolve(null);
+  });
   decoder.once("close", exited.resolve);
-  exited.promise.catch(() => null);
 
   try {
     if (decoder.stdout === null) {
@@ -104,6 +108,11 @@ export const streamFrames = async function* streamFrames(settings: SourceSetting
     }
 
     const code = await exited.promise;
+    const [failure] = failures;
+
+    if (failure !== undefined) {
+      throw failure;
+    }
 
     if (code !== 0) {
       throw new Error(`ffmpeg exited with code ${code}.`);

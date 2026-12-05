@@ -1,16 +1,16 @@
 import * as z from "zod";
-import type { Player, Team } from "@sarpbc/types";
+import type { Player, Team, TournamentEventSummary } from "@sarpbc/types";
 import { playerPath, teamPath } from "@sarpbc/utils";
 
 const AGENT_SEARCH_LIMIT = 5;
 
 export interface SearchResult {
+  events: TournamentEventSummary[];
   teams: Team[];
   players: Player[];
-  total: { teams: number; players: number };
 }
 
-export const searchTeamsAndPlayers = async ({ query }: { query?: string }) => {
+export const searchSite = async ({ query }: { query?: string }) => {
   try {
     return await apiFetch<SearchResult>(`/search`, {
       method: "GET",
@@ -20,7 +20,7 @@ export const searchTeamsAndPlayers = async ({ query }: { query?: string }) => {
       },
     });
   } catch {
-    return { players: [], teams: [], total: { players: 0, teams: 0 } };
+    return { events: [], players: [], teams: [] } satisfies SearchResult;
   }
 };
 
@@ -39,7 +39,7 @@ export const useSearchAgentTool = () => {
     }),
     {
       execute: async ({ query }) => {
-        const { teams, players } = await searchTeamsAndPlayers({ query });
+        const { teams, players } = await searchSite({ query });
 
         return {
           players: players.slice(0, AGENT_SEARCH_LIMIT).map((player) => ({

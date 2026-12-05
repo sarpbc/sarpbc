@@ -38,8 +38,8 @@ const topic: TopicRecord = {
 const activity: PostActivity = {
   id: "post-1",
   lastActivity: new Date("2026-01-04T00:00:00Z"),
-  messageCount: 3,
   publicId: 42,
+  replyCount: 3,
   title: "Who wins the Open?",
 };
 

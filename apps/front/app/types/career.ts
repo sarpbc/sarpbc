@@ -3,13 +3,32 @@ export const CAREER_REGIONS = ["na", "eu", "oce", "sam", "mena", "apac", "ssa"] 
 export type CareerRegion = (typeof CAREER_REGIONS)[number];
 
 export const CAREER_COUNTRIES = {
-  apac: ["jp", "kr", "sg", "in"],
-  eu: ["fr", "gb", "de", "es", "nl", "se", "dk", "it"],
-  mena: ["sa", "ae", "ma", "eg"],
+  apac: ["jp", "kr", "cn", "sg", "in", "th", "id", "ph", "vn", "my"],
+  eu: [
+    "fr",
+    "gb",
+    "de",
+    "es",
+    "nl",
+    "be",
+    "it",
+    "pt",
+    "ch",
+    "at",
+    "se",
+    "dk",
+    "no",
+    "fi",
+    "pl",
+    "cz",
+    "ie",
+    "tr",
+  ],
+  mena: ["sa", "ae", "ma", "eg", "tn", "dz", "kw", "qa", "jo"],
   na: ["us", "ca", "mx"],
   oce: ["au", "nz"],
-  sam: ["br", "ar", "cl", "pe"],
-  ssa: ["za", "ng", "ke"],
+  sam: ["br", "ar", "cl", "pe", "co", "uy"],
+  ssa: ["za", "ng", "ke", "gh", "sn", "ci"],
 } as const satisfies Record<CareerRegion, readonly string[]>;
 
 export type CareerCountry = (typeof CAREER_COUNTRIES)[CareerRegion][number];
@@ -41,7 +60,14 @@ export const CAREER_PHASES = [
 
 export type CareerPhase = (typeof CAREER_PHASES)[number];
 
-export const ONBOARDING_STEPS = ["intro", "region", "country", "role", "background"] as const;
+export const ONBOARDING_STEPS = [
+  "intro",
+  "region",
+  "country",
+  "role",
+  "background",
+  "recap",
+] as const;
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 

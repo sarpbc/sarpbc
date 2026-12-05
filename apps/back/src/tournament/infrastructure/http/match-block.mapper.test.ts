@@ -15,6 +15,7 @@ const participant = (name: string) =>
 
 const tournament = (source: TournamentSummary["source"]) => ({
   beginAt: null,
+  country: null,
   event: { id: "event", name: "RLCS Worlds 2026", slug: "rlcs-worlds-2026" },
   eventStreams: [],
   id: "tournament",
@@ -25,6 +26,7 @@ const tournament = (source: TournamentSummary["source"]) => ({
   slug: "playoffs",
   source,
   streams: [],
+  type: null,
 });
 
 const match = (overrides: Partial<Match>) =>

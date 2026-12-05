@@ -108,4 +108,6 @@ export interface TournamentListOptions {
   pickems?: boolean;
   activeOnly?: boolean;
   redistributableOnly?: boolean;
+  /** Keeps the stages whose event or event league name contains this text. */
+  name?: string;
 }

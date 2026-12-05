@@ -43,6 +43,8 @@ export interface NewsArticleResponse {
   id: string;
   author: string;
   title: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
   slug: string;
   content: string;
   createdAt: Date;
@@ -57,6 +59,9 @@ export interface NewsWeekResponse {
   end: Date;
   items: NewsArticleResponse[];
 }
+
+const optionalPlainText = (value: string | null | undefined) =>
+  value === null || value === undefined ? null : sanitizePlainText(value).trim() || null;
 
 const newsContent = (value: string) => {
   assertValidMatchBlocks(value);
@@ -89,6 +94,11 @@ const mapListArticle = (article: NewsArticleRecord, locale: SupportedLocale, com
   };
 };
 
+const localizedSeoFields = (article: NewsArticleRecord, locale: SupportedLocale) =>
+  locale === "fr-FR" && hasFrenchTranslation(article)
+    ? { seoDescription: article.seoDescriptionFr, seoTitle: article.seoTitleFr }
+    : { seoDescription: article.seoDescription, seoTitle: article.seoTitle };
+
 const mapArticle = (article: NewsArticleRecord, locale: SupportedLocale) => {
   const { title, content } = localizedNewsFields(article, locale);
 
@@ -102,6 +112,7 @@ const mapArticle = (article: NewsArticleRecord, locale: SupportedLocale) => {
     slug: article.slug,
     title,
     type: article.type,
+    ...localizedSeoFields(article, locale),
   };
 };
 
@@ -112,6 +123,10 @@ const mapAdminArticle = (article: NewsArticleRecord) =>
     createdAt: article.createdAt.toISOString(),
     hasFrench: hasFrenchTranslation(article),
     publishedAt: article.publishedAt?.toISOString() ?? null,
+    seoDescription: article.seoDescription,
+    seoDescriptionFr: article.seoDescriptionFr,
+    seoTitle: article.seoTitle,
+    seoTitleFr: article.seoTitleFr,
     titleFr: article.titleFr,
   }) satisfies NewsArticleAdmin;
 
@@ -190,6 +205,10 @@ export class NewsService {
         imageUrl: dto.imageUrl ?? null,
         isDraft: true,
         publishedAt: null,
+        seoDescription: optionalPlainText(dto.seoDescription),
+        seoDescriptionFr: optionalPlainText(dto.seoDescriptionFr),
+        seoTitle: optionalPlainText(dto.seoTitle),
+        seoTitleFr: optionalPlainText(dto.seoTitleFr),
         slug,
         title,
         titleFr,
@@ -332,6 +351,22 @@ export class NewsService {
 
       if (dto.contentFr !== undefined) {
         article.contentFr = dto.contentFr === null ? null : newsContent(dto.contentFr);
+      }
+
+      if (dto.seoTitle !== undefined) {
+        article.seoTitle = optionalPlainText(dto.seoTitle);
+      }
+
+      if (dto.seoDescription !== undefined) {
+        article.seoDescription = optionalPlainText(dto.seoDescription);
+      }
+
+      if (dto.seoTitleFr !== undefined) {
+        article.seoTitleFr = optionalPlainText(dto.seoTitleFr);
+      }
+
+      if (dto.seoDescriptionFr !== undefined) {
+        article.seoDescriptionFr = optionalPlainText(dto.seoDescriptionFr);
       }
 
       if (dto.imageUrl !== undefined) {

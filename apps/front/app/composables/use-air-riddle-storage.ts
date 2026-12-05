@@ -1,9 +1,12 @@
 import { isNonEmptyString } from "@sarpbc/utils";
 import * as z from "zod";
+import type { AirRiddleAnswer } from "@sarpbc/types";
 import { AirRiddleResultEnum } from "~/enums/airriddle-result.enum";
 
 const AIR_RIDDLE_STORAGE_KEY = "sarpbc:air-riddle";
-const AIR_RIDDLE_TIMEZONE = "Europe/Berlin";
+
+/** The API's calendar day: a new player is drawn at midnight in this zone. */
+export const AIR_RIDDLE_TIMEZONE = "Europe/Berlin";
 
 interface AirRiddleStoredAttempt {
   letters: string[];
@@ -16,7 +19,7 @@ export interface AirRiddleStoredState {
   attempts: AirRiddleStoredAttempt[];
   isWon: boolean;
   isGameOver: boolean;
-  answer?: string;
+  answer?: AirRiddleAnswer;
 }
 
 const AIR_RIDDLE_RESULTS = [
@@ -31,7 +34,28 @@ const airRiddleAttemptSchema = z.object({
 });
 
 const airRiddleStoredStateSchema = z.object({
-  answer: z.string().optional(),
+  answer: z
+    .object({
+      name: z.string(),
+      player: z
+        .object({
+          imageUrl: z.string().nullable(),
+          nationality: z.string().nullable(),
+          slug: z.string(),
+          team: z
+            .object({
+              darkModeImageUrl: z.string().nullable(),
+              imageUrl: z.string().nullable(),
+              logoDarkUrl: z.string().nullable(),
+              logoLightUrl: z.string().nullable(),
+              name: z.string(),
+              slug: z.string(),
+            })
+            .nullable(),
+        })
+        .nullable(),
+    })
+    .optional(),
   attempts: z.array(airRiddleAttemptSchema),
   date: z.string(),
   isGameOver: z.boolean(),

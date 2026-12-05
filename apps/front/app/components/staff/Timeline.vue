@@ -40,9 +40,8 @@ const formatRange = (contract: PlayerContract) => {
             <SLink :to="$localePath(teamPath(contract.team.slug))" class="truncate">
               {{ contract.team.name }}
             </SLink>
-            <span class="text-sm text-muted">
-              {{ t(`common.contractRole.${contract.role}`) }}
-              <span class="mx-1" aria-hidden="true">·</span>
+            <span class="flex flex-wrap gap-x-3 text-sm text-muted">
+              <span>{{ t(`common.contractRole.${contract.role}`) }}</span>
               <time :datetime="contract.startDate">{{ formatRange(contract) }}</time>
             </span>
           </div>

@@ -7,6 +7,8 @@ setPageSeo();
 
 useSearchAgentTool();
 
+useGoToShortcuts();
+
 useHead({
   htmlAttrs: {
     lang: computed(() => localeProperties.value.language),

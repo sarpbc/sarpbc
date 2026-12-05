@@ -82,9 +82,12 @@ const tournamentBody = identified.extend({
   source: z.string(),
 });
 
+const transferSide = z.object({ role: z.string(), team: z.object({ slug: z.string() }) });
+
 const transferBody = z.object({
   date: z.string(),
-  team: z.object({ slug: z.string() }),
+  from: transferSide.nullable(),
+  to: transferSide.nullable(),
   type: z.string(),
 });
 
@@ -791,7 +794,7 @@ describe("backend integration", () => {
 
           return response26
             .json(z.object({ transfers: z.array(transferBody) }))
-            .transfers.map(({ type, date, team: { slug: teamSlug } }) => [type, date, teamSlug]);
+            .transfers.map(({ type, date, from, to }) => [type, date, (to ?? from)?.team.slug]);
         };
 
         assert.deepEqual(await movements(`player=${player.slug}`), [
@@ -2126,10 +2129,10 @@ describe("backend integration", () => {
           staffMoves
             .json(
               z.object({
-                transfers: z.array(z.intersection(transferBody, z.object({ role: z.string() }))),
+                transfers: z.array(transferBody),
               }),
             )
-            .transfers.map(({ type, date, role }) => [type, date, role]),
+            .transfers.map(({ type, date, to }) => [type, date, to?.role]),
           [["staff", "2026-06-01", "coach"]],
         );
 
@@ -2910,10 +2913,13 @@ describe("backend integration", () => {
           );
 
           const guessed = response88.json(
-            z.object({ answer: z.string(), results: z.array(z.unknown()) }),
+            z.object({
+              answer: z.object({ name: z.string(), player: z.object({ slug: z.string() }) }),
+              results: z.array(z.unknown()),
+            }),
           );
 
-          assert.equal(guessed.answer, playerName);
+          assert.equal(guessed.answer.name, playerName);
           assert.equal(guessed.results.length, playerName.length);
           const response89 = await request("GET", "/air-riddle/today");
           assert.equal(response89.json(z.object({ length: z.number() })).length, today.length);
@@ -3106,6 +3112,12 @@ describe("backend integration", () => {
         assert.ok(found.players.some((p) => p.id === player.id));
         assert.ok(found.teams.some((t) => t.id === team.id));
         assert.ok(found.tournaments.some((t) => t.id === tournament.id));
+
+        const eventSearch = await request("GET", "/search?q=integration+cup&type=event&limit=5");
+        const { events } = eventSearch.json(z.object({ events: z.array(identified) }));
+        const { event } = await orm.em.fork().findOneOrFail(Tournament, tournament.id);
+
+        assert.ok(events.some(({ id }) => id === event.id));
         const response92 = await request("GET", "/health/live");
         assert.equal(response92.json(z.object({ status: z.string() })).status, "ok");
 

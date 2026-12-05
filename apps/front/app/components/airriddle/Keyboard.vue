@@ -71,15 +71,15 @@ const keyClass = (letter: string) => {
 
   switch (status) {
     case "correct": {
-      return "bg-success text-ink-950";
+      return "bg-green-bg text-green-text";
     }
 
     case "misplaced": {
-      return "bg-warning text-ink-950";
+      return "bg-amber-bg text-amber-text";
     }
 
     case "incorrect": {
-      return "bg-elevated text-highlighted";
+      return "text-dimmed";
     }
 
     case "unused":

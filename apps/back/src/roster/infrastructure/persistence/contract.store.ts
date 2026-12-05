@@ -39,10 +39,11 @@ export class MikroContractStore implements ContractQueries, ContractWriter {
     return await this.list({ endDate: { $ne: null }, team: { id } }, true);
   }
 
-  async findMovements({ teamId, playerId }: ContractMovementFilter) {
+  async findMovements({ teamId, playerId, playerIds }: ContractMovementFilter) {
     const where: FilterQuery<ContractRow> = {
       ...(teamId !== undefined && teamId !== "" && { team: teamId }),
       ...(playerId !== undefined && playerId !== "" && { player: playerId }),
+      ...(playerIds !== undefined && { player: { $in: [...playerIds] } }),
     };
 
     const rows = await this.em.find(ContractRow, where, { populate: ["player", "team"] });

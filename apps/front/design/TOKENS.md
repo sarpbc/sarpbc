@@ -74,6 +74,7 @@ Named row heights in `apps/front/app/assets/css/main.css` (`@theme` spacing). Hu
 | row          | `--spacing-row` (`3.25rem`)                 | 52    | `h-row`, `min-h-row`               | News link, match row, toolbar                               |
 | row-compact  | `--spacing-row-compact` (`calc(row × 2/3)`) | ~29.3 | `h-row-compact`                    | Forum rail, game promo — 3 compact = 2 news rows            |
 | row-header   | `--spacing-row-header` (`3.5rem`)           | 56    | `h-row-header`, `min-h-row-header` | Page title band                                             |
+| row-dense    | `--spacing-row-dense` (`2.5rem`)            | 40    | `h-row-dense`                      | `HubPanel` band, rows inside a panel                        |
 | row-double   | `--spacing-row-double` (`calc(row × 2)`)    | 104   | `h-row-double`                     | Rare 2× cells                                               |
 | row-triple   | `--spacing-row-triple` (`calc(row × 3)`)    | ~132  | `h-row-triple`                     | Match hero cards                                            |
 | row-stack    | `--spacing-row-stack` (`calc(row × 6)`)     | 264   | `min-h-row-stack`                  | Directory empty/error body                                  |

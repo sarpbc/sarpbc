@@ -9,11 +9,11 @@ Inspired by [Geist](https://vercel.com/design), Linear, and Polar-style product 
 ## Principles
 
 1. **Useful first** — every surface makes the next action obvious (follow a match, read news, play Air Riddle).
-2. **Separators, not boxes** — lists are rows split by a 1px `separator` line, with no outer frame. Each treatment has one job: a `bg-muted` fill marks a clickable tile, a `border-default` edge marks a control (search, inputs) and the chrome: header, footer and the two hub column rules. No shadows.
+2. **Space, not lines** — lists are rows separated by spacing, with no rules and no outer frame. Each treatment has one job: a rounded `bg-elevated` fill marks the hovered row or tile, a `border-default` edge marks a control (search, inputs) and the top of the footer. No shadows.
 3. **One composition** — hub pages read as a dense, aligned grid; marketing pages read as editorial. Don't mix modes on the same route.
 4. **Tokens over magic** — named row heights and semantic colors. Never invent one-off heights like `h-11.25` or `py-[2.75px]`.
 5. **Translated by default** — all user-facing copy in every `i18n/locales/*.json` (`en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`).
-6. **Accessible defaults** — keyboard, visible focus, redundant status (not color alone), stable loading skeletons. Links, buttons, and clickable inputs use `cursor: pointer`; text fields use `cursor: text`. Do not set `cursor: default` on them.
+6. **Accessible defaults** — keyboard, visible focus, redundant status (not color alone), stable loading skeletons. Links, buttons, and clickable inputs use `cursor: pointer`; text fields use `cursor: text`. Do not set `cursor: default` on them. Global shortcuts ignore key presses in text fields and with a modifier: `/` focuses the header search, and `useGoToShortcuts` navigates with `S` then `N` (news), `M` (matches), `R` (results), `T` (tournaments) or `G` (games) within a second.
 
 ---
 
@@ -30,6 +30,7 @@ sarpbc.org has two public design modes. Same tokens and components; different de
 
 - Shell: `NavHeader` → 12-col grid (match rail | main | forum/game rail) → `NavFooter`.
 - Columns share a **row rhythm** via fixed-height primitives (see [Grid module](#grid-module)). Align with tokens + column wrappers — not ad-hoc `mt-*` / `pt-*` tuning between rails.
+- RL Career (`/game/career`) is a standalone game in `layouts/career.vue`: a slim header (logo back to the site, game name, language), no hub rails or footer. Its title screen centers the game name, the actions and a feature grid; play uses its own world rankings as side columns.
 - Homepage (`/`) stays a **news hub**. No marketing hero or pick'em promo as the primary story (product decision 2026-07-30).
 
 ### Marketing (`/about`)
@@ -59,15 +60,15 @@ In dark mode `--ui-bg` is `ink-950`, `--ui-bg-muted` is `ink-900`, `--ui-bg-elev
 
 Use semantic classes — not raw hex:
 
-| Intent            | Class                                                   |
-| ----------------- | ------------------------------------------------------- |
-| Page surface      | `bg-default`                                            |
-| Hover / selection | `bg-elevated`                                           |
-| Image fallbacks   | `bg-muted`                                              |
-| List separators   | `border-separator` / `row-separator` (`--ui-separator`) |
-| Control edges     | `border-default`                                        |
-| Primary action    | `variant="primary"` on `SButton`                        |
-| Destructive       | `danger` on `SButton`                                   |
+| Intent            | Class                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| Page surface      | `bg-default`                                                                             |
+| Hover / selection | `bg-elevated`                                                                            |
+| Image fallbacks   | `bg-muted`                                                                               |
+| List separators   | `border-separator` / `row-separator` (`--ui-separator`, transparent in the public theme) |
+| Control edges     | `border-default`                                                                         |
+| Primary action    | `variant="primary"` on `SButton`                                                         |
+| Destructive       | `danger` on `SButton`                                                                    |
 
 ### Text hierarchy (black → white)
 
@@ -85,13 +86,15 @@ Ink strength on light surfaces. Never put caption chrome and list titles on the 
 
 Color signals **state** (live, error, success) — not decoration. One primary action per view.
 
+**Hues by role.** Red, orange, amber, green, teal, blue, violet and pink each come with four roles: `bg-{hue}-solid` for a fill, `text-{hue}-contrast` for text on that fill, `text-{hue}-text` for colored text on the page, and `bg-{hue}-bg` / `border-{hue}-border` for a tinted surface. The hues are Tailwind's; light mode uses darker, chroma-capped fills so they do not glare on white, and tints are the fill mixed into the page background (7 % / 28 % light, 14 % / 40 % dark). `success`, `warning` and `error` read green, amber and red. Pick a role, never a numbered step.
+
 **Results are not states.** Scores, winners and losers stay neutral: the winner's name and score use `font-medium text-highlighted`, the loser's use `text-muted` at normal weight (unresolved or tied: `text-toned`). This applies to result rows, live scores, brackets and the match hero. Never color a score green or red, and never tint a winner's row. Recent-form W/L badges keep `success` / `danger` because each badge is a status label with text, not a score.
 
 **Spoiler-free mode.** The eye toggle in the header stores a `spoilerFree` cookie, so the server renders the same concealed page the visitor sees and logged-out visitors keep the setting. While it is on, every result surface reads `useSpoilerFree()`: scores become `SpoilerHidden`, winners and losers lose their weight difference, and champions, prize placements, winner badges, head-to-head and recent form are hidden, as are scores in match SEO descriptions, the match heading and tournament structured data. `SpoilerRevealButton` reveals one match (match hero, head-to-head, recent form) or one tournament (tournament hero, which also reveals its bracket, match list and prizes). Rows that are links show the hidden placeholder only, because a button cannot sit inside a link. Reveals last until the next full page load, and turning the mode off or on resets them.
 
 **Staff mode.** A staff member turns it on from their profile; it stores a `staffMode` cookie for that browser. Staff actions on public pages (correcting a manual match's status and score, adding a replay) render only when `useStaffMode().can(permission)` is true, so other visitors and staff with the mode off never see them. It is a display preference: the API checks the permission on every write.
 
-Radius: `--ui-radius: 0rem` in `app/assets/css/main.css` (sharp corners). Stay consistent; don't mix soft Geist-style radii into hub chrome.
+Radius comes from the public theme of `@sarpbc/design` (`@sarpbc/design/public.css`, imported by `app/assets/css/main.css`): controls `rounded-control` (8px), hovered rows and tiles `rounded-surface` (10px), menus, popovers and modals `rounded-overlay` (12px). Design components read the same tokens. The staff app does not load this theme and stays sharp. Never write a literal radius.
 
 Input fields keep a subtle 1px inset border (`--ui-border`), strengthened on hover (`--ui-border-accented`). All interactive elements use primary for keyboard focus, which takes precedence over hover. The global rules in `app/assets/css/main.css` cover native controls, links and `@sarpbc/design` components without changing their dimensions. Buttons and inline text links only receive the focus outline. Do not add thicker local focus rings. Forced-colors mode retains its system outline.
 
@@ -101,7 +104,7 @@ Text links in news and legal prose, and player or team mentions, look like `SLin
 
 ## Typography
 
-Prefer the system sans. Mono for IDs, codes, and aligned stats (`font-mono`, `tabular-nums`).
+Text uses Geist (`font-sans`). Headings `h1`–`h3` use Funnel Display (`font-display`, set in `main.css`), so give every title a real heading element rather than a styled `div`. Mono for IDs, codes, and aligned stats (`font-mono`, `tabular-nums`).
 
 | Role                  | Classes                                                                 |
 | --------------------- | ----------------------------------------------------------------------- |
@@ -131,6 +134,7 @@ Hub lists and rails sit on a **4px base** with a modular **row scale**. Tokens l
 | **row**          | `--spacing-row`          | `3.25rem`                       | 52    | `h-row`, `min-h-row`               | Default list row, news link band, match row, toolbar                     |
 | **row-compact**  | `--spacing-row-compact`  | `calc(row × 2/3)` (~`1.833rem`) | ~29.3 | `h-row-compact`                    | Dense rail rows — **3 compact = 2 row** (forum vs news)                  |
 | **row-header**   | `--spacing-row-header`   | `3.5rem`                        | 56    | `h-row-header`, `min-h-row-header` | Page title band (`HubCrossCard`)                                         |
+| **row-dense**    | `--spacing-row-dense`    | `2.5rem`                        | 40    | `h-row-dense`                      | `HubPanel` band and rows of the tables or lists inside a panel           |
 | **row-double**   | `--spacing-row-double`   | `calc(row × 2)`                 | 104   | `h-row-double`                     | Rare 2× cells                                                            |
 | **row-triple**   | `--spacing-row-triple`   | `calc(row × 3)` (~`8.25rem`)    | ~132  | `h-row-triple`                     | Match hero cards (3× default row)                                        |
 | **row-stack**    | `--spacing-row-stack`    | `calc(row × 6)` (`16.5rem`)     | 264   | `min-h-row-stack`                  | Directory empty/error body                                               |
@@ -140,6 +144,8 @@ Hub lists and rails sit on a **4px base** with a modular **row scale**. Tokens l
 | **rail-caption** | `--spacing-rail-caption` | `4.5rem`                        | 72    | `h-rail-caption`                   | **Lead** rail only (first in a hub column); = page title 56 + `gap-4` 16 |
 
 Card floors (`card-s` / `card-m` / `card-l`) are **even** multiples of `row`, so they also land on compact rail rows (3 compact = 2 row). `HubCard` draws a separator above its content with the `frame` utility, and nothing below it, painted over the rows so it adds no height and a hovered row never covers it. Each `HubListItem` draws its own top separator (`row-separator`, an inset shadow). `HubCard size` applies the matching `min-h-card-*` and `h-row-snap`, which rounds extra growth to `n × row-double`. List cards stay content-sized: they are exact row stacks.
+
+**Two card languages, one rule.** Collections (matches, players, transfers, events, news) are open lists: `HubRail` caption above a `HubCard`, no side edges. A self-contained object that is read as one block (a comment, one team in a stats table, a settings group) is a `HubPanel`. Never mix both inside one section, and never rebuild a panel by hand.
 
 **States rule:** use these row primitives — not `h-11.25`, `h-11.5`, `h-8.25`, `py-[2.75px]`, or other arbitrary heights.
 
@@ -165,21 +171,22 @@ Shared list/rail components (`HubListItem`, `HubRail`, `HubColumn`) encode these
 
 Prefer `@sarpbc/design` (`SButton`, `SFormField`, `SLink`, `SModal`, `STable`, …), auto-imported with the `S` prefix. Templates never use native `button`, `input`, `select` or `textarea`: `pnpm check:native-controls` rejects them unless a `<!-- native-control: reason -->` comment explains the exception. Generic components (`SEmptyState`, `SErrorState`, …) live in the library; layout bound to the hub row grid lives in `app/components/hub/` (`Hub*`). Extend either when a pattern repeats 3+ times.
 
-| Primitive         | Role                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HubCard`         | List or body container (`frame`: separator above, open below, no side edges, no fill); `size` `s` \| `m` \| `l` for padded bodies on the row grid |
-| `HubCrossCard`    | Hub title band / hero block, with no frame                                                                                                        |
-| `HubListItem`     | Hub list row — fixed row height (`h-row` / size tokens), optional link; rows have no separators                                                   |
-| `MatchLiveBadge`  | Live status with text + color                                                                                                                     |
-| `HubRail`         | Rail section: caption band + card body. `caption`: `lead` (72px, first in column) \| `section` (52px, default)                                    |
-| `HubColumn`       | Hub grid column wrapper (`variant`: `rail` \| `main`)                                                                                             |
-| `HubPageBody`     | Main-column page shell: `HubRail caption="lead"` + body gap so first content aligns with sidebar lead rails                                       |
-| `HubPageHeader`   | List-page title band (`HubCrossCard` + `h-row-header`) — use for directory/list hubs, not detail bodies                                           |
-| `SErrorState`     | Failed load: warning icon, message, neutral outline **Retry** (`common.retry`). Never swallow a fetch error into an empty list                    |
-| `SEmptyState`     | Nothing to show: icon, title, optional hint, actions in the default slot                                                                          |
-| `HubPagination`   | Previous / page / next bar on one `h-row`                                                                                                         |
-| `HubLetterFilter` | Directory A–Z filter on one `h-row`; scrolls horizontally when the column is too narrow                                                           |
-| `HubTabNav`       | Same look as `STabs` for tabs that are routes (`aria-current`), e.g. tournament stage sections                                                    |
+| Primitive         | Role                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HubCard`         | List or body container (`frame`: separator above, open below, no side edges, no fill); `size` `s` \| `m` \| `l` for padded bodies on the row grid   |
+| `HubPanel`        | Closed card for a self-contained object: `border-default` outline, optional `h-row-dense` band over `bg-elevated` (`title` or `#title`, `#actions`) |
+| `HubCrossCard`    | Hub title band / hero block, with no frame                                                                                                          |
+| `HubListItem`     | Hub list row — fixed row height (`h-row` / size tokens), optional link; rows have no separators                                                     |
+| `MatchLiveBadge`  | Live status with text + color                                                                                                                       |
+| `HubRail`         | Rail section: caption band + card body. `caption`: `lead` (72px, first in column) \| `section` (52px, default)                                      |
+| `HubColumn`       | Hub grid column wrapper (`variant`: `rail` \| `main`)                                                                                               |
+| `HubPageBody`     | Main-column page shell: `HubRail caption="lead"` + body gap so first content aligns with sidebar lead rails                                         |
+| `HubPageHeader`   | List-page title band (`HubCrossCard` + `h-row-header`) — use for directory/list hubs, not detail bodies                                             |
+| `SErrorState`     | Failed load: warning icon, message, neutral outline **Retry** (`common.retry`). Never swallow a fetch error into an empty list                      |
+| `SEmptyState`     | Nothing to show: icon, title, optional hint, actions in the default slot                                                                            |
+| `HubPagination`   | Previous / page / next bar on one `h-row`                                                                                                           |
+| `HubLetterFilter` | Directory A–Z filter on one `h-row`; scrolls horizontally when the column is too narrow                                                             |
+| `HubTabNav`       | Same look as `STabs` for tabs that are routes (`aria-current`), e.g. tournament stage sections                                                      |
 
 #### Actions and interactive states
 
@@ -225,16 +232,16 @@ Omit `size` on list cards. Prefer `size="l"` over `min-h-row-triple` on forms.
 
 ### Rails & list rows
 
-- **Rails** (match lateral, forum preview, game promo, homepage transfers): wrap each section in `HubRail` — caption `flex-col-reverse pb-2 pl-2` + `text-highlighted`, then an `HubCard` in the default slot. Captions carry no rule: the card's top separator is the only line. Use `caption="lead"` on the **first** rail in a hub column (72px / `h-rail-caption`, aligns with `HubPageHeader` + `gap-4`), so row stacks start on the same pixel in every column (3 compact forum rows = 1 double news row = 2 match rows). Below `md` there is no sidebar to align with: lead captions shrink to `h-row`, and an empty lead caption (`HubPageBody` without `#caption`) is hidden. Section captions are a plain `h-row` band. The right rail keeps its compact rows and `mt-4` gaps on purpose: below its first card it does not follow the 52px grid, because full-height rows would be too large there. On the homepage the right rail shows the latest transfers under the mini-games as player image, then team logo and arrow, with a free-agent icon on the side where the player has no recorded team; below `md` the full transfer list stays in the main column.
-- **Hub columns**: `layouts/default.vue` wraps columns in `HubColumn`. The match rail stays `hidden md:flex` on an outer wrapper (avoid `hidden` vs `flex` clash on the column root). Forum rail uses `variant="rail"` (`mt-4 md:mt-0` for mobile stack). Main uses `variant="main"` (no column top padding — pages own title bands). From `md`, `hub-column-rules` on the main column draws two `border-default` vertical rules in the grid gaps, aligned with the footer's first and last column lines, from the header line down to the footer (the shell grows to fill short pages), so the three columns read as separate lanes. Do not add per-rail `pt-8` or `md:h-18` offsets.
+- **Rails** (match lateral, forum preview, game promo, homepage transfers): wrap each section in `HubRail` — caption `flex-col-reverse pb-2 pl-2` + `text-highlighted`, then an `HubCard` in the default slot. Captions carry no rule: the card's top separator is the only line. `separator` is transparent on the public site, so structural outlines (game tiles and boards, Career panels) use `border-default`. Use `caption="lead"` on the **first** rail in a hub column (72px / `h-rail-caption`, aligns with `HubPageHeader` + `gap-4`), so row stacks start on the same pixel in every column (3 compact forum rows = 1 double news row = 2 match rows). Below `md` there is no sidebar to align with: lead captions shrink to `h-row`, and an empty lead caption (`HubPageBody` without `#caption`) is hidden. Section captions are a plain `h-row` band. The right rail keeps its compact forum rows on purpose; below its first card it does not follow the 52px grid. Rail sections sit `mt-12` apart. The right rail holds, in order, the forum, the games (Air Riddle, RL Career, Pick'ems: icon tile, name and one-line description), the latest transfers (`TransferRow stacked`) and the five most watched live Twitch streamers (`StreamerRail`, hidden when nobody is live, linking to `/streamers`). Transfer rows show the player, then the move as two team logos (`TransferSide`: logo, plus the role when it is not a starter, or "No team"), from → to; a same-day move between teams is one transfer.
+- **Hub columns**: `layouts/default.vue` wraps columns in `HubColumn`. The match rail stays `hidden md:flex` on an outer wrapper (avoid `hidden` vs `flex` clash on the column root). Forum rail uses `variant="rail"` (`mt-4 md:mt-0` for mobile stack). Main uses `variant="main"` (no column top padding — pages own title bands). Columns are separated by the grid gap only: no vertical rules. Do not add per-rail `pt-8` or `md:h-18` offsets.
 - **Detail page bodies**: wrap main-column detail pages in `HubPageBody` (`HubRail caption="lead"` + `gap-4` body). Keep `#caption` empty when used only for rail alignment (match detail). Put the scoreboard / hero / sections in the default slot; secondary meta (tournament, status, format) belongs under the hero card, not in the caption band. Caption is flush above the first body child (no gap) so card tops line up with sidebar cards. Use `captionAlign="center"` (default) or `start` for left labels when caption content is present.
-- **List rows**: `HubListItem` for news (`NewsRow`) and match rows (`MatchRow`, `MatchResultRow`); fixed height from the grid module. Every row starts on a 1px separator, so lines sit between rows and the last row has none below it. `MatchRow` puts the schedule between the two teams: live label and score, today's time, the short tomorrow label over the time, or the day and month for any other date (`Intl`, so `8:15 PM` / `Nov 6` in English and `20:15` / `6 nov.` in French). On the homepage the list mixes articles and shorts by date: all shorts of one ISO week fold into a single `NewsWeekRow` titled `Short: <newest short of the week>`, dated by that short and linking to the week page. Once the week ends its row no longer changes; the first short of a new week opens a new row (`utils/news-feed.ts`). The mini-games rail shows square `bg-muted` tiles with the game name and a muted Play label. The forum Create Post action is the last row of its list card.
+- **List rows**: `HubListItem` for news (`NewsRow`) and match rows (`MatchRow`, `MatchResultRow`); fixed height from the grid module. Rows have no rules between them; the hover fill marks the target. The results rail stacks each match (`MatchResultRow stacked`): one team per line with its logo, name and score, winner in `text-highlighted`. `MatchRow` puts the schedule between the two teams: live label and score, today's time, the short tomorrow label over the time, or the day and month for any other date (`Intl`, so `8:15 PM` / `Nov 6` in English and `20:15` / `6 nov.` in French). The homepage main column is the news feed grouped by month (`groupNewsFeedByMonth`), with no lead story or cover; below `md` the latest transfers follow the first month. The list mixes articles and shorts by date: all shorts of one ISO week fold into a single `NewsWeekRow` titled `Short: <newest short of the week>`, dated by that short and linking to the week page. Once the week ends its row no longer changes; the first short of a new week opens a new row (`utils/news-feed.ts`). A rail that has a full page makes its white title the link to it (`HubRail` `to`, dashed underline on hover); there are no separate "see all" links. Posts are created from `/forum`.
 - **Match event groups** (`MatchListGroup`): wrap each tournament in `HubRail caption="section"` + `HubCard`. Upcoming lists and pick’em days group by local day first (`h-row` date caption).
 - **Tournament event groups** (`TournamentListGroup`): the API returns events with their stages, newest first. Each event gets an `HubRail caption="section"` carrying the small logo, the event name (linking to the event page), LAN/Online and prize pool; each stage is one `h-row` with name, dates and team count.
 - **Tournament event page** (`/tournaments/{event}`): `HubPageBody` with an event hero card (league, event name, status, dates, format, prize pool, stage count, champion once finished), then one section per stage, newest first. Each section's caption links the stage name to its page and shows its dates and status; the stage bracket sits below in an `HubCard`. Stage pages show the event name as a link above their title.
 - **Directories** (`/player`, `/team`): `HubLetterFilter` sits directly above the first `HubCard` of `HubListItem` rows (square 28px image, name, team or location meta), with no `gap-4` between them.
 - **Dense data cards** (recent form, head-to-head, results): same `HubCard` + `HubListItem` stack — **not** `p-4` / nested elevated pills. Wrap titled blocks in `HubRail` (default section caption); do not use `section` + `gap-3` + bare `h2`. Reserve padded `HubCard` shells (`size="s"` \| `"m"` \| `"l"`) for prose / forms / centered empty states.
-- **Discussion threads**: Each comment is a discrete bordered box (header / body / actions), not a divider row in a flush card. Nested replies use `CommentThreadConnector` L-shaped branches with `mt-4` so the elbow meets the child header (`h-8`). Root comments stack with `gap-4`. Composer is its own `HubCard`. Primary action is Reply; permalink / report / moderation live in a more-actions popover.
+- **Discussion threads**: Each comment is a discrete bordered box (header band / body), not a divider row in a flush card. Each comment is a `HubPanel` whose band holds the avatar, author, date and actions. Nested replies and the reply composer are indented with `pl-6` and stack with `gap-4`, without connector lines. Root comments stack with `gap-4`. Composer is its own `HubCard`. Primary action is Reply; permalink / report / moderation live in a more-actions popover.
 - **Don't** put marketing cards in the hub hero/main column.
 
 ### Hub page headers
@@ -284,6 +291,7 @@ Use motion (CSS transitions) for **presence and feedback**, not decoration.
 - Errors: what failed + what to do next.
 - In-progress: `Saving…` (ellipsis character).
 - Units: non-breaking space in locale files (`10\u00a0MB`).
+- Separators: never put a middle dot (`\u00b7`) or bullet between inline items. Separate them with spacing (`gap-3` or wider) or put them on their own lines.
 
 API messages from NestJS often surface in toasts — keep them actionable (see [interface conventions](design/INTERFACE.md#9-nestjs--ui-contract)).
 

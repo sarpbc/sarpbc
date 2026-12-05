@@ -41,3 +41,64 @@ export const buildNewsFeed = (items: readonly NewsArticleListItem[]) => {
 
   return entries;
 };
+
+export const newsFeedEntryDate = (entry: NewsFeedEntry) => {
+  switch (entry.kind) {
+    case "article": {
+      return new Date(entry.article.createdAt);
+    }
+
+    case "shortWeek": {
+      return new Date(entry.latest.createdAt);
+    }
+
+    default: {
+      const _exhaustive: never = entry;
+
+      return _exhaustive;
+    }
+  }
+};
+
+export interface NewsFeedMonth {
+  /** First day of the month, local time. */
+  month: Date;
+  entries: NewsFeedEntry[];
+}
+
+/** Splits a newest-first feed into consecutive calendar months. */
+export const groupNewsFeedByMonth = (entries: readonly NewsFeedEntry[]) => {
+  const months: NewsFeedMonth[] = [];
+
+  for (const entry of entries) {
+    const date = newsFeedEntryDate(entry);
+    const month = new Date(date.getFullYear(), date.getMonth(), 1);
+    const current = months.at(-1);
+
+    if (current?.month.getTime() === month.getTime()) {
+      current.entries.push(entry);
+    } else {
+      months.push({ entries: [entry], month });
+    }
+  }
+
+  return months;
+};
+
+export const feedEntryKey = (entry: NewsFeedEntry) => {
+  switch (entry.kind) {
+    case "article": {
+      return entry.article.id;
+    }
+
+    case "shortWeek": {
+      return `week-${entry.week}`;
+    }
+
+    default: {
+      const _exhaustive: never = entry;
+
+      return _exhaustive;
+    }
+  }
+};

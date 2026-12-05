@@ -31,5 +31,5 @@ export const useCountryName = () => {
     () => new Intl.DisplayNames([locale.value], { fallback: "code", type: "region" }),
   );
 
-  return (code: string) => names.value.of(code) ?? code;
+  return (code: string) => names.value.of(code.toUpperCase()) ?? code;
 };

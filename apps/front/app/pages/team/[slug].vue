@@ -1,10 +1,12 @@
 <script lang="ts" setup>
-import { selectActiveRosterPlayers, selectTeamStaff, teamPath } from "@sarpbc/utils";
+import { playerPath, selectActiveRosterPlayers, selectTeamStaff, teamPath } from "@sarpbc/utils";
+import { buildSportsTeam } from "~/utils/structuredData/entity";
 
 const route = useRoute();
 const localePath = useLocalePath();
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 const { slug, team, teamId, pending, error, refresh } = await useTeamByRouteSlug();
 
@@ -94,10 +96,33 @@ const description = computed(() => {
 });
 
 setPageSeo({
-  description: description.value,
+  description,
   image: team.value?.logoLightUrl || team.value?.imageUrl || undefined,
-  title: title.value,
+  title,
 });
+
+setJsonLd("ld-json-sports-team", () =>
+  team.value
+    ? buildSportsTeam({
+        logoUrl: team.value.logoLightUrl || team.value.imageUrl,
+        name: team.value.name,
+        path: localePath(teamPath(team.value.slug)),
+        players: activeRoster.value.map((player) => ({
+          name: player.name,
+          path: localePath(playerPath(player.slug)),
+        })),
+      })
+    : null,
+);
+
+setBreadcrumbs(() =>
+  team.value
+    ? [
+        { name: t("general.teams"), unlocalizedPath: "/team" },
+        { name: team.value.name, unlocalizedPath: teamPath(team.value.slug) },
+      ]
+    : null,
+);
 </script>
 
 <template>
@@ -126,7 +151,9 @@ setPageSeo({
           <TeamImg class="shrink-0" :team-name="team.name" :logo="team" size="lg" priority />
           <div class="flex min-w-0 flex-col items-start gap-1">
             <span class="text-xs text-muted">{{ t("page.team.slug.kicker") }}</span>
-            <h1 class="text-3xl font-medium tracking-tight text-highlighted text-balance">
+            <h1
+              class="text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+            >
               {{ team.name }}
             </h1>
             <FlagNationalities
@@ -151,12 +178,6 @@ setPageSeo({
       </div>
 
       <template v-if="tab === 'info'">
-        <EntityOverview
-          kind="team"
-          :past-matches="pastMatches"
-          :past-events="pastEvents"
-          :trophies="trophies"
-        />
         <TeamStaffSection v-if="staff.length > 0" :staff="staff" />
         <TeamNameHistory v-if="team.aliases.length > 0" :aliases="team.aliases" />
         <TeamRosterTimeline

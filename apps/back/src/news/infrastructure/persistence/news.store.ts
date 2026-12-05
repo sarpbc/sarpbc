@@ -17,6 +17,10 @@ const newsSnapshot = (row: NewsArticle) => ({
   imageUrl: row.imageUrl,
   isDraft: row.isDraft,
   publishedAt: row.publishedAt ? new Date(row.publishedAt) : null,
+  seoDescription: row.seoDescription,
+  seoDescriptionFr: row.seoDescriptionFr,
+  seoTitle: row.seoTitle,
+  seoTitleFr: row.seoTitleFr,
   slug: row.slug,
   title: row.title,
   titleFr: row.titleFr,
@@ -79,6 +83,10 @@ export class MikroNewsStore implements NewsStore {
     row.content = model.content;
     row.titleFr = model.titleFr;
     row.contentFr = model.contentFr;
+    row.seoTitle = model.seoTitle;
+    row.seoDescription = model.seoDescription;
+    row.seoTitleFr = model.seoTitleFr;
+    row.seoDescriptionFr = model.seoDescriptionFr;
     row.author = this.em.getReference(User, model.author.id);
     row.createdAt = model.createdAt;
     row.updatedAt = model.updatedAt;

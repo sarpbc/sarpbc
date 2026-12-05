@@ -21,6 +21,7 @@ import {
   qualifiesForWorlds,
 } from "~/utils/career/simulation";
 import type {
+  CareerState,
   CareerBackground,
   CareerCountry,
   CareerRegion,
@@ -32,13 +33,33 @@ import { getPlayerAge, getSeasonsPastPeak, SPLITS_PER_SEASON } from "~/types/car
 
 const careerSimulatorKey = Symbol("careerSimulator");
 
+interface CareerSession {
+  // WARNING: the reducer returns a new state on every action and never mutates it, so deep reactivity would only add proxy work to each tap.
+  state: ShallowRef<CareerState>;
+  hydrated: Ref<boolean>;
+}
+
+const createSession = () =>
+  ({ hydrated: ref(false), state: shallowRef(createInitialCareerState()) }) satisfies CareerSession;
+
+let tabSession: CareerSession | null = null;
+
+// WARNING: a locale switch remounts the page, so the career lives for the whole tab to resume the same screen.
+const careerSession = () => {
+  if (import.meta.server) {
+    return createSession();
+  }
+
+  tabSession ??= createSession();
+
+  return tabSession;
+};
+
 const sameRankings = (a: WorldRankings, b: WorldRankings) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 export const useCareerSimulator = () => {
-  // WARNING: the reducer returns a new state on every action and never mutates it, so deep reactivity would only add proxy work to each tap.
-  const state = shallowRef(createInitialCareerState());
-  const hydrated = ref(false);
+  const { state, hydrated } = careerSession();
 
   const dispatch = (action: CareerAction) => {
     const { state: next, finishedResult } = reduceCareerState(state.value, action);
@@ -57,6 +78,10 @@ export const useCareerSimulator = () => {
   };
 
   const hydrate = () => {
+    if (hydrated.value) {
+      return;
+    }
+
     const stored = loadActiveCareer();
     state.value = stored ?? createInitialCareerState();
     hydrated.value = true;
@@ -127,7 +152,7 @@ export const useCareerSimulator = () => {
     }
 
     if (state.value.playerName && currentTeamName.value) {
-      return `${state.value.playerName} · ${currentTeamName.value}`;
+      return `${state.value.playerName} (${currentTeamName.value})`;
     }
 
     return state.value.playerName;

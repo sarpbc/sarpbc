@@ -44,6 +44,9 @@ export interface TournamentSummary {
   pandascoreId: number | null;
   streams: Stream[];
   eventStreams: Stream[];
+  /** online, offline or online/offline. */
+  type: string | null;
+  country: string | null;
 }
 
 export type MatchStaffField =

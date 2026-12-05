@@ -22,7 +22,7 @@ const adapters = useDesignAdapters();
 </script>
 
 <template>
-  <DropdownMenuRoot>
+  <DropdownMenuRoot :modal="false">
     <DropdownMenuTrigger as-child>
       <slot />
     </DropdownMenuTrigger>
@@ -59,13 +59,13 @@ const adapters = useDesignAdapters();
 @layer components {
   .sb-menu {
     z-index: 50;
+    border-radius: var(--sb-radius-overlay);
     min-width: 10rem;
     padding: 0.25rem;
     background: var(--sb-bg);
     box-shadow:
       inset 0 0 0 1px var(--sb-border),
       0 4px 12px rgb(0 0 0 / 0.12);
-    animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
   }
 
   .sb-menu__separator {

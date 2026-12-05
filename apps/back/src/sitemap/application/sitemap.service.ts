@@ -59,8 +59,8 @@ const tournamentEntries = (stages: StageSitemapRow[]) => {
 
   return [
     ...[...eventLastmods].map(([slug, lastmod]) => dated(tournamentEventPath(slug), lastmod)),
-    ...stages.map(({ eventSlug, slug, lastmod }) =>
-      dated(tournamentStagePath(eventSlug, slug), lastmod),
+    ...stages.flatMap(({ eventSlug, slug, lastmod, hasMatches }) =>
+      hasMatches ? [dated(tournamentStagePath(eventSlug, slug), lastmod)] : [],
     ),
   ] satisfies SitemapEntry[];
 };

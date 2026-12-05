@@ -70,6 +70,7 @@ const formatOptions = computed(() => ({ useGrouping: grouping }));
     display: inline-flex;
     align-items: center;
     height: 1.75rem;
+    border-radius: var(--sb-radius-control);
     background: var(--sb-bg);
     box-shadow: inset 0 0 0 1px var(--sb-border);
     transition: box-shadow var(--sb-duration-fast);

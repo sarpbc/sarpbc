@@ -97,8 +97,12 @@ const finalScore = computed(() =>
           <SLink :to="factLink.to" class="text-xs" translate="no">{{ factLink.label }}</SLink>
         </template>
         <template v-if="event.sourceUrl">
-          {{ " · " }}
-          <SLink :to="event.sourceUrl" target="_blank" rel="noopener noreferrer" class="text-xs">
+          <SLink
+            :to="event.sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ml-3 text-xs"
+          >
             {{ t("components.onThisDay.source") }}
           </SLink>
         </template>

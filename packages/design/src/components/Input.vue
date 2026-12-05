@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, useAttrs, useTemplateRef } from "vue";
+import { computed, useAttrs, useSlots, useTemplateRef } from "vue";
+import type { VNode } from "vue";
 
 import { useDesignAdapters } from "../adapters.ts";
 import { useFormField } from "../form-field.ts";
@@ -24,7 +25,10 @@ const {
   type?: "text" | "email" | "password" | "search" | "url" | "tel" | "date" | "datetime-local";
 }>();
 
+defineSlots<{ trailing?: () => VNode[] }>();
+
 const attrs = useAttrs();
+const slots = useSlots();
 const adapters = useDesignAdapters();
 const field = useFormField();
 const input = useTemplateRef("input");
@@ -36,6 +40,7 @@ defineExpose({
 
 const invalid = computed(() => field?.invalid.value ?? false);
 const leading = computed(() => loading || icon !== null);
+const trailing = computed(() => trailingIcon !== null || slots.trailing !== undefined);
 
 const inputAttrs = computed(() =>
   Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== "class")),
@@ -52,7 +57,7 @@ const inputAttrs = computed(() =>
       class="sb-input__field"
       :type="type"
       :data-leading="leading || undefined"
-      :data-trailing="trailingIcon !== null || undefined"
+      :data-trailing="trailing || undefined"
       :aria-invalid="invalid || undefined"
       :aria-describedby="field?.describedBy.value"
     />
@@ -65,8 +70,10 @@ const inputAttrs = computed(() =>
         class="sb-input__icon"
       />
     </span>
-    <span v-if="trailingIcon !== null" class="sb-input__adornment sb-input__adornment--trailing">
-      <component :is="adapters.icon" :name="trailingIcon" class="sb-input__icon" />
+    <span v-if="trailing" class="sb-input__adornment sb-input__adornment--trailing">
+      <slot name="trailing">
+        <component :is="adapters.icon" :name="trailingIcon" class="sb-input__icon" />
+      </slot>
     </span>
   </div>
 </template>
@@ -86,7 +93,7 @@ const inputAttrs = computed(() =>
     /* 28px tall, aligned with a md button. */
     padding: 0.25rem 0.625rem;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--sb-radius-control);
     appearance: none;
     background: var(--sb-bg);
     box-shadow: inset 0 0 0 1px var(--sb-border);

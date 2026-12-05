@@ -1,7 +1,16 @@
 <script lang="ts" setup>
-import { stageMatchesPath, tournamentEventPath, tournamentStagePath } from "@sarpbc/utils";
-import type { TournamentDetail } from "@sarpbc/types";
-import { getTournamentChampion } from "~/utils/structuredData/tournament-sports-event";
+import {
+  participantName,
+  stageMatchesPath,
+  tournamentEventPath,
+  tournamentStagePath,
+} from "@sarpbc/utils";
+import type { TournamentDetail, TournamentEventDetail } from "@sarpbc/types";
+import { leagueSeo } from "~/utils/league-seo";
+import {
+  buildEventSportsEvent,
+  getTournamentChampion,
+} from "~/utils/structuredData/tournament-sports-event";
 import {
   formatTournamentShortDateRange,
   getTournamentStatus,
@@ -12,6 +21,7 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 const eventParam = computed(() => String(route.params.event));
 
@@ -21,8 +31,8 @@ const {
   error,
   refresh,
 } = await useAsyncData(
-  () => `tournament-path-${eventParam.value}`,
-  () => resolveTournamentPath([eventParam.value]),
+  () => tournamentPathData.key([eventParam.value]),
+  async () => await tournamentPathData.load([eventParam.value]),
   {
     default: () => null,
     watch: [eventParam],
@@ -110,24 +120,68 @@ const stageMeta = (stage: TournamentDetail) => {
     nonDefaultFormatLabel(stage.format),
     formatTournamentShortDateRange(stage.beginAt, stage.endAt, locale.value),
     status ? t(tournamentStatusLabelKey(status)) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
+};
+
+const eventDescription = (current: TournamentEventDetail) => {
+  const eventName = current.name;
+
+  const dates = formatTournamentShortDateRange(current.beginAt, current.endAt, locale.value, {
+    withYear: true,
+  });
+
+  if (!dates) {
+    return t("page.tournaments.event.seoDescription", { eventName });
+  }
+
+  const winner = champion.value ? participantName(champion.value) : "";
+
+  return winner
+    ? t("page.tournaments.event.seoDescriptionWinner", { dates, eventName, winner })
+    : t("page.tournaments.event.seoDescriptionDates", { dates, eventName });
+};
+
+const eventSeo = (current: TournamentEventDetail) => {
+  const league = leagueSeo(current.league, current.beginAt);
+
+  return league
+    ? {
+        description: t(`${league.key}.eventDescription`, { year: league.year }),
+        title: t(`${league.key}.eventTitle`, { year: league.year }),
+      }
+    : {
+        description: eventDescription(current),
+        title: t("page.tournaments.event.seoTitle", { eventName: current.name }),
+      };
 };
 
 watch(
   event,
   (current) => {
-    setPageSeo({
-      description: current
-        ? t("page.tournaments.event.seoDescription", { eventName: current.name })
-        : t("page.tournaments.id.seoDescriptionDefault"),
-      title: current
-        ? t("page.tournaments.event.seoTitle", { eventName: current.name })
-        : t("page.tournaments.id.seoTitleDefault"),
-    });
+    setPageSeo(
+      current
+        ? eventSeo(current)
+        : {
+            description: t("page.tournaments.id.seoDescriptionDefault"),
+            title: t("page.tournaments.id.seoTitleDefault"),
+          },
+    );
   },
   { immediate: true },
+);
+
+setBreadcrumbs(() =>
+  event.value
+    ? [
+        { name: t("general.tournaments"), unlocalizedPath: "/tournaments" },
+        { name: event.value.name, unlocalizedPath: tournamentEventPath(event.value.slug) },
+      ]
+    : null,
+);
+
+setJsonLd(
+  "ld-json-tournament-event",
+  computed(() => (event.value ? buildEventSportsEvent(event.value) : null)),
 );
 </script>
 
@@ -218,12 +272,11 @@ watch(
                     {{ stage.name }}
                   </SLink>
                 </h2>
-                <span
-                  v-if="stageMeta(stage)"
-                  class="shrink-0 truncate text-xs font-normal text-muted tabular-nums"
-                >
-                  {{ stageMeta(stage) }}
-                </span>
+                <HubMeta
+                  v-if="stageMeta(stage).length > 0"
+                  :parts="stageMeta(stage)"
+                  class="shrink-0 text-xs font-normal text-muted tabular-nums"
+                />
               </div>
             </template>
             <HubCard class="overflow-x-auto p-2">

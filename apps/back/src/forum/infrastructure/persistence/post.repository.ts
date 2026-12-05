@@ -67,8 +67,8 @@ export class PostRepository extends EntityRepository<Post> {
     return rows.map((row) => ({
       id: row.id,
       lastActivity: row.last_activity,
-      messageCount: row.reply_count + 1,
       publicId: row.public_id,
+      replyCount: row.reply_count,
       title: row.title,
     }));
   }

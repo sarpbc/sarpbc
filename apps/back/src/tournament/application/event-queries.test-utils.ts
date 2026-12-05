@@ -31,6 +31,13 @@ export const memoryEventQueries = (written: { events: Map<string, TournamentEven
       listings
         .find(({ event }) => event.slug === eventSlug)
         ?.stages.find((stage) => stage.slug === stageSlug)?.id ?? null,
+    uniqueStageId: async (stageSlug: string) => {
+      const matches = listings.flatMap(({ stages }) =>
+        stages.filter((stage) => stage.slug === stageSlug),
+      );
+
+      return matches.length === 1 ? (matches[0]?.id ?? null) : null;
+    },
     unsynced: async () => listings,
   };
 };

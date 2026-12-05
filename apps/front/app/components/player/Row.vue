@@ -2,27 +2,15 @@
 import type { Player } from "@sarpbc/types";
 import { playerPath } from "@sarpbc/utils";
 
-interface Props {
-  player: Player;
-}
-
-const { player } = defineProps<Props>();
+const { player } = defineProps<{ player: Player }>();
 </script>
 
 <template>
-  <SButton
-    class="flex items-center gap-2"
-    variant="tertiary"
+  <SLink
     :to="$localePath(playerPath(player.slug))"
+    class="interactive-surface flex h-9 min-w-0 items-center gap-2 rounded-control px-2 text-sm font-medium text-highlighted"
   >
-    <FlagIcon :nationality="player.nationality" size="sm" />
-
-    <div class="flex-1 min-w-0">
-      <div class="flex flex-col">
-        <span class="text-highlighted font-medium truncate">
-          {{ player.name }}
-        </span>
-      </div>
-    </div>
-  </SButton>
+    <FlagIcon :nationality="player.nationality" class="shrink-0" />
+    <span class="truncate">{{ player.name }}</span>
+  </SLink>
 </template>

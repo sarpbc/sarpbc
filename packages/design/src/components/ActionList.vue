@@ -14,12 +14,16 @@ const emit = defineEmits<{ select: [value: string] }>();
       type="button"
       class="sb-action-list__item"
       :data-danger="item.danger || undefined"
+      :aria-current="item.selected || undefined"
       @click="emit('select', item.value)"
     >
-      <span class="sb-action-list__label">{{ item.label }}</span>
-      <span v-if="item.description" class="sb-action-list__description">
-        {{ item.description }}
+      <span class="sb-action-list__body">
+        <span class="sb-action-list__label">{{ item.label }}</span>
+        <span v-if="item.description" class="sb-action-list__description">
+          {{ item.description }}
+        </span>
       </span>
+      <slot name="trailing" :item="item" />
     </button>
   </div>
 </template>
@@ -30,13 +34,15 @@ const emit = defineEmits<{ select: [value: string] }>();
     display: flex;
     flex-direction: column;
     /* A border, not an inset shadow: a hovered row's background would paint over the shadow. */
+    overflow: hidden;
     border: 1px solid var(--sb-border);
+    border-radius: var(--sb-radius-control);
   }
 
   .sb-action-list__item {
     display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
+    align-items: center;
+    gap: 0.75rem;
     width: 100%;
     padding: 0.75rem;
     border: 0;
@@ -61,8 +67,13 @@ const emit = defineEmits<{ select: [value: string] }>();
     }
   }
 
-  .sb-action-list__item:active {
+  .sb-action-list__item:active,
+  .sb-action-list__item[aria-current="true"] {
     background: var(--sb-bg-elevated);
+  }
+
+  .sb-action-list__item[aria-current="true"] .sb-action-list__label {
+    color: var(--sb-text-highlighted);
   }
 
   .sb-action-list__item:focus-visible {
@@ -70,10 +81,19 @@ const emit = defineEmits<{ select: [value: string] }>();
     outline-offset: -1px;
   }
 
+  .sb-action-list__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
   .sb-action-list__description {
     color: var(--sb-text-muted);
     font-size: 0.75rem;
     line-height: 1rem;
+    white-space: pre-line;
   }
 
   .sb-action-list__item[data-danger] .sb-action-list__description {

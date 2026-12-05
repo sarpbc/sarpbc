@@ -65,6 +65,7 @@ const ICONS = {
   }
 
   .sb-toast {
+    border-radius: var(--sb-radius-overlay);
     --tone: var(--sb-primary);
 
     display: flex;

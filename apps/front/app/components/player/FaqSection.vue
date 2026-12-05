@@ -89,26 +89,9 @@ const headingId = "player-faq-title";
           {{ t("page.player.slug.faq.title") }}
         </h2>
       </template>
-      <HubCard>
-        <details
-          v-for="(item, index) in faqItems"
-          :key="index"
-          class="group row-separator px-2 py-4"
-        >
-          <summary class="text-sm font-medium text-highlighted marker:content-none">
-            <span class="flex items-center justify-between gap-3">
-              {{ item.question }}
-              <Icon
-                name="i-fluent-add-24-regular"
-                class="size-4 shrink-0 text-muted transition-transform group-open:rotate-45"
-              />
-            </span>
-          </summary>
-          <p class="mt-2 text-sm text-default text-pretty">
-            {{ item.answer }}
-          </p>
-        </details>
-      </HubCard>
+      <SAccordion
+        :items="faqItems.map((item) => ({ content: item.answer, label: item.question }))"
+      />
     </HubRail>
   </section>
 </template>

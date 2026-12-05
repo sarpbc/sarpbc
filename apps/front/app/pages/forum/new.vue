@@ -126,7 +126,7 @@ const agentInput = computed(() => {
   return first ? schema.extend({ topicId: z.union([first, ...rest]) }) : schema;
 });
 
-// oxlint-disable-next-line landmines-style/no-comments
+// oxlint-disable-next-line landmines/no-comments
 /**
  * Start a new discussion on the sarpbc.org forum. Use when the user wants to ask the community something or share a topic with it.
  * @tool confirm
@@ -196,7 +196,7 @@ const startDiscussion = async () => {
       <p v-if="creationStatusLoadState === 'loading'" class="text-sm text-muted mb-4">
         {{ $t("page.forum.new.statusLoading") }}
       </p>
-      <p v-else-if="creationStatusLoadState === 'error'" class="text-sm text-error mb-4">
+      <p v-else-if="creationStatusLoadState === 'error'" class="text-sm text-red-text mb-4">
         {{ $t("page.forum.new.statusLoadError") }}
       </p>
       <p v-else-if="rateLimitMessage" class="text-sm text-muted">
@@ -223,7 +223,7 @@ const startDiscussion = async () => {
           required
           class="w-full"
         >
-          <p v-if="topicsLoadFailed" role="alert" class="text-sm text-error">
+          <p v-if="topicsLoadFailed" role="alert" class="text-sm text-red-text">
             {{ $t("page.forum.new.topicsLoadError") }}
           </p>
           <SRadioGroup

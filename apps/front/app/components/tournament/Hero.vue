@@ -136,20 +136,20 @@ const showSubscribeCalendar = computed(
           </slot>
         </div>
 
-        <h1 class="max-w-3xl text-3xl font-medium tracking-tight text-highlighted text-balance">
+        <h1
+          class="max-w-3xl text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+        >
           {{ title }}
         </h1>
 
         <div
           v-if="status || dateRange"
-          class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted text-pretty"
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted text-pretty"
         >
           <MatchLiveBadge v-if="status === 'live'" />
           <span v-else-if="statusLabel">{{ statusLabel }}</span>
-          <span v-if="status && dateRange" aria-hidden="true">·</span>
           <span v-if="dateRange" class="tabular-nums">{{ dateRange }}</span>
           <template v-if="showSubscribeCalendar && calendarPath">
-            <span v-if="status || dateRange" aria-hidden="true">·</span>
             <SLink :to="calendarPath" external>
               {{ t("page.tournaments.id.subscribeCalendar") }}
             </SLink>

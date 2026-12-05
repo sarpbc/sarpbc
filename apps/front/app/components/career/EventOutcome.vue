@@ -61,7 +61,7 @@ const formatDelta = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
     <ul
       v-if="statRows.length > 0"
-      class="grid h-[calc(var(--spacing-row-compact)*2)] min-h-[calc(var(--spacing-row-compact)*2)] border border-separator divide-x divide-separator"
+      class="grid h-[calc(var(--spacing-row-compact)*2)] min-h-[calc(var(--spacing-row-compact)*2)] overflow-hidden rounded-control border border-default divide-x divide-(--ui-border)"
       :class="deltaGridClass"
     >
       <li
@@ -72,7 +72,7 @@ const formatDelta = (value: number) => (value > 0 ? `+${value}` : `${value}`);
         <p class="text-xs text-muted">{{ t(`page.game.career.stats.${row.stat}`) }}</p>
         <p
           class="text-lg font-medium tabular-nums"
-          :class="row.value > 0 ? 'text-success' : 'text-error'"
+          :class="row.value > 0 ? 'text-green-text' : 'text-red-text'"
         >
           {{ formatDelta(row.value) }}
         </p>

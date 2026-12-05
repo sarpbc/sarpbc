@@ -118,7 +118,7 @@ const submit = async () => {
               <SInputNumber v-model="scores[index]" :min="0" :step="1" class="w-full" />
             </SFormField>
           </div>
-          <p v-if="drawnFinished" class="text-sm text-error" role="alert">
+          <p v-if="drawnFinished" class="text-sm text-red-text" role="alert">
             {{ t("page.match.detail.staffEdit.drawnFinished") }}
           </p>
         </form>

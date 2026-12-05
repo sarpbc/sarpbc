@@ -3,6 +3,7 @@ import { Contract } from "../domain/contract";
 import { Player } from "../domain/player";
 import { Team } from "../domain/team";
 import type { ContractQueries } from "./ports";
+import type { ContractMovementFilter } from "./search-props";
 import { TransferService } from "./transfer.service";
 
 describe(TransferService, () => {
@@ -33,7 +34,8 @@ describe(TransferService, () => {
     contract("kb", kc, "2026-03-01", null, "benched"),
   ];
 
-  const findMovements = async () => career;
+  const findMovements = async ({ teamId }: ContractMovementFilter = {}) =>
+    teamId === undefined ? career : career.filter(({ team }) => team.id === teamId);
 
   const fixture = () => {
     const contracts: ContractQueries = {
@@ -41,7 +43,7 @@ describe(TransferService, () => {
       findByTeam: async () => [],
       findFormerPlayersByTeam: async () => [],
       findMovements,
-      findMovementsOnDay: findMovements,
+      findMovementsOnDay: async () => career,
       findPastContractsByPlayer: async () => [],
     };
 
@@ -54,15 +56,41 @@ describe(TransferService, () => {
     const { service } = fixture();
 
     const [page, count] = await service.findAndCount({ limit: 2, offset: 1 }, now);
-    expect(count).toBe(4);
-    expect(page.map(({ id }) => id)).toStrictEqual(["k:join", "v:leave"]);
+    expect(count).toBe(3);
+    expect(page.map(({ id }) => id)).toStrictEqual(["k:join", "v:join"]);
 
     const [departures] = await service.findAndCount(
       { limit: 25, offset: 0, type: "departure" },
       now,
     );
 
-    expect(departures.map(({ id }) => id)).toStrictEqual(["v:leave"]);
+    expect(departures).toStrictEqual([]);
+  });
+
+  it("keeps only the movements of contracts with the requested roles", async () => {
+    const { service } = fixture();
+
+    const [transfers, count] = await service.findAndCount(
+      { limit: 25, offset: 0, roles: ["active", "coach"] },
+      now,
+    );
+
+    expect(count).toBe(2);
+    expect(transfers.map(({ id }) => id)).toStrictEqual(["k:join", "v:join"]);
+  });
+
+  it("lists a team's move out with its destination, from the players' whole careers", async () => {
+    const { service } = fixture();
+
+    const [transfers] = await service.findAndCount(
+      { limit: 25, offset: 0, teamId: "vitality" },
+      now,
+    );
+
+    expect(transfers.map(({ id, previous }) => [id, previous?.id ?? null])).toStrictEqual([
+      ["k:join", "v"],
+      ["v:join", null],
+    ]);
   });
 
   it("drops edge movements of loaded contracts that fall outside the period", async () => {
@@ -81,7 +109,7 @@ describe(TransferService, () => {
     const { service } = fixture();
 
     const june = await service.onDay(6, 1, now);
-    expect(june.map(({ id }) => id).toSorted()).toStrictEqual(["k:join", "v:leave"]);
+    expect(june.map(({ id, previous }) => [id, previous?.id])).toStrictEqual([["k:join", "v"]]);
 
     const march = await service.onDay(3, 1, now);
     expect(march.map(({ id, type }) => [id, type])).toStrictEqual([["kb:join", "benched"]]);

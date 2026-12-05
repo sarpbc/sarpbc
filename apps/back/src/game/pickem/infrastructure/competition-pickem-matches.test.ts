@@ -30,6 +30,7 @@ const arrange = () => {
     status: "running",
     tournament: {
       beginAt: null,
+      country: null,
       event: { id: "event", name: "Event", slug: "event" },
       eventStreams: [],
       id: "cup",
@@ -40,6 +41,7 @@ const arrange = () => {
       slug: "cup",
       source: "manual",
       streams: [],
+      type: null,
     } satisfies TournamentSummary,
   });
 

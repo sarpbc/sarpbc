@@ -134,7 +134,7 @@ const memberNames = (members: TeamRosterEra["members"]) =>
                 <p v-if="era.joined.length > 0" class="flex items-start gap-1.5">
                   <Icon
                     name="i-fluent-arrow-down-24-regular"
-                    class="shrink-0 mt-0.5 text-success"
+                    class="shrink-0 mt-0.5 text-green-text"
                   />
                   <span>
                     <span class="font-medium text-highlighted">
@@ -144,7 +144,7 @@ const memberNames = (members: TeamRosterEra["members"]) =>
                   </span>
                 </p>
                 <p v-if="era.left.length > 0" class="flex items-start gap-1.5">
-                  <Icon name="i-fluent-arrow-up-24-regular" class="shrink-0 mt-0.5 text-error" />
+                  <Icon name="i-fluent-arrow-up-24-regular" class="shrink-0 mt-0.5 text-red-text" />
                   <span>
                     <span class="font-medium text-highlighted">
                       {{ t("page.team.slug.rosterHistory.leftLabel") }}:

@@ -105,6 +105,7 @@
     "matchUtc": "{date} UTC"
   },
   "general": {
+    "home": "Accueil",
     "news": "Actualités",
     "tournaments": "Tournois",
     "forum": "Forum",
@@ -119,7 +120,8 @@
     "timeline": "Frise RLCS",
     "seasons": "Saisons",
     "countries": "Pays",
-    "formerly": "Anciennement {name}"
+    "formerly": "Anciennement {name}",
+    "streamers": "Streamers"
   },
   "components": {
     "cookiePopup": {
@@ -135,25 +137,20 @@
       "privacyPolicy": "Confidentialité",
       "termsOfService": "Conditions",
       "legalNotice": "Légales",
-      "disclaimer": "sarpbc.org n'est pas affilié à Rocket League, Psyonix ou Epic Games.",
-      "dataSource": "Données et images : PandaScore",
-      "copyright": "© {year} sarpbc.org",
+      "disclaimer": "sarpbc.org n’est pas affilié à Rocket League, Psyonix ou Epic Games. Les données et images des matchs sont fournies par {pandascore}. Les stats des joueurs viennent des replays {ballchasing}.",
       "navLabel": "Pied de page",
       "brand": "Marque",
       "socialX": "X (Twitter)",
       "socialGitHub": "GitHub",
       "contribute": "Contribuer",
+      "copyright": "© {year} sarpbc.org",
       "switchToLight": "Passer en mode clair",
       "switchToDark": "Passer en mode sombre",
       "columns": {
+        "competition": "Compétition",
         "explore": "Explorer",
         "community": "Communauté",
-        "company": "Entreprise"
-      },
-      "live": {
-        "title": "En direct sur Twitch",
-        "viewers": "{count} spectateur | {count} spectateurs",
-        "linkLabel": "{name} est en direct sur Twitch avec {viewers} : {title}"
+        "project": "Projet"
       }
     },
     "legal": {
@@ -161,15 +158,16 @@
       "seoTitle": "{title} {'|'} sarpbc.org, l’esport Rocket League"
     },
     "forum": {
-      "createPost": "Créer un post",
       "recentPosts": "Activités récentes",
       "recentPostsError": "Impossible de charger l'activité récente. Vérifiez votre connexion et réessayez.",
       "signInToCreate": "Connectez-vous pour créer un post"
     },
     "game": {
       "sidebarPromo": {
-        "heading": "Minijeux",
-        "play": "Jouer"
+        "heading": "Jeux",
+        "airriddle": "Devine le joueur du jour",
+        "career": "Construis ta carrière pro",
+        "pickems": "Pronostique les tournois"
       }
     },
     "header": {
@@ -212,7 +210,6 @@
     },
     "discussion": {
       "heading": "Discussion",
-      "commentCountAria": "{count} commentaires",
       "loadMore": "Charger plus de commentaires",
       "loadingMore": "Chargement…",
       "permalink": "Lien vers le commentaire",
@@ -220,6 +217,14 @@
       "error": "Impossible de charger les commentaires. Vérifiez votre connexion et réessayez.",
       "inputTitle": "Commentaire",
       "inputPlaceholder": "Écrire un commentaire…",
+      "replyPlaceholder": "Répondre à {name}…",
+      "prompts": {
+        "player1": "{player} est trop fort…",
+        "player2": "{player} mérite le MVP…",
+        "team1": "{team} gagne toujours…",
+        "team2": "{team} était injouable…",
+        "matchup": "Ton avis sur {teamA} contre {teamB}…"
+      },
       "submit": "Publier",
       "submitting": "Publication…",
       "reply": "Répondre",
@@ -275,20 +280,15 @@
       },
       "latest": {
         "title": "Derniers transferts",
-        "viewAll": "Tout voir",
         "error": "Impossible de charger les transferts. Vérifiez votre connexion et réessayez."
       },
       "empty": {
         "title": "Aucun transfert enregistré pour le moment.",
         "hint": "Les mouvements apparaissent ici dès que sarpbc.org les enregistre dans les effectifs des équipes."
-      }
+      },
+      "noTeam": "Sans équipe"
     },
-    "entity": {
-      "overview": {
-        "recentEvents": "Derniers événements",
-        "recentMatches": "Derniers matchs"
-      }
-    },
+    "entity": {},
     "spoiler": {
       "hidden": "Score masqué",
       "resultHidden": "Résultat masqué",
@@ -329,6 +329,11 @@
           "staff": "{player} rejoint le staff de {team}"
         }
       }
+    },
+    "streamer": {
+      "title": "En direct sur Twitch",
+      "viewers": "{count} spectateur | {count} spectateurs",
+      "linkLabel": "{name} est en direct sur Twitch avec {viewers} : {title}"
     }
   },
   "timeAgo": {
@@ -406,10 +411,15 @@
         "submitting": "Envoi en cours…",
         "guess": "Deviner",
         "enterGuess": "Entrez votre proposition...",
-        "congratulations": "Félicitations !",
-        "guessedInAttempts": "Vous l'avez trouvé en {attempts} tentatives !",
-        "gameOver": "Fin de partie !",
+        "guessedInAttempts": "Trouvé en {attempts} essai | Trouvé en {attempts} essais",
         "playersNameWas": "Le joueur à deviner était {name}",
+        "answerLost": "Il fallait trouver",
+        "viewProfile": "Voir le profil",
+        "score": "{attempts} / {max}",
+        "nextIn": "Prochain joueur dans {time}",
+        "share": "Partager",
+        "shareCopied": "Résultat copié",
+        "answerRow": "Réponse : {name}",
         "attemptsLeft": "Tentatives : {current} / {max}",
         "howToPlay": "Comment Jouer",
         "howToPlayLabel": "Comment jouer",
@@ -463,7 +473,7 @@
             "leaderboard": "Classement"
           },
           "leaderboard": {
-            "yourRank": "Votre rang : #{rank} sur {total} · {points} pts",
+            "yourRank": "Votre rang : #{rank} sur {total}, {points} pts",
             "noRankYet": "Faites vos picks et attendez les résultats pour apparaître au classement.",
             "points": "{points} pts",
             "empty": "Le classement apparaît après les matchs."
@@ -476,6 +486,11 @@
       },
       "career": {
         "title": "RL Career"
+      },
+      "index": {
+        "title": "Jeux",
+        "seoTitle": "Jeux esport Rocket League {'|'} sarpbc.org",
+        "description": "Jouez aux jeux esport Rocket League de sarpbc.org : devinez le joueur du jour, construisez une carrière pro et pronostiquez les tournois."
       }
     },
     "news": {
@@ -562,7 +577,7 @@
       "slug": {
         "failedToLoadPlayerData": "Échec du chargement des données du joueur",
         "playerNotFound": "Joueur introuvable",
-        "seoTitleWithName": "{name} : profil et résultats du joueur Rocket League {'|'} sarpbc.org",
+        "seoTitleWithName": "{name} : équipe actuelle, stats et palmarès Rocket League {'|'} sarpbc.org",
         "seoTitleDefault": "Profil de joueur Rocket League {'|'} sarpbc.org",
         "seoDescriptionDefault": "Profil de joueur esport Rocket League sur sarpbc.org : équipes, matchs à venir, résultats récents et parcours en tournoi.",
         "currentTeam": "Équipe actuelle",
@@ -669,13 +684,11 @@
         "viewStaffProfile": "Voir la fiche staff",
         "compare": "Comparer",
         "compareCareers": "Comparer les carrières",
-        "seoTitleWithTeam": "{name} ({team}) : profil du joueur Rocket League {'|'} sarpbc.org",
-        "seoDescriptionLead": "{name} : profil esport Rocket League.",
-        "seoFactRealName": "Vrai nom : {realName}.",
-        "seoFactAge": "Âge : {age} ans.",
-        "seoFactNationality": "Nationalité : {country}.",
-        "seoFactTeam": "Équipe : {team}.",
-        "seoDescriptionTail": "Équipes, titres, résultats et matchs à venir sur sarpbc.org."
+        "controls": "Contrôles et paramètres",
+        "seoDescriptionTail": "Stats, palmarès et matchs à venir sur sarpbc.org.",
+        "seoDescriptionTeam": "{name} joue sur Rocket League pour {team}.",
+        "seoDescriptionNoTeam": "{name} est un joueur esport Rocket League, actuellement sans équipe.",
+        "seoLastResult": "Dernier résultat : {teamA} {scoreA}-{scoreB} {teamB} ({tournament})."
       }
     },
     "staff": {
@@ -683,7 +696,7 @@
         "kicker": "Staff",
         "staffNotFound": "Membre du staff introuvable",
         "failedToLoadStaffData": "Impossible de charger les données du staff",
-        "seoTitleWithName": "{name} : carrière staff Rocket League {'|'} sarpbc.org",
+        "seoTitleWithName": "{name} : équipe actuelle, rôle et carrière staff Rocket League {'|'} sarpbc.org",
         "seoDescriptionWithName": "{name} sur sarpbc.org : carrière staff esport Rocket League avec ses équipes, ses rôles comme coach ou analyste et les événements encadrés.",
         "currentTeam": "Équipe actuelle",
         "noCurrentTeam": "Sans équipe",
@@ -712,7 +725,8 @@
             "empty": "Aucun événement passé pour le moment.",
             "emptyHint": "Les tournois terminés des équipes encadrées par cette personne apparaîtront ici."
           }
-        }
+        },
+        "seoDescriptionCurrent": "{name}, {role} chez {team} : carrière staff esport Rocket League avec ses équipes, ses rôles et les événements encadrés, sur sarpbc.org."
       }
     },
     "teams": {
@@ -736,7 +750,7 @@
         "loadingTeam": "Chargement de l'équipe...",
         "failedToLoadTeamData": "Échec du chargement des données de l'équipe",
         "teamNotFound": "Équipe introuvable",
-        "seoTitleWithName": "{name} : effectif et résultats de l’équipe Rocket League {'|'} sarpbc.org",
+        "seoTitleWithName": "{name} Rocket League : roster, résultats et transferts {'|'} sarpbc.org",
         "seoTitleDefault": "Effectif et résultats d’équipe Rocket League {'|'} sarpbc.org",
         "seoDescriptionWithName": "Suivez {name} sur sarpbc.org : effectif et historique esport Rocket League, matchs à venir, résultats récents et participations aux tournois.",
         "seoDescriptionDefault": "Équipe esport Rocket League sur sarpbc.org : effectif et historique, matchs à venir, résultats récents et participations aux tournois.",
@@ -847,14 +861,16 @@
         "seoTitle": "Tournois Rocket League : brackets et résultats {'|'} sarpbc.org"
       },
       "event": {
-        "seoTitle": "{eventName} : phases, brackets et résultats {'|'} sarpbc.org",
+        "seoTitle": "{eventName} : résultats, bracket et classement {'|'} sarpbc.org",
         "seoDescription": "Suivez {eventName} sur sarpbc.org : chaque phase de l’événement Rocket League avec son bracket, ses dates et ses résultats.",
         "stagesCount": "{count} phase | {count} phases",
         "notFound": "Événement introuvable",
-        "error": "Impossible de charger cet événement. Vérifiez votre connexion et réessayez."
+        "error": "Impossible de charger cet événement. Vérifiez votre connexion et réessayez.",
+        "seoDescriptionWinner": "{eventName} ({dates}), remporté par {winner} : résultats, bracket et classement de chaque phase de l’événement Rocket League sur sarpbc.org.",
+        "seoDescriptionDates": "{eventName} ({dates}) : résultats, bracket et classement de chaque phase de l’événement Rocket League sur sarpbc.org."
       },
       "id": {
-        "seoTitle": "Bracket de {tournamentName} {'|'} sarpbc.org",
+        "seoTitle": "{tournamentName} : résultats, bracket et classement {'|'} sarpbc.org",
         "seoTitleDefault": "Bracket de tournoi Rocket League {'|'} sarpbc.org",
         "seoDescription": "Consultez le bracket, le calendrier et les résultats des matchs du tournoi Rocket League {tournamentName} sur sarpbc.org.",
         "seoDescriptionDefault": "Parcourez les brackets, les calendriers et les résultats des tournois Rocket League sur sarpbc.org.",
@@ -961,6 +977,14 @@
         "unlinked": "{count} compte de jeu non relié à un joueur n’est pas affiché. | {count} comptes de jeu non reliés à un joueur ne sont pas affichés.",
         "formerTeams": "A aussi joué pour {teams}",
         "error": "Impossible de charger les statistiques des joueurs. Vérifiez votre connexion et réessayez."
+      },
+      "leagueSeo": {
+        "coupeDeFrance": {
+          "eventTitle": "Coupe de France RL {year} : classement et résultats {'|'} sarpbc.org",
+          "eventDescription": "Classement, bracket et résultats de la Coupe de France Rocket League {year} (Coupe de France Slash) : toutes les phases, les dates et les scores sur sarpbc.org.",
+          "stageTitle": "Coupe de France RL {year} {stageName} : bracket et résultats {'|'} sarpbc.org",
+          "stageDescription": "{stageName} de la Coupe de France Rocket League {year} : bracket, classement et résultats des matchs de la Coupe de France Slash sur sarpbc.org."
+        }
       }
     },
     "matches": {
@@ -992,7 +1016,7 @@
     },
     "match": {
       "detail": {
-        "seoTitle": "{teamA} vs {teamB} {'|'} {tournament} {'|'} sarpbc.org",
+        "seoTitle": "{teamA} vs {teamB} : score et résumé — {tournament} {'|'} sarpbc.org",
         "seoTitleDefault": "Match Rocket League {'|'} sarpbc.org",
         "seoDescriptionLive": "Match Rocket League en direct : {teamA} vs {teamB} dans {tournament}. Suivez le score de la série, les compositions et les détails sur sarpbc.org.",
         "seoDescriptionUpcoming": "Match Rocket League à venir : {teamA} vs {teamB} dans {tournament} le {date}. Compositions et détails du match sur sarpbc.org.",
@@ -1009,15 +1033,9 @@
           "rosters": "Rosters",
           "lineups": "Alignements",
           "headToHead": "Face-à-face",
-          "information": "Informations",
           "watch": "Regarder",
           "replay": "Revoir",
           "result": "Résultat"
-        },
-        "info": {
-          "event": "Tournoi",
-          "format": "Format",
-          "round": "Phase"
         },
         "staffEdit": {
           "open": "Modifier le match",
@@ -1054,7 +1072,6 @@
         },
         "watch": {
           "noStream": "Aucun stream officiel annoncé",
-          "noReplay": "Aucune rediffusion disponible",
           "linkLabel": "Regarder {channel} sur {platform}, {language} (s’ouvre dans un nouvel onglet)",
           "dataFrom": "Streams référencés par",
           "platforms": {
@@ -1099,8 +1116,8 @@
           "games": "Choisir une game",
           "game": "Game {number}",
           "caption": "Stats des joueurs pour la game {number}",
-          "player": "Joueur",
-          "teamScore": "{team}, aucun but | {team}, 1 but | {team}, {goals} buts",
+          "total": "Total",
+          "totalCaption": "Stats des joueurs sur toute la série",
           "columns": {
             "goals": {
               "short": "B",
@@ -1122,11 +1139,7 @@
               "short": "Dé",
               "label": "Démolitions"
             }
-          },
-          "source": "Stats issues des replays sur Ballchasing",
-          "replayLink": "Replay de la game {number} sur Ballchasing (s’ouvre dans un nouvel onglet)",
-          "segment": "Replay {position}",
-          "segmentLink": "Game {number}, replay {position} sur Ballchasing (s’ouvre dans un nouvel onglet)"
+          }
         },
         "forfeitNote": "Forfait ou disqualification de {team}."
       }
@@ -1170,7 +1183,14 @@
         "createNewPost": "Créer un nouveau post",
         "noPosts": "Aucun post disponible",
         "error": "Impossible de charger le forum. Vérifiez votre connexion et réessayez.",
-        "emptyHint": "Lancez la première discussion de la communauté."
+        "emptyHint": "Lancez la première discussion de la communauté.",
+        "columns": {
+          "topic": "Sujet",
+          "author": "Auteur",
+          "replies": "Réponses",
+          "date": "Publié"
+        },
+        "repliesAria": "{count} réponse | {count} réponses"
       },
       "new": {
         "title": "Créer un nouveau post",
@@ -1214,6 +1234,7 @@
     "profile": {
       "title": "Profil",
       "description": "Gérez votre profil et vos paramètres sur sarpbc.org.",
+      "account": "Compte",
       "logout": "Se déconnecter",
       "logoutFailed": "Déconnexion impossible. Réessayez.",
       "staff": "Staff",
@@ -1223,7 +1244,6 @@
         "description": "Affiche les actions du staff, comme la correction d'un match, sur les pages publiques dans ce navigateur"
       },
       "editProfile": "Modifier le profil",
-      "actions": "Actions du profil",
       "username": {
         "label": "Nom d'utilisateur",
         "save": "Enregistrer",
@@ -1238,7 +1258,8 @@
       "notifications": {
         "title": "Notifications",
         "markAllRead": "Tout marquer comme lu",
-        "replied": "{user} a répondu sur {target}"
+        "replied": "{user} a répondu sur {target}",
+        "empty": "Aucune notification pour l’instant."
       }
     },
     "authentication": {
@@ -1438,6 +1459,14 @@
         "patch": "Patch",
         "format": "Format"
       }
+    },
+    "streamers": {
+      "title": "Streamers en direct",
+      "seoTitle": "Streamers Rocket League en direct sur Twitch {'|'} sarpbc.org",
+      "description": "Les joueurs, équipes et commentateurs de l’esport Rocket League en direct sur Twitch en ce moment, triés par nombre de spectateurs.",
+      "empty": "Personne n’est en direct pour le moment.",
+      "emptyHint": "Les chaînes Rocket League suivies apparaissent ici dès qu’elles lancent un live.",
+      "error": "Impossible de charger les streamers en direct. Vérifiez votre connexion et réessayez."
     }
   }
 }

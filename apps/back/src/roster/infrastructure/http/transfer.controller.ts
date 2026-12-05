@@ -37,6 +37,7 @@ export class TransferController {
       limit: query.limit,
       offset: query.offset,
       playerId: player?.id,
+      roles: query.roles,
       teamId: team?.id,
       to: query.to !== undefined && query.to !== "" ? new Date(query.to) : undefined,
       type: query.type,

@@ -3,11 +3,14 @@ import {
   NEWS_SEO_DESCRIPTION_MAX_LENGTH,
   contentLocale,
   excerptFromNewsContent,
+  isNonEmptyString,
+  newsPath,
   readingTimeMinutes,
 } from "@sarpbc/utils";
 import { newsCoverTransitionName } from "~/utils/news-cover-transition";
 import { NEWS_PROSE_CLASS } from "~/utils/news-prose-class";
 import { resolveNewsType } from "~/utils/news-type-query";
+import { fitSeoTitle } from "~/utils/seo-snippet";
 import { buildNewsArticleJsonLd } from "~/utils/structuredData/news-article";
 
 definePageMeta({ editorial: true });
@@ -15,13 +18,13 @@ definePageMeta({ editorial: true });
 const { locale, t } = useI18n();
 const contentLang = computed(() => contentLocale(locale.value));
 const { setPageSeo } = useSarpbcSeo();
-const { setJsonLd } = useStructuredData();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 
 const { data: article, error: articleError } = await useAsyncData(
-  () => `news-${slug.value}-${locale.value}`,
-  () => getNewsArticle(slug.value, locale.value),
+  () => newsArticleData.key(slug.value, locale.value),
+  async () => await newsArticleData.load(slug.value, locale.value),
   { watch: [slug, locale] },
 );
 
@@ -40,9 +43,19 @@ provideNewsMatchBlocks(
 const newsType = computed(() => resolveNewsType(article.value?.type));
 const minutes = computed(() => readingTimeMinutes(article.value?.content ?? ""));
 
-const seoTitle = computed(() => t("page.news.seoTitle", { title: article.value?.title ?? "" }));
+const seoTitle = computed(() => {
+  const title = article.value?.seoTitle ?? article.value?.title ?? "";
+
+  return fitSeoTitle(t("page.news.seoTitle", { title }), title);
+});
 
 const seoDescription = computed(() => {
+  const override = article.value?.seoDescription;
+
+  if (isNonEmptyString(override)) {
+    return override;
+  }
+
   const excerpt = excerptFromNewsContent(
     article.value?.content ?? "",
     NEWS_SEO_DESCRIPTION_MAX_LENGTH,
@@ -61,6 +74,15 @@ watch(
     });
   },
   { immediate: true },
+);
+
+setBreadcrumbs(() =>
+  article.value
+    ? [
+        { name: t("general.news"), unlocalizedPath: "/news" },
+        { name: article.value.title, unlocalizedPath: newsPath(article.value.slug) },
+      ]
+    : null,
 );
 
 setJsonLd("ld-json-news-article", () => {

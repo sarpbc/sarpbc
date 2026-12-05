@@ -1,8 +1,11 @@
 <script lang="ts" setup>
-import { isStaffContractRole, playerPath, staffPath, teamPath } from "@sarpbc/utils";
+import { countryCode, isStaffContractRole, playerPath, staffPath, teamPath } from "@sarpbc/utils";
+import { buildPerson } from "~/utils/structuredData/entity";
 
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
+const countryName = useCountryName();
 const route = useRoute();
 const localePath = useLocalePath();
 
@@ -65,8 +68,41 @@ const {
   refresh: refreshEvents,
 } = useStaffTournaments(staffId, staffContracts);
 
+const description = computed(() => {
+  const { name } = person.value;
+  const contract = currentContract.value;
+
+  return contract
+    ? t("page.staff.slug.seoDescriptionCurrent", {
+        name,
+        role: t(`common.contractRole.${contract.role}`),
+        team: contract.team.name,
+      })
+    : t("page.staff.slug.seoDescriptionWithName", { name });
+});
+
+setJsonLd("ld-json-person", () => {
+  const { imageUrl, name, nationality, slug: staffSlug } = person.value;
+  const contract = currentContract.value;
+  const code = countryCode(nationality);
+
+  return buildPerson({
+    imageUrl,
+    name,
+    nationality: code ? countryName(code) : undefined,
+    path: localePath(staffPath(staffSlug)),
+    realName: realName.value,
+    role: contract ? t(`common.contractRole.${contract.role}`) : undefined,
+    team: contract
+      ? { name: contract.team.name, path: localePath(teamPath(contract.team.slug)) }
+      : undefined,
+  });
+});
+
+setBreadcrumbs(() => [{ name: person.value.name, unlocalizedPath: staffPath(person.value.slug) }]);
+
 setPageSeo({
-  description: t("page.staff.slug.seoDescriptionWithName", { name: person.value.name }),
+  description,
   image: person.value.imageUrl || undefined,
   title: t("page.staff.slug.seoTitleWithName", { name: person.value.name }),
 });
@@ -92,7 +128,9 @@ setPageSeo({
           </div>
           <div class="flex min-w-0 flex-col gap-1 p-6 pb-2">
             <span class="text-xs text-muted">{{ t("page.staff.slug.kicker") }}</span>
-            <h1 class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance">
+            <h1
+              class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+            >
               {{ person.name }}
             </h1>
             <div

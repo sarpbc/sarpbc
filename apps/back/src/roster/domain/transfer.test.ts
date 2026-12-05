@@ -35,14 +35,30 @@ describe(deriveTransfers, () => {
       moved.team.id,
     ]);
 
-  it("turns a move between teams into a departure and an arrival, newest first", () => {
+  it("turns a same-day move between teams into one arrival from the previous team", () => {
+    const contracts = [
+      contract("v", vitality, "2022-01-10", "2025-06-01"),
+      contract("k", kc, "2025-06-01", null),
+    ];
+
+    expect(summary(contracts)).toStrictEqual([
+      ["arrival", "2025-06-01", "kc"],
+      ["arrival", "2022-01-10", "vitality"],
+    ]);
+
+    const [move, debut] = deriveTransfers(contracts, today);
+    expect(move?.previous?.id).toBe("v");
+    expect(debut?.previous).toBeNull();
+  });
+
+  it("keeps a departure when the player joins no team that day", () => {
     expect(
       summary([
         contract("v", vitality, "2022-01-10", "2025-06-01"),
-        contract("k", kc, "2025-06-01", null),
+        contract("k", kc, "2025-07-01", null),
       ]),
     ).toStrictEqual([
-      ["arrival", "2025-06-01", "kc"],
+      ["arrival", "2025-07-01", "kc"],
       ["departure", "2025-06-01", "vitality"],
       ["arrival", "2022-01-10", "vitality"],
     ]);

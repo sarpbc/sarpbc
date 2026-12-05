@@ -123,7 +123,7 @@ const rowsOf = (record: RecordBook, key: RecordKey) => {
           ({
             key: player.slug,
             label: player.name,
-            meta: `${tournamentStageLabel(stage)} · ${day(date)}`,
+            meta: `${tournamentStageLabel(stage)}, ${day(date)}`,
             metaTo: localePath(tournamentStagePath(stage.event.slug, stage.slug)),
             rank,
             team: null,

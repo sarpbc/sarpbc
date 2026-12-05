@@ -27,7 +27,7 @@ const errorMessage = ref<string | null>(null);
 
 onMounted(leaveIfSignedIn);
 
-// oxlint-disable-next-line landmines-style/no-comments
+// oxlint-disable-next-line landmines/no-comments
 /**
  * Sign in to an existing sarpbc.org account. Use when the user is signed out and wants to comment, post on the forum or play pick'ems.
  * @tool confirm
@@ -105,7 +105,7 @@ const signIn = async (event: Event) => {
             />
           </SFormField>
 
-          <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-error">
+          <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-red-text">
             {{ errorMessage }}
           </p>
 

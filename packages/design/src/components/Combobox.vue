@@ -141,6 +141,7 @@ const leading = computed(() => icon !== null);
     height: 1.75rem;
     padding: 0 2rem 0 0.625rem;
     border: 0;
+    border-radius: var(--sb-radius-control);
     appearance: none;
     background: var(--sb-bg);
     box-shadow: inset 0 0 0 1px var(--sb-border);

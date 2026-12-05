@@ -120,48 +120,30 @@ const handleContinue = () => {
 </script>
 
 <template>
-  <section class="flex w-full flex-col gap-4">
-    <HubCrossCard
-      v-if="state.phase === 'menu' || state.phase === 'career_end'"
-      class="min-h-row-header"
-    >
-      <div class="flex w-full flex-col items-center justify-center gap-1 py-3 text-center">
-        <h1 class="text-xl font-medium tracking-tight">
-          {{ t("page.game.career.title") }}
-        </h1>
-        <p class="text-sm text-muted">{{ t("page.game.career.subtitle") }}</p>
-      </div>
-    </HubCrossCard>
-
-    <HubCard v-if="!hydrated" class="p-6">
-      <div class="flex flex-col items-center gap-4">
-        <SSkeleton class="h-4 w-48" />
-        <SSkeleton class="h-24 w-full" />
-      </div>
-    </HubCard>
-
-    <div v-else-if="state.phase === 'menu'" class="mx-auto w-full max-w-md">
-      <CareerMenu
-        :can-continue="canContinue"
-        :continue-name="continueName"
-        @new-career="handleNewCareer"
-        @continue="handleContinue"
-      />
-    </div>
-
-    <CareerEnd
-      v-else-if="state.phase === 'career_end' && state.result"
-      :result="state.result"
-      @share="handleShare"
-      @play-again="handlePlayAgain"
-    />
-
+  <section class="flex w-full flex-1 flex-col gap-4">
     <CareerPhaseView
-      v-else
+      v-if="hydrated && state.phase !== 'menu' && state.phase !== 'career_end'"
       @share="handleShare"
       @play-again="handlePlayAgain"
       @abandon="handleAbandon"
     />
+
+    <CareerMenu
+      v-else-if="!hydrated || state.phase === 'menu'"
+      :ready="hydrated"
+      :can-continue="canContinue"
+      :continue-name="continueName"
+      @new-career="handleNewCareer"
+      @continue="handleContinue"
+    />
+
+    <div v-else-if="state.result" class="mx-auto w-full max-w-xl py-8">
+      <CareerEnd :result="state.result" @share="handleShare" @play-again="handlePlayAgain" />
+    </div>
+
+    <div v-if="!hydrated || state.phase === 'menu'" class="mx-auto w-full max-w-2xl pb-8">
+      <CareerRealScene />
+    </div>
 
     <SModal v-model:open="confirmOpen" :title="confirmCopy.title">
       <template #footer>

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { MatchLineup, MatchLineupPlayer } from "@sarpbc/types";
-import { participantLogo, participantName, playerPath } from "@sarpbc/utils";
+import { participantLogo, participantName, playerPath, teamPath } from "@sarpbc/utils";
 import type { TournamentParticipant } from "~/types/tournament";
 import { STARTGG_URL } from "~/composables/prizes";
 
@@ -28,17 +28,6 @@ const columns = computed(() =>
   })),
 );
 
-const rowCount = computed(() =>
-  Math.max(1, ...columns.value.map((column) => column.players.length)),
-);
-
-const rows = computed(() =>
-  columns.value.map((column) => ({
-    cells: Array.from({ length: rowCount.value }, (_, index) => column.players[index] ?? null),
-    participant: column.participant,
-  })),
-);
-
 const hasStandIn = computed(() =>
   lineups.some((lineup) => lineup.players.some((player) => player.standIn)),
 );
@@ -47,41 +36,44 @@ const showCredit = computed(() => startgg && lineups.length > 0);
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col">
-    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2">
-      <HubCard v-for="column in rows" :key="column.participant.id" class="flex min-w-0 flex-col">
-        <HubListItem size="default" class="min-w-0 gap-2">
-          <TeamImg
-            :team-name="participantName(column.participant)"
-            :logo="participantLogo(column.participant)"
-            size="xs"
-          />
-          <h3 class="truncate text-xs text-default">{{ participantName(column.participant) }}</h3>
-        </HubListItem>
-        <template v-for="(player, rowIndex) in column.cells" :key="rowIndex">
-          <HubListItem
-            v-if="player"
-            size="default"
+  <div class="flex min-w-0 flex-col gap-6">
+    <section v-for="column in columns" :key="column.participant.id" class="flex min-w-0 flex-col">
+      <h3 class="flex h-row items-center gap-2 px-2 text-sm text-default">
+        <TeamImg
+          :team-name="participantName(column.participant)"
+          :logo="participantLogo(column.participant)"
+          size="xs"
+        />
+        <SLink
+          v-if="column.participant.team?.slug"
+          :to="$localePath(teamPath(column.participant.team.slug))"
+          class="truncate"
+        >
+          {{ participantName(column.participant) }}
+        </SLink>
+        <span v-else class="truncate">{{ participantName(column.participant) }}</span>
+      </h3>
+      <ul v-if="column.players.length" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <li v-for="player in column.players" :key="player.slug" class="min-w-0">
+          <SLink
             :to="$localePath(playerPath(player.slug))"
-            class="min-w-0 gap-3"
+            class="interactive-surface flex min-w-0 flex-col gap-2 rounded-control p-1.5"
           >
-            <PlayerImg :player-name="player.name" :img="player.imageUrl" size="list" />
-            <div class="flex min-w-0 flex-1 items-center gap-2">
+            <PlayerImg :player-name="player.name" :img="player.imageUrl" size="lg" />
+            <span class="flex min-w-0 items-center gap-2 px-0.5">
               <FlagIcon :nationality="player.nationality" class="shrink-0" />
-              <span class="truncate text-sm">{{ player.name }}</span>
-            </div>
-            <SBadge v-if="player.standIn" class="shrink-0">
-              {{ t("page.match.detail.lineups.standIn") }}
-            </SBadge>
-          </HubListItem>
-          <HubListItem v-else size="default" class="min-w-0">
-            <span v-if="rowIndex === 0" class="self-center truncate text-sm text-muted">
-              {{ t("page.match.detail.noRoster") }}
+              <span class="truncate text-sm text-default">{{ player.name }}</span>
+              <SBadge v-if="player.standIn" class="ml-auto shrink-0">
+                {{ t("page.match.detail.lineups.standIn") }}
+              </SBadge>
             </span>
-          </HubListItem>
-        </template>
-      </HubCard>
-    </div>
+          </SLink>
+        </li>
+      </ul>
+      <p v-else class="flex h-row items-center px-2 text-sm text-muted">
+        {{ t("page.match.detail.noRoster") }}
+      </p>
+    </section>
     <p v-if="hasStandIn" class="flex h-row items-center px-2 text-xs text-muted">
       {{ t("page.match.detail.lineups.standInHint") }}
     </p>

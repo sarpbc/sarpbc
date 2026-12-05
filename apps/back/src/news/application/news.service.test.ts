@@ -19,6 +19,10 @@ const draftArticle = (overrides: Partial<NewsArticleRecord>) => {
     imageUrl: null,
     isDraft: false,
     publishedAt: new Date("2026-10-17T12:00:00Z"),
+    seoDescription: null,
+    seoDescriptionFr: null,
+    seoTitle: null,
+    seoTitleFr: null,
     slug: "old-slug",
     title: "RLCS final",
     titleFr: null,
@@ -220,5 +224,41 @@ describe("NewsService English requirement", () => {
     await expect(service.update("old-slug", { content: " " })).rejects.toBeInstanceOf(
       InvalidInputError,
     );
+  });
+});
+
+describe("news SEO overrides", () => {
+  it("serves the SEO title and description of the requested locale", async () => {
+    const store = new MemoryNewsStore([
+      draftArticle({
+        contentFr: "Résultats finaux",
+        seoDescription: "English summary",
+        seoDescriptionFr: "Résumé français",
+        seoTitle: "English SEO title",
+        seoTitleFr: "Titre SEO français",
+        titleFr: "Finale RLCS",
+      }),
+    ]);
+
+    const service = serviceOver(store);
+
+    await expect(service.findOneBySlug("old-slug", "en-US")).resolves.toMatchObject({
+      seoDescription: "English summary",
+      seoTitle: "English SEO title",
+    });
+    await expect(service.findOneBySlug("old-slug", "fr-FR")).resolves.toMatchObject({
+      seoDescription: "Résumé français",
+      seoTitle: "Titre SEO français",
+    });
+  });
+
+  it("clears an SEO field saved as blank text", async () => {
+    const article = draftArticle({ seoTitle: "Old SEO title" });
+    const service = serviceOver(new MemoryNewsStore([article]));
+
+    await service.update("old-slug", { seoDescription: "  Summary  ", seoTitle: "" });
+
+    expect(article.seoTitle).toBeNull();
+    expect(article.seoDescription).toBe("Summary");
   });
 });

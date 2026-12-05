@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import { useMediaQuery } from "@vueuse/core";
+import type { AirRiddleAnswer } from "@sarpbc/types";
 import * as z from "zod";
 import AirRiddleHowToPlayPopover from "~/components/airriddle/HowToPlayPopover.vue";
+import AirRiddleEndBar from "~/components/airriddle/EndBar.vue";
 import AirRiddleKeyboard from "~/components/airriddle/Keyboard.vue";
+import AirRiddleReveal from "~/components/airriddle/Reveal.vue";
 import AirRiddleTile from "~/components/airriddle/Tile.vue";
 import { AirRiddleResultEnum } from "~/enums/airriddle-result.enum";
 import { deriveAirRiddleLetterStatuses } from "~/utils/air-riddle-letter-status";
@@ -28,7 +31,7 @@ const submitting = ref(false);
 const error = ref<undefined | string>(undefined);
 const revealedAttempt = ref<number | undefined>(undefined);
 const REVEAL_STAGGER_MS = 60;
-const answer = ref<string | undefined>(undefined);
+const answer = ref<AirRiddleAnswer | undefined>(undefined);
 const hiddenInputRef = useTemplateRef("hiddenInputRef");
 const isMobile = useMediaQuery("(max-width: 639px)");
 
@@ -55,13 +58,15 @@ const canType = computed(
 
 const statusMessage = computed(() => {
   if (gameState.isWon) {
-    return t("page.game.airriddle.guessedInAttempts", {
-      attempts: gameState.attempts.length,
-    });
+    return t(
+      "page.game.airriddle.guessedInAttempts",
+      { attempts: gameState.attempts.length },
+      gameState.attempts.length,
+    );
   }
 
   if (gameState.isGameOver) {
-    return t("page.game.airriddle.playersNameWas", { name: answer.value });
+    return t("page.game.airriddle.playersNameWas", { name: answer.value?.name });
   }
 
   return t("page.game.airriddle.attemptsLeft", {
@@ -78,7 +83,15 @@ const emptyRows = computed(() => {
   return Math.max(0, AIR_RIDDLE_MAX_ATTEMPTS - gameState.attempts.length - 1);
 });
 
-const tileSize = computed(() => (isMobile.value ? "2.75rem" : "3.5rem"));
+const isOver = computed(() => gameState.isWon || gameState.isGameOver);
+
+const tileSize = computed(() => {
+  if (isOver.value) {
+    return isMobile.value ? "2.25rem" : "2.5rem";
+  }
+
+  return isMobile.value ? "2.75rem" : "3.5rem";
+});
 
 const tileGridStyle = computed(() => ({
   gridTemplateColumns: `repeat(${Math.max(targetLength.value, 1)}, minmax(0, ${tileSize.value}))`,
@@ -333,19 +346,15 @@ onUnmounted(() => {
       </div>
       <div class="flex flex-col items-center gap-6">
         <SSkeleton class="h-4 w-40" />
-        <div class="inline-flex flex-col border-l border-t border-separator">
-          <div class="inline-grid grid-cols-6 gap-0">
-            <SSkeleton
-              v-for="index in 6"
-              :key="index"
-              class="size-11 rounded-none border-r border-b border-separator sm:size-14"
-            />
+        <div class="inline-flex flex-col gap-1.5">
+          <div class="inline-grid grid-cols-6 gap-1.5">
+            <SSkeleton v-for="index in 6" :key="index" class="size-11 rounded-control sm:size-14" />
           </div>
-          <div class="inline-grid grid-cols-6 gap-0">
+          <div class="inline-grid grid-cols-6 gap-1.5">
             <SSkeleton
               v-for="index in 6"
               :key="`row-${index}`"
-              class="size-11 rounded-none border-r border-b border-separator sm:size-14"
+              class="size-11 rounded-control sm:size-14"
             />
           </div>
         </div>
@@ -377,22 +386,13 @@ onUnmounted(() => {
 
         <div class="flex min-h-0 flex-1 flex-col items-center justify-between gap-6">
           <div class="w-full text-center" aria-live="polite" aria-atomic="true">
-            <div v-if="gameState.isWon" class="text-success">
-              <p class="text-xl font-medium tracking-tight">
-                {{ t("page.game.airriddle.congratulations") }}
-              </p>
-              <p class="text-sm text-muted tabular-nums">
-                {{ statusMessage }}
-              </p>
-            </div>
-            <div v-else-if="gameState.isGameOver" class="text-error">
-              <p class="text-xl font-medium tracking-tight">
-                {{ t("page.game.airriddle.gameOver") }}
-              </p>
-              <p class="text-sm text-muted">
-                {{ statusMessage }}
-              </p>
-            </div>
+            <AirRiddleReveal
+              v-if="isOver && answer"
+              :answer
+              :won="gameState.isWon"
+              :attempts="gameState.attempts.length"
+            />
+            <p v-else-if="isOver" class="text-sm text-muted">{{ statusMessage }}</p>
             <div v-else>
               <p class="text-sm font-medium text-muted tabular-nums">
                 {{ statusMessage }}
@@ -412,20 +412,23 @@ onUnmounted(() => {
               class="pointer-events-none absolute inset-x-0 bottom-full z-10 flex justify-center"
               role="alert"
             >
-              <span class="border border-separator bg-elevated px-3 py-1 text-sm text-error">
+              <span
+                class="rounded-control border border-red-border bg-red-bg px-3 py-1 text-sm text-red-text"
+              >
                 {{ t(`page.game.airriddle.${error}`) }}
               </span>
             </p>
-            <div class="flex w-full max-w-fit flex-col border-l border-t border-separator">
+            <div class="flex w-full max-w-fit flex-col gap-1.5">
               <div
                 v-for="(attempt, attemptIndex) in gameState.attempts"
                 :key="attemptIndex"
-                class="grid gap-0"
+                class="grid gap-1.5"
                 :style="tileGridStyle"
               >
                 <AirRiddleTile
                   v-for="(letter, letterIndex) in attempt.letters"
                   :key="`${attemptIndex}-${letterIndex}`"
+                  :compact="isOver"
                   :letter="letter"
                   :result="attempt.results?.[letterIndex]"
                   :reveal-delay="
@@ -435,10 +438,22 @@ onUnmounted(() => {
               </div>
 
               <div
-                v-if="!gameState.isWon && !gameState.isGameOver"
-                class="grid gap-0"
+                v-if="gameState.isGameOver && !gameState.isWon && answer"
+                class="grid gap-1.5"
                 :style="tileGridStyle"
+                role="img"
+                :aria-label="t('page.game.airriddle.answerRow', { name: answer.name })"
               >
+                <AirRiddleTile
+                  v-for="(letter, letterIndex) in answer.name.toUpperCase().split('')"
+                  :key="`answer-${letterIndex}`"
+                  variant="answer"
+                  compact
+                  :letter="letter"
+                />
+              </div>
+
+              <div v-if="!isOver" class="grid gap-1.5" :style="tileGridStyle">
                 <AirRiddleTile
                   v-for="letterIndex in gameState.targetLength"
                   :key="`current-${letterIndex}`"
@@ -450,7 +465,7 @@ onUnmounted(() => {
               <div
                 v-for="rowIndex in emptyRows"
                 :key="`empty-${rowIndex}`"
-                class="grid gap-0"
+                class="grid gap-1.5"
                 :style="tileGridStyle"
               >
                 <AirRiddleTile
@@ -462,7 +477,13 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div v-if="isMobile && !gameState.isWon && !gameState.isGameOver" class="w-full">
+          <AirRiddleEndBar
+            v-if="isOver"
+            :attempts="gameState.attempts.map((attempt) => attempt.results)"
+            :won="gameState.isWon"
+          />
+
+          <div v-if="isMobile && !isOver" class="w-full">
             <AirRiddleKeyboard
               :disabled="!canType"
               :can-submit="canSubmit"

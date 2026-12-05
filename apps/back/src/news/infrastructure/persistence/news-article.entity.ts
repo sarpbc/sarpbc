@@ -12,6 +12,10 @@ export class NewsArticle {
   content!: string;
   titleFr: string | null = null;
   contentFr: string | null = null;
+  seoTitle: string | null = null;
+  seoDescription: string | null = null;
+  seoTitleFr: string | null = null;
+  seoDescriptionFr: string | null = null;
   author!: User;
   createdAt: Date = new Date();
   updatedAt: Date | null = null;
@@ -36,6 +40,10 @@ export const NewsArticleSchema = defineEntity({
     imageUrl: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),
     isDraft: p.boolean().default(true),
     publishedAt: p.datetime().type("timestamptz").nullable(),
+    seoDescription: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),
+    seoDescriptionFr: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),
+    seoTitle: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),
+    seoTitleFr: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),
     slug: p.string().length(NEWS_TEXT_MAX_LENGTH).unique(),
     title: p.string().length(NEWS_TEXT_MAX_LENGTH),
     titleFr: p.string().length(NEWS_TEXT_MAX_LENGTH).nullable(),

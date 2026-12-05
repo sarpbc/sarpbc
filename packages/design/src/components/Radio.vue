@@ -43,6 +43,7 @@ const {
     min-height: 1.75rem;
     padding: 0.25rem 0.625rem;
     border: 0;
+    border-radius: var(--sb-radius-control);
     background: none;
     color: var(--sb-text-muted);
     font: inherit;

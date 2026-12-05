@@ -19,7 +19,7 @@ interface SummaryRow {
 interface CareerItem {
   key: string;
   label: string;
-  meta: string;
+  meta: readonly (string | null)[];
   to?: string;
 }
 
@@ -267,7 +267,7 @@ const titleItems = (career: PlayerCareer) =>
   career.titles.map((title) => ({
     key: title.id,
     label: title.event.name,
-    meta: yearOf(title.endAt) ?? "",
+    meta: [yearOf(title.endAt)],
     to: localePath(tournamentStagePath(title.event.slug, title.slug)),
   }));
 
@@ -275,12 +275,12 @@ const awardItems = (career: PlayerCareer) => [
   ...career.seasonAwards.map<CareerItem>((award) => ({
     key: award.id,
     label: seasonAwardTypeLabel(award.awardType),
-    meta: [award.season.name, award.region].filter(Boolean).join(" · "),
+    meta: [award.season.name, award.region],
   })),
   ...career.awards.map<CareerItem>((award) => ({
     key: award.id,
     label: awardTypeLabel(award.awardType),
-    meta: award.tournament.event.name,
+    meta: [award.tournament.event.name],
     to: localePath(tournamentStagePath(award.tournament.event.slug, award.tournament.slug)),
   })),
 ];
@@ -289,10 +289,10 @@ const teamItems = (career: PlayerCareer) =>
   career.teams.map((stint) => ({
     key: `${stint.team.id}-${stint.startDate}`,
     label: stint.team.name,
-    meta:
-      stint.role === "active"
-        ? stintRange(stint)
-        : `${t(`common.contractRole.${stint.role}`)} · ${stintRange(stint)}`,
+    meta: [
+      stint.role === "active" ? null : t(`common.contractRole.${stint.role}`),
+      stintRange(stint),
+    ],
     to: localePath(teamPath(stint.team.slug)),
   }));
 
@@ -531,9 +531,7 @@ setPageSeo({
                         <span class="truncate text-sm group-hover:text-highlighted">{{
                           item.label
                         }}</span>
-                        <span v-if="item.meta" class="truncate text-xs text-muted">{{
-                          item.meta
-                        }}</span>
+                        <HubMeta :parts="item.meta" class="text-xs text-muted" />
                       </div>
                     </HubListItem>
                   </li>

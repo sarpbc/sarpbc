@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import * as z from "zod";
-import type { MenuItem } from "@sarpbc/design";
 import type { AppNotification } from "@sarpbc/types";
 import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
 
@@ -152,33 +151,7 @@ const handleLogout = async () => {
   }
 };
 
-const profileActions = computed<MenuItem[][]>(() => [
-  [
-    {
-      icon: "i-fluent-edit-24-regular",
-      label: t("page.profile.editProfile"),
-      onSelect: () => (editOpen.value = true),
-    },
-    ...(showStaffConsole.value
-      ? [
-          {
-            icon: "i-fluent-shield-24-regular",
-            label: t("page.profile.staff"),
-            onSelect: () => window.open(adminHomeUrl.value, "_blank", "noopener"),
-          },
-        ]
-      : []),
-  ],
-  [
-    {
-      danger: true,
-      disabled: isLoggingOut.value,
-      icon: "i-fluent-sign-out-24-regular",
-      label: t("page.profile.logout"),
-      onSelect: handleLogout,
-    },
-  ],
-]);
+const openStaffConsole = () => window.open(adminHomeUrl.value, "_blank", "noopener");
 
 setPageSeo({
   description: t("page.profile.description"),
@@ -193,81 +166,107 @@ setPageSeo({
       <template #title>{{ $t("page.profile.title") }}</template>
     </HubPageHeader>
 
-    <div v-if="user" class="w-full flex flex-col">
-      <HubCard
-        class="min-h-row-double w-full flex flex-row justify-between items-center px-2 gap-2"
-      >
-        <div class="min-w-0">
-          <div class="flex min-w-0 items-center gap-2">
-            <SAvatar :src="user.avatarUrl" :alt="user.userName" size="lg" />
-            <div class="min-w-0">
-              <p class="truncate text-base font-medium text-highlighted" translate="no">
-                {{ user.userName }}
-              </p>
-              <p class="truncate text-sm text-muted" translate="no">{{ user.email }}</p>
-            </div>
-          </div>
-        </div>
-
-        <SDropdownMenu :items="profileActions" align="end">
+    <div v-if="user" class="flex w-full flex-col gap-3">
+      <HubPanel :title="$t('page.profile.account')">
+        <template #actions>
           <SButton
             variant="tertiary"
-            icon="i-fluent-more-vertical-24-regular"
+            size="sm"
             sound="press"
-            :aria-label="$t('page.profile.actions')"
+            :label="$t('page.profile.editProfile')"
+            @click="editOpen = true"
           />
-        </SDropdownMenu>
-      </HubCard>
-
-      <HubRail v-if="showStaffConsole" :title="$t('page.profile.staffMode.title')">
-        <HubCard>
-          <HubListItem>
-            <SSwitch
-              id="staff-mode"
-              :model-value="staffMode.enabled.value"
-              :label="$t('page.profile.staffMode.label')"
-              :description="$t('page.profile.staffMode.description')"
-              @update:model-value="staffMode.setEnabled"
-            />
-          </HubListItem>
-        </HubCard>
-      </HubRail>
-
-      <HubRail v-if="hasNotifications">
-        <template #caption>
-          <div class="flex w-full min-w-0 items-center justify-between gap-2 pr-2">
-            <h2>{{ $t("page.profile.notifications.title") }}</h2>
+        </template>
+        <div class="flex flex-wrap items-center gap-3 p-3">
+          <SAvatar :src="user.avatarUrl" :alt="user.userName" size="lg" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-base font-medium text-highlighted" translate="no">
+              {{ user.userName }}
+            </p>
+            <p class="truncate text-sm text-muted" translate="no">{{ user.email }}</p>
+          </div>
+          <div class="flex items-center gap-1">
             <SButton
-              v-if="unreadNotifications.length > 0"
+              v-if="showStaffConsole"
               variant="tertiary"
               size="sm"
-              :label="$t('page.profile.notifications.markAllRead')"
-              :loading="isMarkingRead"
-              :disabled="isMarkingRead"
-              @click="markAllRead"
+              icon="i-fluent-shield-24-regular"
+              sound="press"
+              :label="$t('page.profile.staff')"
+              @click="openStaffConsole"
+            />
+            <SButton
+              variant="tertiary"
+              danger
+              size="sm"
+              icon="i-fluent-sign-out-24-regular"
+              sound="press"
+              :label="$t('page.profile.logout')"
+              :loading="isLoggingOut"
+              :disabled="isLoggingOut"
+              @click="handleLogout"
             />
           </div>
-        </template>
+        </div>
+      </HubPanel>
 
-        <HubCard>
-          <HubListItem
+      <HubPanel :title="$t('page.profile.notifications.title')">
+        <template #actions>
+          <SButton
+            v-if="unreadNotifications.length > 0"
+            variant="tertiary"
+            size="sm"
+            :label="$t('page.profile.notifications.markAllRead')"
+            :loading="isMarkingRead"
+            :disabled="isMarkingRead"
+            @click="markAllRead"
+          />
+        </template>
+        <ul v-if="hasNotifications" class="flex flex-col">
+          <li
             v-for="notification in notifications"
             :key="notification.id"
-            :to="localePath(notification.targetPath)"
-            :class="{ 'bg-elevated': !notification.readAt }"
-            @click="onNotificationClick(notification)"
+            class="border-t border-default first:border-t-0"
           >
-            <div class="flex w-full min-w-0 items-center justify-between gap-2">
-              <p class="min-w-0 truncate text-sm" translate="no">
+            <SLink
+              :to="localePath(notification.targetPath)"
+              class="interactive-surface flex h-row-dense min-w-0 items-center gap-2.5 px-3 text-sm"
+              :class="notification.readAt ? 'text-default' : 'font-medium text-highlighted'"
+              @click="onNotificationClick(notification)"
+            >
+              <span
+                class="size-1.5 shrink-0 rounded-full"
+                :class="notification.readAt ? undefined : 'bg-blue-solid'"
+              />
+              <span class="min-w-0 flex-1 truncate" translate="no">
                 {{ notificationMessage(notification) }}
-              </p>
-              <span class="shrink-0 text-xs text-muted tabular-nums">
-                {{ longDateTimeFormatter(locale).format(new Date(notification.createdAt)) }}
               </span>
-            </div>
-          </HubListItem>
-        </HubCard>
-      </HubRail>
+              <time
+                :datetime="notification.createdAt"
+                :title="longDateTimeFormatter(locale).format(new Date(notification.createdAt))"
+                class="shrink-0 text-xs font-normal text-muted tabular-nums"
+              >
+                {{ shortDateTimeFormatter(locale).format(new Date(notification.createdAt)) }}
+              </time>
+            </SLink>
+          </li>
+        </ul>
+        <p v-else class="p-3 text-sm text-muted">
+          {{ $t("page.profile.notifications.empty") }}
+        </p>
+      </HubPanel>
+
+      <HubPanel v-if="showStaffConsole" :title="$t('page.profile.staffMode.title')">
+        <div class="p-3">
+          <SSwitch
+            id="staff-mode"
+            :model-value="staffMode.enabled.value"
+            :label="$t('page.profile.staffMode.label')"
+            :description="$t('page.profile.staffMode.description')"
+            @update:model-value="staffMode.setEnabled"
+          />
+        </div>
+      </HubPanel>
     </div>
 
     <SModal

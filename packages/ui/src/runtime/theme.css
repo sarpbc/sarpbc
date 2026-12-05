@@ -1,8 +1,8 @@
 /*
  * The Tailwind theme the apps' utilities rely on (`text-muted`, `bg-default`,
  * `border-default`, `text-primary`…), with the `--ui-*` variables behind them.
- * Nuxt UI used to generate it; values are unchanged, and the neutral palette
- * reads the design tokens through `--color-ink-*`.
+ * Nuxt UI used to generate it. Every role reads its `--sb-*` design token, so a
+ * theme from `@sarpbc/design` restyles these utilities too.
  */
 @custom-variant light (&:where(.light, .light *));
 @custom-variant dark (&:where(.dark, .dark *));
@@ -80,53 +80,34 @@
     --ui-color-neutral-900: var(--color-ink-900);
     --ui-color-neutral-950: var(--color-ink-950);
 
-    --ui-primary: var(--ui-color-primary-500);
-    --ui-secondary: var(--ui-color-primary-500);
-    --ui-info: var(--ui-color-primary-500);
-    --ui-success: var(--ui-color-success-500);
-    --ui-warning: var(--ui-color-warning-500);
-    --ui-error: var(--ui-color-error-500);
+    --ui-primary: var(--sb-primary);
+    --ui-secondary: var(--sb-primary);
+    --ui-info: var(--sb-info);
+    --ui-success: var(--sb-success);
+    --ui-warning: var(--sb-warning);
+    --ui-error: var(--sb-error);
 
-    --ui-text-dimmed: var(--ui-color-neutral-400);
-    --ui-text-muted: var(--ui-color-neutral-500);
-    --ui-text-toned: var(--ui-color-neutral-600);
-    --ui-text: var(--ui-color-neutral-700);
-    --ui-text-highlighted: var(--ui-color-neutral-900);
-    --ui-text-inverted: #fff;
-    --ui-bg: #fff;
-    --ui-bg-muted: var(--ui-color-neutral-50);
-    --ui-bg-elevated: var(--ui-color-neutral-100);
-    --ui-bg-accented: var(--ui-color-neutral-200);
-    --ui-bg-inverted: var(--ui-color-neutral-900);
-    --ui-border: var(--ui-color-neutral-200);
+    --ui-text-dimmed: var(--sb-text-dimmed);
+    --ui-text-muted: var(--sb-text-muted);
+    --ui-text-toned: var(--sb-text-toned);
+    --ui-text: var(--sb-text);
+    --ui-text-highlighted: var(--sb-text-highlighted);
+    --ui-text-inverted: var(--sb-text-inverted);
+    --ui-bg: var(--sb-bg);
+    --ui-bg-muted: var(--sb-bg-muted);
+    --ui-bg-elevated: var(--sb-bg-elevated);
+    --ui-bg-accented: var(--sb-bg-accented);
+    --ui-bg-inverted: var(--sb-bg-inverted);
+    --ui-bg-inverted-pressed: var(--sb-bg-inverted-pressed);
+    --ui-border: var(--sb-border);
     --ui-border-muted: var(--ui-color-neutral-200);
-    --ui-border-accented: var(--ui-color-neutral-300);
-    --ui-border-inverted: var(--ui-color-neutral-900);
+    --ui-border-accented: var(--sb-border-accented);
+    --ui-border-inverted: var(--sb-border-inverted);
+    --ui-separator: var(--sb-separator);
   }
 
   .dark {
-    --ui-primary: var(--ui-color-primary-400);
-    --ui-secondary: var(--ui-color-primary-400);
-    --ui-info: var(--ui-color-primary-400);
-    --ui-success: var(--ui-color-success-400);
-    --ui-warning: var(--ui-color-warning-400);
-    --ui-error: var(--ui-color-error-400);
-
-    --ui-text-dimmed: var(--ui-color-neutral-500);
-    --ui-text-muted: var(--ui-color-neutral-400);
-    --ui-text-toned: var(--ui-color-neutral-300);
-    --ui-text: var(--ui-color-neutral-200);
-    --ui-text-highlighted: #fff;
-    --ui-text-inverted: var(--ui-color-neutral-900);
-    --ui-bg: var(--ui-color-neutral-900);
-    --ui-bg-muted: var(--ui-color-neutral-800);
-    --ui-bg-elevated: var(--ui-color-neutral-800);
-    --ui-bg-accented: var(--ui-color-neutral-700);
-    --ui-bg-inverted: #fff;
-    --ui-border: var(--ui-color-neutral-800);
     --ui-border-muted: var(--ui-color-neutral-700);
-    --ui-border-accented: var(--ui-color-neutral-700);
-    --ui-border-inverted: #fff;
   }
 }
 
@@ -294,22 +275,57 @@
 
 @theme inline {
   --color-separator: var(--ui-separator);
+  --color-red-bg: var(--sb-red-bg);
+  --color-red-border: var(--sb-red-border);
+  --color-red-solid: var(--sb-red-solid);
+  --color-red-text: var(--sb-red-text);
+  --color-red-contrast: var(--sb-red-contrast);
+  --color-orange-bg: var(--sb-orange-bg);
+  --color-orange-border: var(--sb-orange-border);
+  --color-orange-solid: var(--sb-orange-solid);
+  --color-orange-text: var(--sb-orange-text);
+  --color-orange-contrast: var(--sb-orange-contrast);
+  --color-amber-bg: var(--sb-amber-bg);
+  --color-amber-border: var(--sb-amber-border);
+  --color-amber-solid: var(--sb-amber-solid);
+  --color-amber-text: var(--sb-amber-text);
+  --color-amber-contrast: var(--sb-amber-contrast);
+  --color-green-bg: var(--sb-green-bg);
+  --color-green-border: var(--sb-green-border);
+  --color-green-solid: var(--sb-green-solid);
+  --color-green-text: var(--sb-green-text);
+  --color-green-contrast: var(--sb-green-contrast);
+  --color-teal-bg: var(--sb-teal-bg);
+  --color-teal-border: var(--sb-teal-border);
+  --color-teal-solid: var(--sb-teal-solid);
+  --color-teal-text: var(--sb-teal-text);
+  --color-teal-contrast: var(--sb-teal-contrast);
+  --color-blue-bg: var(--sb-blue-bg);
+  --color-blue-border: var(--sb-blue-border);
+  --color-blue-solid: var(--sb-blue-solid);
+  --color-blue-text: var(--sb-blue-text);
+  --color-blue-contrast: var(--sb-blue-contrast);
+  --color-violet-bg: var(--sb-violet-bg);
+  --color-violet-border: var(--sb-violet-border);
+  --color-violet-solid: var(--sb-violet-solid);
+  --color-violet-text: var(--sb-violet-text);
+  --color-violet-contrast: var(--sb-violet-contrast);
+  --color-pink-bg: var(--sb-pink-bg);
+  --color-pink-border: var(--sb-pink-border);
+  --color-pink-solid: var(--sb-pink-solid);
+  --color-pink-text: var(--sb-pink-text);
+  --color-pink-contrast: var(--sb-pink-contrast);
+  --radius-control: var(--sb-radius-control);
+  --radius-surface: var(--sb-radius-surface);
+  --radius-overlay: var(--sb-radius-overlay);
 }
 
 :root {
   --ui-radius: 0rem;
-  --ui-bg-inverted-pressed: color-mix(in oklch, var(--ui-bg-inverted) 90%, var(--color-ink-950));
-  --ui-separator: var(--color-ink-100);
 }
 
-/* Dark surfaces climb in even 4-point steps; 850 exists so hover and border stay distinct. */
 .dark {
   color-scheme: dark;
-  --ui-bg: var(--color-ink-950);
-  --ui-bg-muted: var(--color-ink-900);
-  --ui-bg-elevated: var(--color-ink-850);
-  --ui-border: var(--color-ink-800);
-  --ui-separator: var(--color-ink-900);
 }
 
 .light {

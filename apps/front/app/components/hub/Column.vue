@@ -26,7 +26,7 @@ const variantClass = computed(() => {
 </script>
 
 <template>
-  <div :class="['flex w-full flex-col', variantClass, className]">
+  <div :class="['flex w-full min-w-0 flex-col', variantClass, className]">
     <slot />
   </div>
 </template>

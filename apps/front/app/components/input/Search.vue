@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 const { t } = useI18n();
 
-const { search } = defineProps<{
+const { search, shortcut = null } = defineProps<{
   search: string;
+  shortcut?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -27,6 +28,7 @@ const handleBlur = () => {
 
 defineExpose({
   blur: () => inputRef.value?.blur(),
+  focus: () => inputRef.value?.focus(),
 });
 </script>
 
@@ -37,8 +39,13 @@ defineExpose({
     :aria-label="t('components.input.search')"
     :model-value="search"
     icon="i-fluent-search-24-regular"
+    :aria-keyshortcuts="shortcut ?? undefined"
     @update:model-value="updateSearch"
     @focus="handleFocus"
     @blur="handleBlur"
-  />
+  >
+    <template v-if="shortcut" #trailing>
+      <SKbd :value="shortcut" size="sm" />
+    </template>
+  </SInput>
 </template>

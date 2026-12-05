@@ -6,6 +6,7 @@
 /* Callers size it. */
 @layer components {
   .sb-skeleton {
+    border-radius: var(--sb-radius-control);
     background: var(--sb-bg-elevated);
     animation: sb-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }

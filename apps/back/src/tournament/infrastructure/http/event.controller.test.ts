@@ -203,6 +203,30 @@ describe(EventController, () => {
     });
   });
 
+  it("resolves a stage slug used as the whole path before stages moved under events", async () => {
+    const resolved = { kind: "stage", tab: "overview", tournament: { id: STAGE_ID } };
+
+    await expect(controller.resolveEvent("Group-A")).resolves.toMatchObject(resolved);
+    await expect(controller.resolveStage("group-a", "group-a")).resolves.toMatchObject(resolved);
+  });
+
+  it("answers 404 for an old stage slug that several events share", async () => {
+    events.listings.push({
+      event: Object.assign(new TournamentEvent(), {
+        id: "other",
+        league,
+        name: "RLCS Major Boston 2026",
+        slug: "rlcs-major-boston-2026",
+      }),
+      stages: [stage({ id: "boston-group-a", name: "Group A", slug: "group-a" })],
+    });
+
+    await expect(controller.resolveEvent("group-a")).rejects.toBeInstanceOf(NotFoundError);
+    await expect(controller.resolveStage("group-a", "group-a")).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+
   it.each([
     ["an unknown event", ["unknown-event"]],
     ["an unknown stage", [event.slug, "finals"]],

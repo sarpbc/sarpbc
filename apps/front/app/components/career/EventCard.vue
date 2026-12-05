@@ -59,9 +59,9 @@ const decisionLabel = computed(() => {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-xs font-medium text-muted">
-      {{ stageLabel }}
-      <span v-if="decisionLabel"> · {{ decisionLabel }}</span>
+    <p class="flex flex-wrap gap-x-3 text-xs font-medium text-muted">
+      <span>{{ stageLabel }}</span>
+      <span v-if="decisionLabel">{{ decisionLabel }}</span>
     </p>
     <div class="space-y-2">
       <h2 class="text-lg font-medium tracking-tight">

@@ -17,8 +17,8 @@ const {
   error,
   refresh,
 } = await useAsyncData(
-  () => `tournament-matches-${tournamentId.value}`,
-  () => getTournamentMatches(tournamentId.value),
+  () => tournamentMatchesData.key(tournamentId.value),
+  async () => await tournamentMatchesData.load(tournamentId.value),
   {
     default: () => [],
     watch: [tournamentId],

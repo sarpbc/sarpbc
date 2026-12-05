@@ -1,7 +1,13 @@
 <script lang="ts" setup>
 import type { TournamentTab } from "@sarpbc/types";
-import { tournamentEventPath, tournamentStageLabel } from "@sarpbc/utils";
+import {
+  distinctStageName,
+  tournamentEventPath,
+  tournamentStageLabel,
+  tournamentStagePath,
+} from "@sarpbc/utils";
 import { tournamentCalendarPath } from "~/utils/calendar/ics";
+import { leagueSeo } from "~/utils/league-seo";
 import {
   buildTournamentSportsEvent,
   getTournamentChampion,
@@ -15,7 +21,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const getRouteBaseName = useRouteBaseName();
 const { setPageSeo } = useSarpbcSeo();
-const { setJsonLd } = useStructuredData();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 // WARNING: keep a string, not the segments array: switching Overview and Matches must not refetch the stage.
 const stagePath = computed(() => `${String(route.params.event)}/${String(route.params.stage)}`);
@@ -26,8 +32,8 @@ const {
   error,
   refresh,
 } = await useAsyncData(
-  () => `tournament-path-${stagePath.value}`,
-  () => resolveTournamentPath(stagePath.value.split("/")),
+  () => tournamentPathData.key(stagePath.value.split("/")),
+  async () => await tournamentPathData.load(stagePath.value.split("/")),
   {
     default: () => null,
     watch: [stagePath],
@@ -81,32 +87,51 @@ const tabSeoKeys: Record<TournamentTab, { title: string; description: string }> 
   },
 };
 
-const title = computed(() =>
-  tournament.value
+const overviewLeagueSeo = computed(() => {
+  const stage = tournament.value;
+
+  if (!stage || activeTab.value !== "overview") {
+    return null;
+  }
+
+  const league = leagueSeo(stage.league, stage.beginAt);
+
+  return league ? { ...league, stageName: distinctStageName(stage) ?? stage.name.trim() } : null;
+});
+
+const title = computed(() => {
+  if (overviewLeagueSeo.value) {
+    const { key, stageName, year } = overviewLeagueSeo.value;
+
+    return t(`${key}.stageTitle`, { stageName, year });
+  }
+
+  return tournament.value
     ? t(tabSeoKeys[activeTab.value].title, {
         tournamentName: tournamentStageLabel(tournament.value),
       })
-    : t("page.tournaments.id.seoTitleDefault"),
-);
+    : t("page.tournaments.id.seoTitleDefault");
+});
 
-const description = computed(() =>
-  tournament.value
+const description = computed(() => {
+  if (overviewLeagueSeo.value) {
+    const { key, stageName, year } = overviewLeagueSeo.value;
+
+    return t(`${key}.stageDescription`, { stageName, year });
+  }
+
+  return tournament.value
     ? t(tabSeoKeys[activeTab.value].description, {
         tournamentName: tournamentStageLabel(tournament.value),
       })
-    : t("page.tournaments.id.seoDescriptionDefault"),
-);
+    : t("page.tournaments.id.seoDescriptionDefault");
+});
 
-watch(
-  [title, description],
-  () => {
-    setPageSeo({
-      description: description.value,
-      title: title.value,
-    });
-  },
-  { immediate: true },
-);
+setPageSeo({
+  description,
+  indexable: () => activeTab.value === "overview" && (tournament.value?.matches.length ?? 0) > 0,
+  title,
+});
 
 const { isConcealed } = useSpoilerFree();
 
@@ -124,6 +149,21 @@ const tournamentJsonLd = computed(() => {
 });
 
 setJsonLd("ld-json-tournament-detail", tournamentJsonLd);
+
+setBreadcrumbs(() => {
+  const stage = tournament.value;
+
+  return stage
+    ? [
+        { name: t("general.tournaments"), unlocalizedPath: "/tournaments" },
+        { name: stage.event.name, unlocalizedPath: tournamentEventPath(stage.event.slug) },
+        {
+          name: distinctStageName(stage) ?? stage.name.trim(),
+          unlocalizedPath: tournamentStagePath(stage.event.slug, stage.slug),
+        },
+      ]
+    : null;
+});
 </script>
 
 <template>

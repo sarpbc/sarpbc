@@ -26,12 +26,12 @@ const dayDf = computed(
 const {
   match,
   live = false,
-  compact = false,
+  stacked = false,
   showDate = true,
 } = defineProps<{
   match: MatchRowItem;
   live?: boolean;
-  compact?: boolean;
+  stacked?: boolean;
   showDate?: boolean;
 }>();
 
@@ -103,6 +103,25 @@ watch([scoreA, scoreB], () => {
 
 onBeforeUnmount(() => clearTimeout(flashTimer));
 
+const sides = computed(() => [
+  {
+    key: "a",
+    logo: teamA.value && participantLogo(teamA.value),
+    name: teamAName.value,
+    other: scoreB.value,
+    score: scoreA.value,
+    slot: 0,
+  },
+  {
+    key: "b",
+    logo: teamB.value && participantLogo(teamB.value),
+    name: teamBName.value,
+    other: scoreA.value,
+    score: scoreB.value,
+    slot: 1,
+  },
+]);
+
 const liveScoreClass = (score: number | null, other: number | null) => {
   if (score === null || other === null || score === other) {
     return "text-highlighted";
@@ -113,7 +132,58 @@ const liveScoreClass = (score: number | null, other: number | null) => {
 </script>
 
 <template>
-  <HubListItem :size="compact ? 'compact' : 'default'">
+  <HubListItem v-if="stacked" class="min-w-0">
+    <div class="flex w-full min-w-0 items-center gap-3 text-sm">
+      <div class="flex min-w-0 flex-1 flex-col gap-1" :class="{ 'score-flash': scoreChanged }">
+        <div
+          v-for="side in sides"
+          :key="side.key"
+          class="grid min-w-0 grid-cols-[1rem_minmax(0,1fr)] items-center gap-2"
+        >
+          <TeamImg
+            :team-name="slotName(match.participants, side.slot)"
+            :logo="side.logo"
+            size="xs"
+          />
+          <span class="truncate text-default group-hover:text-highlighted" :title="side.name">
+            {{ side.name }}
+          </span>
+        </div>
+      </div>
+      <span
+        v-if="live"
+        class="flex shrink-0 items-center gap-2"
+        aria-live="polite"
+        :aria-label="
+          concealed
+            ? `${$t('components.match.liveShort')} ${$t('components.spoiler.hidden')}`
+            : `${$t('components.match.liveShort')} ${scoreA ?? '–'} – ${scoreB ?? '–'}`
+        "
+      >
+        <MatchLiveDot />
+        <SpoilerHidden v-if="concealed" aria-hidden="true" />
+        <span v-else class="flex flex-col items-end gap-1 tabular-nums" aria-hidden="true">
+          <span
+            v-for="side in sides"
+            :key="side.key"
+            :class="liveScoreClass(side.score, side.other)"
+          >
+            {{ side.score ?? "–" }}
+          </span>
+        </span>
+      </span>
+      <span v-else class="flex w-12 shrink-0 flex-col items-end text-xs tabular-nums leading-tight">
+        <template v-if="schedule?.kind === 'tomorrow'">
+          <span class="text-muted">{{ schedule.label }}</span>
+          <span class="text-default">{{ schedule.time }}</span>
+        </template>
+        <span v-else-if="schedule?.kind === 'time'" class="text-default">{{ schedule.time }}</span>
+        <span v-else-if="schedule?.kind === 'date'" class="text-muted">{{ schedule.date }}</span>
+        <span v-else class="text-muted" aria-hidden="true">–</span>
+      </span>
+    </div>
+  </HubListItem>
+  <HubListItem v-else>
     <div
       class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto_auto_minmax(0,1fr)] items-center gap-x-1.5 text-xs"
     >
@@ -138,7 +208,7 @@ const liveScoreClass = (score: number | null, other: number | null) => {
         "
       >
         <template v-if="live">
-          <span class="font-medium text-error" aria-hidden="true">
+          <span class="font-medium text-red-text" aria-hidden="true">
             {{ $t("components.match.liveShort") }}
           </span>
           <SpoilerHidden v-if="concealed" aria-hidden="true" />

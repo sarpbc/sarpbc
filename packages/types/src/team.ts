@@ -33,6 +33,7 @@ export interface TeamAlias extends TeamAliasInput {
 }
 
 export interface Team extends TeamSummary {
+  darkModeImageUrl: string | null;
   national: boolean;
   pandascoreId: number | null;
   source: DataSource;

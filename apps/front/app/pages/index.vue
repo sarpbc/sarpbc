@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { buildOrganization } from "~/utils/structuredData/organization";
 import { buildWebSite } from "~/utils/structuredData/web-site";
-import { buildNewsFeed } from "~/utils/news-feed";
+import { buildNewsFeed, feedEntryKey, groupNewsFeedByMonth } from "~/utils/news-feed";
 
 const HOMEPAGE_NEWS_LIMIT = 30;
 
@@ -42,7 +42,15 @@ const {
 const newsItems = computed(() => newsPage.value?.data ?? []);
 const feed = computed(() => buildNewsFeed(newsItems.value));
 const hasMoreNews = computed(() => (newsPage.value?.total ?? 0) > newsItems.value.length);
-const hasNews = computed(() => feed.value.length > 0);
+const months = computed(() => groupNewsFeedByMonth(feed.value));
+const firstMonth = computed(() => months.value[0] ?? null);
+const laterMonths = computed(() => months.value.slice(1));
+
+const monthLabel = (month: Date) =>
+  new Intl.DateTimeFormat(locale.value, {
+    month: "long",
+    year: month.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+  }).format(month);
 
 const loadMoreNews = () => {
   if (!hasMoreNews.value || newsPending.value) {
@@ -72,32 +80,32 @@ const { data: activePickemTournament } = await useLazyAsyncData(
         :tournament="activePickemTournament"
         variant="homepage"
       />
-      <template v-if="hasNews">
-        <HubRail
-          :caption="activePickemTournament ? 'section' : 'lead'"
-          :title="$t('page.home.latest')"
-        >
+      <template v-if="firstMonth">
+        <HubRail :caption="activePickemTournament ? 'section' : 'lead'">
+          <template #caption>
+            <h2 class="first-letter:uppercase">{{ monthLabel(firstMonth.month) }}</h2>
+          </template>
           <HubCard>
-            <template v-for="entry in feed">
-              <NewsWeekRow
-                v-if="entry.kind === 'shortWeek'"
-                :key="`week-${entry.week}`"
-                :week="entry.week"
-                :latest="entry.latest"
-              />
-              <NewsRow v-else :key="entry.article.id" :article="entry.article" />
-            </template>
-            <SButton
-              v-if="hasMoreNews"
-              variant="tertiary"
-              block
-              class="row-separator h-row justify-start px-2"
-              :loading="newsPending"
-              :label="newsPending ? $t('common.loading') : $t('page.home.loadMore')"
-              @click="loadMoreNews"
-            />
+            <NewsFeedRow v-for="entry in firstMonth.entries" :key="feedEntryKey(entry)" :entry />
           </HubCard>
         </HubRail>
+        <TransferLatest class="mt-12 md:hidden" />
+        <HubRail v-for="group in laterMonths" :key="group.month.getTime()" class="mt-4">
+          <template #caption>
+            <h2 class="first-letter:uppercase">{{ monthLabel(group.month) }}</h2>
+          </template>
+          <HubCard>
+            <NewsFeedRow v-for="entry in group.entries" :key="feedEntryKey(entry)" :entry />
+          </HubCard>
+        </HubRail>
+        <div v-if="hasMoreNews" class="mt-8 flex justify-center">
+          <SButton
+            variant="secondary"
+            :loading="newsPending"
+            :label="newsPending ? $t('common.loading') : $t('page.home.loadMore')"
+            @click="loadMoreNews"
+          />
+        </div>
       </template>
       <HubRail
         v-else
@@ -114,8 +122,6 @@ const { data: activePickemTournament } = await useLazyAsyncData(
           />
         </HubCard>
       </HubRail>
-      <OnThisDayBlock :limit="5" />
-      <TransferLatest class="md:hidden" />
     </div>
   </div>
 </template>

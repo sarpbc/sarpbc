@@ -6,15 +6,15 @@ const { tone } = defineProps<{
 const toneClass = computed(() => {
   switch (tone) {
     case "success": {
-      return "bg-success text-ink-950";
+      return "bg-green-bg text-green-text";
     }
 
     case "warning": {
-      return "bg-warning text-ink-950";
+      return "bg-amber-bg text-amber-text";
     }
 
     case "accented": {
-      return "bg-elevated text-highlighted";
+      return "text-dimmed";
     }
 
     default: {
@@ -28,7 +28,7 @@ const toneClass = computed(() => {
 
 <template>
   <div
-    class="flex size-7 items-center justify-center border border-separator font-mono text-sm font-medium"
+    class="flex size-7 items-center justify-center rounded-control font-mono text-sm font-medium"
     :class="toneClass"
     aria-hidden="true"
   >

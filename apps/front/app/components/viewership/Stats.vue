@@ -53,18 +53,14 @@ const stats = computed(() => {
   return rows;
 });
 
-const details = computed(() =>
-  [
-    scopeLabel(viewership.scope),
-    viewership.measuredAt
-      ? t("components.viewership.measuredAt", {
-          date: dateTimeFormatter.value.format(new Date(viewership.measuredAt)),
-        })
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" · "),
-);
+const details = computed(() => [
+  scopeLabel(viewership.scope),
+  viewership.measuredAt
+    ? t("components.viewership.measuredAt", {
+        date: dateTimeFormatter.value.format(new Date(viewership.measuredAt)),
+      })
+    : null,
+]);
 </script>
 
 <template>
@@ -79,7 +75,7 @@ const details = computed(() =>
         <dd class="text-2xl text-highlighted tabular-nums">{{ stat.value }}</dd>
       </div>
     </dl>
-    <p class="flex min-h-row items-center px-4 text-sm text-muted">{{ details }}</p>
+    <HubMeta :parts="details" class="min-h-row items-center px-4 text-sm text-muted" />
     <p class="flex min-h-row flex-wrap items-center gap-x-4 px-4 text-xs text-muted">
       <span>
         {{ t("components.viewership.source") }}

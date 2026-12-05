@@ -35,6 +35,7 @@ describe(TransferController, () => {
           contract,
           date: contract.startDate,
           id: "c1:join",
+          previous: null,
           sourceUrl: contract.joinSourceUrl,
           type: "arrival",
         },
@@ -65,24 +66,27 @@ describe(TransferController, () => {
     vi.clearAllMocks();
   });
 
-  it("presents transfers with their player, team and calendar day", async () => {
+  it("presents transfers with their player, destination and calendar day", async () => {
     await expect(controller.find(page)).resolves.toStrictEqual({
       count: 1,
       transfers: [
         {
           date: "2025-06-01",
+          from: null,
           id: "c1:join",
           player: { id: "zen", imageUrl: null, name: "zen", nationality: null, slug: "zen" },
-          role: "active",
           sourceUrl: "https://x.com/KarmineCorp/status/1",
-          team: {
-            darkModeImageUrl: null,
-            id: "kc",
-            imageUrl: "https://cdn/kc.png",
-            logoDarkUrl: "https://cdn.sarpbc.test/teams/kc/logo-dark-abc.webp",
-            logoLightUrl: null,
-            name: "Karmine Corp",
-            slug: "karmine-corp",
+          to: {
+            role: "active",
+            team: {
+              darkModeImageUrl: null,
+              id: "kc",
+              imageUrl: "https://cdn/kc.png",
+              logoDarkUrl: "https://cdn.sarpbc.test/teams/kc/logo-dark-abc.webp",
+              logoLightUrl: null,
+              name: "Karmine Corp",
+              slug: "karmine-corp",
+            },
           },
           type: "arrival",
         },

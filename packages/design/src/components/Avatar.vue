@@ -56,6 +56,7 @@ const initials = computed(() =>
 <style scoped>
 @layer components {
   .sb-avatar {
+    border-radius: var(--sb-radius-control);
     --size: 1.75rem;
 
     display: inline-flex;

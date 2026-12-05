@@ -35,13 +35,13 @@ const { side = "top", text } = defineProps<{
 @layer components {
   .sb-tooltip {
     z-index: 50;
+    border-radius: var(--sb-radius-overlay);
     max-width: 20rem;
     padding: 0.25rem 0.5rem;
     background: var(--sb-bg-inverted);
     color: var(--sb-text-inverted);
     font-size: 0.75rem;
     line-height: 1rem;
-    animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
   }
 }
 </style>

@@ -2,21 +2,39 @@
   "page": {
     "game": {
       "career": {
-        "subtitle": "Viva uma carreira de esports em Rocket League dos 16 anos até a aposentadoria: eventos, splits, Worlds, transferências e um ranking mundial moldado pelas suas escolhas.",
         "seo": {
           "title": "RL Career: simulador de carreira em texto de Rocket League",
-          "description": "Construa uma carreira de esports em Rocket League a partir dos 16 anos: regionais, majors, Worlds, propostas de transferência e um ranking mundial vivo. Não precisa de conta."
+          "description": "Simulador de carreira de Rocket League grátis: escolha região e estilo, tome decisões que mudam sua forma, chegue aos Majors e ao Mundial e suba no ranking."
         },
         "menu": {
+          "tagline": "Construa uma carreira profissional no Rocket League, do primeiro split até a aposentadoria.",
           "newCareer": "Nova carreira",
           "continue": "Continuar carreira",
-          "newCareerConfirm": "Começar uma nova carreira? O progresso atual será perdido."
+          "newCareerConfirm": "Começar uma nova carreira? O progresso atual será perdido.",
+          "features": {
+            "competitions": {
+              "title": "Splits, Majors e Mundial",
+              "description": "Classifique-se nas regionais e busque o título mundial, temporada após temporada."
+            },
+            "decisions": {
+              "title": "Decisões que importam",
+              "description": "Bootcamps, rivalidades e crises no time mudam seu rating, forma e moral."
+            },
+            "transfers": {
+              "title": "Transferências",
+              "description": "A cada entressafra, renove com seu time ou assine com um candidato ao título."
+            },
+            "rankings": {
+              "title": "Ranking mundial",
+              "description": "Suba em um ranking de 16 times e seus jogadores."
+            }
+          }
         },
         "onboarding": {
           "playerNameLabel": "Nome do jogador",
           "playerNamePlaceholder": "Seu gamertag",
           "introTitle": "Dê um nome ao seu jogador",
-          "introBody": "Digite o gamertag com que você vai competir. Região, país e estilo de jogo vêm a seguir.",
+          "introBody": "Digite o gamertag com que você vai competir.",
           "regionTitle": "Escolha sua região",
           "regionBody": "O circuito em que você compete. Seu primeiro time joga aqui.",
           "countryTitle": "Escolha seu país",
@@ -27,6 +45,16 @@
           "backgroundBody": "O caminho até aqui define seu rating, sua forma e seu moral iniciais.",
           "next": "Continuar",
           "startCareer": "Começar a temporada 1",
+          "back": "Voltar",
+          "recapTitle": "Pronto para Competir",
+          "recapBody": "Confira seu jogador antes do primeiro split. Volte para mudar qualquer escolha.",
+          "recap": {
+            "name": "Jogador",
+            "region": "Região",
+            "country": "País",
+            "role": "Estilo de jogo",
+            "background": "Trajetória"
+          },
           "regions": {
             "na": "América do Norte",
             "eu": "Europa",
@@ -36,66 +64,36 @@
             "mena": "MENA",
             "apac": "Ásia-Pacífico"
           },
-          "countries": {
-            "us": "Estados Unidos",
-            "ca": "Canadá",
-            "mx": "México",
-            "fr": "França",
-            "gb": "Reino Unido",
-            "de": "Alemanha",
-            "es": "Espanha",
-            "nl": "Países Baixos",
-            "se": "Suécia",
-            "dk": "Dinamarca",
-            "it": "Itália",
-            "au": "Austrália",
-            "nz": "Nova Zelândia",
-            "br": "Brasil",
-            "ar": "Argentina",
-            "cl": "Chile",
-            "pe": "Peru",
-            "sa": "Arábia Saudita",
-            "ae": "Emirados Árabes Unidos",
-            "ma": "Marrocos",
-            "eg": "Egito",
-            "jp": "Japão",
-            "kr": "Coreia do Sul",
-            "sg": "Singapura",
-            "in": "Índia",
-            "za": "África do Sul",
-            "ng": "Nigéria",
-            "ke": "Quênia"
-          },
           "roles": {
             "offense": {
               "label": "Ofensivo",
-              "description": "Primeiro homem, condutor de bola, finalizador. Mais mecânica, forma mais instável. Rating +3 · Forma −2"
+              "description": "Primeiro homem, condutor de bola, finalizador.\nMais mecânica, forma mais instável."
             },
             "technical": {
               "label": "Técnico",
-              "description": "Flip resets e air dribbles quando quiser. Consistência é tudo. Forma +3 · Moral −2"
+              "description": "Flip resets e air dribbles quando quiser.\nConsistência é tudo."
             },
             "defense": {
               "label": "Defensivo",
-              "description": "Última linha: defesas, afastamentos, rotações tranquilas. A mentalidade pesa mais. Moral +3 · Rating −2"
+              "description": "Última linha: defesas, afastamentos, rotações tranquilas.\nA mentalidade pesa mais."
             }
           },
           "backgrounds": {
             "prodigy": {
               "label": "Prodígio",
-              "description": "SSL aos quinze anos, cru mas talentoso. Rating 72 · Forma 55 · Moral 60"
+              "description": "SSL aos quinze anos, cru mas talentoso."
             },
             "grinder": {
               "label": "Esforçado",
-              "description": "Dez mil horas de training packs. Rating 62 · Forma 70 · Moral 65"
+              "description": "Dez mil horas de training packs."
             },
             "oneVOne": {
               "label": "Jogador de 1v1",
-              "description": "Duelista da ranqueada: mecânica e leitura forjadas no 1v1. Rating 70 · Forma 68 · Moral 55"
+              "description": "Duelista da ranqueada: mecânica e leitura forjadas no 1v1."
             },
             "freestyler": {
               "label": "Freestyler",
-              "description": "Clipes acima da consistência, estilo acima do free play. Rating 66 · Forma 52 · Moral 78"
+              "description": "Clipes acima da consistência, estilo acima do free play."
             }
           }
         },
@@ -106,7 +104,7 @@
           "morale": "Moral"
         },
         "season": {
-          "introTitle": "Temporada {season} · {age} anos",
+          "introTitle": "Temporada {season}, {age} anos",
           "recapTitle": "Temporada {season}",
           "introBody": "Você joga em {team}, atualmente nº {rank} do mundo.",
           "begin": "Começar temporada"
@@ -185,7 +183,7 @@
         },
         "end": {
           "title": "Carreira encerrada",
-          "retiredAt": "Aposentado aos {age} anos · {seasons} temporadas",
+          "retiredAt": "Aposentado aos {age} anos, {seasons} temporadas",
           "finalRating": "Rating final",
           "palmarès": "Títulos",
           "trophies": {
@@ -733,6 +731,10 @@
               }
             }
           }
+        },
+        "realScene": {
+          "body": "Acompanhe os torneios, as equipes e os jogadores da cena real de Rocket League.",
+          "title": "A cena real"
         }
       }
     }

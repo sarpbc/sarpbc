@@ -12,7 +12,7 @@ const { ariaLabel, items } = defineProps<{
 </script>
 
 <template>
-  <TabsRoot v-model="model" activation-mode="manual">
+  <TabsRoot v-model="model" activation-mode="manual" class="sb-tabs-root">
     <TabsList class="sb-tabs" :aria-label="ariaLabel">
       <TabsTrigger
         v-for="item in items"
@@ -29,20 +29,31 @@ const { ariaLabel, items } = defineProps<{
 
 <style scoped>
 @layer components {
+  .sb-tabs-root {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .sb-tabs {
     display: inline-flex;
     align-items: center;
     width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     height: 1.75rem;
-    padding: 0 0.5rem;
+    padding: 0 0.625rem;
+    border-radius: var(--sb-radius-control);
     box-shadow: inset 0 0 0 1px var(--sb-border);
   }
 
   .sb-tabs__trigger {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     height: 100%;
     padding: 0;
+    white-space: nowrap;
     border: 0;
     background: none;
     color: var(--sb-text-muted);

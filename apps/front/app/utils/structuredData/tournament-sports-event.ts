@@ -1,8 +1,9 @@
-import type { TournamentDetail } from "@sarpbc/types";
+import type { TournamentDetail, TournamentEventDetail } from "@sarpbc/types";
 import {
   participantName,
   playerPath,
   teamPath,
+  tournamentEventPath,
   tournamentStageLabel,
   tournamentStagePath,
   isNonEmptyString,
@@ -89,6 +90,8 @@ export interface SportsEventLd extends JsonLdNode {
   competitor?: CompetitorLd[];
   performer?: CompetitorLd[];
   additionalProperty?: PropertyValueLd[];
+  subEvent?: { "@id": string }[];
+  superEvent?: { "@id": string };
 }
 
 export interface BuildTournamentSportsEventOptions {
@@ -289,6 +292,18 @@ const buildDescription = (parts: {
   return `${sentences.join(". ")}.`;
 };
 
+const organizerFor = (league: { name: string; url?: string | null } | null | undefined) => {
+  const name = league?.name?.trim();
+
+  return isNonEmptyString(name)
+    ? compactJsonLd<SportsOrganizationLd>({
+        "@type": "SportsOrganization",
+        name,
+        url: resolveSiteUrl(league?.url),
+      })
+    : undefined;
+};
+
 export const buildTournamentSportsEvent = (
   tournament: TournamentDetail,
   options: BuildTournamentSportsEventOptions = {},
@@ -322,13 +337,7 @@ export const buildTournamentSportsEvent = (
     image,
     location: venue.location,
     name: tournamentStageLabel(tournament),
-    organizer: isNonEmptyString(organizerName)
-      ? compactJsonLd<SportsOrganizationLd>({
-          "@type": "SportsOrganization",
-          name: organizerName,
-          url: resolveSiteUrl(tournament.league?.url),
-        })
-      : undefined,
+    organizer: organizerFor(tournament.league),
     performer: competitors,
     sport: ROCKET_LEAGUE_SPORT,
     startDate: toIsoDate(tournament.beginAt),
@@ -340,4 +349,84 @@ export const buildTournamentSportsEvent = (
   }
 
   return event;
+};
+
+/** The SportsEvent of a multi-stage event, with each stage page as a sub-event. */
+export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number) => {
+  const url = `${SITE_ORIGIN}${tournamentEventPath(event.slug)}`;
+  const status = getTournamentStatus(event, now);
+  const prizepool = formatPrizepool(event.prizepool) || undefined;
+  const format = formatLabel(event.type);
+  const country = event.stages.find((stage) => isNonEmptyString(stage.country))?.country;
+  const venue = eventVenue(event.type, country, url);
+  const organizer = organizerFor(event.league);
+
+  return compactJsonLd<SportsEventLd>({
+    "@context": SCHEMA_ORG,
+    "@id": url,
+    "@type": "SportsEvent",
+    additionalProperty: additionalProperties(prizepool, format),
+    description: buildDescription({ format, leagueName: organizer?.name, prizepool, status }),
+    endDate: toIsoDate(event.endAt),
+    eventAttendanceMode: venue.eventAttendanceMode,
+    eventStatus: status === null ? undefined : sportsEventStatusUrl(status),
+    image: resolveSiteUrl(event.logoUrl) ?? resolveSiteUrl(event.league?.imageUrl),
+    location: venue.location,
+    name: event.name,
+    organizer,
+    sport: ROCKET_LEAGUE_SPORT,
+    startDate: toIsoDate(event.beginAt),
+    subEvent: event.stages.map((stage) => ({
+      "@id": `${SITE_ORIGIN}${tournamentStagePath(event.slug, stage.slug)}`,
+    })),
+    url,
+  });
+};
+
+export interface MatchSportsEventInput {
+  url: string;
+  name: string;
+  beginAt?: Date | string | null;
+  endAt?: Date | string | null;
+  status: TournamentStatus;
+  stage: {
+    eventSlug: string;
+    slug: string;
+    type?: string | null;
+    country?: string | null;
+    league?: { name: string; url?: string | null } | null;
+  };
+  teams: { name: string; slug?: string | null }[];
+}
+
+/** The SportsEvent of a series, without its score so spoiler-free pages stay safe. */
+export const buildMatchSportsEvent = (match: MatchSportsEventInput) => {
+  const venue = eventVenue(match.stage.type ?? null, match.stage.country, match.url);
+
+  const competitors = match.teams.map((team) =>
+    compactJsonLd<SportsTeamLd>({
+      "@type": "SportsTeam",
+      name: team.name,
+      url: isNonEmptyString(team.slug) ? `${SITE_ORIGIN}${teamPath(team.slug)}` : undefined,
+    }),
+  );
+
+  return compactJsonLd<SportsEventLd>({
+    "@context": SCHEMA_ORG,
+    "@id": match.url,
+    "@type": "SportsEvent",
+    competitor: competitors.length > 0 ? competitors : undefined,
+    endDate: toIsoDate(match.endAt),
+    eventAttendanceMode: venue.eventAttendanceMode,
+    eventStatus: sportsEventStatusUrl(match.status),
+    location: venue.location,
+    name: match.name,
+    organizer: organizerFor(match.stage.league ?? null),
+    sport: ROCKET_LEAGUE_SPORT,
+    startDate: toIsoDate(match.beginAt),
+    superEvent: {
+      "@id": `${SITE_ORIGIN}${tournamentStagePath(match.stage.eventSlug, match.stage.slug)}`,
+    },
+    url: match.url,
+  });
 };

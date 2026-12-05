@@ -34,7 +34,6 @@ const isHighlighted = computed(() => permalink?.highlightedCommentId.value === c
 const menuId = computed(() => `comment-menu-${comment.id}`);
 const replies = computed(() => comment.replies ?? []);
 const hasReplies = computed(() => replies.value.length > 0);
-const lastReplyIndex = computed(() => replies.value.length - 1);
 
 const onCommentCreated = () => {
   displayReply.value = false;
@@ -98,29 +97,30 @@ const onDelete = async () => {
     class="w-full flex flex-col scroll-mt-24 outline-none"
     :aria-label="authorLabel"
   >
-    <div class="border border-separator" :class="{ 'comment-highlight': isHighlighted }">
-      <div class="flex h-8 flex-row items-center justify-between border-b border-separator px-3">
-        <span class="truncate font-medium text-sm text-muted" translate="no">
+    <HubPanel as="div" :class="{ 'comment-highlight': isHighlighted }">
+      <template #title>
+        <DiscussionAvatar :name="authorLabel" />
+        <span class="truncate text-sm font-medium text-highlighted" translate="no">
           {{ authorLabel }}
         </span>
-        <span class="shrink-0 text-xs text-muted tabular-nums">
-          {{ longDateTimeFormatter(locale).format(new Date(comment.createdAt)) }}
-        </span>
-      </div>
+        <time
+          :datetime="comment.createdAt"
+          :title="longDateTimeFormatter(locale).format(new Date(comment.createdAt))"
+          class="shrink-0 text-xs text-muted tabular-nums"
+        >
+          {{ shortDateTimeFormatter(locale).format(new Date(comment.createdAt)) }}
+        </time>
+      </template>
 
-      <div class="text-toned whitespace-pre-wrap leading-relaxed px-3 py-2.5 text-sm text-pretty">
-        {{ comment.content }}
-      </div>
-
-      <div class="flex flex-row items-center justify-end gap-1 border-t border-separator px-2 py-1">
+      <template #actions>
         <ForumSignInPrompt action="reply">
           <SButton
             variant="tertiary"
             size="sm"
             icon="i-fluent-arrow-reply-24-regular"
-            class="justify-center pointer-coarse:size-10"
+            class="text-muted"
             sound="press"
-            :aria-label="$t('components.discussion.reply')"
+            :label="$t('components.discussion.reply')"
             @click="displayReply = !displayReply"
           />
         </ForumSignInPrompt>
@@ -195,39 +195,34 @@ const onDelete = async () => {
             </div>
           </template>
         </SPopover>
+      </template>
+
+      <div class="whitespace-pre-wrap px-3 py-3 text-sm leading-relaxed text-default text-pretty">
+        {{ comment.content }}
       </div>
-    </div>
+    </HubPanel>
 
     <DiscussionCommentReportModal v-model:open="displayReport" :comment-id="comment.id" />
 
-    <div v-if="displayReply || hasReplies" class="flex w-full flex-col">
-      <div v-if="displayReply && user" class="flex w-full flex-row items-stretch">
-        <DiscussionCommentThreadConnector :is-last="!hasReplies" />
-        <div class="mt-4 min-w-0 flex-1 border border-separator p-3">
-          <DiscussionCommentComposer
-            :target-type="targetType"
-            :target-id="targetId"
-            :reply-to-id="comment.id"
-            autofocus
-            @comment-created="onCommentCreated"
-          />
-        </div>
-      </div>
+    <div v-if="displayReply || hasReplies" class="flex w-full flex-col gap-4 pt-4 pl-6">
+      <DiscussionCommentComposer
+        v-if="displayReply && user"
+        :target-type="targetType"
+        :target-id="targetId"
+        :reply-to-id="comment.id"
+        :placeholder="$t('components.discussion.replyPlaceholder', { name: authorLabel })"
+        autofocus
+        @comment-created="onCommentCreated"
+      />
 
-      <div
-        v-for="(child, index) in replies"
+      <DiscussionCommentItem
+        v-for="child in replies"
         :key="child.id"
-        class="flex w-full flex-row items-stretch"
-      >
-        <DiscussionCommentThreadConnector :is-last="index === lastReplyIndex" />
-        <DiscussionCommentItem
-          class="mt-4 min-w-0 flex-1"
-          :comment="child"
-          :target-type="targetType"
-          :target-id="targetId"
-          @changed="emit('changed')"
-        />
-      </div>
+        :comment="child"
+        :target-type="targetType"
+        :target-id="targetId"
+        @changed="emit('changed')"
+      />
     </div>
   </article>
 </template>

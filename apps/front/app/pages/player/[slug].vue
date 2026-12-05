@@ -7,9 +7,12 @@ import {
   staffPath,
   teamPath,
 } from "@sarpbc/utils";
+import { matchResultParams } from "~/utils/seo-snippet";
+import { buildPerson } from "~/utils/structuredData/entity";
 
 const { t, locale } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 const route = useRoute();
 const localePath = useLocalePath();
 
@@ -116,33 +119,33 @@ const birthday = computed(() =>
 const { tab, tabItems, setTab } = useEntityTabs("player");
 
 const title = computed(() => {
-  const { name, team } = currentPlayer.value;
+  const { name } = currentPlayer.value;
 
-  if (!name) {
-    return t("page.player.slug.seoTitleDefault");
-  }
-
-  return team?.name
-    ? t("page.player.slug.seoTitleWithTeam", { name, team: team.name })
-    : t("page.player.slug.seoTitleWithName", { name });
+  return name
+    ? t("page.player.slug.seoTitleWithName", { name })
+    : t("page.player.slug.seoTitleDefault");
 });
 
 const description = computed(() => {
-  const { name, team } = currentPlayer.value;
+  const { name, team, role } = currentPlayer.value;
 
   if (!name) {
     return t("page.player.slug.seoDescriptionDefault");
   }
 
-  const age = birthday.value ? getAgeFromBirthday(birthday.value) : "-";
+  const teamLabel =
+    team?.name && role && role !== "active"
+      ? `${team.name} (${t(`common.contractRole.${role}`)})`
+      : team?.name;
+
+  const [lastMatch] = pastMatches.value;
+  const lastResult = lastMatch ? matchResultParams(lastMatch) : null;
 
   return [
-    t("page.player.slug.seoDescriptionLead", { name }),
-    realName.value && t("page.player.slug.seoFactRealName", { realName: realName.value }),
-    age !== "-" && t("page.player.slug.seoFactAge", { age }),
-    nationalityCode.value &&
-      t("page.player.slug.seoFactNationality", { country: countryName(nationalityCode.value) }),
-    team?.name && t("page.player.slug.seoFactTeam", { team: team.name }),
+    teamLabel
+      ? t("page.player.slug.seoDescriptionTeam", { name, team: teamLabel })
+      : t("page.player.slug.seoDescriptionNoTeam", { name }),
+    lastResult && t("page.player.slug.seoLastResult", lastResult),
     t("page.player.slug.seoDescriptionTail"),
   ]
     .filter(Boolean)
@@ -150,10 +153,28 @@ const description = computed(() => {
 });
 
 setPageSeo({
-  description: description.value,
+  description,
   image: currentPlayer.value.imageUrl || undefined,
-  title: title.value,
+  title,
 });
+
+setJsonLd("ld-json-person", () => {
+  const { imageUrl, name, slug: playerSlug, team } = currentPlayer.value;
+
+  return buildPerson({
+    imageUrl,
+    name,
+    nationality: nationalityCode.value ? countryName(nationalityCode.value) : undefined,
+    path: localePath(playerPath(playerSlug)),
+    realName: realName.value,
+    team: team ? { name: team.name, path: localePath(teamPath(team.slug)) } : undefined,
+  });
+});
+
+setBreadcrumbs(() => [
+  { name: t("general.players"), unlocalizedPath: "/player" },
+  { name: currentPlayer.value.name, unlocalizedPath: playerPath(currentPlayer.value.slug) },
+]);
 </script>
 
 <template>
@@ -176,7 +197,9 @@ setPageSeo({
           </div>
           <div class="flex min-w-0 flex-col gap-1 p-6 pb-2">
             <span class="text-xs text-muted">{{ t("page.player.slug.kicker") }}</span>
-            <h1 class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance">
+            <h1
+              class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
+            >
               {{ currentPlayer.name }}
             </h1>
             <div
@@ -281,13 +304,8 @@ setPageSeo({
       </div>
 
       <template v-if="tab === 'info'">
-        <EntityOverview
-          kind="player"
-          :past-matches="pastMatches"
-          :past-events="pastEvents"
-          :trophies="trophies"
-        />
         <PlayerFormerTeams v-if="oldTeams && oldTeams.length > 0" :contracts="oldTeams" />
+        <PlayerControlsSection :slug="currentPlayer.slug" />
         <PlayerFaqSection :player="currentPlayer" :trophies="trophies" />
       </template>
 

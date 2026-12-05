@@ -8,6 +8,13 @@ export const NewsCoverImageUrl = z
   .max(NEWS_TEXT_MAX_LENGTH)
   .pipe(z.url({ message: "Enter a valid cover image URL.", protocol: /^(?:https?|ftp)$/u }));
 
+const optionalPlainText = z
+  .string()
+  .trim()
+  .max(NEWS_TEXT_MAX_LENGTH)
+  .transform((value) => value || null)
+  .nullish();
+
 export const createNewsArticleFields = {
   content: z.string(),
   contentFr: z
@@ -16,6 +23,10 @@ export const createNewsArticleFields = {
     .transform((value) => value || null)
     .nullish(),
   imageUrl: NewsCoverImageUrl.optional(),
+  seoDescription: optionalPlainText,
+  seoDescriptionFr: optionalPlainText,
+  seoTitle: optionalPlainText,
+  seoTitleFr: optionalPlainText,
   slug: z
     .string()
     .trim()
@@ -23,12 +34,7 @@ export const createNewsArticleFields = {
     .max(NEWS_TEXT_MAX_LENGTH)
     .optional(),
   title: z.string().trim().max(NEWS_TEXT_MAX_LENGTH),
-  titleFr: z
-    .string()
-    .trim()
-    .max(NEWS_TEXT_MAX_LENGTH)
-    .transform((value) => value || null)
-    .nullish(),
+  titleFr: optionalPlainText,
   type: z.enum(NEWS_TYPES).optional(),
 };
 
