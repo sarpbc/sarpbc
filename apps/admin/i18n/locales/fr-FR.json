@@ -990,6 +990,14 @@
         "titleFr": "Titre français",
         "fallbackHint": "Les lecteurs français voient l’anglais tant que le titre et le corps français ne sont pas tous les deux remplis."
       },
+      "seo": {
+        "titleEn": "Titre SEO anglais",
+        "titleFr": "Titre SEO français",
+        "descriptionEn": "Description SEO anglaise",
+        "descriptionFr": "Description SEO française",
+        "titleHint": "Affiché dans les résultats de recherche et l’onglet du navigateur. Laissez vide pour reprendre le titre de l’article.",
+        "descriptionHint": "Affichée sous le titre dans les résultats de recherche. Laissez vide pour reprendre le début de l’article."
+      },
       "type": {
         "label": "Format",
         "short": "Short",
