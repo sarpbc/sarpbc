@@ -65,8 +65,21 @@ const {
   refresh: refreshEvents,
 } = useStaffTournaments(staffId, staffContracts);
 
+const description = computed(() => {
+  const { name } = person.value;
+  const contract = currentContract.value;
+
+  return contract
+    ? t("page.staff.slug.seoDescriptionCurrent", {
+        name,
+        role: t(`common.contractRole.${contract.role}`),
+        team: contract.team.name,
+      })
+    : t("page.staff.slug.seoDescriptionWithName", { name });
+});
+
 setPageSeo({
-  description: t("page.staff.slug.seoDescriptionWithName", { name: person.value.name }),
+  description,
   image: person.value.imageUrl || undefined,
   title: t("page.staff.slug.seoTitleWithName", { name: person.value.name }),
 });

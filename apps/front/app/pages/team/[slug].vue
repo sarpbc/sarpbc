@@ -94,9 +94,9 @@ const description = computed(() => {
 });
 
 setPageSeo({
-  description: description.value,
+  description,
   image: team.value?.logoLightUrl || team.value?.imageUrl || undefined,
-  title: title.value,
+  title,
 });
 </script>
 

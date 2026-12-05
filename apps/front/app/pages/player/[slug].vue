@@ -7,6 +7,7 @@ import {
   staffPath,
   teamPath,
 } from "@sarpbc/utils";
+import { matchResultParams } from "~/utils/seo-snippet";
 
 const { t, locale } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
@@ -116,33 +117,33 @@ const birthday = computed(() =>
 const { tab, tabItems, setTab } = useEntityTabs("player");
 
 const title = computed(() => {
-  const { name, team } = currentPlayer.value;
+  const { name } = currentPlayer.value;
 
-  if (!name) {
-    return t("page.player.slug.seoTitleDefault");
-  }
-
-  return team?.name
-    ? t("page.player.slug.seoTitleWithTeam", { name, team: team.name })
-    : t("page.player.slug.seoTitleWithName", { name });
+  return name
+    ? t("page.player.slug.seoTitleWithName", { name })
+    : t("page.player.slug.seoTitleDefault");
 });
 
 const description = computed(() => {
-  const { name, team } = currentPlayer.value;
+  const { name, team, role } = currentPlayer.value;
 
   if (!name) {
     return t("page.player.slug.seoDescriptionDefault");
   }
 
-  const age = birthday.value ? getAgeFromBirthday(birthday.value) : "-";
+  const teamLabel =
+    team?.name && role && role !== "active"
+      ? `${team.name} (${t(`common.contractRole.${role}`)})`
+      : team?.name;
+
+  const [lastMatch] = pastMatches.value;
+  const lastResult = lastMatch ? matchResultParams(lastMatch) : null;
 
   return [
-    t("page.player.slug.seoDescriptionLead", { name }),
-    realName.value && t("page.player.slug.seoFactRealName", { realName: realName.value }),
-    age !== "-" && t("page.player.slug.seoFactAge", { age }),
-    nationalityCode.value &&
-      t("page.player.slug.seoFactNationality", { country: countryName(nationalityCode.value) }),
-    team?.name && t("page.player.slug.seoFactTeam", { team: team.name }),
+    teamLabel
+      ? t("page.player.slug.seoDescriptionTeam", { name, team: teamLabel })
+      : t("page.player.slug.seoDescriptionNoTeam", { name }),
+    lastResult && t("page.player.slug.seoLastResult", lastResult),
     t("page.player.slug.seoDescriptionTail"),
   ]
     .filter(Boolean)
@@ -150,9 +151,9 @@ const description = computed(() => {
 });
 
 setPageSeo({
-  description: description.value,
+  description,
   image: currentPlayer.value.imageUrl || undefined,
-  title: title.value,
+  title,
 });
 </script>
 

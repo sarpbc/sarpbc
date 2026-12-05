@@ -9,6 +9,7 @@ import {
 import { newsCoverTransitionName } from "~/utils/news-cover-transition";
 import { NEWS_PROSE_CLASS } from "~/utils/news-prose-class";
 import { resolveNewsType } from "~/utils/news-type-query";
+import { fitSeoTitle } from "~/utils/seo-snippet";
 import { buildNewsArticleJsonLd } from "~/utils/structuredData/news-article";
 
 definePageMeta({ editorial: true });
@@ -41,9 +42,11 @@ provideNewsMatchBlocks(
 const newsType = computed(() => resolveNewsType(article.value?.type));
 const minutes = computed(() => readingTimeMinutes(article.value?.content ?? ""));
 
-const seoTitle = computed(() =>
-  t("page.news.seoTitle", { title: article.value?.seoTitle ?? article.value?.title ?? "" }),
-);
+const seoTitle = computed(() => {
+  const title = article.value?.seoTitle ?? article.value?.title ?? "";
+
+  return fitSeoTitle(t("page.news.seoTitle", { title }), title);
+});
 
 const seoDescription = computed(() => {
   const override = article.value?.seoDescription;

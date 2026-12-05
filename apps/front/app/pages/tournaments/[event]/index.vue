@@ -1,5 +1,10 @@
 <script lang="ts" setup>
-import { stageMatchesPath, tournamentEventPath, tournamentStagePath } from "@sarpbc/utils";
+import {
+  participantName,
+  stageMatchesPath,
+  tournamentEventPath,
+  tournamentStagePath,
+} from "@sarpbc/utils";
 import type { TournamentDetail, TournamentEventDetail } from "@sarpbc/types";
 import { leagueSeo } from "~/utils/league-seo";
 import {
@@ -118,6 +123,24 @@ const stageMeta = (stage: TournamentDetail) => {
   ].filter(Boolean);
 };
 
+const eventDescription = (current: TournamentEventDetail) => {
+  const eventName = current.name;
+
+  const dates = formatTournamentShortDateRange(current.beginAt, current.endAt, locale.value, {
+    withYear: true,
+  });
+
+  if (!dates) {
+    return t("page.tournaments.event.seoDescription", { eventName });
+  }
+
+  const winner = champion.value ? participantName(champion.value) : "";
+
+  return winner
+    ? t("page.tournaments.event.seoDescriptionWinner", { dates, eventName, winner })
+    : t("page.tournaments.event.seoDescriptionDates", { dates, eventName });
+};
+
 const eventSeo = (current: TournamentEventDetail) => {
   const league = leagueSeo(current.league, current.beginAt);
 
@@ -127,7 +150,7 @@ const eventSeo = (current: TournamentEventDetail) => {
         title: t(`${league.key}.eventTitle`, { year: league.year }),
       }
     : {
-        description: t("page.tournaments.event.seoDescription", { eventName: current.name }),
+        description: eventDescription(current),
         title: t("page.tournaments.event.seoTitle", { eventName: current.name }),
       };
 };
