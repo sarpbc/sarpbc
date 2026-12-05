@@ -4,6 +4,7 @@ import {
   contentLocale,
   excerptFromNewsContent,
   isNonEmptyString,
+  newsPath,
   readingTimeMinutes,
 } from "@sarpbc/utils";
 import { newsCoverTransitionName } from "~/utils/news-cover-transition";
@@ -17,7 +18,7 @@ definePageMeta({ editorial: true });
 const { locale, t } = useI18n();
 const contentLang = computed(() => contentLocale(locale.value));
 const { setPageSeo } = useSarpbcSeo();
-const { setJsonLd } = useStructuredData();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 
@@ -73,6 +74,15 @@ watch(
     });
   },
   { immediate: true },
+);
+
+setBreadcrumbs(() =>
+  article.value
+    ? [
+        { name: t("general.news"), unlocalizedPath: "/news" },
+        { name: article.value.title, unlocalizedPath: newsPath(article.value.slug) },
+      ]
+    : null,
 );
 
 setJsonLd("ld-json-news-article", () => {

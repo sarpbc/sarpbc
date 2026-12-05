@@ -1,6 +1,11 @@
 <script lang="ts" setup>
 import type { TournamentTab } from "@sarpbc/types";
-import { distinctStageName, tournamentEventPath, tournamentStageLabel } from "@sarpbc/utils";
+import {
+  distinctStageName,
+  tournamentEventPath,
+  tournamentStageLabel,
+  tournamentStagePath,
+} from "@sarpbc/utils";
 import { tournamentCalendarPath } from "~/utils/calendar/ics";
 import { leagueSeo } from "~/utils/league-seo";
 import {
@@ -16,7 +21,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const getRouteBaseName = useRouteBaseName();
 const { setPageSeo } = useSarpbcSeo();
-const { setJsonLd } = useStructuredData();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 // WARNING: keep a string, not the segments array: switching Overview and Matches must not refetch the stage.
 const stagePath = computed(() => `${String(route.params.event)}/${String(route.params.stage)}`);
@@ -149,6 +154,21 @@ const tournamentJsonLd = computed(() => {
 });
 
 setJsonLd("ld-json-tournament-detail", tournamentJsonLd);
+
+setBreadcrumbs(() => {
+  const stage = tournament.value;
+
+  return stage
+    ? [
+        { name: t("general.tournaments"), unlocalizedPath: "/tournaments" },
+        { name: stage.event.name, unlocalizedPath: tournamentEventPath(stage.event.slug) },
+        {
+          name: distinctStageName(stage) ?? stage.name.trim(),
+          unlocalizedPath: tournamentStagePath(stage.event.slug, stage.slug),
+        },
+      ]
+    : null;
+});
 </script>
 
 <template>

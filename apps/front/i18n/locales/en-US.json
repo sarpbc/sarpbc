@@ -105,6 +105,7 @@
     "matchUtc": "{date} UTC"
   },
   "general": {
+    "home": "Home",
     "news": "News",
     "tournaments": "Tournaments",
     "forum": "Forum",

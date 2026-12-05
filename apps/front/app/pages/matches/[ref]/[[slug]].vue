@@ -5,14 +5,22 @@ import { displayMatchScore, getMatchParticipantScore } from "~/utils/match-score
 import type { TournamentParticipant } from "~/types/tournament";
 import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
 import { buildMatchSportsEvent } from "~/utils/structuredData/tournament-sports-event";
-import { getApiErrorStatus, matchPath, participantName, tournamentStageLabel } from "@sarpbc/utils";
+import {
+  distinctStageName,
+  getApiErrorStatus,
+  matchPath,
+  participantName,
+  tournamentEventPath,
+  tournamentStageLabel,
+  tournamentStagePath,
+} from "@sarpbc/utils";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const localePath = useLocalePath();
 const { setPageSeo, getCanonicalUrl } = useSarpbcSeo();
-const { setJsonLd } = useStructuredData();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 const matchRef = computed(() => String(route.params.ref));
 const { trackMatchDetailViewed } = useMatchDiscoveryAnalytics();
@@ -296,6 +304,29 @@ watch(
   },
   { immediate: true },
 );
+
+setBreadcrumbs(() => {
+  const current = match.value;
+
+  if (!current) {
+    return null;
+  }
+
+  const { tournament } = current;
+
+  return [
+    { name: t("general.tournaments"), unlocalizedPath: "/tournaments" },
+    { name: tournament.event.name, unlocalizedPath: tournamentEventPath(tournament.event.slug) },
+    {
+      name: distinctStageName(tournament) ?? tournament.name.trim(),
+      unlocalizedPath: tournamentStagePath(tournament.event.slug, tournament.slug),
+    },
+    {
+      name: `${participantLabel(teamA.value)} vs ${participantLabel(teamB.value)}`,
+      unlocalizedPath: matchPath(current.publicId, current.slug),
+    },
+  ];
+});
 
 setJsonLd(
   "ld-json-match",

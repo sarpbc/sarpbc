@@ -1,10 +1,12 @@
 <script lang="ts" setup>
-import { selectActiveRosterPlayers, selectTeamStaff, teamPath } from "@sarpbc/utils";
+import { playerPath, selectActiveRosterPlayers, selectTeamStaff, teamPath } from "@sarpbc/utils";
+import { buildSportsTeam } from "~/utils/structuredData/entity";
 
 const route = useRoute();
 const localePath = useLocalePath();
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 const { slug, team, teamId, pending, error, refresh } = await useTeamByRouteSlug();
 
@@ -98,6 +100,29 @@ setPageSeo({
   image: team.value?.logoLightUrl || team.value?.imageUrl || undefined,
   title,
 });
+
+setJsonLd("ld-json-sports-team", () =>
+  team.value
+    ? buildSportsTeam({
+        logoUrl: team.value.logoLightUrl || team.value.imageUrl,
+        name: team.value.name,
+        path: localePath(teamPath(team.value.slug)),
+        players: activeRoster.value.map((player) => ({
+          name: player.name,
+          path: localePath(playerPath(player.slug)),
+        })),
+      })
+    : null,
+);
+
+setBreadcrumbs(() =>
+  team.value
+    ? [
+        { name: t("general.teams"), unlocalizedPath: "/team" },
+        { name: team.value.name, unlocalizedPath: teamPath(team.value.slug) },
+      ]
+    : null,
+);
 </script>
 
 <template>

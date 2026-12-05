@@ -8,9 +8,11 @@ import {
   teamPath,
 } from "@sarpbc/utils";
 import { matchResultParams } from "~/utils/seo-snippet";
+import { buildPerson } from "~/utils/structuredData/entity";
 
 const { t, locale } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 const route = useRoute();
 const localePath = useLocalePath();
 
@@ -155,6 +157,24 @@ setPageSeo({
   image: currentPlayer.value.imageUrl || undefined,
   title,
 });
+
+setJsonLd("ld-json-person", () => {
+  const { imageUrl, name, slug: playerSlug, team } = currentPlayer.value;
+
+  return buildPerson({
+    imageUrl,
+    name,
+    nationality: nationalityCode.value ? countryName(nationalityCode.value) : undefined,
+    path: localePath(playerPath(playerSlug)),
+    realName: realName.value,
+    team: team ? { name: team.name, path: localePath(teamPath(team.slug)) } : undefined,
+  });
+});
+
+setBreadcrumbs(() => [
+  { name: t("general.players"), unlocalizedPath: "/player" },
+  { name: currentPlayer.value.name, unlocalizedPath: playerPath(currentPlayer.value.slug) },
+]);
 </script>
 
 <template>

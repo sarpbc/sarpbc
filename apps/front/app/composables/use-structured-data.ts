@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter } from "vue";
+import { buildBreadcrumbList } from "~/utils/structuredData/entity";
 import { compactJsonLd, serializeJsonLd } from "~/utils/structuredData/json-ld";
 import type { JsonLdNode } from "~/utils/structuredData/json-ld";
 
@@ -22,4 +23,29 @@ const setJsonLd = (key: string, data: MaybeRefOrGetter<JsonLdNode | null | undef
   });
 };
 
-export const useStructuredData = () => ({ setJsonLd });
+interface BreadcrumbItem {
+  name: string;
+  unlocalizedPath: string;
+}
+
+export const useStructuredData = () => {
+  const { t } = useI18n();
+  const localePath = useLocalePath();
+
+  const setBreadcrumbs = (items: MaybeRefOrGetter<readonly BreadcrumbItem[] | null>) => {
+    setJsonLd("ld-json-breadcrumbs", () => {
+      const trail = toValue(items);
+
+      return trail
+        ? buildBreadcrumbList(
+            [{ name: t("general.home"), unlocalizedPath: "/" }, ...trail].map((item) => ({
+              name: item.name,
+              path: localePath(item.unlocalizedPath),
+            })),
+          )
+        : null;
+    });
+  };
+
+  return { setBreadcrumbs, setJsonLd };
+};

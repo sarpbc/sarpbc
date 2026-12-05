@@ -1,8 +1,11 @@
 <script lang="ts" setup>
-import { isStaffContractRole, playerPath, staffPath, teamPath } from "@sarpbc/utils";
+import { countryCode, isStaffContractRole, playerPath, staffPath, teamPath } from "@sarpbc/utils";
+import { buildPerson } from "~/utils/structuredData/entity";
 
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
+const countryName = useCountryName();
 const route = useRoute();
 const localePath = useLocalePath();
 
@@ -77,6 +80,26 @@ const description = computed(() => {
       })
     : t("page.staff.slug.seoDescriptionWithName", { name });
 });
+
+setJsonLd("ld-json-person", () => {
+  const { imageUrl, name, nationality, slug: staffSlug } = person.value;
+  const contract = currentContract.value;
+  const code = countryCode(nationality);
+
+  return buildPerson({
+    imageUrl,
+    name,
+    nationality: code ? countryName(code) : undefined,
+    path: localePath(staffPath(staffSlug)),
+    realName: realName.value,
+    role: contract ? t(`common.contractRole.${contract.role}`) : undefined,
+    team: contract
+      ? { name: contract.team.name, path: localePath(teamPath(contract.team.slug)) }
+      : undefined,
+  });
+});
+
+setBreadcrumbs(() => [{ name: person.value.name, unlocalizedPath: staffPath(person.value.slug) }]);
 
 setPageSeo({
   description,

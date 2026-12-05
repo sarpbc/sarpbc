@@ -21,7 +21,7 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 const { setPageSeo } = useSarpbcSeo();
-const { setJsonLd } = useStructuredData();
+const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
 const eventParam = computed(() => String(route.params.event));
 
@@ -168,6 +168,15 @@ watch(
     );
   },
   { immediate: true },
+);
+
+setBreadcrumbs(() =>
+  event.value
+    ? [
+        { name: t("general.tournaments"), unlocalizedPath: "/tournaments" },
+        { name: event.value.name, unlocalizedPath: tournamentEventPath(event.value.slug) },
+      ]
+    : null,
 );
 
 setJsonLd(
