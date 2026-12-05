@@ -1,10 +1,10 @@
 ---
 title: "Mentions Légales"
 description: "Consultez les mentions légales de sarpbc.org : informations sur l’éditeur et l’hébergement, propriété intellectuelle et statut indépendant de la plateforme esport."
-lastUpdated: "4 septembre 2025"
+lastUpdated: "5 décembre 2026"
 ---
 
-_Dernière mise à jour: 4 septembre 2025_
+_Dernière mise à jour: 5 décembre 2026_
 
 ## Éditeur du site
 
@@ -26,9 +26,17 @@ Le site sarpbc.org est édité par :
 
 Le site sarpbc.org est hébergé par :
 
-**Dénomination sociale:** Hostinger International Ltd.
+**Dénomination sociale:** Hetzner Online GmbH
 
-**Siège social:** 61 Lordou Vironos Street, 6023 Larnaca, Chypre
+**Siège social:** Industriestr. 25, 91710 Gunzenhausen, Allemagne
+
+**Téléphone:** +49 9831 505-0
+
+**Site web:** [www.hetzner.com](https://www.hetzner.com)
+
+Le serveur est situé à Falkenstein, en Allemagne.
+
+**DNS et CDN:** Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis — [www.cloudflare.com](https://www.cloudflare.com)
 
 ## Propriété Intellectuelle
 
