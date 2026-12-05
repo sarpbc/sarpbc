@@ -32,7 +32,7 @@ export interface PostPreview {
   publicId: number;
   slug: string;
   title: string;
-  messageCount: number;
+  replyCount: number;
   lastActivity: string;
 }
 

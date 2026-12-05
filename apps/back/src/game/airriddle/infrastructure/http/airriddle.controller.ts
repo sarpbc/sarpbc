@@ -4,6 +4,7 @@ import { AirRiddleService } from "../../application/airriddle.service";
 import { PostHogService } from "../../../../infrastructure/telemetry/posthog.service";
 import { captureRequestEvent } from "../../../../infrastructure/telemetry/capture-request-event";
 import { GuessDto } from "./dto/guess.dto";
+import { mapAirRiddleAnswer } from "./airriddle.mapper";
 import type { GuessInput } from "./dto/guess.dto";
 
 @Controller("air-riddle")
@@ -27,6 +28,6 @@ export class AirRiddleController {
       is_last: body.last ?? false,
     });
 
-    return { answer, error, results };
+    return { answer: answer && mapAirRiddleAnswer(answer), error, results };
   }
 }

@@ -28,12 +28,12 @@ export class AirRiddleService {
     }
 
     const results = evaluateGuess(guess.toUpperCase(), riddle.playerName.toUpperCase());
+    const revealed = results.every((r) => r === AirRiddleResultEnum.CORRECT) || last === true;
 
     return {
-      answer:
-        results.every((r) => r === AirRiddleResultEnum.CORRECT) || last === true
-          ? riddle.playerName
-          : undefined,
+      answer: revealed
+        ? { name: riddle.playerName, player: await this.players.findById(riddle.playerId) }
+        : undefined,
       results,
     };
   }

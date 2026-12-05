@@ -567,7 +567,12 @@ export const verifyMatchStats = async ({
     .find((row) => row.name === "Racer");
 
   assert.ok(repaired, "the renamed racer is shown");
-  assert.deepEqual(repaired.player, { id: otherId, name: "Rival Regular", slug: otherId });
+  assert.deepEqual(repaired.player, {
+    id: otherId,
+    name: "Rival Regular",
+    nationality: null,
+    slug: otherId,
+  });
   assert.ok(!JSON.stringify(games).includes("s-renamed"), "the public match omits platform ids");
 
   const twinLink = orm.em.fork();

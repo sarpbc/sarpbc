@@ -2,7 +2,7 @@ import type { TeamLogos } from "./team";
 
 export interface MatchGamePlayerStats {
   name: string;
-  player: { id: string; name: string; slug: string } | null;
+  player: { id: string; name: string; nationality: string | null; slug: string } | null;
   goals: number;
   assists: number;
   saves: number;

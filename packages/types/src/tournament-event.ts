@@ -22,6 +22,9 @@ export interface TournamentEvent<Stage> extends TournamentEventRef {
   stages: Stage[];
 }
 
+/** An event without its stages, as site search lists it. */
+export type TournamentEventSummary = Omit<TournamentEvent<never>, "stages">;
+
 export interface TournamentEventDetail extends TournamentEvent<TournamentDetail> {
   viewership: Viewership | null;
 }

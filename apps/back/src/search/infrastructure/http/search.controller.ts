@@ -1,9 +1,18 @@
 import { Controller, Get, Query } from "@nestjs/common";
+import type { TournamentEventSummary } from "@sarpbc/types";
+import type { EventListing } from "../../../tournament/application/ports";
 import { SearchService } from "../../application/search.service";
 import { SearchQueryDto } from "./dto/search-query.dto";
 import type { SearchQueryInput } from "./dto/search-query.dto";
 import { mapPlayer, mapTeam } from "../../../roster/infrastructure/http/player.mapper";
+import { mapEvent } from "../../../tournament/infrastructure/http/event.mapper";
 import { mapTournament } from "../../../tournament/infrastructure/http/tournament.mapper";
+
+const mapEventSummary = ({ event, stages }: EventListing) => {
+  const { stages: _stages, ...summary } = mapEvent(event, stages);
+
+  return summary satisfies TournamentEventSummary;
+};
 
 const searchCriteria = (query: SearchQueryInput) => ({
   limit: query.limit,
@@ -23,6 +32,7 @@ export class SearchController {
     });
 
     return {
+      events: result.events.map(mapEventSummary),
       players: result.players.map((player) => mapPlayer(player)),
       teams: result.teams.map((team) => mapTeam(team)),
       total: result.total,

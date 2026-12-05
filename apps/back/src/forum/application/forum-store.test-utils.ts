@@ -47,8 +47,8 @@ const inMemoryPosts = () => {
         .map((post) => ({
           id: post.id,
           lastActivity: post.createdAt,
-          messageCount: 0,
           publicId: post.publicId,
+          replyCount: 0,
           title: post.title,
         })),
     findWithDetails: async (ref: EntityRef) =>

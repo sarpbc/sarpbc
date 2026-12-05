@@ -1,10 +1,16 @@
-import type { RiddlePlayers } from "./ports";
+import type { RiddlePlayer, RiddlePlayers } from "./ports";
 
 export class InMemoryRiddlePlayers implements RiddlePlayers {
-  private readonly players: { id: string; name: string }[];
+  private readonly players: RiddlePlayer[];
 
   constructor(players: { id: string; name: string }[]) {
-    this.players = players;
+    this.players = players.map((player) => ({
+      imageUrl: null,
+      nationality: null,
+      slug: player.name.toLowerCase(),
+      team: null,
+      ...player,
+    }));
   }
 
   async getRandomPlayer() {
@@ -15,5 +21,9 @@ export class InMemoryRiddlePlayers implements RiddlePlayers {
     return this.players.filter((player) =>
       player.name.toUpperCase().includes(options.name.toUpperCase()),
     );
+  }
+
+  async findById(id: string) {
+    return this.players.find((player) => player.id === id) ?? null;
   }
 }

@@ -1,4 +1,5 @@
 import { EntityRepository } from "@mikro-orm/core";
+import type { FilterQuery } from "@mikro-orm/core";
 import type { DataSource } from "@sarpbc/types";
 import type { EntityRef } from "../../../common/domain/entity-ref";
 import { Match } from "./match.entity";
@@ -188,18 +189,10 @@ export class MatchRepository extends EntityRepository<Match> {
     excludeMatchId: string;
     limit?: number;
   }) {
-    return await this.findAll({
+    return await this.findLatestFinished(
+      { id: { $ne: excludeMatchId }, participants: { $some: { team: { id: teamId } } } },
       limit,
-      orderBy: { endAt: "DESC" },
-      populate: [...FINISHED_POPULATE],
-      where: {
-        endAt: { $ne: null },
-        id: { $ne: excludeMatchId },
-        participants: {
-          team: { id: teamId },
-        },
-      },
-    });
+    );
   }
 
   async findFinishedBetweenTeams({
@@ -213,18 +206,35 @@ export class MatchRepository extends EntityRepository<Match> {
     excludeMatchId: string;
     limit?: number;
   }) {
-    return await this.findAll({
-      limit,
-      orderBy: { endAt: "DESC" },
-      populate: [...FINISHED_POPULATE],
-      where: {
+    return await this.findLatestFinished(
+      {
         $and: [
-          { participants: { team: { id: teamAId } } },
-          { participants: { team: { id: teamBId } } },
+          { participants: { $some: { team: { id: teamAId } } } },
+          { participants: { $some: { team: { id: teamBId } } } },
         ],
-        endAt: { $ne: null },
         id: { $ne: excludeMatchId },
       },
+      limit,
+    );
+  }
+
+  // WARNING: a narrow id query first; filtering the populated join directly makes Postgres join every match.
+  private async findLatestFinished(where: FilterQuery<Match>, limit: number) {
+    const page = await this.findAll({
+      fields: ["id"],
+      limit,
+      orderBy: { endAt: "DESC" },
+      where: { $and: [where, { endAt: { $ne: null } }] },
+    });
+
+    if (page.length === 0) {
+      return [];
+    }
+
+    return await this.findAll({
+      orderBy: { endAt: "DESC" },
+      populate: [...FINISHED_POPULATE],
+      where: { id: { $in: page.map(({ id }) => id) } },
     });
   }
 

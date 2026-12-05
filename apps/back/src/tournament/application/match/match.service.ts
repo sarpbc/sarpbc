@@ -171,12 +171,16 @@ export class MatchService {
       );
     }
 
+    return match;
+  }
+
+  async findContext(match: Match) {
     const [teamForms, headToHead] = await Promise.all([
       this.buildTeamForms(match),
       this.buildHeadToHead(match),
     ]);
 
-    return { headToHead, match, teamForms };
+    return { headToHead, teamForms };
   }
 
   private async buildHeadToHead(match: Match) {

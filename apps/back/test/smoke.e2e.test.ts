@@ -124,7 +124,7 @@ describe("API smoke (e2e)", () => {
 
   const BLOCK_TEAM_ID = "c9e1a3b5-7d9f-4b1d-a3c5-e7f9b1d3f544";
 
-  const matchService: Pick<MatchService, "findBlocks" | "findDetail"> = {
+  const matchService: Pick<MatchService, "findBlocks" | "findContext" | "findDetail"> = {
     findBlocks: async (blocks) =>
       blocks.map((block) => {
         if (block.kind === "match") {
@@ -135,6 +135,7 @@ describe("API smoke (e2e)", () => {
           ? Array.from({ length: block.limit }, () => grandFinal)
           : [];
       }),
+    findContext: async () => ({ headToHead: null, teamForms: {} }),
     findDetail: async (ref) => {
       const found =
         ref.kind === "publicId" ? ref.value === grandFinal.publicId : ref.value === grandFinal.id;
@@ -143,7 +144,7 @@ describe("API smoke (e2e)", () => {
         throw new NotFoundError("This match could not be found.");
       }
 
-      return { headToHead: null, match: grandFinal, teamForms: {} };
+      return grandFinal;
     },
   };
 

@@ -27,7 +27,7 @@ export interface PostActivity {
   id: string;
   publicId: number;
   title: string;
-  messageCount: number;
+  replyCount: number;
   lastActivity: Date;
 }
 

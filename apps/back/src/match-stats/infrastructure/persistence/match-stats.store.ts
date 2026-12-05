@@ -189,7 +189,12 @@ const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
       goals: row.goals,
       name: row.name,
       player: row.player
-        ? { id: row.player.id, name: row.player.name, slug: row.player.slug }
+        ? {
+            id: row.player.id,
+            name: row.player.name,
+            nationality: row.player.nationality,
+            slug: row.player.slug,
+          }
         : null,
       saves: row.saves,
       shots: row.shots,

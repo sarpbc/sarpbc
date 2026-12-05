@@ -104,8 +104,8 @@ describe(AirRiddleService, () => {
     const guessResult = await service.guess("Zen");
     expect(guessResult.answer).toBeUndefined();
     const guessResult2 = await service.guess("Zen", true);
-    expect(guessResult2.answer).toBe("Kaydop");
+    expect(guessResult2.answer).toMatchObject({ name: "Kaydop", player: { slug: "kaydop" } });
     const guessResult3 = await service.guess("kaydop");
-    expect(guessResult3.answer).toBe("Kaydop");
+    expect(guessResult3.answer?.name).toBe("Kaydop");
   });
 });

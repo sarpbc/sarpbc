@@ -64,8 +64,8 @@ export const postActivityResponse = (activity: PostActivity) =>
   ({
     id: activity.id,
     lastActivity: activity.lastActivity.toISOString(),
-    messageCount: activity.messageCount,
     publicId: activity.publicId,
+    replyCount: activity.replyCount,
     slug: forumPostSlug(activity.title),
     title: activity.title,
   }) satisfies PostPreview;

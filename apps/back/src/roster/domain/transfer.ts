@@ -6,6 +6,8 @@ export interface Transfer {
   type: TransferType;
   date: Date;
   contract: Contract;
+  /** The contract the player left on the day a join starts; it folds that departure into the move. */
+  previous: Contract | null;
   sourceUrl: string | null;
 }
 
@@ -38,28 +40,40 @@ const joinType = (role: ContractRole) => {
   }
 };
 
-const stint = (contract: Contract, day: Date) =>
-  `${contract.player.id}:${contract.team.id}:${day.getTime()}`;
+const handover = (contract: Contract, day: Date) => `${contract.player.id}:${day.getTime()}`;
 
 export const deriveTransfers = (contracts: Contract[], until: Date) => {
-  const starts = new Set(contracts.map((contract) => stint(contract, contract.startDate)));
+  const ending = new Map<string, Contract>();
+  const starts = new Set<string>();
+
+  for (const contract of contracts) {
+    starts.add(handover(contract, contract.startDate));
+
+    if (contract.endDate) {
+      ending.set(handover(contract, contract.endDate), contract);
+    }
+  }
 
   const transfers: Transfer[] = [];
 
   for (const contract of contracts) {
+    const previous = ending.get(handover(contract, contract.startDate));
+
     transfers.push({
       contract,
       date: contract.startDate,
       id: `${contract.id}:join`,
+      previous: previous && previous.id !== contract.id ? previous : null,
       sourceUrl: contract.joinSourceUrl,
       type: joinType(contract.role),
     });
 
-    if (contract.endDate && !starts.has(stint(contract, contract.endDate))) {
+    if (contract.endDate && !starts.has(handover(contract, contract.endDate))) {
       transfers.push({
         contract,
         date: contract.endDate,
         id: `${contract.id}:leave`,
+        previous: null,
         sourceUrl: contract.leaveSourceUrl,
         type: "departure",
       });

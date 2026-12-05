@@ -97,7 +97,14 @@ export const transfer = (id: string, type: Transfer["type"], date: string) => {
     team: kc,
   });
 
-  return { contract, date: new Date(date), id: `${id}:join`, sourceUrl: null, type };
+  return {
+    contract,
+    date: new Date(date),
+    id: `${id}:join`,
+    previous: null,
+    sourceUrl: null,
+    type,
+  };
 };
 
 export const player = (birthday: string | null) =>
