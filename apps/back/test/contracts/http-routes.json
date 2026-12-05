@@ -1,5 +1,29 @@
 [
   {
+    "controller": "\".well-known\"",
+    "verb": "GET",
+    "path": "[\"oauth-authorization-server\", \"oauth-authorization-server/auth\"]",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
+    "controller": "\".well-known\"",
+    "verb": "GET",
+    "path": "[\"oauth-protected-resource\", \"oauth-protected-resource/mcp\"]",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
+    "controller": "\".well-known\"",
+    "verb": "GET",
+    "path": "\"openid-configuration/auth\"",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
     "controller": "\"air-riddle\"",
     "verb": "GET",
     "path": "\"today\"",
@@ -320,11 +344,27 @@
     "permissions": []
   },
   {
+    "controller": "\"mcp/connections\"",
+    "verb": "DELETE",
+    "path": "\":clientId\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["AuthGuard"],
+    "permissions": []
+  },
+  {
+    "controller": "\"mcp/connections\"",
+    "verb": "GET",
+    "path": "\"\"",
+    "status": null,
+    "guards": ["AuthGuard"],
+    "permissions": []
+  },
+  {
     "controller": "\"mcp\"",
     "verb": "DELETE",
     "path": "\"\"",
     "status": "405",
-    "guards": ["PatAuthGuard"],
+    "guards": ["McpAuthGuard"],
     "permissions": []
   },
   {
@@ -332,7 +372,7 @@
     "verb": "GET",
     "path": "\"\"",
     "status": "405",
-    "guards": ["PatAuthGuard"],
+    "guards": ["McpAuthGuard"],
     "permissions": []
   },
   {
@@ -340,7 +380,7 @@
     "verb": "POST",
     "path": "\"\"",
     "status": null,
-    "guards": ["PatAuthGuard"],
+    "guards": ["McpAuthGuard"],
     "permissions": []
   },
   {
@@ -549,30 +589,6 @@
     "path": "\"\"",
     "status": null,
     "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"pat\"",
-    "verb": "DELETE",
-    "path": "\"tokens/:id\"",
-    "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"pat\"",
-    "verb": "GET",
-    "path": "\"tokens\"",
-    "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"pat\"",
-    "verb": "POST",
-    "path": "\"tokens\"",
-    "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard"],
     "permissions": []
   },
   {

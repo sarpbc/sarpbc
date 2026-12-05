@@ -139,7 +139,7 @@ export {
   STATS_GROUPINGS,
 } from "./match-stats";
 
-export type { CreatedPatToken, ModerationReply, PatToken, TrackedStreamer } from "./staff-console";
+export type { McpConnection, ModerationReply, TrackedStreamer } from "./staff-console";
 
 export { FORUM_ERROR_CODES } from "./forum";
 

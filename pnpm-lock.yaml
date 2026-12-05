@@ -173,6 +173,9 @@ settings:
 
 catalogs:
   default:
+    '@better-auth/oauth-provider':
+      specifier: ^1.7.29
+      version: 1.7.29
     '@iconify-json/fluent':
       specifier: ^1.2.62
       version: 1.2.62
@@ -255,7 +258,7 @@ catalogs:
       specifier: ^26.6.11
       version: 26.6.11
     better-auth:
-      specifier: ^1.7.27
+      specifier: ^1.7.29
       version: 1.7.29
     evlog:
       specifier: ^2.39.0
@@ -326,6 +329,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@better-auth/oauth-provider':
+        specifier: 'catalog:'
+        version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(pg@8.23.1)(vitest@5.1.2)(vue@3.5.46(typescript@6.0.3)))(better-call@1.4.6(zod@4.6.7))
       '@floating-ui/dom':
         specifier: ^1.8.0
         version: 1.8.0
@@ -401,6 +407,9 @@ importers:
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.46(typescript@6.0.3))
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.29(pg@8.23.1)(vitest@5.1.2)(vue@3.5.46(typescript@6.0.3))
       nuxt:
         specifier: 'catalog:'
         version: 4.7.1(be0115eef7761a0439dc6deb3ef6dff9)
@@ -444,6 +453,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1183.0
         version: 3.1183.0
+      '@better-auth/oauth-provider':
+        specifier: 'catalog:'
+        version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(pg@8.23.1)(vitest@5.1.2)(vue@3.5.46(typescript@6.0.3)))(better-call@1.4.6(zod@4.6.7))
       '@fastify/cookie':
         specifier: ^11.1.5
         version: 11.1.5
@@ -528,6 +540,12 @@ importers:
       ioredis:
         specifier: ^6.1.0
         version: 6.1.0(supports-color@10.2.2)
+      jose:
+        specifier: ^6.2.13
+        version: 6.2.13
+      kysely:
+        specifier: ^0.29.9
+        version: 0.29.9
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -1157,6 +1175,15 @@ packages:
     peerDependenciesMeta:
       mongodb:
         optional: true
+
+  '@better-auth/oauth-provider@1.7.29':
+    resolution: {integrity: sha512-uY+jUZ+0uKclgaqH0TWbb9/h/O0Pa1S+h6gGH6NFMwF0yVard8kSjAPJcm6px4ox0OHRS215wPX1XBt4oxyjkA==}
+    peerDependencies:
+      '@better-auth/core': ^1.7.29
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
+      '@better-fetch/fetch': 1.3.3
+      better-auth: ^1.7.29
+      better-call: ~1.4.5
 
   '@better-auth/prisma-adapter@1.7.29':
     resolution: {integrity: sha512-0hslQE28c8CF3p1hIf1D/vVBQOm8DO40JLPV4uGLXSZlB1wqmuLOBOZ7wbPiw2NHggJm8WBRbO1WJ9JYL7ROYQ==}
@@ -9811,6 +9838,16 @@ snapshots:
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
+
+  '@better-auth/oauth-provider@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(pg@8.23.1)(vitest@5.1.2)(vue@3.5.46(typescript@6.0.3)))(better-call@1.4.6(zod@4.6.7))':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.1
+      '@better-fetch/fetch': 1.3.3
+      better-auth: 1.7.29(pg@8.23.1)(vitest@5.1.2)(vue@3.5.46(typescript@6.0.3))
+      better-call: 1.4.6(zod@4.6.7)
+      jose: 6.2.13
+      zod: 4.6.7
 
   '@better-auth/prisma-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
     dependencies:

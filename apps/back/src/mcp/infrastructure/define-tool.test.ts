@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import type { PatUser } from "../../pat/application/pat.service";
+import type { McpUser } from "./mcp-user";
 import { defineTool } from "./define-tool";
 
 const logInfo = vi.spyOn(log, "info");
@@ -15,8 +15,8 @@ const textContent = (result: CallToolResult) => {
   return block?.type === "text" ? block.text : "";
 };
 
-const admin: PatUser = { email: "admin@test.com", id: "user-1", role: "admin" };
-const journalist: PatUser = { email: "journalist@test.com", id: "user-2", role: "journalist" };
+const admin: McpUser = { email: "admin@test.com", id: "user-1", role: "admin" };
+const journalist: McpUser = { email: "journalist@test.com", id: "user-2", role: "journalist" };
 
 const write = (handler: () => Promise<{ result: object; entityId?: string }>) =>
   defineTool({

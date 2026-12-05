@@ -85,7 +85,7 @@
       "forum": "Forum",
       "moderation": "Modération",
       "proposals": "Propositions de roster",
-      "tokens": "Jetons API",
+      "mcp": "Connexions MCP",
       "admin": "Admin",
       "openMenu": "Ouvrir la navigation",
       "drawerDescription": "Navigation du staff",
@@ -108,46 +108,32 @@
       "tournaments": "Tournois",
       "refreshEmptyTournaments": "Actualiser les Tournois Vides"
     },
-    "tokens": {
-      "title": "Jetons API",
+    "mcp": {
+      "title": "Connexions MCP",
       "loading": "Chargement…",
-      "loadError": "Impossible de charger les jetons. Vérifiez votre connexion et réessayez.",
-      "tokensCount": "{count} jeton | {count} jetons",
-      "lastUsedNever": "Jamais",
-      "copyFailed": "Impossible de copier dans le presse-papiers. Sélectionnez le texte et copiez-le manuellement.",
+      "loadError": "Impossible de charger vos connexions MCP. Vérifiez votre connexion et réessayez.",
+      "unnamedClient": "Client sans nom",
+      "copyFailed": "Impossible de copier dans le presse-papiers. Sélectionnez l’URL et copiez-la manuellement.",
+      "server": {
+        "title": "Serveur MCP",
+        "description": "Ajoutez cette URL comme serveur MCP distant dans votre assistant IA. Une page de connexion s’ouvre : utilisez votre compte staff, puis autorisez l’accès.",
+        "copy": "Copier l’URL",
+        "copied": "Copiée"
+      },
       "columns": {
-        "name": "Nom",
-        "createdAt": "Créé le",
-        "lastUsedAt": "Dernière utilisation"
+        "name": "Client",
+        "connectedAt": "Connecté le"
       },
       "empty": {
-        "title": "Aucun jeton API",
-        "description": "Les jetons API vous permettent de connecter un assistant IA à sarpbc.org via MCP."
+        "title": "Aucun assistant connecté",
+        "description": "Les assistants que vous autorisez apparaissent ici. Vous pouvez les déconnecter à tout moment."
       },
-      "create": {
-        "title": "Créer un Jeton",
-        "button": "Créer un Jeton",
-        "nameLabel": "Nom du Jeton",
-        "namePlaceholder": "ex. Assistant IA sur mon portable",
-        "submit": "Créer un Jeton",
-        "failed": "Impossible de créer le jeton. Vérifiez le nom et réessayez."
-      },
-      "reveal": {
-        "title": "Jeton Créé",
-        "warning": "Copiez ce jeton maintenant. Vous ne pourrez plus le consulter ensuite.",
-        "tokenLabel": "Votre Jeton",
-        "copy": "Copier le Jeton",
-        "copied": "Copié",
-        "configHint": "Configuration Client MCP",
-        "copyConfig": "Copier la Configuration",
-        "dismiss": "Terminé"
-      },
-      "revoke": {
-        "title": "Révoquer le Jeton",
-        "confirm": "Révoquer « {name} » ? L'assistant connecté perdra immédiatement l'accès.",
-        "confirmButton": "Révoquer le Jeton",
-        "success": "Jeton révoqué",
-        "failed": "Impossible de révoquer le jeton. Réessayez."
+      "disconnect": {
+        "title": "Déconnecter le client",
+        "confirm": "Déconnecter « {name} » ? Il perdra l’accès immédiatement et devra se reconnecter.",
+        "confirmButton": "Déconnecter",
+        "success": "Client déconnecté",
+        "failed": "Impossible de déconnecter le client. Réessayez."
       }
     },
     "streamers": {
@@ -1711,6 +1697,19 @@
         "sourceUrl": "Source officielle",
         "sourceUrlHint": "Obligatoire. Liquipedia et BLAST.tv ne sont pas acceptés."
       }
+    },
+    "oauthConsent": {
+      "loading": "Chargement…",
+      "title": "Autoriser {client} ?",
+      "unknownClient": "Un client inconnu",
+      "description": "Cet assistant demande à utiliser le serveur MCP staff de sarpbc.org en votre nom.",
+      "permissions": "Il lit les données et propose des modifications avec vos droits staff actuels.",
+      "revoke": "Il reste connecté jusqu’à ce que vous le déconnectiez dans Connexions MCP.",
+      "redirectsTo": "Vous reviendrez sur",
+      "signedInAs": "Connecté en tant que {email}",
+      "allow": "Autoriser",
+      "deny": "Refuser",
+      "failed": "Impossible d’enregistrer votre choix. Relancez la connexion depuis votre assistant."
     }
   },
   "newsTag": {

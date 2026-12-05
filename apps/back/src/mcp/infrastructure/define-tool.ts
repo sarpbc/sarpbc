@@ -3,7 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { StaffPermission } from "@sarpbc/types";
 import { log } from "evlog";
 import { z } from "zod";
-import type { PatUser } from "../../pat/application/pat.service";
+import type { McpUser } from "./mcp-user";
 import { roleHasPermission } from "../../user/domain/staff-access";
 import { extractErrorMessage, textToolResult, toolErrorResult } from "./tool-result";
 
@@ -30,21 +30,21 @@ interface ReadToolSpec<Fields extends Record<string, z.ZodType>> extends ToolSpe
   write?: false;
   /** Without a permission, any valid token may read. With several, any one of them is enough. */
   permission?: StaffPermission | readonly StaffPermission[];
-  handler: (input: ToolInput<Fields>, user: PatUser) => Promise<ToolData>;
+  handler: (input: ToolInput<Fields>, user: McpUser) => Promise<ToolData>;
 }
 
 interface WriteToolSpec<Fields extends Record<string, z.ZodType>> extends ToolSpec<Fields> {
   write: true;
   /** With several, any one of them opens the tool; the handler checks the one its change needs. */
   permission: StaffPermission | readonly StaffPermission[];
-  handler: (input: ToolInput<Fields>, user: PatUser) => Promise<ToolWrite>;
+  handler: (input: ToolInput<Fields>, user: McpUser) => Promise<ToolWrite>;
 }
 
 export interface McpTool {
   readonly name: string;
   readonly description: string;
   readonly inputSchema: Record<string, z.ZodType>;
-  run: (user: PatUser, input: ToolArguments) => Promise<CallToolResult>;
+  run: (user: McpUser, input: ToolArguments) => Promise<CallToolResult>;
 }
 
 const listOr = (items: readonly string[]) =>
@@ -118,7 +118,7 @@ export const defineTool = <Fields extends Record<string, z.ZodType>>(
   } satisfies McpTool;
 };
 
-export const registerTools = (server: McpServer, user: PatUser, tools: readonly McpTool[]) => {
+export const registerTools = (server: McpServer, user: McpUser, tools: readonly McpTool[]) => {
   for (const tool of tools) {
     server.registerTool(
       tool.name,

@@ -2,34 +2,45 @@
 
 Staff AI assistants can call the sarpbc.org API through a [Model Context Protocol](https://modelcontextprotocol.io) server mounted on the NestJS backend.
 
-|               |                                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| **Endpoint**  | `https://api.sarpbc.org/mcp` (local: `http://localhost:4001/mcp`)                                        |
-| **Transport** | Stateless Streamable HTTP (`POST` only)                                                                  |
-| **Auth**      | Personal access token from the admin app → **Tokens** (`/tokens`). Send `Authorization: Bearer <token>`. |
+|               |                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| **Endpoint**  | `https://api.sarpbc.org/mcp` (local: `http://localhost:4001/mcp`)                                  |
+| **Transport** | Stateless Streamable HTTP (`POST` only)                                                            |
+| **Auth**      | OAuth 2.1 sign-in with a staff account. The client discovers it from the server; no token to copy. |
 
 ## Client configuration
 
-Add the server to your MCP client's configuration:
+Add `https://api.sarpbc.org/mcp` as a remote MCP server (a custom connector, or a `url` entry with no headers):
 
 ```json
 {
   "mcpServers": {
     "sarpbc": {
-      "url": "https://api.sarpbc.org/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_PAT_HERE"
-      }
+      "url": "https://api.sarpbc.org/mcp"
     }
   }
 }
 ```
 
+The first call opens a sign-in page on the admin app. Sign in with a staff account, then allow the client. The client keeps a refresh token and stays connected without a new sign-in.
+
+## Sign-in
+
+The server follows the MCP authorization spec:
+
+- An unauthenticated call returns `401` with `WWW-Authenticate: Bearer resource_metadata="https://api.sarpbc.org/.well-known/oauth-protected-resource/mcp"`.
+- The protected-resource metadata names the authorization server `https://api.sarpbc.org/auth`, whose metadata is at `/.well-known/oauth-authorization-server/auth`.
+- Clients register themselves (dynamic client registration) and use the authorization code flow with PKCE. Private-use redirect schemes such as `cursor://` are accepted.
+- Better Auth signs short-lived JWT access tokens for the `https://api.sarpbc.org/mcp` resource with the `sarpbc:mcp` scope; `offline_access` adds a refresh token.
+- Login and consent pages live in the admin app (`/login`, `/oauth/consent`).
+
+Every call rechecks the signed-in user's current staff role, so a role change applies at once and a user without a staff role is refused with `403`. The admin app → **MCP Connections** (`/mcp`) lists the clients you allowed; disconnecting one revokes its tokens immediately.
+
 ## Tools
 
-Every tool ends its description with the permission it requires and is refused before it runs when the token's role lacks it. A player or team given as `idOrSlug`, or in `create_match` `teams`, is read as an id first when it is a UUID, then as a slug; any other value is a slug. Tool failures are logged with the tool name and user. A refusal the application words for staff (not found, invalid input, conflict) is returned as the tool error; any other failure returns a generic message and its detail stays in the server log.
+Every tool ends its description with the permission it requires and is refused before it runs when the signed-in user's role lacks it. A player or team given as `idOrSlug`, or in `create_match` `teams`, is read as an id first when it is a UUID, then as a slug; any other value is a slug. Tool failures are logged with the tool name and user. A refusal the application words for staff (not found, invalid input, conflict) is returned as the tool error; any other failure returns a generic message and its detail stays in the server log.
 
-Read tools (any valid PAT):
+Read tools (any staff role):
 
 | Tool                    | Description                                            |
 | ----------------------- | ------------------------------------------------------ |
@@ -63,9 +74,9 @@ News tools (`news.manage`):
 | `create_news_draft`   | EN/FR news draft using `:player` / `:team` / `:tweet` / `:matches` MDC tags (human must publish) |
 | `update_news_article` | Patch an existing article (does not publish)                                                     |
 | `list_news_notes`     | Staff review notes on an article, resolved ones included                                         |
-| `add_news_note`       | Review note anchored on a verbatim passage of the EN or FR body, signed by the token owner       |
+| `add_news_note`       | Review note anchored on a verbatim passage of the EN or FR body, signed by the signed-in user    |
 | `resolve_news_note`   | Resolve or reopen a review note                                                                  |
-| `delete_news_note`    | Delete a review note the token owner wrote                                                       |
+| `delete_news_note`    | Delete a review note the signed-in user wrote                                                    |
 
 Write tools (staff permission required):
 

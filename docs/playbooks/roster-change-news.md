@@ -4,18 +4,18 @@ Repeatable workflow for an MCP client to turn a roster-change announcement into 
 
 ## Prerequisites
 
-| Requirement    | Details                                                                                            |
-| -------------- | -------------------------------------------------------------------------------------------------- |
-| MCP client     | Any client with **web search** and MCP tool use                                                    |
-| sarpbc.org MCP | `POST https://api.sarpbc.org/mcp` (local: `http://localhost:4001/mcp`)                             |
-| Auth           | Personal access token from admin → **Tokens** (`/tokens`). Header: `Authorization: Bearer <token>` |
-| Permission     | `news.manage` on your staff role (required for news list/get/create/update tools)                  |
+| Requirement    | Details                                                                           |
+| -------------- | --------------------------------------------------------------------------------- |
+| MCP client     | Any client with **web search** and MCP tool use                                   |
+| sarpbc.org MCP | `POST https://api.sarpbc.org/mcp` (local: `http://localhost:4001/mcp`)            |
+| Auth           | OAuth sign-in with your staff account, prompted by the client on first use        |
+| Permission     | `news.manage` on your staff role (required for news list/get/create/update tools) |
 
 Client configuration lives in [MCP.md](../MCP.md#client-configuration).
 
 ### MCP tools used in this playbook
 
-**Read** (any valid PAT):
+**Read** (any staff role):
 
 | Tool              | Parameters                                                               | Returns (summary)                                                        |
 | ----------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |

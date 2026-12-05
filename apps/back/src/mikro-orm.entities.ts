@@ -43,13 +43,22 @@ import { PlayerAwardSchema } from "./tournament/infrastructure/persistence/playe
 import { TournamentPrizeSchema } from "./tournament/infrastructure/persistence/tournament-prize.entities";
 import { MatchLineupPlayerSchema } from "./tournament/infrastructure/persistence/match-lineup.entities";
 import { ReplyNotificationSchema } from "./notification/infrastructure/persistence/reply-notification.entity";
-import { PersonalAccessTokenSchema } from "./pat/infrastructure/persistence/personal-access-token.entity";
 import { UserSchema } from "./user/infrastructure/persistence/user.entity";
 import {
   AccountSchema,
   SessionSchema,
   VerificationSchema,
 } from "./auth/infrastructure/persistence/auth.schemas";
+import {
+  JwksSchema,
+  OauthAccessTokenSchema,
+  OauthClientAssertionSchema,
+  OauthClientResourceSchema,
+  OauthClientSchema,
+  OauthConsentSchema,
+  OauthRefreshTokenSchema,
+  OauthResourceSchema,
+} from "./auth/infrastructure/persistence/oauth.schemas";
 import { RosterProposalSchema } from "./roster-proposal/infrastructure/persistence/roster-proposal.entity";
 import { TwitchStreamerSchema } from "./streamer/infrastructure/persistence/twitch-streamer.entity";
 import {
@@ -66,7 +75,14 @@ export const mikroOrmEntities = [
   SessionSchema,
   AccountSchema,
   VerificationSchema,
-  PersonalAccessTokenSchema,
+  JwksSchema,
+  OauthClientSchema,
+  OauthResourceSchema,
+  OauthClientResourceSchema,
+  OauthRefreshTokenSchema,
+  OauthAccessTokenSchema,
+  OauthConsentSchema,
+  OauthClientAssertionSchema,
   TeamSchema,
   TeamAliasSchema,
   PlayerSchema,

@@ -95,9 +95,9 @@ const ADMIN_SECTIONS = [
     permissions: ["streamers.manage"],
   },
   {
-    icon: "i-fluent-key-24-regular",
-    label: "page.nav.tokens",
-    path: "/tokens",
+    icon: "i-fluent-plug-connected-24-regular",
+    label: "page.nav.mcp",
+    path: "/mcp",
   },
 ] as const satisfies readonly AdminSection[];
 

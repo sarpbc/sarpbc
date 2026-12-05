@@ -4,7 +4,7 @@ import { isoWeekIdFromDate, newsWeekPath } from "@sarpbc/utils";
 import { z } from "zod";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import nodePath from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -21,6 +21,7 @@ import { verifyPlayerTournaments } from "./scenarios/player-tournaments.mts";
 import { verifyManualBrackets } from "./scenarios/manual-brackets.mts";
 import { verifyDoubleEliminationBracket } from "./scenarios/double-elimination-bracket.mts";
 import { verifyMatchStats } from "./scenarios/match-stats.mts";
+import { issueMcpToken } from "./scenarios/mcp-oauth.mts";
 import { verifyOnThisDay } from "./scenarios/on-this-day.mts";
 import { verifyRecords } from "./scenarios/records.mts";
 import { verifySeasonArchives, verifySeasonAwards } from "./scenarios/seasons.mts";
@@ -98,8 +99,6 @@ const vodBody = z.object({
   source: z.string().optional(),
   url: z.string(),
 });
-
-const tokenBody = identified.extend({ token: z.string() });
 
 const eventList = z.object({
   count: z.number(),
@@ -439,13 +438,8 @@ describe("backend integration", () => {
       const { ReplyNotification } =
         await import("../src/notification/infrastructure/persistence/reply-notification.entity.ts");
 
-      const { PersonalAccessToken } =
-        await import("../src/pat/infrastructure/persistence/personal-access-token.entity.ts");
-
       const { PickemChoice } =
         await import("../src/game/pickem/infrastructure/persistence/pickem.entity.ts");
-
-      const { PatService } = await import("../src/pat/application/pat.service.ts");
 
       const { AirRiddle } =
         await import("../src/game/airriddle/infrastructure/persistence/airriddle.entity.ts");
@@ -1045,15 +1039,11 @@ describe("backend integration", () => {
           404,
         );
 
-        const response40 = await request(
-          "POST",
-          "/pat/tokens",
-          { name: "VOD MCP" },
+        const { accessToken: vodToken, clientId: vodClient } = await issueMcpToken(
+          request,
           staffCookie,
-          201,
+          "VOD MCP",
         );
-
-        const token = response40.json(tokenBody);
 
         const setGameVods = async (game: number) =>
           await request(
@@ -1076,7 +1066,7 @@ describe("backend integration", () => {
             200,
             {
               accept: "application/json, text/event-stream",
-              authorization: `Bearer ${token.token}`,
+              authorization: `Bearer ${vodToken}`,
               "content-type": "application/json",
             },
           );
@@ -1089,7 +1079,7 @@ describe("backend integration", () => {
             .match.vods.map((vod) => vod.game),
           [1, 2, 3, 4, 5],
         );
-        await request("DELETE", `/pat/tokens/${token.id}`, undefined, staffCookie, 204);
+        await request("DELETE", `/mcp/connections/${vodClient}`, undefined, staffCookie, 204);
       });
 
       await check(
@@ -1674,58 +1664,79 @@ describe("backend integration", () => {
       });
 
       await check(
-        "PAT secrets are hashed, use current roles, reject revoked tokens over HTTP",
+        "MCP OAuth discovery, consent, current staff roles and disconnection",
         async () => {
-          const response66 = await request(
-            "POST",
-            "/pat/tokens",
-            { name: "Integration token" },
-            staffCookie,
-            201,
-          );
+          const unauthenticated = await request("GET", "/mcp", undefined, undefined, 401);
 
-          const token = response66.json(tokenBody);
-
-          const stored = await orm.em.fork().findOneOrFail(PersonalAccessToken, { id: token.id });
-          assert.notEqual(stored.tokenHash, token.token);
-          assert.equal(stored.tokenHash, createHash("sha256").update(token.token).digest("hex"));
-
-          const response67 = await request("GET", "/pat/tokens", undefined, staffCookie);
-
-          const listed = response67.json(
-            z.object({ tokens: z.array(z.looseObject({ id: z.string() })) }),
-          ).tokens;
-
-          assert.ok(!("tokenHash" in listed[0]) && !("token" in listed[0]));
-          const patHeaders = { authorization: `Bearer ${token.token}` };
-          await request("GET", "/mcp", undefined, undefined, 405, patHeaders);
-          await orm.em.fork().nativeUpdate(User, { id: staff.id }, { role: "journalist" });
           assert.equal(
-            await RequestContext.create(
-              orm.em.fork(),
-              async () => await app.get(PatService).resolveUser(token.token),
-            ).then((user) => user?.role),
-            "journalist",
+            unauthenticated.headers["www-authenticate"],
+            'Bearer scope="sarpbc:mcp", resource_metadata="http://127.0.0.1:4001/.well-known/oauth-protected-resource/mcp"',
           );
+
+          const resource = await request("GET", "/.well-known/oauth-protected-resource/mcp");
+
+          assert.deepEqual(
+            resource.json(
+              z.object({ authorization_servers: z.array(z.string()), resource: z.string() }),
+            ),
+            {
+              authorization_servers: ["http://127.0.0.1:4001/auth"],
+              resource: "http://127.0.0.1:4001/mcp",
+            },
+          );
+
+          const metadata = await request("GET", "/.well-known/oauth-authorization-server/auth");
+
+          assert.equal(
+            metadata.json(z.object({ registration_endpoint: z.string() })).registration_endpoint,
+            "http://127.0.0.1:4001/auth/oauth2/register",
+          );
+
+          const { accessToken, clientId } = await issueMcpToken(
+            request,
+            staffCookie,
+            "Integration assistant",
+          );
+
+          const bearer = { authorization: `Bearer ${accessToken}` };
+
+          await request("GET", "/mcp", undefined, undefined, 405, bearer);
+          await request("GET", "/mcp", undefined, undefined, 401, {
+            authorization: `Bearer ${accessToken}x`,
+          });
+          await orm.em.fork().nativeUpdate(User, { id: staff.id }, { role: "journalist" });
+          await request("GET", "/mcp", undefined, undefined, 405, bearer);
           await orm.em.fork().nativeUpdate(User, { id: staff.id }, { role: null });
-          await request("GET", "/mcp", undefined, undefined, 401, patHeaders);
+          await request("GET", "/mcp", undefined, undefined, 403, bearer);
           await orm.em.fork().nativeUpdate(User, { id: staff.id }, { role: "admin" });
-          await request("DELETE", `/pat/tokens/${token.id}`, undefined, staffCookie, 204);
-          await request("GET", "/mcp", undefined, undefined, 401, patHeaders);
-          await request("POST", "/pat/tokens", { name: "Denied" }, memberCookie, 403);
+
+          const memberAccess = await issueMcpToken(request, memberCookie, "Member assistant");
+
+          await request("GET", "/mcp", undefined, undefined, 403, {
+            authorization: `Bearer ${memberAccess.accessToken}`,
+          });
+
+          const listed = await request("GET", "/mcp/connections", undefined, staffCookie);
+
+          assert.deepEqual(
+            listed
+              .json(z.object({ connections: z.array(z.object({ name: z.string().nullable() })) }))
+              .connections.map((connection) => connection.name),
+            ["Integration assistant"],
+          );
+          await request("DELETE", `/mcp/connections/${clientId}`, undefined, memberCookie, 204);
+          await request("GET", "/mcp", undefined, undefined, 405, bearer);
+          await request("DELETE", `/mcp/connections/${clientId}`, undefined, staffCookie, 204);
+          await request("GET", "/mcp", undefined, undefined, 401, bearer);
         },
       );
 
       await check("MCP roster proposals, approval, merges and start.gg sources", async () => {
-        const response68 = await request(
-          "POST",
-          "/pat/tokens",
-          { name: "Roster MCP" },
+        const { accessToken: rosterToken, clientId: rosterClient } = await issueMcpToken(
+          request,
           staffCookie,
-          201,
+          "Roster MCP",
         );
-
-        const token = response68.json(tokenBody);
 
         let rpcId = 0;
 
@@ -1745,7 +1756,7 @@ describe("backend integration", () => {
             200,
             {
               accept: "application/json, text/event-stream",
-              authorization: `Bearer ${token.token}`,
+              authorization: `Bearer ${rosterToken}`,
               "content-type": "application/json",
             },
           );
@@ -2468,7 +2479,7 @@ describe("backend integration", () => {
           team,
           tournament,
         });
-        await request("DELETE", `/pat/tokens/${token.id}`, undefined, staffCookie, 204);
+        await request("DELETE", `/mcp/connections/${rosterClient}`, undefined, staffCookie, 204);
       });
 
       await check("roster merges move every reference and release the PandaScore id", async () => {
