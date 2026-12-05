@@ -43,7 +43,6 @@
     "nuxt": "catalog:",
     "tailwindcss": "^4.3.5",
     "vue": "catalog:",
-    "vue-i18n": "catalog:",
     "vue-router": "catalog:"
   },
   "devDependencies": {
