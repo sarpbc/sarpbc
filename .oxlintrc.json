@@ -137,8 +137,23 @@
     "jsdoc/require-yields": "error",
     "jsdoc/require-yields-description": "error",
     "jsdoc/require-yields-type": "error",
-    "landmines-style/no-comments": ["error", { "allow": ["WARNING", "SAFETY"] }],
-    "landmines-testing/no-flake-masking": [
+    "landmines/no-cold-import-in-test": [
+      "error",
+      { "allow": { "apps/back/test/backend.integration.test.mts": 36 } }
+    ],
+    "landmines/no-cold-start-in-test": [
+      "error",
+      {
+        "allow": {
+          "apps/back/scripts/check-migrations.test.mts": 6,
+          "apps/back/test/backend.integration.test.mts": 8,
+          "scripts/check-git-names.test.ts": 36,
+          "tools/stream-score-ocr/src/cli.test.ts": 4
+        }
+      }
+    ],
+    "landmines/no-comments": ["error", { "allow": ["WARNING", "SAFETY"] }],
+    "landmines/no-flake-masking": [
       "error",
       { "allow": { "apps/back/test/backend.integration.test.mts": 1 } }
     ],
