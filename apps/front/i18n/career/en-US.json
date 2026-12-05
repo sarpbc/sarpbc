@@ -733,6 +733,10 @@
               }
             }
           }
+        },
+        "realScene": {
+          "body": "Follow the tournaments, teams and players of the real Rocket League scene.",
+          "title": "The real scene"
         }
       }
     }

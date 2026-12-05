@@ -149,6 +149,10 @@ const handleContinue = () => {
       />
     </div>
 
+    <div v-if="state.phase === 'menu'" class="mx-auto w-full max-w-md">
+      <CareerRealScene />
+    </div>
+
     <CareerEnd
       v-else-if="state.phase === 'career_end' && state.result"
       :result="state.result"
