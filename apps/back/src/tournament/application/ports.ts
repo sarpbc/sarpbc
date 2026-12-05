@@ -145,6 +145,8 @@ export interface EventQueries {
   /** Events that do not follow a PandaScore serie, newest first, including empty ones. */
   unsynced: () => Promise<EventListing[]>;
   stageId: (eventSlug: string, stageSlug: string) => Promise<string | null>;
+  /** The stage that alone carries this slug across all events, for addresses from before stages moved under events. */
+  uniqueStageId: (stageSlug: string) => Promise<string | null>;
 }
 
 export interface MatchWriter {

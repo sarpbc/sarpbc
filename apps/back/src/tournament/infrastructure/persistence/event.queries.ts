@@ -132,4 +132,10 @@ export class CompetitionEventQueries implements EventQueries {
 
     return row?.id ?? null;
   }
+
+  async uniqueStageId(stageSlug: string) {
+    const rows = await this.em.find(Tournament, { slug: stageSlug }, { fields: ["id"], limit: 2 });
+
+    return rows.length === 1 ? (rows[0]?.id ?? null) : null;
+  }
 }

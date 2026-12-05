@@ -189,24 +189,20 @@ export class EventController {
       }
 
       case "stage": {
-        const id = await this.events.stageId(path.eventSlug, path.stageSlug);
+        const id =
+          (await this.events.stageId(path.eventSlug, path.stageSlug)) ??
+          (path.eventSlug === path.stageSlug
+            ? await this.events.uniqueStageId(path.stageSlug)
+            : null);
 
-        if (id === null || id === "") {
-          throw new NotFoundError(MISSING);
-        }
-
-        return {
-          kind: "stage",
-          tab: "overview",
-          tournament: await this.stage(id),
-        } satisfies TournamentPathResponse;
+        return await this.stageOrMissing(id);
       }
 
       case "event": {
         const found = await this.events.find(path.eventSlug);
 
         if (found?.stages.length === undefined || found?.stages.length === 0) {
-          throw new NotFoundError(MISSING);
+          return await this.stageOrMissing(await this.events.uniqueStageId(path.eventSlug));
         }
 
         const stages = await Promise.all(found.stages.map(async ({ id }) => await this.stage(id)));
@@ -223,6 +219,18 @@ export class EventController {
         return unreachable satisfies TournamentPathResponse;
       }
     }
+  }
+
+  private async stageOrMissing(id: string | null) {
+    if (id === null || id === "") {
+      throw new NotFoundError(MISSING);
+    }
+
+    return {
+      kind: "stage",
+      tab: "overview",
+      tournament: await this.stage(id),
+    } satisfies TournamentPathResponse;
   }
 
   private async stage(id: string) {

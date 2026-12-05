@@ -114,7 +114,7 @@ const services: McpServices = {
   catalogService: unconstructed(ManualCatalogService),
   circuitService: unconstructed(CircuitService),
   contractService: unconstructed(ContractService),
-  events: { find: unused, list: unused, stageId: unused, unsynced: unused },
+  events: { find: unused, list: unused, stageId: unused, uniqueStageId: unused, unsynced: unused },
   manualGameService: unconstructed(ManualGameService),
   manualTournamentService: unconstructed(ManualTournamentService),
   matchLineupService: unconstructed(MatchLineupService),

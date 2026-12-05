@@ -117,6 +117,7 @@ export const eventQueries = (overrides: Partial<EventQueries> = {}) => ({
   find: unused,
   list: unused,
   stageId: unused,
+  uniqueStageId: unused,
   unsynced: unused,
   ...overrides,
 });
