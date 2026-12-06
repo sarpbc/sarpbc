@@ -2489,7 +2489,7 @@ describe("backend integration", () => {
 
         const { ConflictError } = await import("../src/common/domain/errors/conflict-error.ts");
 
-        const { TournamentParticipant, PlayerAward } =
+        const { TournamentParticipant, PlayerAward, Match } =
           await import("../src/tournament/infrastructure/competition-persistence.ts");
 
         const merges = app.get(RosterMergeService);
@@ -2821,12 +2821,204 @@ describe("backend integration", () => {
         assert.equal(await participantTeam(keeperCup.participantOf(keeper)), keeper);
         assert.equal(await participantTeam(droppedCup.participantOf(opponent)), opponent);
 
+        const sql = async (query: string, params: readonly unknown[]) =>
+          await orm.em.fork().execute(query, [...params]);
+
+        const idRows = z.array(z.object({ id: z.string() }));
+
+        const global = await newTeam("Reference All Gamers Global");
+        const allGamers = await newTeam("Reference All Gamers");
+        const rival = await newTeam("Reference Rival");
+        const joyo = await newPlayer("Reference Joyo");
+        const archie = await newPlayer("Reference archie");
+        const oaly = await newPlayer("Reference Oaly");
+        const sharedStage = await newCup("Reference Shared Stage", [allGamers, global, rival]);
+        const keptEntry = sharedStage.participantOf(allGamers);
+        const sourceEntry = sharedStage.participantOf(global);
+        const rivalEntry = sharedStage.participantOf(rival);
+        await addMembers(sourceEntry, joyo, archie, oaly);
+        await award(sharedStage, sourceEntry, joyo, "mvp");
+
+        const placeEntry = async (id: string, placement: number) => {
+          const em = orm.em.fork();
+          const row = await em.findOneOrFail(TournamentParticipant, { id });
+          row.placement = placement;
+          await em.flush();
+        };
+
+        await placeEntry(keptEntry, 2);
+        await placeEntry(sourceEntry, 3);
+
+        await sql(
+          `insert into "tournament_prize" ("tournament_id", "team_id", "placement", "amount", "currency")
+          values (?, ?, 3, 500, 'USD')`,
+          [sharedStage.id, global],
+        );
+
+        const response79 = await request(
+          "POST",
+          `/tournaments/${sharedStage.id}/matches`,
+          { name: "Reference Shared Match", participantIds: [sourceEntry, rivalEntry] },
+          staffCookie,
+          201,
+        );
+
+        const sharedMatch = response79.json(z.object({ match: identified })).match;
+
+        await request(
+          "PUT",
+          `/tournaments/matches/${sharedMatch.id}/lineups`,
+          { lineups: [{ participantId: sourceEntry, playerIds: [joyo, archie, oaly] }] },
+          staffCookie,
+        );
+
+        const game = randomUUID();
+
+        await sql(
+          `insert into "match_game" ("id", "match_id", "number", "blue_participant_id", "orange_participant_id")
+          values (?, ?, 1, ?, ?)`,
+          [game, sharedMatch.id, sourceEntry, rivalEntry],
+        );
+        await sql(
+          `insert into "match_result" ("id", "match_id", "participant_id", "score") values (?, ?, ?, 3)`,
+          [randomUUID(), sharedMatch.id, sourceEntry],
+        );
+
+        const winMatch = async (matchId: string, participantId: string) => {
+          const em = orm.em.fork();
+          const row = await em.findOneOrFail(Match, { id: matchId });
+          row.winner = em.getReference(TournamentParticipant, participantId);
+          await em.flush();
+        };
+
+        await winMatch(sharedMatch.id, sourceEntry);
+
+        const { transfer } = await merge(
+          async (service) => await service.mergeTeams(allGamers, global),
+        );
+
+        assert.deepEqual(transfer, {
+          stages: [
+            {
+              awards: 1,
+              carried: ["prize", "roster"],
+              matches: 1,
+              tournamentId: sharedStage.id,
+            },
+          ],
+        });
+
+        const stageEntries = await orm.em
+          .fork()
+          .find(
+            TournamentParticipant,
+            { team: { $in: [allGamers, global] }, tournament: sharedStage.id },
+            { populate: ["players"] },
+          );
+
+        assert.deepEqual(
+          stageEntries.map(({ id }) => id),
+          [keptEntry],
+          "one participation remains on the shared stage",
+        );
+        assert.deepEqual(await members(keptEntry), [joyo, archie, oaly].toSorted());
+        assert.equal(stageEntries[0]?.placement, 2, "the kept placement wins a conflict");
+
+        const keptAwards = await orm.em
+          .fork()
+          .find(PlayerAward, { tournament: sharedStage.id }, { populate: ["participant"] });
+
+        assert.deepEqual(
+          keptAwards.map(({ participant }) => participant.id),
+          [keptEntry],
+        );
+
+        assert.deepEqual(
+          idRows.parse(
+            await sql(
+              `select "team_id" as "id" from "tournament_prize" where "tournament_id" = ?`,
+              [sharedStage.id],
+            ),
+          ),
+          [{ id: allGamers }],
+        );
+
+        const movedMatch = await orm.em
+          .fork()
+          .findOneOrFail(Match, { id: sharedMatch.id }, { populate: ["participants", "results"] });
+
+        assert.deepEqual(
+          movedMatch.participants.getItems().map(({ id }) => id),
+          [keptEntry, rivalEntry],
+          "the match keeps its side order",
+        );
+        assert.equal(movedMatch.winner?.id, keptEntry);
+        assert.deepEqual(
+          movedMatch.results.getItems().map(({ participant }) => participant.id),
+          [keptEntry],
+        );
+
+        assert.deepEqual(
+          z
+            .array(z.object({ blue: z.string(), orange: z.string() }))
+            .parse(
+              await sql(
+                `select "blue_participant_id" as "blue", "orange_participant_id" as "orange" from "match_game" where "id" = ?`,
+                [game],
+              ),
+            ),
+          [{ blue: keptEntry, orange: rivalEntry }],
+        );
+
+        const response80 = await request(
+          "GET",
+          `/tournaments/matches/${sharedMatch.id}/lineups`,
+          undefined,
+          staffCookie,
+        );
+
+        assert.deepEqual(
+          response80
+            .json(
+              z.object({
+                lineups: z.array(
+                  z.looseObject({
+                    participantId: z.string(),
+                    players: z.array(identified),
+                  }),
+                ),
+              }),
+            )
+            .lineups.map(({ participantId, players }) => [
+              participantId,
+              players.map(({ id }) => id).toSorted(),
+            ]),
+          [[keptEntry, [joyo, archie, oaly].toSorted()]],
+        );
+
         const twinOne = await newTeam("Reference Twin One");
         const twinTwo = await newTeam("Reference Twin Two");
         const twinCup = await newCup("Reference Twin Cup", [twinOne, twinTwo]);
+
+        const response81 = await request(
+          "POST",
+          `/tournaments/${twinCup.id}/matches`,
+          {
+            name: "Reference Twin Final",
+            participantIds: [twinCup.participantOf(twinOne), twinCup.participantOf(twinTwo)],
+          },
+          staffCookie,
+          201,
+        );
+
+        const twinMatch = response81.json(z.object({ match: identified })).match;
+
         await assert.rejects(
           merge(async (service) => await service.mergeTeams(twinOne, twinTwo)),
-          (error) => error instanceof ConflictError && error.message.includes(twinCup.id),
+          (error) =>
+            error instanceof ConflictError &&
+            error.message.includes(`Reference Twin Final ${twinMatch.id}`),
+          "teams that played each other cannot merge",
         );
         assert.equal(await participantTeam(twinCup.participantOf(twinTwo)), twinTwo);
         assert.equal(await redirectOf(rosterRows.Team, twinTwo), null);

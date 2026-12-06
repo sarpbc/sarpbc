@@ -77,6 +77,9 @@ import { construct } from "../../common/infrastructure/construct";
           const competition = new TournamentRosterReferences(tx);
 
           return {
+            foldSharedStages: async (from, to) => await competition.foldSharedStages(from, to),
+            matchesBetween: async (teamId, otherTeamId) =>
+              await competition.matchesBetween(teamId, otherTeamId),
             movers: [
               new MatchStatsRosterReferences(tx),
               new SeasonRosterReferences(tx),
@@ -84,8 +87,6 @@ import { construct } from "../../common/infrastructure/construct";
               new OnThisDayRosterReferences(tx),
               competition,
             ],
-            sharedTournamentIds: async (teamId, otherTeamId) =>
-              await competition.sharedTournamentIds(teamId, otherTeamId),
           };
         }),
     },

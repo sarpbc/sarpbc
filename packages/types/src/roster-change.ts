@@ -10,6 +10,22 @@ import type { StreamInput } from "./stream";
 import type { TeamAliasInput, TeamLogoVariant } from "./team";
 import type { Viewership } from "./viewership";
 
+/** A participation field the kept team received from the duplicate's participation in a shared stage. */
+export type TeamMergeCarry = "placement" | "roster" | "prize";
+
+/** A stage both merged teams played: the duplicate's participation folded into the kept team's. */
+export interface TeamMergeStage {
+  tournamentId: string;
+  carried: TeamMergeCarry[];
+  awards: number;
+  matches: number;
+}
+
+/** What a team merge moved from the duplicate's participations in shared stages. */
+export interface TeamMergeTransfer {
+  stages: TeamMergeStage[];
+}
+
 type CreatedPlayerContract =
   | { teamId: string; effectiveDate: string; contractRole?: ContractRole }
   | { teamId?: undefined; effectiveDate?: undefined; contractRole?: undefined };
@@ -67,7 +83,13 @@ export type RosterChange =
       alias: Omit<TeamAliasInput, "sourceUrl">;
     }
   | { kind: "merge_players"; keptId: string; duplicateId: string }
-  | { kind: "merge_teams"; keptId: string; duplicateId: string }
+  | {
+      kind: "merge_teams";
+      keptId: string;
+      duplicateId: string;
+      /** Recorded when approved. */
+      transfer?: TeamMergeTransfer;
+    }
   | {
       kind: "create_contract";
       playerId: string;
@@ -124,7 +146,14 @@ export type RosterChange =
       finishes?: CircuitStageFinishInput[];
     }
   | { kind: "delete_match"; matchId: string; reason: string }
-  | { kind: "delete_team"; teamId: string; reason: string; mergeIntoTeamId?: string }
+  | {
+      kind: "delete_team";
+      teamId: string;
+      reason: string;
+      mergeIntoTeamId?: string;
+      /** Recorded when approved with `mergeIntoTeamId`. */
+      transfer?: TeamMergeTransfer;
+    }
   | {
       kind: "delete_tournament";
       tournamentId: string;

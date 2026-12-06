@@ -49,7 +49,12 @@ type ChangeMap = { [K in Kind]: Extract<RosterChange, { kind: K }> };
 type KindHandlers = {
   [K in Kind]: {
     check?: (change: ChangeMap[K], sourceUrl: string) => Promise<void>;
-    apply: (change: ChangeMap[K], sourceUrl: string, reviewerId: string) => Promise<string>;
+    apply: (
+      change: ChangeMap[K],
+      sourceUrl: string,
+      reviewerId: string,
+      record: (applied: ChangeMap[K]) => void,
+    ) => Promise<string>;
   };
 };
 
@@ -68,15 +73,20 @@ const apply = async <K extends Kind>(
   change: ChangeMap[K],
   sourceUrl: string,
   reviewerId: string,
-) => await handlers[kind].apply(change, sourceUrl, reviewerId);
+  record: (applied: ChangeMap[K]) => void,
+) => await handlers[kind].apply(change, sourceUrl, reviewerId, record);
 
 type SummarizedKind = "delete_tournament" | "delete_event";
 
+type MergeKind = "merge_teams" | "delete_team";
+
 type Unsummarized<Change> = Change extends { kind: SummarizedKind }
   ? Omit<Change, "summary">
-  : Change;
+  : Change extends { kind: MergeKind }
+    ? Omit<Change, "transfer">
+    : Change;
 
-/** A change as proposed: the service computes a deletion's summary itself. */
+/** A change as proposed: the service computes a deletion's summary and records a merge's transfer itself. */
 export type ProposedChange = Unsummarized<RosterChange>;
 
 const after = async (work: Promise<unknown>, id: string) => {
@@ -277,7 +287,16 @@ export class RosterProposalService {
       }
 
       const { change, sourceUrl } = proposal;
-      proposal.entityId = await apply(this.handlers(), change.kind, change, sourceUrl, reviewerId);
+      proposal.entityId = await apply(
+        this.handlers(),
+        change.kind,
+        change,
+        sourceUrl,
+        reviewerId,
+        (applied) => {
+          proposal.change = applied;
+        },
+      );
       await proposals.save(proposal);
 
       return proposal;
@@ -448,10 +467,18 @@ export class RosterProposalService {
         },
       },
       delete_team: {
-        apply: async ({ teamId, mergeIntoTeamId }) =>
-          mergeIntoTeamId !== undefined && mergeIntoTeamId !== ""
-            ? await keptIdOf(this.merges.mergeTeams(mergeIntoTeamId, teamId))
-            : await after(this.teams.delete(teamId), teamId),
+        apply: async (change, _sourceUrl, _reviewerId, record) => {
+          const { teamId, mergeIntoTeamId } = change;
+
+          if (mergeIntoTeamId === undefined || mergeIntoTeamId === "") {
+            return await after(this.teams.delete(teamId), teamId);
+          }
+
+          const { kept, transfer } = await this.merges.mergeTeams(mergeIntoTeamId, teamId);
+          record({ ...change, transfer });
+
+          return kept.id;
+        },
         check: async ({ teamId, mergeIntoTeamId }) => {
           if (mergeIntoTeamId === teamId) {
             throw new InvalidInputError("A team cannot be merged into itself");
@@ -484,8 +511,16 @@ export class RosterProposalService {
           await keptIdOf(this.merges.mergePlayers(keptId, duplicateId)),
       },
       merge_teams: {
-        apply: async ({ keptId, duplicateId }) =>
-          await keptIdOf(this.merges.mergeTeams(keptId, duplicateId)),
+        apply: async (change, _sourceUrl, _reviewerId, record) => {
+          const { kept, transfer } = await this.merges.mergeTeams(
+            change.keptId,
+            change.duplicateId,
+          );
+
+          record({ ...change, transfer });
+
+          return kept.id;
+        },
       },
       remove_player_from_team: {
         apply: async ({ playerId, teamId, effectiveDate, status }, sourceUrl) =>
