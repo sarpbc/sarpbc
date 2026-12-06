@@ -39,7 +39,10 @@ const hasNodeRequest = (event: NuxtRequestEvent): event is NuxtRequestEvent & Se
 const apiBase = function apiBase() {
   const config = useRuntimeConfig();
 
-  return resolveApiBase(config.public.apiBase, config.apiBaseServer, import.meta.server);
+  // WARNING: apiBaseServer is a private key; reading it in the browser logs a Nuxt warning.
+  const serverBase = import.meta.server ? config.apiBaseServer : undefined;
+
+  return resolveApiBase(config.public.apiBase, serverBase, import.meta.server);
 };
 
 export const createApiClient = () =>
