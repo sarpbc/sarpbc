@@ -15,7 +15,6 @@ import { TournamentPrizeService } from "../../tournament/application/tournament-
 import { MatchService } from "../../tournament/application/match/match.service";
 import { StreamService } from "../../tournament/application/stream.service";
 import { MatchLineupService } from "../../tournament/application/match/match-lineup.service";
-import { ViewershipService } from "../../tournament/application/viewership.service";
 import { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
 import { TournamentModule } from "../../tournament/infrastructure/tournament.module";
@@ -46,7 +45,6 @@ const SERVICES = [
   MatchService,
   StreamService,
   MatchLineupService,
-  ViewershipService,
   TeamAliasService,
   ManualTournamentService,
   CompetitionDeletionService,

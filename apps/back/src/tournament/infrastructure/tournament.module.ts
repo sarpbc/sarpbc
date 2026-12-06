@@ -31,7 +31,6 @@ import { ManualCatalogService } from "../application/manual-catalog.service";
 import { MatchService } from "../application/match/match.service";
 import { StreamService } from "../application/stream.service";
 import { MatchLineupService } from "../application/match/match-lineup.service";
-import { ViewershipService } from "../application/viewership.service";
 import { PlayerAwardService } from "../application/player-award.service";
 import { TournamentPrizeService } from "../application/tournament-prize.service";
 import { CompetitionSyncService } from "../application/sync/competition-sync.service";
@@ -82,7 +81,6 @@ const feed = PandascoreCompetitionFeed;
     MatchService,
     MatchLineupService,
     StreamService,
-    ViewershipService,
     PlayerAwardService,
     TournamentPrizeService,
   ],
@@ -152,7 +150,6 @@ const feed = PandascoreCompetitionFeed;
     construct(MatchService, [CompetitionQueries, tx, after]),
     construct(MatchLineupService, [CompetitionLineupQueries, CompetitionQueries, tx]),
     construct(StreamService, [tx, after]),
-    construct(ViewershipService, [tx]),
     construct(PlayerAwardService, [CompetitionAwardQueries, tx]),
     construct(TournamentPrizeService, [CompetitionPrizeQueries, tx, after]),
     construct(CachedTournamentPrizesRead, [TournamentPrizeService, RedisService]),

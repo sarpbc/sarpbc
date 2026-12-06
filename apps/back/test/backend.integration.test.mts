@@ -28,7 +28,6 @@ import { verifySitemap } from "./scenarios/sitemap.mts";
 import { verifyStageDeletion } from "./scenarios/stage-deletion.mts";
 import { verifyStreamProposals, verifyStreams } from "./scenarios/streams.mts";
 import { verifyLineupProposals, verifyLineups } from "./scenarios/lineups.mts";
-import { verifyViewership, verifyViewershipProposals } from "./scenarios/viewership.mts";
 import { verifyTeamAliasProposals, verifyTeamAliases } from "./scenarios/team-aliases.mts";
 import {
   byJoined,
@@ -1102,9 +1101,6 @@ describe("backend integration", () => {
           });
         },
       );
-      await check("staff enter credited viewership on matches and events", async () => {
-        await verifyViewership({ match, memberCookie, request, staffCookie, tournament });
-      });
 
       let aliasFixtures: Awaited<ReturnType<typeof verifyTeamAliases>>;
       await check(
@@ -2446,15 +2442,6 @@ describe("backend integration", () => {
           staffCookie,
           tournament,
           ...lineupFixtures,
-        });
-        await verifyViewershipProposals({
-          callTool,
-          match,
-          request,
-          review,
-          staffCookie,
-          startggCupId: startggCup,
-          startggMatchId: startggMatch.id,
         });
         await verifyTeamAliasProposals({ callTool, request, review, ...aliasFixtures });
         await request("DELETE", `/mcp/connections/${rosterClient}`, undefined, staffCookie, 204);

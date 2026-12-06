@@ -13,7 +13,6 @@ const NOTHING_MOVED = {
   lineups: 0,
   picks: 0,
   streams: 0,
-  viewership: 0,
   vods: 0,
 } satisfies MovedAttachments;
 
@@ -24,7 +23,6 @@ const addMoved = (a: MovedAttachments, b: MovedAttachments) =>
     lineups: a.lineups + b.lineups,
     picks: a.picks + b.picks,
     streams: a.streams + b.streams,
-    viewership: a.viewership + b.viewership,
     vods: a.vods + b.vods,
   }) satisfies MovedAttachments;
 

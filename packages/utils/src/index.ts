@@ -90,15 +90,6 @@ export {
 } from "./stream";
 
 export {
-  MAX_VIEWERS,
-  VIEWERSHIP_SOURCE_NAME_MAX_LENGTH,
-  VIEWERSHIP_SOURCE_URL_MAX_LENGTH,
-  isForbiddenViewershipSource,
-  parseViewership,
-  type ViewershipError,
-} from "./viewership";
-
-export {
   TEAM_ALIAS_NAME_MAX_LENGTH,
   TEAM_ALIAS_URL_MAX_LENGTH,
   parseTeamAlias,

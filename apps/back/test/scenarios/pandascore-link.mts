@@ -290,7 +290,6 @@ export const verifyPandascoreLink = async ({
       lineups: 0,
       picks: 0,
       streams: 0,
-      viewership: 0,
       vods: 0,
     },
     eventId: duplicateStage.event_id,

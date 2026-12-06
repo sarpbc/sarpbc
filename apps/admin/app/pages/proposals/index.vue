@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { TableColumn } from "@sarpbc/design";
-import type { RosterProposal, StreamInput, Viewership } from "@sarpbc/types";
+import type { RosterProposal, StreamInput } from "@sarpbc/types";
 import { getApiErrorMessage, hasPermission, parseLocale, requiredPermission } from "@sarpbc/utils";
 
 interface ProposalRow {
@@ -122,29 +122,6 @@ const streamRows = (targetKey: string, targetId: string, streams: StreamInput[])
   ),
 ];
 
-const viewershipRows = (targetKey: string, targetId: string, viewership: Viewership) => {
-  const label = (key: string) => t(`page.tournaments.viewership.${key}`);
-
-  return [
-    named(targetKey, targetId),
-    field("peakViewers", formatNumber(viewership.peakViewers), label("peakViewers")),
-    ...optional(
-      "averageViewers",
-      viewership.averageViewers === null ? null : formatNumber(viewership.averageViewers),
-      label("averageViewers"),
-    ),
-    field("scope", t(`page.tournaments.viewership.scopes.${viewership.scope}`), label("scope")),
-    ...optional(
-      "measuredAt",
-      viewership.measuredAt === null
-        ? null
-        : dateFormatter.value.format(new Date(viewership.measuredAt)),
-      label("measuredAt"),
-    ),
-    field("sourceName", viewership.sourceName, label("sourceName")),
-  ];
-};
-
 const deletionRows = (change: ChangeOf["delete_tournament" | "delete_event"]) => [
   change.kind === "delete_tournament"
     ? named("tournamentId", change.tournamentId)
@@ -186,7 +163,6 @@ const rowBuilders: RowBuilders = {
     ),
   ],
   set_event_streams: (change) => streamRows("eventId", change.eventId, change.streams),
-  set_event_viewership: (change) => viewershipRows("eventId", change.eventId, change.viewership),
   set_match_lineups: (change) => [
     named("matchId", change.matchId),
     ...orEmpty(
@@ -201,7 +177,6 @@ const rowBuilders: RowBuilders = {
     ),
   ],
   set_match_streams: (change) => streamRows("matchId", change.matchId, change.streams),
-  set_match_viewership: (change) => viewershipRows("matchId", change.matchId, change.viewership),
   set_tournament_prizes: (change) => [
     named("tournamentId", change.tournamentId),
     ...orEmpty(

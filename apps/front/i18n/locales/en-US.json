@@ -292,17 +292,6 @@
       "revealScore": "Reveal Score",
       "revealResults": "Reveal Results"
     },
-    "viewership": {
-      "title": "Viewership",
-      "peak": "Peak viewers",
-      "average": "Average viewers",
-      "measuredAt": "Measured on {date}",
-      "source": "Source:",
-      "scope": {
-        "official": "Official broadcasts only",
-        "withCostreams": "Including co-streams"
-      }
-    },
     "onThisDay": {
       "title": "On this day",
       "viewAll": "See all ({count})",

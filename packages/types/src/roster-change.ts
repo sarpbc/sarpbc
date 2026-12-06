@@ -6,7 +6,6 @@ import type { PlayerStatus } from "./player";
 import type { PrizeEntryPatch, ProposedPrizeEntry } from "./prize";
 import type { StreamInput } from "./stream";
 import type { TeamAliasInput, TeamLogoVariant } from "./team";
-import type { Viewership } from "./viewership";
 
 /** A participation field the kept team received from the duplicate's participation in a shared stage. */
 export type TeamMergeCarry = "placement" | "roster" | "prize";
@@ -124,8 +123,6 @@ export type RosterChange =
   | { kind: "set_match_streams"; matchId: string; streams: StreamInput[] }
   | { kind: "set_match_lineups"; matchId: string; lineups: MatchLineupInput[] }
   | { kind: "set_tournament_roster"; tournamentId: string; teamId: string; playerIds: string[] }
-  | { kind: "set_event_viewership"; eventId: string; viewership: Viewership }
-  | { kind: "set_match_viewership"; matchId: string; viewership: Viewership }
   | { kind: "delete_match"; matchId: string; reason: string }
   | {
       kind: "delete_team";

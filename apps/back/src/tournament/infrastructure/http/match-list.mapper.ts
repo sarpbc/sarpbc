@@ -122,7 +122,6 @@ export const withPublicSlug = (match: Match) => ({
   streams: match.streams,
   tournament: match.tournament,
   updatedAt: match.updatedAt,
-  viewership: match.viewership,
   vods: match.vods,
   winner: match.winner,
 });

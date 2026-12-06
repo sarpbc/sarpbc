@@ -11,7 +11,6 @@ import { present, unconstructed } from "../../../../test/doubles";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { CompetitionAfterCommit } from "../../application/after-commit";
 import { StreamService } from "../../application/stream.service";
-import { ViewershipService } from "../../application/viewership.service";
 import { fakePlayerStats } from "../../../match-stats/application/fake-player-stats.test-utils";
 import { memoryEventQueries } from "../../application/event-queries.test-utils";
 import {
@@ -33,10 +32,6 @@ const unusedStreams = new StreamService(
     { error: () => {} },
   ),
 );
-
-const unusedViewerships = new ViewershipService({
-  run: async () => await Promise.reject(new Error("unused")),
-});
 
 const STAGE_ID = "0b6f2d3e-6c1a-4b8e-9a51-2f7c3d4e5a6b";
 
@@ -107,7 +102,6 @@ describe(EventController, () => {
     new CachedTournamentRead(tournaments, redis),
     catalog,
     unusedStreams,
-    unusedViewerships,
     new TournamentPlayerStatsService(stats),
     unconstructed(CompetitionDeletionService),
   );

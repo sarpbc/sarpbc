@@ -45,13 +45,11 @@ const references: ReferenceTable = {
   }),
   remove_player_from_team: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
   set_event_streams: (change) => ({ events: [change.eventId] }),
-  set_event_viewership: (change) => ({ events: [change.eventId] }),
   set_match_lineups: (change) => ({
     matches: [change.matchId],
     players: change.lineups.flatMap(({ playerIds }) => playerIds),
   }),
   set_match_streams: (change) => ({ matches: [change.matchId] }),
-  set_match_viewership: (change) => ({ matches: [change.matchId] }),
   set_tournament_prizes: (change) => ({
     players: change.prizes.flatMap(({ playerIds }) => playerIds),
     teams: change.prizes.map(({ teamId }) => teamId),

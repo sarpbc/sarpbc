@@ -1,4 +1,4 @@
-import type { MatchLineupInput, StreamInput, Viewership } from "@sarpbc/types";
+import type { MatchLineupInput, StreamInput } from "@sarpbc/types";
 import { vi } from "vitest";
 import { ConflictError } from "../src/common/domain/errors/conflict-error";
 import { InvalidInputError } from "../src/common/domain/errors/invalid-input-error";
@@ -13,8 +13,6 @@ import { RosterProposalService } from "../src/roster-proposal/application/roster
 import { replaceStreams } from "../src/tournament/domain/stream";
 import { Tournament } from "../src/tournament/domain/tournament";
 import type { StreamEditSource, StreamOwner } from "../src/tournament/domain/stream";
-import { requireViewership } from "../src/tournament/domain/viewership";
-import type { ViewershipOwner } from "../src/tournament/domain/viewership";
 import type { TournamentImport } from "../src/tournament/application/sync/sync-applied";
 
 const teamGuard = async (id: string) => {
@@ -162,21 +160,6 @@ export const setupRosterProposalService = () => {
   };
 
   vi.spyOn(matches, "deleteMatch");
-
-  const viewerships = {
-    requireProposable: async (owner: ViewershipOwner, input: Viewership) => {
-      requireViewership(input);
-
-      if (owner.id === "startgg-match") {
-        throw new InvalidInputError("The viewership of a start.gg match cannot be proposed");
-      }
-    },
-    set: async (_: ViewershipOwner, input: Viewership | null) => ({
-      viewership: input && requireViewership(input),
-    }),
-  };
-
-  vi.spyOn(viewerships, "set");
 
   const streams = {
     requireProposable: async (owner: StreamOwner, inputs: readonly StreamInput[]) => {
@@ -383,7 +366,6 @@ export const setupRosterProposalService = () => {
     stages: 1,
     statsImports: 0,
     streams: 0,
-    viewerships: 0,
   };
 
   const competitionDeletions = {
@@ -442,7 +424,6 @@ export const setupRosterProposalService = () => {
     matches,
     streams,
     lineups,
-    viewerships,
     teamAliases,
     tournamentRosters,
     competitionDeletions,
@@ -470,6 +451,5 @@ export const setupRosterProposalService = () => {
     teamAliases,
     teams,
     tournamentRosters,
-    viewerships,
   };
 };

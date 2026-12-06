@@ -486,13 +486,6 @@ const scoreboardLabel = computed(() => {
         <StreamList :streams="match.watchStreams ?? []" :live="matchStatus === 'live'" />
       </HubRail>
 
-      <HubRail v-if="match.viewership" :title="t('components.viewership.title')">
-        <ViewershipStats
-          :viewership="match.viewership"
-          :startgg="match.source === 'startgg' || match.tournament.source === 'startgg'"
-        />
-      </HubRail>
-
       <template v-if="!isBothTeamsTbd">
         <PickemMatchCta :match="match" :match-status="matchStatus" />
 

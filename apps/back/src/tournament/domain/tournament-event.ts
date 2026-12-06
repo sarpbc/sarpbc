@@ -1,5 +1,5 @@
 import { v4 } from "uuid";
-import type { TournamentEventRef, DataSource, Stream, Viewership } from "@sarpbc/types";
+import type { TournamentEventRef, DataSource, Stream } from "@sarpbc/types";
 import { isoDay } from "@sarpbc/utils";
 import { nonBlank } from "../../common/domain/text";
 import type { League } from "./league";
@@ -13,7 +13,6 @@ export class TournamentEvent {
   name = "";
   league: League | null = null;
   streams: Stream[] = [];
-  viewership: Viewership | null = null;
   sourceUrl: string | null = null;
   staffFields: EventStaffField[] = [];
   createdAt = new Date();

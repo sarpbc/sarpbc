@@ -33,7 +33,6 @@ const summary = (fields: Partial<CompetitionDeletionSummary>) =>
     stages: 0,
     statsImports: 0,
     streams: 0,
-    viewerships: 0,
     ...fields,
   }) satisfies CompetitionDeletionSummary;
 

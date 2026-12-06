@@ -11,7 +11,7 @@ type Dialog =
   | { kind: "vods" | "forfeit" | "lineups" | "streamScore"; match: TournamentMatchListItem }
   | { kind: "bracket"; match: TournamentDetailMatch; label: string }
   | { kind: "matchForm"; match: TournamentDetailMatch | null }
-  | { kind: "streams" | "viewership"; path: string; title: string }
+  | { kind: "streams"; path: string; title: string }
   | {
       kind: "source";
       key: string;
@@ -118,10 +118,6 @@ const openStreams = (path: string, name: string) => {
   openDialog({ kind: "streams", path, title: t("page.tournaments.streams.title", { name }) });
 };
 
-const openViewership = (path: string, name: string) => {
-  openDialog({ kind: "viewership", path, title: t("page.tournaments.viewership.title", { name }) });
-};
-
 const matchActions = (match: TournamentMatchListItem) => {
   const detailed = detailMatches.value.get(match.id);
   const label = matchLabel(match);
@@ -168,11 +164,6 @@ const matchActions = (match: TournamentMatchListItem) => {
       icon: "i-fluent-people-team-24-regular",
       label: t("page.tournaments.lineups.action"),
       run: () => openDialog({ kind: "lineups", match }),
-    },
-    {
-      icon: "i-fluent-people-audience-24-regular",
-      label: t("page.tournaments.viewership.matchAction"),
-      run: () => openViewership(`/tournaments/matches/${match.id}/viewership`, label),
     },
     ...(synced || tournament.value?.source === "manual"
       ? [
@@ -261,14 +252,6 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
             icon="i-fluent-live-24-regular"
             :label="$t('page.tournaments.streams.eventAction')"
             @click="openStreams(`/events/${tournament.event.id}/streams`, tournament.event.name)"
-          />
-          <SButton
-            variant="secondary"
-            icon="i-fluent-people-audience-24-regular"
-            :label="$t('page.tournaments.viewership.eventAction')"
-            @click="
-              openViewership(`/events/${tournament.event.id}/viewership`, tournament.event.name)
-            "
           />
           <SButton
             variant="secondary"
@@ -496,14 +479,6 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
 
     <StreamEditor
       v-if="dialog?.kind === 'streams'"
-      :key="dialog.path"
-      v-model:open="dialogOpen"
-      :path="dialog.path"
-      :title="dialog.title"
-    />
-
-    <ViewershipEditor
-      v-if="dialog?.kind === 'viewership'"
       :key="dialog.path"
       v-model:open="dialogOpen"
       :path="dialog.path"

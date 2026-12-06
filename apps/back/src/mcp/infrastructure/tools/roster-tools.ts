@@ -6,19 +6,15 @@ import {
   ROSTER_PROPOSAL_STATUSES,
   STREAM_KINDS,
   TEAM_LOGO_VARIANTS,
-  VIEWERSHIP_SCOPES,
 } from "@sarpbc/types";
 import type { PlayerStatus, RosterChange, RosterProposalStatus, StreamInput } from "@sarpbc/types";
 import {
   MAX_LINEUP_PLAYERS,
   MAX_STREAMS,
   ROSTER_PROPOSAL_PERMISSIONS,
-  MAX_VIEWERS,
   STREAM_CHANNEL_MAX_LENGTH,
   TEAM_ALIAS_NAME_MAX_LENGTH,
   TEAM_ALIAS_URL_MAX_LENGTH,
-  VIEWERSHIP_SOURCE_NAME_MAX_LENGTH,
-  isForbiddenViewershipSource,
   isLiquipediaSourceHost,
 } from "@sarpbc/utils";
 import { isRedistributable, sourceFromUrl } from "../../../common/domain/data-source";
@@ -103,46 +99,6 @@ const MERGE_KINDS = {
   player: "merge_players",
   team: "merge_teams",
 } satisfies Record<string, RosterChange["kind"]>;
-
-const viewershipSourceUrlSchema = sourceUrlSchema
-  .regex(/^https:\/\//u, "Use an https URL")
-  .refine(
-    (url) => !URL.canParse(url) || !isForbiddenViewershipSource(new URL(url).hostname),
-    "Liquipedia, BLAST.tv and start.gg are not accepted viewership sources",
-  )
-  .describe(
-    "Required public https page that states the numbers, such as an Esports Charts page or a public viewer counter. It is shown on the site as the credit. Never Liquipedia, BLAST.tv or start.gg.",
-  );
-
-const viewershipInput = {
-  averageViewers: z
-    .number()
-    .int()
-    .min(0)
-    .max(MAX_VIEWERS)
-    .optional()
-    .describe("Average concurrent viewers, when the source states it. At most peakViewers."),
-  measuredAt: z.iso
-    .datetime({ offset: true })
-    .optional()
-    .describe("When the source measured the peak (ISO 8601 date-time), if it says so."),
-  peakViewers: z.number().int().min(0).max(MAX_VIEWERS).describe("Peak concurrent viewers."),
-  scope: z
-    .enum(VIEWERSHIP_SCOPES)
-    .describe(
-      "official when the numbers cover the official broadcasts only, with_costreams when they include co-streams.",
-    ),
-  sourceName: z
-    .string()
-    .trim()
-    .min(1)
-    .max(VIEWERSHIP_SOURCE_NAME_MAX_LENGTH)
-    .describe("Name of the source to credit next to the numbers (e.g. Esports Charts)."),
-  sourceUrl: viewershipSourceUrlSchema,
-};
-
-const VIEWERSHIP_NOTE =
-  "Once approved, it replaces the current numbers. Enter only numbers a public source states; no replay statistics. PandaScore entities are accepted. start.gg tournaments and matches are refused.";
 
 const reasonSchema = z
   .string()
@@ -671,7 +627,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose deleting a match, a team, a tournament stage or a whole event that should not exist. Nothing is deleted until a staff member approves it in the admin app. Run list_roster_proposals first to avoid proposing it twice. A match, such as a series imported twice, goes with its scores, incoming bracket links and game stats; PandaScore and start.gg matches are refused, and so are matches with pick'em picks, comments or bracket matches fed by them. A team created by mistake is deleted only when it is not from PandaScore and has no current players, contracts, tournament participations, matches or prizes; with mergeIntoTeamId, approval merges it into that team instead and it stays as a redirect. Run search_teams first. A stage, or an event with all its stages, such as a duplicate import, goes with its matches, games, stats, rosters, prizes, awards, streams, viewership, picks and comments, and an event left without stages goes too; players, teams, contracts and leagues stay. The proposal records a summary of what would be deleted. A deleted PandaScore stage or event is not imported again until staff lift its exclusion in the admin app. start.gg stages and events are refused. Read get_tournament or get_event first. Deleting a team requires teams.manage; the rest tournaments.manage.",
+        "Propose deleting a match, a team, a tournament stage or a whole event that should not exist. Nothing is deleted until a staff member approves it in the admin app. Run list_roster_proposals first to avoid proposing it twice. A match, such as a series imported twice, goes with its scores, incoming bracket links and game stats; PandaScore and start.gg matches are refused, and so are matches with pick'em picks, comments or bracket matches fed by them. A team created by mistake is deleted only when it is not from PandaScore and has no current players, contracts, tournament participations, matches or prizes; with mergeIntoTeamId, approval merges it into that team instead and it stays as a redirect. Run search_teams first. A stage, or an event with all its stages, such as a duplicate import, goes with its matches, games, stats, rosters, prizes, awards, streams, picks and comments, and an event left without stages goes too; players, teams, contracts and leagues stay. The proposal records a summary of what would be deleted. A deleted PandaScore stage or event is not imported again until staff lift its exclusion in the admin app. start.gg stages and events are refused. Read get_tournament or get_event first. Deleting a team requires teams.manage; the rest tournaments.manage.",
       handler: async ({ entity, id, reason, sourceUrl, mergeIntoTeamId }, user) => {
         if (entity !== "team" && mergeIntoTeamId !== undefined) {
           throw new InvalidInputError("mergeIntoTeamId only applies to a team");
@@ -704,35 +660,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
     }),
 
     defineTool({
-      description: `Propose the viewership of a tournament event or of one match: peak and average viewers, with the source credited on the site. Nothing changes until a staff member approves it in the admin app. Read get_event first for an event. ${VIEWERSHIP_NOTE}`,
-      handler: async ({ target, id, averageViewers, measuredAt, sourceUrl, ...rest }, user) => {
-        const viewership = {
-          ...rest,
-          averageViewers: averageViewers ?? null,
-          measuredAt: measuredAt ?? null,
-          sourceUrl,
-        };
-
-        return await propose(
-          target === "event"
-            ? { eventId: id, kind: "set_event_viewership", viewership }
-            : { kind: "set_match_viewership", matchId: id, viewership },
-          sourceUrl,
-          user.id,
-        );
-      },
-      input: {
-        id: z.uuid().describe("UUID of the event or match."),
-        target: z.enum(["event", "match"]).describe("Whether id is an event or a match."),
-        ...viewershipInput,
-      },
-      name: "set_viewership",
-      permission: "tournaments.manage",
-      write: true,
-    }),
-
-    defineTool({
-      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, deletions, PandaScore links), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status, author and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. A link_pandascore proposal comes from the PandaScore sync (author "${PANDASCORE_SYNC_AUTHOR}") when it is unsure which manual stage a PandaScore tournament is: it names the best manual candidate, the PandaScore tournament and the confidence (0 to 1); approving it links them like sync_pandascore with pandascoreId and tournamentId. Applied proposals carry the created or updated entityId.`,
+      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, deletions, PandaScore links), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status, author and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. A link_pandascore proposal comes from the PandaScore sync (author "${PANDASCORE_SYNC_AUTHOR}") when it is unsure which manual stage a PandaScore tournament is: it names the best manual candidate, the PandaScore tournament and the confidence (0 to 1); approving it links them like sync_pandascore with pandascoreId and tournamentId. Applied proposals carry the created or updated entityId.`,
       handler: async ({ status }) => {
         const { proposals, names } = await rosterProposalService.list(
           status ?? DEFAULT_PROPOSAL_STATUS,

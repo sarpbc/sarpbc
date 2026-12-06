@@ -292,17 +292,6 @@
       "revealScore": "Ergebnis zeigen",
       "revealResults": "Ergebnisse zeigen"
     },
-    "viewership": {
-      "title": "Zuschauerzahlen",
-      "peak": "Peak-Zuschauer",
-      "average": "Ø Zuschauer",
-      "measuredAt": "Gemessen am {date}",
-      "source": "Quelle:",
-      "scope": {
-        "official": "Nur offizielle Übertragungen",
-        "withCostreams": "Inklusive Co-Streams"
-      }
-    },
     "onThisDay": {
       "title": "An diesem Tag",
       "viewAll": "Alle anzeigen ({count})",

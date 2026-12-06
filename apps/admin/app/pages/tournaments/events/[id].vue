@@ -12,7 +12,6 @@ const formState = ref(eventToFormState(null));
 const isSaving = ref(false);
 const eventToDelete = ref<{ kind: "event"; id: string } | null>(null);
 const streamsOpen = ref(false);
-const viewershipOpen = ref(false);
 const sourceOpen = ref(false);
 const correctionSource = ref("");
 const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
@@ -111,12 +110,6 @@ const handleSubmit = async () => {
           icon="i-fluent-live-24-regular"
           :label="$t('page.tournaments.streams.eventAction')"
           @click="streamsOpen = true"
-        />
-        <SButton
-          variant="secondary"
-          icon="i-fluent-people-audience-24-regular"
-          :label="$t('page.tournaments.viewership.eventAction')"
-          @click="viewershipOpen = true"
         />
         <SButton
           icon="i-fluent-delete-24-regular"
@@ -224,13 +217,6 @@ const handleSubmit = async () => {
       v-model:open="streamsOpen"
       :path="`/events/${event.id}/streams`"
       :title="$t('page.tournaments.streams.title', { name: event.name })"
-    />
-
-    <ViewershipEditor
-      v-if="event"
-      v-model:open="viewershipOpen"
-      :path="`/events/${event.id}/viewership`"
-      :title="$t('page.tournaments.viewership.title', { name: event.name })"
     />
 
     <SourceDialog

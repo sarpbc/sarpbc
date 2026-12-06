@@ -70,7 +70,6 @@ export class CompetitionEventWriter implements EventWriter {
       sourceUrl: model.sourceUrl,
       staffFields: unchangedJson(row.staffFields, model.staffFields),
       streams: unchangedJson(row.streams, model.streams),
-      viewership: unchangedJson(row.viewership, model.viewership),
     });
     row.league = model.league ? this.em.getReference(LeagueRow, model.league.id) : null;
     this.em.persist(row);

@@ -29,7 +29,6 @@ import type { MatchService } from "../../tournament/application/match/match.serv
 import type { MatchLineupService } from "../../tournament/application/match/match-lineup.service";
 import type { PlayerAwardService } from "../../tournament/application/player-award.service";
 import type { StreamService } from "../../tournament/application/stream.service";
-import type { ViewershipService } from "../../tournament/application/viewership.service";
 import type { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import type { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
 import type { SyncPandascoreTournamentUseCase } from "../../tournament/application/sync/sync-pandascore-tournament.use-case";
@@ -147,8 +146,6 @@ type Streams = Pick<StreamService, "requireProposable" | "set">;
 
 type Lineups = Pick<MatchLineupService, "requireProposable" | "set">;
 
-type Viewerships = Pick<ViewershipService, "requireProposable" | "set">;
-
 type TeamAliases = Pick<TeamAliasService, "requireProposable" | "add" | "update">;
 
 type TournamentRosters = Pick<ManualTournamentService, "requireRoster" | "setRoster">;
@@ -180,7 +177,6 @@ export class RosterProposalService {
     private readonly matches: Matches,
     private readonly streams: Streams,
     private readonly lineups: Lineups,
-    private readonly viewerships: Viewerships,
     private readonly teamAliases: TeamAliases,
     private readonly tournamentRosters: TournamentRosters,
     private readonly competitionDeletions: CompetitionDeletions,
@@ -502,13 +498,6 @@ export class RosterProposalService {
           await this.streams.requireProposable({ id: eventId, kind: "event" }, streams);
         },
       },
-      set_event_viewership: {
-        apply: async ({ eventId, viewership }) =>
-          await after(this.viewerships.set({ id: eventId, kind: "event" }, viewership), eventId),
-        check: async ({ eventId, viewership }) => {
-          await this.viewerships.requireProposable({ id: eventId, kind: "event" }, viewership);
-        },
-      },
       set_match_lineups: {
         apply: async ({ matchId, lineups }) =>
           await after(this.lineups.set(matchId, lineups), matchId),
@@ -528,13 +517,6 @@ export class RosterProposalService {
           ),
         check: async ({ matchId, streams }) => {
           await this.streams.requireProposable({ id: matchId, kind: "match" }, streams);
-        },
-      },
-      set_match_viewership: {
-        apply: async ({ matchId, viewership }) =>
-          await after(this.viewerships.set({ id: matchId, kind: "match" }, viewership), matchId),
-        check: async ({ matchId, viewership }) => {
-          await this.viewerships.requireProposable({ id: matchId, kind: "match" }, viewership);
         },
       },
       set_tournament_prizes: {

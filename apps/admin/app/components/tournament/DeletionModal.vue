@@ -30,7 +30,6 @@ const SUMMARY_KEYS = [
   "prizes",
   "awards",
   "streams",
-  "viewerships",
   "picks",
   "comments",
   "statsImports",

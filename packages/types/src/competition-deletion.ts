@@ -15,8 +15,6 @@ export interface CompetitionDeletionSummary {
   awards: number;
   /** Events, stages and matches that carry a stream list. */
   streams: number;
-  /** Events and matches that carry a viewership. */
-  viewerships: number;
   picks: number;
   comments: number;
   statsImports: number;

@@ -82,7 +82,6 @@ const TOOL_NAMES = [
   "set_streams",
   "set_match_lineups",
   "set_tournament_roster",
-  "set_viewership",
   "propose_delete",
   "list_roster_proposals",
   "import_game_stats",

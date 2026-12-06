@@ -1,11 +1,14 @@
 import { Migration } from "@mikro-orm/migrations";
 
-export class Migration20261206221230_removeCircuitsSeasonsTimeline extends Migration {
-  override name = "Migration20261206221230_removeCircuitsSeasonsTimeline";
+export class Migration20261206221230_removeCircuitsSeasonsTimelineViewership extends Migration {
+  override name = "Migration20261206221230_removeCircuitsSeasonsTimelineViewership";
 
   override up() {
+    this.addSql(`alter table "match" drop column "viewership";`);
+    this.addSql(`alter table "tournament_event" drop column "viewership";`);
+
     this.addSql(
-      `delete from "roster_proposal" where "change"->>'kind' in ('award_season_player', 'set_circuit_stage_scale');`,
+      `delete from "roster_proposal" where "change"->>'kind' in ('award_season_player', 'set_circuit_stage_scale', 'set_event_viewership', 'set_match_viewership');`,
     );
 
     this.addSql(`alter table "circuit_stage" drop constraint "circuit_stage_circuit_id_foreign";`);
@@ -31,6 +34,9 @@ export class Migration20261206221230_removeCircuitsSeasonsTimeline extends Migra
   }
 
   override down() {
+    this.addSql(`alter table "match" add column "viewership" jsonb null;`);
+    this.addSql(`alter table "tournament_event" add column "viewership" jsonb null;`);
+
     this.addSql(
       `create table "circuit" ("created_at" timestamptz(6) not null default now(), "description" text null, "id" uuid not null, "name" varchar(255) not null, "qualification_spots" int null, "region" varchar(255) null, "season" int null, "slug" varchar(255) not null, "source_url" text null, "updated_at" timestamptz(6) not null default now(), primary key ("id"));`,
     );
