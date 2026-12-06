@@ -34,7 +34,9 @@ import {
   Spinner,
   Switch,
   Table,
+  TabLinks,
   Tabs,
+  TAB_VARIANTS,
   Textarea,
   Toaster,
   Tooltip,
@@ -189,6 +191,14 @@ const ROLES = [
   { description: "Sets the pace and takes the first touch.", label: "Striker", value: "striker" },
   { description: "Reads the play and covers rotations.", label: "Playmaker", value: "playmaker" },
   { description: "Stays back and saves.", disabled: true, label: "Keeper", value: "keeper" },
+];
+
+const SAMPLE_TABS = [
+  { label: "Info", value: "info" },
+  { label: "Matches", value: "matches" },
+  { label: "Earnings", value: "earnings" },
+  { label: "Roster", value: "roster" },
+  { label: "Transfers", value: "transfers" },
 ];
 
 const TEAM_GROUPS = [
@@ -896,23 +906,44 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
     "Tabs",
     {
       category: "Navigation",
-      controls: [required(text("ariaLabel", "Team")), demo(number("tabs", 3, { max: 5, min: 2 }))],
+      controls: [
+        required(text("ariaLabel", "Team")),
+        choice("variant", TAB_VARIANTS, "primary"),
+        demo(number("tabs", 3, { max: 5, min: 2 })),
+      ],
       description:
-        "Switches between views of the same page, such as a team's info, matches and earnings. The panels below are the page's own content.",
+        "Switches between views of the same page, such as a team's info, matches and earnings. The panels below are the page's own content. Subtle switches views inside one section, such as upcoming and past matches.",
       models: { modelValue: "info" },
       render: (bindings, sample) =>
         h(Tabs, {
           ariaLabel: "",
-          items: [
-            { label: "Info", value: "info" },
-            { label: "Matches", value: "matches" },
-            { label: "Earnings", value: "earnings" },
-            { label: "Roster", value: "roster" },
-            { label: "Transfers", value: "transfers" },
-          ].slice(0, z.number().catch(3).parse(sample.tabs)),
+          items: SAMPLE_TABS.slice(0, z.number().catch(3).parse(sample.tabs)),
           modelValue: "info",
           ...bindings,
         }),
+      variants: { rows: "variant" },
+    },
+  ],
+  [
+    "TabLinks",
+    {
+      category: "Navigation",
+      controls: [
+        required(text("ariaLabel", "Team")),
+        choice("variant", TAB_VARIANTS, "primary"),
+        demo(number("tabs", 3, { max: 5, min: 2 })),
+      ],
+      description:
+        "Tabs that are routes, such as a team page and its roster history. Same look as STabs; the current one carries aria-current.",
+      render: (bindings, sample) =>
+        h(TabLinks, {
+          ariaLabel: "",
+          items: SAMPLE_TABS.slice(0, z.number().catch(3).parse(sample.tabs)).map(
+            ({ label, value }) => ({ active: value === "info", label, to: `#${value}` }),
+          ),
+          ...bindings,
+        }),
+      variants: { rows: "variant" },
     },
   ],
   [
