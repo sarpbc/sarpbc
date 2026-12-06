@@ -122,14 +122,15 @@ export class RosterMergeService {
         duplicateId,
       );
 
-      const shared = await references.sharedTournamentIds(kept.id, merged.id);
+      const matchups = await references.matchesBetween(kept.id, merged.id);
 
-      if (shared.length > 0) {
+      if (matchups.length > 0) {
         throw new ConflictError(
-          `${kept.name} and ${merged.name} both took part in tournaments ${shared.join(", ")}`,
+          `${kept.name} and ${merged.name} played each other (${matchups.map(({ id, name }) => `${name} ${id}`).join(", ")}), so they cannot be one team. Correct or delete these matches before merging.`,
         );
       }
 
+      const transfer = await references.foldSharedStages(merged.id, kept.id);
       await references.moveTeam(merged.id, kept.id);
       redirect({ kept, merged });
       kept.location ??= merged.location;
@@ -143,7 +144,7 @@ export class RosterMergeService {
       await teams.save(merged);
       await teams.save(kept);
 
-      return { kept, merged };
+      return { kept, merged, transfer };
     });
   }
 }

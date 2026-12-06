@@ -1,4 +1,4 @@
-import type { RosterChange } from "@sarpbc/types";
+import type { RosterChange, TeamMergeTransfer } from "@sarpbc/types";
 import type { RosterNameIds } from "./ports";
 
 type Kind = RosterChange["kind"];
@@ -8,6 +8,9 @@ type ChangeMap = { [K in Kind]: Extract<RosterChange, { kind: K }> };
 export type RosterReferences = Partial<Omit<RosterNameIds, "users">>;
 
 const given = (id: string | undefined) => (id === undefined || id === "" ? [] : [id]);
+
+const transferred = (transfer: TeamMergeTransfer | undefined) =>
+  (transfer?.stages ?? []).map(({ tournamentId }) => tournamentId);
 
 type ReferenceTable = { [K in Kind]: (change: ChangeMap[K]) => RosterReferences };
 
@@ -25,7 +28,10 @@ const references: ReferenceTable = {
   create_team: () => ({}),
   delete_event: (change) => ({ events: [change.eventId] }),
   delete_match: (change) => ({ matches: [change.matchId] }),
-  delete_team: (change) => ({ teams: [change.teamId, ...given(change.mergeIntoTeamId)] }),
+  delete_team: (change) => ({
+    teams: [change.teamId, ...given(change.mergeIntoTeamId)],
+    tournaments: transferred(change.transfer),
+  }),
   delete_tournament: (change) => ({ tournaments: [change.tournamentId] }),
   link_pandascore: (change) => ({
     tournaments: [
@@ -34,7 +40,10 @@ const references: ReferenceTable = {
     ],
   }),
   merge_players: (change) => ({ players: [change.keptId, change.duplicateId] }),
-  merge_teams: (change) => ({ teams: [change.keptId, change.duplicateId] }),
+  merge_teams: (change) => ({
+    teams: [change.keptId, change.duplicateId],
+    tournaments: transferred(change.transfer),
+  }),
   remove_player_from_team: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
   set_circuit_stage_scale: (change) => ({
     circuits: [change.circuitId],

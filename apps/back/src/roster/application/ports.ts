@@ -1,3 +1,4 @@
+import type { TeamMergeTransfer } from "@sarpbc/types";
 import type { Contract } from "../domain/contract";
 import type { Player } from "../domain/player";
 import type { PlayerPhoto } from "../domain/player-photo";
@@ -115,12 +116,19 @@ export interface TeamCompetitionUsage {
   teamReferences: (teamId: string) => Promise<TeamCompetitionReferences>;
 }
 
-export interface SharedTournaments {
-  sharedTournamentIds: (teamId: string, otherTeamId: string) => Promise<string[]>;
+export interface TeamMatchup {
+  id: string;
+  name: string;
+}
+
+/** Competition rules of a team merge: stages both teams played fold into the kept team. */
+export interface TeamParticipationMerge {
+  matchesBetween: (teamId: string, otherTeamId: string) => Promise<TeamMatchup[]>;
+  foldSharedStages: (fromId: string, toId: string) => Promise<TeamMergeTransfer>;
 }
 
 export interface RosterMergeWriteScope extends RosterWriteScope {
-  references: RosterReferenceMover & SharedTournaments;
+  references: RosterReferenceMover & TeamParticipationMerge;
 }
 
 export interface RosterMergeTransaction {

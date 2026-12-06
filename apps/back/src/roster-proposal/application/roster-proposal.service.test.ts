@@ -700,7 +700,36 @@ describe(RosterProposalService, () => {
       const approved = await service.approve(id, "admin");
 
       expect(teams.delete).not.toHaveBeenCalled();
-      expect(approved).toMatchObject({ entityId: "kc-copy", status: "applied" });
+      expect(approved).toMatchObject({
+        change: {
+          transfer: {
+            stages: [{ awards: 1, carried: ["roster"], matches: 2, tournamentId: "rlcs-major" }],
+          },
+        },
+        entityId: "kc-copy",
+        status: "applied",
+      });
+    });
+
+    it("records what a team merge moved in the approved proposal", async () => {
+      const { id } = await service.propose(
+        { duplicateId: "kc", keptId: "kc-copy", kind: "merge_teams" },
+        "",
+        "journalist",
+      );
+
+      const approved = await service.approve(id, "admin");
+
+      expect(merges.mergeTeams).toHaveBeenCalledWith("kc-copy", "kc");
+      expect(saved.get(id)?.change).toStrictEqual({
+        duplicateId: "kc",
+        keptId: "kc-copy",
+        kind: "merge_teams",
+        transfer: {
+          stages: [{ awards: 1, carried: ["roster"], matches: 2, tournamentId: "rlcs-major" }],
+        },
+      });
+      expect(approved.entityId).toBe("kc-copy");
     });
 
     it("refuses to merge a team into itself or into a missing team", async () => {
