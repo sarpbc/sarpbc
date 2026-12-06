@@ -114,11 +114,8 @@
     "matches": "Matches",
     "results": "Results",
     "transfers": "Transfers",
-    "circuits": "Circuits",
     "stats": "Stats",
     "records": "Records",
-    "timeline": "RLCS timeline",
-    "seasons": "Seasons",
     "countries": "Countries",
     "formerly": "Formerly {name}",
     "streamers": "Streamers"
@@ -294,17 +291,6 @@
       "resultHidden": "Result hidden",
       "revealScore": "Reveal Score",
       "revealResults": "Reveal Results"
-    },
-    "viewership": {
-      "title": "Viewership",
-      "peak": "Peak viewers",
-      "average": "Average viewers",
-      "measuredAt": "Measured on {date}",
-      "source": "Source:",
-      "scope": {
-        "official": "Official broadcasts only",
-        "withCostreams": "Including co-streams"
-      }
     },
     "onThisDay": {
       "title": "On this day",
@@ -550,8 +536,8 @@
           "all": "All eras",
           "open": "Open era",
           "preOpen": "Before the Open era",
-          "openSince": "Since {date}, when RLCS opened qualifiers to every team. Season awards are undated and only count across all eras.",
-          "preOpenUntil": "Before {date}, when RLCS opened qualifiers to every team. Season awards are undated and only count across all eras."
+          "openSince": "Since {date}, when RLCS opened qualifiers to every team.",
+          "preOpenUntil": "Before {date}, when RLCS opened qualifiers to every team."
         },
         "rows": {
           "titles": "Titles",
@@ -610,13 +596,6 @@
             "offensive_mvp": "Offensive MVP",
             "defensive_mvp": "Defensive MVP",
             "breakthrough_player": "Breakthrough Player"
-          },
-          "presentedBy": "Presented by {name}",
-          "officialSource": "Official announcement",
-          "seasonTypes": {
-            "season_mvp": "Season MVP",
-            "regular_season_mvp": "Regular Season MVP",
-            "regional_mvp": "Regional MVP"
           }
         },
         "matches": {
@@ -1312,83 +1291,6 @@
         "description": "Compare Rocket League esports players on sarpbc.org: goals, assists, saves, shots, demolitions and shooting percentage across tournament games."
       }
     },
-    "circuits": {
-      "index": {
-        "title": "Circuits",
-        "seoTitle": "Rocket League Circuit Points Standings {'|'} sarpbc.org",
-        "description": "Follow Rocket League esports circuit points on sarpbc.org: team standings and the points earned at each counted event.",
-        "error": "Couldn't load circuits. Check your connection and try again.",
-        "empty": "No circuits yet.",
-        "emptyHint": "Circuits appear here once sarpbc.org staff add them."
-      },
-      "standings": {
-        "title": "Circuit Points",
-        "seoTitle": "{name} Circuit Points Standings {'|'} sarpbc.org",
-        "seoDescription": "{name} circuit points standings on sarpbc.org: team totals, ranks and the points earned at each event.",
-        "notFound": "This circuit does not exist.",
-        "error": "Couldn't load the standings. Check your connection and try again.",
-        "empty": "No standings yet.",
-        "emptyHint": "Standings appear once a counted event ends.",
-        "caption": "{name} circuit points standings",
-        "rank": "Rank",
-        "rankShort": "#",
-        "team": "Team",
-        "points": "Points",
-        "noPoints": "No points",
-        "eventsWithPoints": "No events with points | {count} event with points | {count} events with points",
-        "eventsWithoutPoints": "No points at {count} other event | No points at {count} other events",
-        "qualification": "Teams above the line hold the top {count} qualification spots.",
-        "aboutTitle": "How Points Work",
-        "explainer": "Points follow the official scale entered by sarpbc.org staff, applied to each team's final placement: PandaScore standings, or the official placement staff entered, such as 9th to 16th places decided in groups.",
-        "scaleSource": "Points scale source",
-        "status": {
-          "scaleMissing": "Scale pending",
-          "upcoming": "Upcoming",
-          "inProgress": "In progress",
-          "awaitingResults": "Awaiting results"
-        },
-        "regionalExplainer": "This is the {region} circuit. At events open to every region, such as Majors, only teams from {region} earn points."
-      }
-    },
-    "seasons": {
-      "index": {
-        "title": "RLCS Seasons",
-        "seoTitle": "RLCS Season Archives {'|'} sarpbc.org",
-        "description": "Browse RLCS season archives on sarpbc.org: the format of each era, the winner, the participating teams and their path through the season.",
-        "error": "Couldn't load the seasons. Check your connection and try again.",
-        "empty": "No seasons yet.",
-        "emptyHint": "Seasons appear here once sarpbc.org staff publish them.",
-        "winner": "Winner: {name}",
-        "noWinner": "No winner recorded yet"
-      },
-      "archive": {
-        "notFound": "This season does not exist.",
-        "error": "Couldn't load the season. Check your connection and try again.",
-        "allSeasons": "All Seasons",
-        "seoTitle": "{name} Archive {'|'} sarpbc.org",
-        "seoDescription": "{name} on sarpbc.org: the format, the winner, the participating teams and their path through the season.",
-        "winner": {
-          "title": "Winner",
-          "empty": "No winner recorded yet."
-        },
-        "format": {
-          "title": "Format",
-          "empty": "The format of this season has not been documented yet."
-        },
-        "participants": {
-          "title": "Participants",
-          "empty": "No participants recorded yet.",
-          "emptyHint": "Teams appear here once sarpbc.org staff add them.",
-          "winner": "Winner",
-          "pathEmpty": "No results recorded yet."
-        },
-        "awards": {
-          "title": "Awards",
-          "presentedBy": "Presented by {name}",
-          "officialSource": "Official announcement"
-        }
-      }
-    },
     "countries": {
       "index": {
         "title": "Countries",
@@ -1450,18 +1352,6 @@
       "days": "{count} day | {count} days",
       "empty": "No record yet",
       "error": "The records could not be loaded. Try again."
-    },
-    "timeline": {
-      "title": "RLCS timeline",
-      "seoTitle": "RLCS Timeline of Patches and Format Changes {'|'} sarpbc.org",
-      "description": "A dated timeline of Rocket League game patches and RLCS competition format changes, written by sarpbc.org staff with a link to the official source.",
-      "source": "Source",
-      "empty": "No entry yet",
-      "error": "The timeline could not be loaded. Try again.",
-      "kinds": {
-        "patch": "Patch",
-        "format": "Format"
-      }
     },
     "streamers": {
       "title": "Live streamers",

@@ -286,7 +286,7 @@ export interface CompetitionDeletionWriter extends Pick<
   removeAwards: (stageIds: readonly string[]) => Promise<void>;
   removePrizes: (stageIds: readonly string[]) => Promise<void>;
   removeParticipants: (stageIds: readonly string[]) => Promise<void>;
-  /** Circuit entries and stats imports cascade; season path entries and facts lose their link. */
+  /** Stats imports cascade; facts lose their link. */
   removeStages: (stageIds: readonly string[]) => Promise<void>;
 }
 
@@ -335,7 +335,6 @@ export interface MovedAttachments {
   comments: number;
   picks: number;
   streams: number;
-  viewership: number;
   vods: number;
 }
 
@@ -348,7 +347,7 @@ export interface CompetitionMergeWriter {
   participants: (stageId: string) => Promise<MergeParticipant[]>;
   /**
    * Moves each kind of attachment the target match lacks (games with their replays and stats,
-   * lineups, streams, viewership, VODs), the comments, and the picks of users without one on the
+   * lineups, streams, VODs), the comments, and the picks of users without one on the
    * target; `participants` maps the source's participants to the target's.
    */
   moveAttachments: (

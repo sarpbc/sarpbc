@@ -6,8 +6,6 @@ import type { ManualCatalogService } from "../../../tournament/application/manua
 import type { ManualTournamentService } from "../../../tournament/application/manual-tournament.service";
 import type { MatchService } from "../../../tournament/application/match/match.service";
 import type { PlayerAwardService } from "../../../tournament/application/player-award.service";
-import type { SeasonService } from "../../../season/application/season.service";
-import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import { defineTool } from "../define-tool";
 import { mapMatchListResponse } from "../mappers";
 import { eventUrl, playerUrl, teamUrl, tournamentUrl } from "../urls";
@@ -22,7 +20,6 @@ const SOURCE_TARGETS = [
   "team",
   "player",
   "award",
-  "season_award",
 ] as const;
 
 type SourceTarget = (typeof SOURCE_TARGETS)[number];
@@ -33,8 +30,7 @@ const targetPermission = (target: SourceTarget) => {
     case "tournament":
     case "event":
     case "league":
-    case "award":
-    case "season_award": {
+    case "award": {
       return "tournaments.manage" satisfies StaffPermission;
     }
 
@@ -61,7 +57,6 @@ export interface SourceToolServices {
   playerAwardService: Pick<PlayerAwardService, "setSource">;
   teamService: Pick<TeamService, "update">;
   playerService: Pick<PlayerService, "update">;
-  seasonService: Pick<SeasonService, "setAwardSource">;
 }
 
 export const sourceTools = ({
@@ -71,7 +66,6 @@ export const sourceTools = ({
   playerAwardService,
   teamService,
   playerService,
-  seasonService,
 }: SourceToolServices) => {
   const setSource = async (target: SourceTarget, id: string, sourceUrl: string | null) => {
     switch (target) {
@@ -137,21 +131,6 @@ export const sourceTools = ({
         };
       }
 
-      case "season_award": {
-        if (sourceUrl === null) {
-          throw new InvalidInputError("A season award always keeps an official source.");
-        }
-
-        const award = await seasonService.setAwardSource(id, sourceUrl);
-
-        return {
-          awardType: award.awardType,
-          id: award.id,
-          player: award.player.name,
-          sourceUrl: award.sourceUrl,
-        };
-      }
-
       default: {
         const exhaustive: never = target;
 
@@ -163,7 +142,7 @@ export const sourceTools = ({
   return [
     defineTool({
       description:
-        "Record, replace or clear only the public source of one entity, without changing any of its values: where a match's schedule, sides or score, a stage's format, dates, participants or results, an event's or a league's details, a team's or a player's profile, a stage award or a season award was taken from. A season award source cannot be cleared. Works on PandaScore entities too: the sync never overwrites a source. To change a value, use the entity's update tool or proposal; prize rows take update_tournament_prize with an empty patch, stage rosters set_tournament_roster, contracts update_contract and team former names update_team_alias. Changing a team source requires teams.manage, a player source players.manage, any other target tournaments.manage.",
+        "Record, replace or clear only the public source of one entity, without changing any of its values: where a match's schedule, sides or score, a stage's format, dates, participants or results, an event's or a league's details, a team's or a player's profile or a stage award was taken from. Works on PandaScore entities too: the sync never overwrites a source. To change a value, use the entity's update tool or proposal; prize rows take update_tournament_prize with an empty patch, stage rosters set_tournament_roster, contracts update_contract and team former names update_team_alias. Changing a team source requires teams.manage, a player source players.manage, any other target tournaments.manage.",
       handler: async ({ target, id, sourceUrl }, user) => {
         requirePermission(user, targetPermission(target));
         const result = await setSource(target, id, sourceUrl);
@@ -175,7 +154,7 @@ export const sourceTools = ({
           .string()
           .min(1)
           .describe(
-            "UUID of the entity: a match, a tournament stage, an event, a league, a team, a player, a stage award (the id get_tournament_awards returns) or a season award (the id get_season returns).",
+            "UUID of the entity: a match, a tournament stage, an event, a league, a team, a player or a stage award (the id get_tournament_awards returns).",
           ),
         sourceUrl: dataSourceUrlField(
           "Public page the data was taken from: the organiser's announcement or rules, the official Rocket League rules, the team or player announcement, RLEsports, or the PandaScore or start.gg page. Never Liquipedia, a mirror of it or BLAST.tv. null clears it.",

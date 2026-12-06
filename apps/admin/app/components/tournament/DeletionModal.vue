@@ -30,11 +30,9 @@ const SUMMARY_KEYS = [
   "prizes",
   "awards",
   "streams",
-  "viewerships",
   "picks",
   "comments",
   "statsImports",
-  "circuitEntries",
 ] as const satisfies readonly (keyof CompetitionDeletionSummary)[];
 
 const load = async () => {

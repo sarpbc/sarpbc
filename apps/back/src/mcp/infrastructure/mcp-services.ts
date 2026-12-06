@@ -1,5 +1,4 @@
 import type { Provider } from "@nestjs/common";
-import { CircuitService } from "../../circuit/application/circuit.service";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
@@ -10,8 +9,6 @@ import { ContractService } from "../../roster/application/contract.service";
 import { PlayerService } from "../../roster/application/player.service";
 import { TeamService } from "../../roster/application/team.service";
 import { RosterProposalService } from "../../roster-proposal/application/roster-proposal.service";
-import { SeasonService } from "../../season/application/season.service";
-import { TimelineService } from "../../timeline/application/timeline.service";
 import { ManualCatalogService } from "../../tournament/application/manual-catalog.service";
 import { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import { MatchService } from "../../tournament/application/match/match.service";
@@ -39,7 +36,6 @@ const query = <T>(token: symbol) => {
 
 const SERVICES = {
   catalogService: ManualCatalogService,
-  circuitService: CircuitService,
   contractService: ContractService,
   events: query<EventQueries>(EVENT_QUERIES),
   manualGameService: ManualGameService,
@@ -53,11 +49,9 @@ const SERVICES = {
   playerAwardService: PlayerAwardService,
   playerService: PlayerService,
   rosterProposalService: RosterProposalService,
-  seasonService: SeasonService,
   statsImportService: StatsImportService,
   statsPlayerLinkService: StatsPlayerLinkService,
   teamService: TeamService,
-  timelineService: TimelineService,
   tournamentPlayerStatsService: TournamentPlayerStatsService,
   tournamentPrizeService: TournamentPrizeService,
   tournaments: query<TournamentQueries>(TOURNAMENT_QUERIES),

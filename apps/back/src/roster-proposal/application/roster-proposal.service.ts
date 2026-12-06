@@ -1,5 +1,4 @@
 import type {
-  CircuitStageScaleInput,
   PrizeEntry,
   ProposedPrizeEntry,
   RosterChange,
@@ -30,12 +29,9 @@ import type { MatchService } from "../../tournament/application/match/match.serv
 import type { MatchLineupService } from "../../tournament/application/match/match-lineup.service";
 import type { PlayerAwardService } from "../../tournament/application/player-award.service";
 import type { StreamService } from "../../tournament/application/stream.service";
-import type { ViewershipService } from "../../tournament/application/viewership.service";
 import type { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import type { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
 import type { SyncPandascoreTournamentUseCase } from "../../tournament/application/sync/sync-pandascore-tournament.use-case";
-import type { CircuitService } from "../../circuit/application/circuit.service";
-import type { SeasonService } from "../../season/application/season.service";
 import type { TournamentPrizeService } from "../../tournament/application/tournament-prize.service";
 import { assertPrizeDistribution } from "../../tournament/domain/prize-distribution";
 import type { RosterProposalTransaction, RosterProposalStore } from "./ports";
@@ -107,11 +103,6 @@ const keptIdOf = async (merged: Promise<{ kept: { id: string } }>) => {
   return kept.id;
 };
 
-const circuitStageInput = (
-  { scale, worldwide, regionTeamIds, finishes }: ChangeMap["set_circuit_stage_scale"],
-  sourceUrl: string,
-) => ({ finishes, regionTeamIds, scale, sourceUrl, worldwide }) satisfies CircuitStageScaleInput;
-
 const sourcedPrizes = (prizes: ProposedPrizeEntry[], sourceUrl: string) =>
   prizes.map((prize) => ({ ...prize, sourceUrl })) satisfies PrizeEntry[];
 
@@ -155,13 +146,7 @@ type Streams = Pick<StreamService, "requireProposable" | "set">;
 
 type Lineups = Pick<MatchLineupService, "requireProposable" | "set">;
 
-type Viewerships = Pick<ViewershipService, "requireProposable" | "set">;
-
-type Circuits = Pick<CircuitService, "requireStageSettings" | "setStageScale">;
-
 type TeamAliases = Pick<TeamAliasService, "requireProposable" | "add" | "update">;
-
-type Seasons = Pick<SeasonService, "requireAward" | "addAward">;
 
 type TournamentRosters = Pick<ManualTournamentService, "requireRoster" | "setRoster">;
 
@@ -192,10 +177,7 @@ export class RosterProposalService {
     private readonly matches: Matches,
     private readonly streams: Streams,
     private readonly lineups: Lineups,
-    private readonly viewerships: Viewerships,
-    private readonly circuits: Circuits,
     private readonly teamAliases: TeamAliases,
-    private readonly seasons: Seasons,
     private readonly tournamentRosters: TournamentRosters,
     private readonly competitionDeletions: CompetitionDeletions,
     private readonly pandascoreLinks: PandascoreLinks,
@@ -257,11 +239,9 @@ export class RosterProposalService {
     ];
 
     const names = await this.store.names({
-      circuits: ids("circuits"),
       events: ids("events"),
       matches: ids("matches"),
       players: ids("players"),
-      seasons: ids("seasons"),
       teams: ids("teams"),
       tournaments: ids("tournaments"),
       users: [
@@ -386,27 +366,6 @@ export class RosterProposalService {
           await this.awards.requireProposable(tournamentId, teamId, playerId);
         },
       },
-      award_season_player: {
-        apply: async ({ seasonId, playerId, awardType, region, presentedBy }, sourceUrl) =>
-          await idOf(
-            this.seasons.addAward(seasonId, {
-              awardType,
-              playerId,
-              presentedBy,
-              region,
-              sourceUrl,
-            }),
-          ),
-        check: async ({ seasonId, playerId, awardType, region, presentedBy }, sourceUrl) => {
-          await this.seasons.requireAward(seasonId, {
-            awardType,
-            playerId,
-            presentedBy,
-            region,
-            sourceUrl,
-          });
-        },
-      },
       create_contract: {
         apply: async ({ playerId, teamId, startDate, endDate, contractRole }, sourceUrl) =>
           await idOf(
@@ -529,24 +488,6 @@ export class RosterProposalService {
             playerId,
           ),
       },
-      set_circuit_stage_scale: {
-        apply: async (change, sourceUrl) =>
-          await after(
-            this.circuits.setStageScale(
-              change.circuitId,
-              change.tournamentId,
-              circuitStageInput(change, sourceUrl),
-            ),
-            change.circuitId,
-          ),
-        check: async (change, sourceUrl) => {
-          await this.circuits.requireStageSettings(
-            change.circuitId,
-            change.tournamentId,
-            circuitStageInput(change, sourceUrl),
-          );
-        },
-      },
       set_event_streams: {
         apply: async ({ eventId, streams }, sourceUrl) =>
           await after(
@@ -555,13 +496,6 @@ export class RosterProposalService {
           ),
         check: async ({ eventId, streams }) => {
           await this.streams.requireProposable({ id: eventId, kind: "event" }, streams);
-        },
-      },
-      set_event_viewership: {
-        apply: async ({ eventId, viewership }) =>
-          await after(this.viewerships.set({ id: eventId, kind: "event" }, viewership), eventId),
-        check: async ({ eventId, viewership }) => {
-          await this.viewerships.requireProposable({ id: eventId, kind: "event" }, viewership);
         },
       },
       set_match_lineups: {
@@ -583,13 +517,6 @@ export class RosterProposalService {
           ),
         check: async ({ matchId, streams }) => {
           await this.streams.requireProposable({ id: matchId, kind: "match" }, streams);
-        },
-      },
-      set_match_viewership: {
-        apply: async ({ matchId, viewership }) =>
-          await after(this.viewerships.set({ id: matchId, kind: "match" }, viewership), matchId),
-        check: async ({ matchId, viewership }) => {
-          await this.viewerships.requireProposable({ id: matchId, kind: "match" }, viewership);
         },
       },
       set_tournament_prizes: {

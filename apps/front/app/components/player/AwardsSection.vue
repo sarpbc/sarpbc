@@ -1,15 +1,13 @@
 <script lang="ts" setup>
-import type { PlayerProfileAward, PlayerSeasonAward } from "@sarpbc/types";
+import type { PlayerProfileAward } from "@sarpbc/types";
 import { distinctStageName, tournamentStagePath } from "@sarpbc/utils";
 
 const {
   awards,
-  seasonAwards,
   pending = false,
   hasError = false,
 } = defineProps<{
   awards: PlayerProfileAward[];
-  seasonAwards: PlayerSeasonAward[];
   pending?: boolean;
   hasError?: boolean;
 }>();
@@ -19,7 +17,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
-const { awardTypeLabel, seasonAwardTypeLabel } = usePlayerAwardLabels();
+const { awardTypeLabel } = usePlayerAwardLabels();
 
 const headingId = "player-awards-title";
 
@@ -31,22 +29,6 @@ const formatEndDate = (value: Date | string | null) => {
   }
 
   return mediumDate.value.format(new Date(value));
-};
-
-const seasonMetaParts = (award: PlayerSeasonAward) => {
-  const parts: string[] = [];
-
-  if (award.region) {
-    parts.push(award.region);
-  }
-
-  if (award.presentedBy) {
-    parts.push(t("page.player.slug.awards.presentedBy", { name: award.presentedBy }));
-  }
-
-  parts.push(t("page.player.slug.awards.officialSource"));
-
-  return parts;
 };
 
 const metaParts = (award: PlayerProfileAward) => {
@@ -94,31 +76,7 @@ const metaParts = (award: PlayerProfileAward) => {
         <SErrorState :message="t('page.player.slug.awards.error')" @retry="emit('retry')" />
       </HubCard>
 
-      <HubCard v-else-if="awards.length > 0 || seasonAwards.length > 0">
-        <HubListItem
-          v-for="award in seasonAwards"
-          :key="award.id"
-          :to="award.sourceUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="min-w-0"
-        >
-          <div class="flex w-full min-w-0 items-center gap-2">
-            <Icon name="i-fluent-star-24-filled" class="size-5 shrink-0 text-primary" />
-            <div class="min-w-0 flex-1">
-              <HubMeta
-                :parts="[seasonAwardTypeLabel(award.awardType), award.season.name]"
-                class="text-sm font-medium text-highlighted"
-              />
-              <HubMeta :parts="seasonMetaParts(award)" class="text-xs text-muted" />
-            </div>
-            <Icon
-              name="i-fluent-open-24-regular"
-              class="size-4 shrink-0 text-muted"
-              aria-hidden="true"
-            />
-          </div>
-        </HubListItem>
+      <HubCard v-else-if="awards.length > 0">
         <HubListItem
           v-for="award in awards"
           :key="award.id"

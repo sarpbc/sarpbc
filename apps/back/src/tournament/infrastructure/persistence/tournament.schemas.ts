@@ -5,14 +5,7 @@ import type { LeagueStaffField } from "../../domain/league";
 import type { MatchStaffField } from "../../domain/match";
 import type { TournamentStaffField } from "../../domain/tournament";
 import type { EventStaffField } from "../../domain/tournament-event";
-import type {
-  BracketSlot,
-  DataSource,
-  TournamentFormat,
-  MatchVod,
-  Stream,
-  Viewership,
-} from "@sarpbc/types";
+import type { BracketSlot, DataSource, TournamentFormat, MatchVod, Stream } from "@sarpbc/types";
 import { League } from "./league.entity";
 import { TournamentEvent } from "./tournament-event.entity";
 import { Tournament } from "./tournament.entity";
@@ -59,7 +52,6 @@ export const TournamentEventSchema = defineEntity({
       .datetime()
       .type("timestamptz")
       .onUpdate(() => new Date()),
-    viewership: p.json().$type<Viewership>().nullable(),
   },
 });
 
@@ -146,7 +138,6 @@ export const MatchSchema = defineEntity({
       .datetime()
       .type("timestamptz")
       .onUpdate(() => new Date()),
-    viewership: p.json().$type<Viewership>().nullable(),
     vods: p.json().$type<MatchVod[]>().default([]),
     winner: p.manyToOne(TournamentParticipant).nullable(),
   },

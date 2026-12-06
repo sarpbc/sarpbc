@@ -114,11 +114,8 @@
     "matches": "Partidas",
     "results": "Resultados",
     "transfers": "Transferências",
-    "circuits": "Circuitos",
     "stats": "Stats",
     "records": "Recordes",
-    "timeline": "Linha do tempo RLCS",
-    "seasons": "Temporadas",
     "countries": "Países",
     "formerly": "Anteriormente {name}",
     "streamers": "Streamers"
@@ -294,17 +291,6 @@
       "resultHidden": "Resultado oculto",
       "revealScore": "Mostrar placar",
       "revealResults": "Mostrar resultados"
-    },
-    "viewership": {
-      "title": "Audiência",
-      "peak": "Pico de espectadores",
-      "average": "Média de espectadores",
-      "measuredAt": "Medido em {date}",
-      "source": "Fonte:",
-      "scope": {
-        "official": "Apenas transmissões oficiais",
-        "withCostreams": "Incluindo co-streams"
-      }
     },
     "onThisDay": {
       "title": "Neste dia",
@@ -550,8 +536,8 @@
           "all": "Todas as eras",
           "open": "Era Open",
           "preOpen": "Antes da era Open",
-          "openSince": "Desde {date}, quando a RLCS abriu as classificatórias para todos os times. Os prêmios de temporada não têm data e só contam em todas as eras.",
-          "preOpenUntil": "Antes de {date}, quando a RLCS abriu as classificatórias para todos os times. Os prêmios de temporada não têm data e só contam em todas as eras."
+          "openSince": "Desde {date}, quando a RLCS abriu as classificatórias para todos os times.",
+          "preOpenUntil": "Antes de {date}, quando a RLCS abriu as classificatórias para todos os times."
         },
         "rows": {
           "titles": "Títulos",
@@ -610,13 +596,6 @@
             "offensive_mvp": "MVP ofensivo",
             "defensive_mvp": "MVP defensivo",
             "breakthrough_player": "Revelação"
-          },
-          "presentedBy": "Oferecido por {name}",
-          "officialSource": "Anúncio oficial",
-          "seasonTypes": {
-            "season_mvp": "MVP da temporada",
-            "regular_season_mvp": "MVP da temporada regular",
-            "regional_mvp": "MVP regional"
           }
         },
         "matches": {
@@ -1312,83 +1291,6 @@
         "description": "Compare os jogadores dos esports de Rocket League no sarpbc.org: gols, assistências, defesas, chutes, demolições e aproveitamento de chutes nos jogos de torneios."
       }
     },
-    "circuits": {
-      "index": {
-        "title": "Circuitos",
-        "seoTitle": "Classificação por pontos dos circuitos de Rocket League {'|'} sarpbc.org",
-        "description": "Acompanhe os pontos dos circuitos dos esports de Rocket League no sarpbc.org: classificação dos times e os pontos conquistados em cada evento que conta.",
-        "error": "Não foi possível carregar os circuitos. Verifique sua conexão e tente de novo.",
-        "empty": "Nenhum circuito ainda.",
-        "emptyHint": "Os circuitos aparecem aqui assim que a equipe do sarpbc.org os adiciona."
-      },
-      "standings": {
-        "title": "Pontos do circuito",
-        "seoTitle": "Classificação por pontos do circuito {name} {'|'} sarpbc.org",
-        "seoDescription": "Classificação por pontos do circuito {name} no sarpbc.org: totais dos times, posições e os pontos conquistados em cada evento.",
-        "notFound": "Este circuito não existe.",
-        "error": "Não foi possível carregar a classificação. Verifique sua conexão e tente de novo.",
-        "empty": "Nenhuma classificação ainda.",
-        "emptyHint": "A classificação aparece assim que um evento que conta termina.",
-        "caption": "Classificação por pontos do circuito {name}",
-        "rank": "Posição",
-        "rankShort": "#",
-        "team": "Time",
-        "points": "Pontos",
-        "noPoints": "Sem pontos",
-        "eventsWithPoints": "Nenhum evento com pontos | {count} evento com pontos | {count} eventos com pontos",
-        "eventsWithoutPoints": "Sem pontos em {count} outro evento | Sem pontos em {count} outros eventos",
-        "qualification": "Os times acima da linha ocupam as {count} primeiras vagas de classificação.",
-        "aboutTitle": "Como funcionam os pontos",
-        "explainer": "Os pontos seguem a tabela oficial inserida pela equipe do sarpbc.org, aplicada à colocação final de cada time: a classificação da PandaScore ou a colocação oficial inserida pela equipe, como do 9º ao 16º lugar definidos nos grupos.",
-        "scaleSource": "Fonte da tabela de pontos",
-        "status": {
-          "scaleMissing": "Tabela pendente",
-          "upcoming": "Em breve",
-          "inProgress": "Em andamento",
-          "awaitingResults": "Aguardando resultados"
-        },
-        "regionalExplainer": "Este é o circuito {region}. Em eventos abertos a todas as regiões, como os Majors, só os times de {region} ganham pontos."
-      }
-    },
-    "seasons": {
-      "index": {
-        "title": "Temporadas da RLCS",
-        "seoTitle": "Arquivo das temporadas da RLCS {'|'} sarpbc.org",
-        "description": "Navegue pelo arquivo das temporadas da RLCS no sarpbc.org: o formato de cada era, o campeão, os times participantes e a campanha de cada um na temporada.",
-        "error": "Não foi possível carregar as temporadas. Verifique sua conexão e tente de novo.",
-        "empty": "Nenhuma temporada ainda.",
-        "emptyHint": "As temporadas aparecem aqui assim que a equipe do sarpbc.org as publica.",
-        "winner": "Campeão: {name}",
-        "noWinner": "Nenhum campeão registrado ainda"
-      },
-      "archive": {
-        "notFound": "Esta temporada não existe.",
-        "error": "Não foi possível carregar a temporada. Verifique sua conexão e tente de novo.",
-        "allSeasons": "Todas as temporadas",
-        "seoTitle": "Arquivo {name} {'|'} sarpbc.org",
-        "seoDescription": "{name} no sarpbc.org: o formato, o campeão, os times participantes e a campanha de cada um na temporada.",
-        "winner": {
-          "title": "Campeão",
-          "empty": "Nenhum campeão registrado ainda."
-        },
-        "format": {
-          "title": "Formato",
-          "empty": "O formato desta temporada ainda não foi documentado."
-        },
-        "participants": {
-          "title": "Participantes",
-          "empty": "Nenhum participante registrado ainda.",
-          "emptyHint": "Os times aparecem aqui assim que a equipe do sarpbc.org os adiciona.",
-          "winner": "Campeão",
-          "pathEmpty": "Nenhum resultado registrado ainda."
-        },
-        "awards": {
-          "title": "Prêmios",
-          "presentedBy": "Oferecido por {name}",
-          "officialSource": "Anúncio oficial"
-        }
-      }
-    },
     "countries": {
       "index": {
         "title": "Países",
@@ -1450,18 +1352,6 @@
       "days": "{count} dia | {count} dias",
       "empty": "Nenhum recorde ainda",
       "error": "Não foi possível carregar os recordes. Tente de novo."
-    },
-    "timeline": {
-      "title": "Linha do tempo RLCS",
-      "seoTitle": "Linha do tempo da RLCS: patches e mudanças de formato {'|'} sarpbc.org",
-      "description": "Uma linha do tempo datada dos patches de Rocket League e das mudanças de formato da RLCS, escrita pela equipe do sarpbc.org com link para a fonte oficial.",
-      "source": "Fonte",
-      "empty": "Nenhuma entrada ainda",
-      "error": "Não foi possível carregar a linha do tempo. Tente de novo.",
-      "kinds": {
-        "patch": "Patch",
-        "format": "Formato"
-      }
     },
     "streamers": {
       "title": "Streamers ao vivo",

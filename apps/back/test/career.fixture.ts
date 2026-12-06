@@ -1,4 +1,4 @@
-import type { DataSource, PlayerSeasonAward } from "@sarpbc/types";
+import type { DataSource } from "@sarpbc/types";
 import type { PlayerComparisonSources } from "../src/career/application/player-comparison.service";
 import { Contract } from "../src/roster/domain/contract";
 import { Player } from "../src/roster/domain/player";
@@ -93,15 +93,6 @@ const careerAward = (id: string, source: DataSource) => ({
   },
 });
 
-export const zenSeasonAward: PlayerSeasonAward = {
-  awardType: "season_mvp",
-  id: "season-mvp",
-  presentedBy: null,
-  region: null,
-  season: { id: "season-1", name: "2026 Season", slug: null },
-  sourceUrl: "https://rocketleague.com/news/season-mvp",
-};
-
 export const careerEarnings = (amount: number) => ({
   totals: [{ amount, currency: "USD" }],
   years: [],
@@ -163,9 +154,6 @@ export const careerSources = () => {
       findBySlug: async (slug: string) => players.find((player) => player.slug === slug) ?? null,
     },
     prizes,
-    seasons: {
-      awardsOfPlayer: async (playerId: string) => (playerId === zen.id ? [zenSeasonAward] : []),
-    },
     tournaments: {
       getTournamentsWonByPlayer: async (playerId: string) =>
         playerId === zen.id

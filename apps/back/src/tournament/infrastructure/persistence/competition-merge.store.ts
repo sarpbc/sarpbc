@@ -27,9 +27,7 @@ const participantRows = z.array(z.object({ id: z.string(), team_id: z.string().n
 
 const touched = z.array(z.unknown());
 
-const copyRows = z.tuple([
-  z.object({ streams: z.boolean(), viewership: z.boolean(), vods: z.boolean() }),
-]);
+const copyRows = z.tuple([z.object({ streams: z.boolean(), vods: z.boolean() })]);
 
 const remapSql = (table: string, column: string, where: string, pairs: number) => `
   update "${table}" set "${column}" = "seat"."to_id"
@@ -119,7 +117,6 @@ export class CompetitionMergeStore implements CompetitionMergeWriter {
       await this.em.execute(
         `select
           jsonb_array_length("target"."streams") = 0 and jsonb_array_length("source"."streams") > 0 as "streams",
-          "target"."viewership" is null and "source"."viewership" is not null as "viewership",
           jsonb_array_length("target"."vods") = 0 and jsonb_array_length("source"."vods") > 0 as "vods"
         from "match" "source", "match" "target"
         where "source"."id" = ? and "target"."id" = ?`,
@@ -130,7 +127,6 @@ export class CompetitionMergeStore implements CompetitionMergeWriter {
     await this.em.execute(
       `update "match" set
         "streams" = case when jsonb_array_length("match"."streams") = 0 then "source"."streams" else "match"."streams" end,
-        "viewership" = coalesce("match"."viewership", "source"."viewership"),
         "vods" = case when jsonb_array_length("match"."vods") = 0 then "source"."vods" else "match"."vods" end
       from "match" "source"
       where "match"."id" = ? and "source"."id" = ?`,
@@ -143,7 +139,6 @@ export class CompetitionMergeStore implements CompetitionMergeWriter {
       lineups,
       picks,
       streams: Number(copied.streams),
-      viewership: Number(copied.viewership),
       vods: Number(copied.vods),
     } satisfies MovedAttachments;
   }

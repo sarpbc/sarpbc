@@ -9,7 +9,6 @@ import { readFileSync } from "node:fs";
 import nodePath from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { mapSequentially } from "../src/common/application/sequentially.ts";
-import { verifyCircuits } from "./scenarios/circuits.mts";
 import { verifyCompetitionImport } from "./scenarios/competition-import.mts";
 import {
   verifyCompetitionSyncLookups,
@@ -25,12 +24,10 @@ import { issueMcpToken } from "./scenarios/mcp-oauth.mts";
 import { verifyOnThisDay } from "./scenarios/on-this-day.mts";
 import { verifyPandascoreLink } from "./scenarios/pandascore-link.mts";
 import { verifyRecords } from "./scenarios/records.mts";
-import { verifySeasonArchives, verifySeasonAwards } from "./scenarios/seasons.mts";
 import { verifySitemap } from "./scenarios/sitemap.mts";
 import { verifyStageDeletion } from "./scenarios/stage-deletion.mts";
 import { verifyStreamProposals, verifyStreams } from "./scenarios/streams.mts";
 import { verifyLineupProposals, verifyLineups } from "./scenarios/lineups.mts";
-import { verifyViewership, verifyViewershipProposals } from "./scenarios/viewership.mts";
 import { verifyTeamAliasProposals, verifyTeamAliases } from "./scenarios/team-aliases.mts";
 import {
   byJoined,
@@ -1104,9 +1101,6 @@ describe("backend integration", () => {
           });
         },
       );
-      await check("staff enter credited viewership on matches and events", async () => {
-        await verifyViewership({ match, memberCookie, request, staffCookie, tournament });
-      });
 
       let aliasFixtures: Awaited<ReturnType<typeof verifyTeamAliases>>;
       await check(
@@ -2449,37 +2443,7 @@ describe("backend integration", () => {
           tournament,
           ...lineupFixtures,
         });
-        await verifyViewershipProposals({
-          callTool,
-          match,
-          request,
-          review,
-          staffCookie,
-          startggCupId: startggCup,
-          startggMatchId: startggMatch.id,
-        });
         await verifyTeamAliasProposals({ callTool, request, review, ...aliasFixtures });
-        await verifyCircuits({
-          RequestContext,
-          app,
-          callTool,
-          memberCookie,
-          orm,
-          request,
-          review,
-          staffCookie,
-          tournament,
-        });
-        await verifySeasonAwards({ callTool, memberCookie, player, request, review, staffCookie });
-        await verifySeasonArchives({
-          memberCookie,
-          otherTeam,
-          request,
-          staffCookie,
-          startggCupId: startggCup,
-          team,
-          tournament,
-        });
         await request("DELETE", `/mcp/connections/${rosterClient}`, undefined, staffCookie, 204);
       });
 
@@ -2682,56 +2646,6 @@ describe("backend integration", () => {
         await award(soloCup, soloEntry, duplicate, "mvp");
         await award(sharedCup, sharedEntry, duplicate, "defensive_mvp");
 
-        const response76 = await request(
-          "POST",
-          "/seasons",
-          { name: "Reference Season" },
-          staffCookie,
-          201,
-        );
-
-        const referenceSeason = response76.json(identified);
-
-        await request(
-          "POST",
-          `/seasons/${referenceSeason.id}/awards`,
-          {
-            awardType: "season_mvp",
-            playerId: duplicate,
-            sourceUrl: "https://example.test/reference-season/mvp",
-          },
-          staffCookie,
-          201,
-        );
-
-        const { SeasonAward } =
-          await import("../src/season/infrastructure/persistence/season-award.entity.ts");
-
-        const { UniqueConstraintViolationException } = await import("@mikro-orm/core");
-
-        const regularSeasonMvp = async (playerId: string) =>
-          await insert((em, id) =>
-            em.create(
-              SeasonAward,
-              {
-                awardType: "regular_season_mvp",
-                id,
-                player: playerId,
-                region: null,
-                season: referenceSeason.id,
-                sourceUrl: "https://example.test/reference-season/regular",
-              },
-              { partial: true },
-            ),
-          );
-
-        await regularSeasonMvp(duplicate);
-        await assert.rejects(
-          regularSeasonMvp(kept),
-          UniqueConstraintViolationException,
-          "a season holds one award of a type without a region",
-        );
-
         await merge(async (service) => await service.mergePlayers(kept, duplicate));
 
         const keptRow = await playerRow(kept);
@@ -2762,21 +2676,6 @@ describe("backend integration", () => {
         ]);
         assert.deepEqual(await awardsOf(duplicate), []);
         assert.deepEqual(await awardsOf(kept), ["defensive_mvp", "mvp"]);
-        const response77 = await request("GET", `/player/${kept}/awards`);
-        assert.deepEqual(
-          response77
-            .json(
-              z.object({
-                seasonAwards: z.array(z.object({ awardType: z.string(), season: identified })),
-              }),
-            )
-            .seasonAwards.map(({ awardType, season }) => [awardType, season.id]),
-          [
-            ["season_mvp", referenceSeason.id],
-            ["regular_season_mvp", referenceSeason.id],
-          ],
-          "season awards follow the player merge",
-        );
         assert.deepEqual(await members(soloEntry), [kept]);
         assert.deepEqual(await members(sharedEntry), [kept], "no duplicate membership");
 

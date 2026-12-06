@@ -2,7 +2,6 @@ import type { ContractRole } from "./contract";
 import type { Player } from "./player";
 import type { PlayerProfileAward } from "./player-award";
 import type { ProfileEarnings } from "./prize";
-import type { PlayerSeasonAward } from "./season";
 import type { TeamSummary } from "./team";
 import type { TournamentEventRef } from "./tournament-event";
 
@@ -33,7 +32,6 @@ export interface PlayerCareer {
   series: SeriesRecord;
   earnings: ProfileEarnings;
   awards: PlayerProfileAward[];
-  seasonAwards: PlayerSeasonAward[];
 }
 
 export interface HeadToHead {

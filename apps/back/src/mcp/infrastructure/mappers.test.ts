@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { DataSource, Stream, Viewership } from "@sarpbc/types";
+import type { DataSource, Stream } from "@sarpbc/types";
 import { Player } from "../../roster/domain/player";
 import { Team } from "../../roster/domain/team";
 import { Match } from "../../tournament/domain/match";
@@ -145,58 +145,5 @@ describe("MCP streams", () => {
 
     expect(mapMatchListResponse(inherited).streams).toStrictEqual([manual]);
     expect(redistributableStreams([startgg])).toStrictEqual([]);
-  });
-});
-
-const stage = (source: DataSource) =>
-  Object.assign(new Tournament(), {
-    event: { id: "event", name: "Coupe", slug: "coupe" },
-    id: `stage-${source}`,
-    slug: `stage-${source}`,
-    source,
-  });
-
-describe("MCP viewership", () => {
-  const viewership: Viewership = {
-    averageViewers: null,
-    measuredAt: null,
-    peakViewers: 12_000,
-    scope: "official",
-    sourceName: "Esports Charts",
-    sourceUrl: "https://escharts.com/tournaments/rl/fake-cup",
-  };
-
-  const played = (source: DataSource) =>
-    Object.assign(new Match(), {
-      name: "Final",
-      publicId: 1,
-      source,
-      tournament: {
-        beginAt: null,
-        event: { id: "event", name: "Coupe", slug: "coupe" },
-        eventStreams: [],
-        id: "cup",
-        league: null,
-        name: "Coupe",
-        pandascoreId: null,
-        pickemsEnabled: false,
-        slug: "coupe",
-        source: "manual",
-        streams: [],
-      },
-      viewership,
-    });
-
-  it("leaves the viewership of start.gg matches and start.gg-only events out", () => {
-    vi.stubEnv("FRONT_URL", "https://sarpbc.test");
-    expect(mapMatchListResponse(played("manual")).viewership).toStrictEqual(viewership);
-    expect(mapMatchListResponse(played("startgg")).viewership).toBeNull();
-
-    const event = Object.assign(new TournamentEvent(), { slug: "coupe", viewership });
-    expect(mapEvent({ event, stages: [] }).viewership).toStrictEqual(viewership);
-    expect(mapEvent({ event, stages: [stage("startgg")] }).viewership).toBeNull();
-    expect(
-      mapEvent({ event, stages: [stage("startgg"), stage("manual")] }).viewership,
-    ).toStrictEqual(viewership);
   });
 });

@@ -11,8 +11,6 @@ import {
   Tournament,
   TournamentEvent,
 } from "../../../tournament/infrastructure/competition-persistence";
-import { Circuit } from "../../../circuit/infrastructure/circuit-persistence";
-import { Season } from "../../../season/infrastructure/season-persistence";
 import * as Row from "./roster-proposal.entity";
 
 const entry = (id: string, label: string) => [id, label] satisfies [string, string];
@@ -51,45 +49,36 @@ export const rosterProposalStore = (em: EntityManager, inTransaction = false) =>
       return rows.map(toProposal);
     },
     names: async (ids) => {
-      const [players, teams, users, tournaments, matches, events, circuits, seasons] =
-        await Promise.all([
-          ids.players.length
-            ? em.find(Player, { id: { $in: ids.players } }, { fields: ["id", "name"] })
-            : [],
-          ids.teams.length
-            ? em.find(Team, { id: { $in: ids.teams } }, { fields: ["id", "name"] })
-            : [],
-          ids.users.length
-            ? em.find(User, { id: { $in: ids.users } }, { fields: ["id", "userName"] })
-            : [],
-          ids.tournaments.length
-            ? em.find(Tournament, { id: { $in: ids.tournaments } }, { populate: ["event"] })
-            : [],
-          ids.matches.length
-            ? em.find(
-                Match,
-                { id: { $in: ids.matches } },
-                { populate: ["participants.team", "participants.players", "tournament.event"] },
-              )
-            : [],
-          ids.events.length
-            ? em.find(TournamentEvent, { id: { $in: ids.events } }, { fields: ["id", "name"] })
-            : [],
-          ids.circuits.length
-            ? em.find(Circuit, { id: { $in: ids.circuits } }, { fields: ["id", "name"] })
-            : [],
-          ids.seasons.length
-            ? em.find(Season, { id: { $in: ids.seasons } }, { fields: ["id", "name"] })
-            : [],
-        ]);
+      const [players, teams, users, tournaments, matches, events] = await Promise.all([
+        ids.players.length
+          ? em.find(Player, { id: { $in: ids.players } }, { fields: ["id", "name"] })
+          : [],
+        ids.teams.length
+          ? em.find(Team, { id: { $in: ids.teams } }, { fields: ["id", "name"] })
+          : [],
+        ids.users.length
+          ? em.find(User, { id: { $in: ids.users } }, { fields: ["id", "userName"] })
+          : [],
+        ids.tournaments.length
+          ? em.find(Tournament, { id: { $in: ids.tournaments } }, { populate: ["event"] })
+          : [],
+        ids.matches.length
+          ? em.find(
+              Match,
+              { id: { $in: ids.matches } },
+              { populate: ["participants.team", "participants.players", "tournament.event"] },
+            )
+          : [],
+        ids.events.length
+          ? em.find(TournamentEvent, { id: { $in: ids.events } }, { fields: ["id", "name"] })
+          : [],
+      ]);
 
       return Object.fromEntries([
         ...players.map((player) => entry(player.id, player.name)),
         ...teams.map((team) => entry(team.id, team.name)),
         ...users.map((user) => entry(user.id, user.userName)),
         ...events.map((event) => entry(event.id, event.name)),
-        ...circuits.map((circuit) => entry(circuit.id, circuit.name)),
-        ...seasons.map((season) => entry(season.id, season.name)),
         ...tournaments.map((tournament) =>
           entry(tournament.id, `${tournament.event.name} · ${tournament.name}`),
         ),

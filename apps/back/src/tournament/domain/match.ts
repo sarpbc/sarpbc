@@ -7,7 +7,6 @@ import type {
   MatchVod,
   Stream,
   TournamentEventRef,
-  Viewership,
   DataSource,
 } from "@sarpbc/types";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
@@ -77,7 +76,6 @@ export class Match {
   results: MatchResult[] = [];
   officialStreams: OfficialMatchStream[] = [];
   streams: Stream[] = [];
-  viewership: Viewership | null = null;
   vods: MatchVod[] = [];
   sourceUrl: string | null = null;
   staffFields: MatchStaffField[] = [];

@@ -8,13 +8,11 @@ const team = (name: string) => ({ team: { name } });
 
 const serviceOver = (rows: Partial<SitemapRows>) =>
   new SitemapService({
-    circuits: async () => rows.circuits ?? [],
     countryCodes: async () => rows.countryCodes ?? [],
     forumPosts: async () => rows.forumPosts ?? [],
     matches: async () => rows.matches ?? [],
     news: async () => rows.news ?? [],
     playerSlugs: async () => rows.playerSlugs ?? [],
-    seasons: async () => rows.seasons ?? [],
     staffSlugs: async () => rows.staffSlugs ?? [],
     stages: async () => rows.stages ?? [],
     teams: async () => rows.teams ?? [],
@@ -58,20 +56,12 @@ describe(SitemapService, () => {
     ]);
   });
 
-  it("links circuits, season archives, countries and forum posts", async () => {
+  it("links countries and forum posts", async () => {
     const service = serviceOver({
-      circuits: [{ lastmod, slug: "rlcs-2026-europe" }],
       countryCodes: ["FR"],
       forumPosts: [{ lastmod, publicId: 7, title: "Who wins Worlds?" }],
-      seasons: [{ lastmod, slug: "rlcs-season-8" }],
     });
 
-    await expect(service.entries("circuits")).resolves.toStrictEqual([
-      { lastmod: lastmod.toISOString(), path: "/circuits/rlcs-2026-europe" },
-    ]);
-    await expect(service.entries("seasons")).resolves.toStrictEqual([
-      { lastmod: lastmod.toISOString(), path: "/seasons/rlcs-season-8" },
-    ]);
     await expect(service.entries("countries")).resolves.toStrictEqual([
       { lastmod: null, path: "/countries/fr" },
     ]);

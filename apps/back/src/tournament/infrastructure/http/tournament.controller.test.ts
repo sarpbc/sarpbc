@@ -9,7 +9,6 @@ import { TournamentPrizeService } from "../../application/tournament-prize.servi
 import { CompetitionAfterCommit } from "../../application/after-commit";
 import { StreamService } from "../../application/stream.service";
 import { MatchLineupService } from "../../application/match/match-lineup.service";
-import { ViewershipService } from "../../application/viewership.service";
 import { eventQueries, tournamentQueries } from "../../../../test/competition-doubles";
 import { transactionOver } from "../../application/ports.test-utils";
 import { unconstructed } from "../../../../test/doubles";
@@ -42,10 +41,6 @@ const unusedLineups = new MatchLineupService(
 
 const unusedGameStats = { byMatch: async () => [] };
 
-const unusedViewerships = new ViewershipService({
-  run: async () => await Promise.reject(new Error("unused")),
-});
-
 const fakeStats = fakePlayerStats({
   player: { currentTeam: null, id: "zen", name: "zen", slug: "zen" },
   team: { id: "team-vit", name: "Vitality", slug: "vitality" },
@@ -76,7 +71,6 @@ const controllerWith = (
     unusedStreams,
     unusedLineups,
     unusedGameStats,
-    unusedViewerships,
     playerStats,
     unconstructed(CompetitionDeletionService),
   );

@@ -31,7 +31,6 @@ const mapCareer = (career: Career) =>
     awards: career.awards,
     earnings: career.earnings,
     player: mapPlayer(career.player),
-    seasonAwards: career.seasonAwards,
     series: career.series,
     teams: career.contracts.map(mapStint),
     titles: career.titles.map(mapTitle),

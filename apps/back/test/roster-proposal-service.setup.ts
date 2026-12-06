@@ -1,9 +1,4 @@
-import type {
-  CircuitStageScaleInput,
-  MatchLineupInput,
-  StreamInput,
-  Viewership,
-} from "@sarpbc/types";
+import type { MatchLineupInput, StreamInput } from "@sarpbc/types";
 import { vi } from "vitest";
 import { ConflictError } from "../src/common/domain/errors/conflict-error";
 import { InvalidInputError } from "../src/common/domain/errors/invalid-input-error";
@@ -18,8 +13,6 @@ import { RosterProposalService } from "../src/roster-proposal/application/roster
 import { replaceStreams } from "../src/tournament/domain/stream";
 import { Tournament } from "../src/tournament/domain/tournament";
 import type { StreamEditSource, StreamOwner } from "../src/tournament/domain/stream";
-import { requireViewership } from "../src/tournament/domain/viewership";
-import type { ViewershipOwner } from "../src/tournament/domain/viewership";
 import type { TournamentImport } from "../src/tournament/application/sync/sync-applied";
 
 const teamGuard = async (id: string) => {
@@ -168,21 +161,6 @@ export const setupRosterProposalService = () => {
 
   vi.spyOn(matches, "deleteMatch");
 
-  const viewerships = {
-    requireProposable: async (owner: ViewershipOwner, input: Viewership) => {
-      requireViewership(input);
-
-      if (owner.id === "startgg-match") {
-        throw new InvalidInputError("The viewership of a start.gg match cannot be proposed");
-      }
-    },
-    set: async (_: ViewershipOwner, input: Viewership | null) => ({
-      viewership: input && requireViewership(input),
-    }),
-  };
-
-  vi.spyOn(viewerships, "set");
-
   const streams = {
     requireProposable: async (owner: StreamOwner, inputs: readonly StreamInput[]) => {
       if (owner.id === "startgg-match") {
@@ -220,23 +198,6 @@ export const setupRosterProposalService = () => {
 
   vi.spyOn(lineups, "set");
 
-  const circuits = {
-    requireStageSettings: async (
-      _: string,
-      tournamentId: string,
-      input: CircuitStageScaleInput,
-    ) => {
-      if (tournamentId === "missing-stage") {
-        throw new NotFoundError(`Tournament with id "${tournamentId}" was not found.`);
-      }
-
-      return { finishes: [], regionTeamIds: [], worldwide: false, ...input };
-    },
-    setStageScale: async () => {},
-  };
-
-  vi.spyOn(circuits, "setStageScale");
-
   const teamAliases = {
     add: async () => new TeamAlias(),
     requireProposable: async (_teamId: string, input: { sourceUrl: string }) => {
@@ -270,31 +231,6 @@ export const setupRosterProposalService = () => {
 
   vi.spyOn(teamAliases, "add");
   vi.spyOn(teamAliases, "update");
-
-  const seasons = {
-    addAward: async () => ({
-      awardType: "regional_mvp" as const,
-      id: "season-award-1",
-      player: { id: "zen", name: "zen", slug: "zen" },
-      presentedBy: null,
-      region: "Europe",
-      sourceUrl: "https://x.com/RLEsports/status/1",
-    }),
-    requireAward: async (seasonId: string, input: { region?: string | null }) => {
-      if (seasonId !== "season-1") {
-        throw new NotFoundError("Season not found");
-      }
-
-      return {
-        awardType: "regional_mvp" as const,
-        presentedBy: null,
-        region: input.region ?? null,
-        sourceUrl: "https://x.com/RLEsports/status/1",
-      };
-    },
-  };
-
-  vi.spyOn(seasons, "addAward");
 
   const logos = {
     discard: async () => {
@@ -417,7 +353,6 @@ export const setupRosterProposalService = () => {
 
   const emptySummary = {
     awards: 0,
-    circuitEntries: 0,
     comments: 0,
     events: 0,
     gameStats: 0,
@@ -431,7 +366,6 @@ export const setupRosterProposalService = () => {
     stages: 1,
     statsImports: 0,
     streams: 0,
-    viewerships: 0,
   };
 
   const competitionDeletions = {
@@ -490,10 +424,7 @@ export const setupRosterProposalService = () => {
     matches,
     streams,
     lineups,
-    viewerships,
-    circuits,
     teamAliases,
-    seasons,
     tournamentRosters,
     competitionDeletions,
     pandascoreLinks,
@@ -501,7 +432,6 @@ export const setupRosterProposalService = () => {
 
   return {
     awards,
-    circuits,
     competitionDeletions,
     contracts,
     failNext,
@@ -514,7 +444,6 @@ export const setupRosterProposalService = () => {
     players,
     prizes,
     saved,
-    seasons,
     service,
     staff,
     store,
@@ -522,6 +451,5 @@ export const setupRosterProposalService = () => {
     teamAliases,
     teams,
     tournamentRosters,
-    viewerships,
   };
 };

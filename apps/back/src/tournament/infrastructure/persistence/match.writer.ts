@@ -183,7 +183,6 @@ export class CompetitionMatchWriter implements MatchWriter {
       staffFields: unchangedJson(row.staffFields, model.staffFields),
       status: model.status,
       streams: unchangedJson(row.streams, model.streams),
-      viewership: unchangedJson(row.viewership, model.viewership),
       vods: model.vods,
     });
     row.tournament = this.em.getReference(TournamentRow, model.tournament.id);

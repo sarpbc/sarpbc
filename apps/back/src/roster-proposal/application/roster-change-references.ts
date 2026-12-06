@@ -22,7 +22,6 @@ const references: ReferenceTable = {
     teams: [change.teamId],
     tournaments: [change.tournamentId],
   }),
-  award_season_player: (change) => ({ players: [change.playerId], seasons: [change.seasonId] }),
   create_contract: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
   create_player: (change) => ({ teams: change.teamId === undefined ? [] : [change.teamId] }),
   create_team: () => ({}),
@@ -45,22 +44,12 @@ const references: ReferenceTable = {
     tournaments: transferred(change.transfer),
   }),
   remove_player_from_team: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
-  set_circuit_stage_scale: (change) => ({
-    circuits: [change.circuitId],
-    teams: [
-      ...(change.regionTeamIds ?? []),
-      ...(change.finishes ?? []).map(({ teamId }) => teamId),
-    ],
-    tournaments: [change.tournamentId],
-  }),
   set_event_streams: (change) => ({ events: [change.eventId] }),
-  set_event_viewership: (change) => ({ events: [change.eventId] }),
   set_match_lineups: (change) => ({
     matches: [change.matchId],
     players: change.lineups.flatMap(({ playerIds }) => playerIds),
   }),
   set_match_streams: (change) => ({ matches: [change.matchId] }),
-  set_match_viewership: (change) => ({ matches: [change.matchId] }),
   set_tournament_prizes: (change) => ({
     players: change.prizes.flatMap(({ playerIds }) => playerIds),
     teams: change.prizes.map(({ teamId }) => teamId),

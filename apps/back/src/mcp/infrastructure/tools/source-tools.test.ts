@@ -78,20 +78,6 @@ const setup = (role: "admin" | "journalist" = "admin") => {
         return Object.assign(new Player(), { id, name: "zen", slug: "zen", ...input });
       },
     },
-    seasonService: {
-      setAwardSource: async (id: string, sourceUrl: string) => {
-        record("setSeasonAwardSource", id, sourceUrl);
-
-        return {
-          awardType: "season_mvp" as const,
-          id,
-          player: { id: "zen", name: "zen", slug: "zen" },
-          presentedBy: null,
-          region: null,
-          sourceUrl,
-        };
-      },
-    },
     teamService: {
       update: async (id: string, input: { sourceUrl?: string | null }) => {
         record("updateTeam", id, input);
@@ -120,7 +106,6 @@ describe("set_source", () => {
     ["event", "setEventSource", ["m1", SOURCE]],
     ["league", "setLeagueSource", ["m1", SOURCE]],
     ["award", "setAwardSource", ["m1", SOURCE]],
-    ["season_award", "setSeasonAwardSource", ["m1", SOURCE]],
     ["team", "updateTeam", ["m1", { sourceUrl: SOURCE }]],
     ["player", "updatePlayer", ["m1", { sourceUrl: SOURCE }]],
   ] as const)("changes only the source of a %s", async (target, method, args) => {
@@ -138,15 +123,6 @@ describe("set_source", () => {
     await run({ id: "p1", sourceUrl: null, target: "player" });
 
     expect(calls).toStrictEqual([{ args: ["p1", { sourceUrl: null }], method: "updatePlayer" }]);
-  });
-
-  it("keeps a season award source", async () => {
-    const { calls, run } = setup();
-
-    const result = await run({ id: "a1", sourceUrl: null, target: "season_award" });
-
-    expect(result.isError).toBe(true);
-    expect(calls).toStrictEqual([]);
   });
 
   it("refuses BLAST.tv and Liquipedia sources", () => {

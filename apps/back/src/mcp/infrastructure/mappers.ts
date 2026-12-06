@@ -152,7 +152,6 @@ export const mapEvent = ({ event, stages }: EventListing) => {
     streams: redistributableStreams(event.streams),
     synced: isEventSynced(event, stages),
     url: eventUrl(event.slug),
-    viewership: stages.length === 0 || phases.length > 0 ? event.viewership : null,
   };
 };
 
@@ -198,7 +197,6 @@ export const mapMatchListResponse = (match: Match) => {
     status: match.status,
     streams: redistributableStreams(match.watchStreams()),
     url: matchUrl(item.publicId, item.slug),
-    viewership: isRedistributableMatch(match) ? match.viewership : null,
     winner: winner ? { name: participantName(winner), participantId: winner.id } : null,
   };
 };

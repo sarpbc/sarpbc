@@ -41,7 +41,6 @@ export const toTournamentEvent = (row: TournamentEventRow) =>
     staffFields: row.staffFields ?? [],
     streams: row.streams ?? [],
     updatedAt: row.updatedAt,
-    viewership: row.viewership ?? null,
   });
 
 export const MATCH_TOURNAMENT_POPULATE = ["tournament.league", "tournament.event"] as const;
@@ -170,7 +169,6 @@ export const toMatch = (row: MatchRow) => {
     streams: row.streams ?? [],
     tournament: toTournamentSummary(row.tournament),
     updatedAt: row.updatedAt,
-    viewership: row.viewership ?? null,
     vods: row.vods ?? [],
     winner: row.winner ? toParticipant(row.winner, matchDate(row)) : null,
   });

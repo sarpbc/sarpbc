@@ -15,11 +15,6 @@ import { TournamentPrizeService } from "../../tournament/application/tournament-
 import { MatchService } from "../../tournament/application/match/match.service";
 import { StreamService } from "../../tournament/application/stream.service";
 import { MatchLineupService } from "../../tournament/application/match/match-lineup.service";
-import { ViewershipService } from "../../tournament/application/viewership.service";
-import { CircuitService } from "../../circuit/application/circuit.service";
-import { CircuitModule } from "../../circuit/infrastructure/circuit.module";
-import { SeasonService } from "../../season/application/season.service";
-import { SeasonModule } from "../../season/infrastructure/season.module";
 import { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
 import { TournamentModule } from "../../tournament/infrastructure/tournament.module";
@@ -50,10 +45,7 @@ const SERVICES = [
   MatchService,
   StreamService,
   MatchLineupService,
-  ViewershipService,
-  CircuitService,
   TeamAliasService,
-  SeasonService,
   ManualTournamentService,
   CompetitionDeletionService,
   SyncPandascoreTournamentUseCase,
@@ -67,8 +59,6 @@ const SERVICES = [
     RosterModule,
     UserModule,
     TournamentModule,
-    CircuitModule,
-    SeasonModule,
   ],
   providers: [
     {

@@ -27,9 +27,6 @@ import { SetStreamsDto } from "./dto/set-streams.dto";
 import { SetSourceDto } from "../../../common/infrastructure/http/dto/set-source.dto";
 import type { SetSourceInput } from "../../../common/infrastructure/http/dto/set-source.dto";
 import type { SetStreamsInput } from "./dto/set-streams.dto";
-import { ViewershipService } from "../../application/viewership.service";
-import { SetViewershipDto } from "./dto/set-viewership.dto";
-import type { SetViewershipInput } from "./dto/set-viewership.dto";
 import { parseTournamentPath } from "../../domain/tournament-path";
 import { CachedTournamentRead } from "../cache/cached-tournament.read";
 import { EVENT_QUERIES } from "../competition-queries.tokens";
@@ -48,7 +45,6 @@ export class EventController {
     private readonly tournamentRead: CachedTournamentRead,
     private readonly catalogService: ManualCatalogService,
     private readonly streamService: StreamService,
-    private readonly viewershipService: ViewershipService,
     private readonly playerStatsService: TournamentPlayerStatsService,
     private readonly deletionService: CompetitionDeletionService,
   ) {}
@@ -115,21 +111,6 @@ export class EventController {
     @Body({ schema: SetStreamsDto }) body: SetStreamsInput,
   ) {
     return await this.streamService.set({ id, kind: "event" }, body.streams, "manual");
-  }
-
-  @StaffOnly("tournaments.manage")
-  @Get(":id/viewership")
-  async getViewership(@Param("id") id: string) {
-    return await this.viewershipService.find({ id, kind: "event" });
-  }
-
-  @StaffOnly("tournaments.manage")
-  @Put(":id/viewership")
-  async setViewership(
-    @Param("id") id: string,
-    @Body({ schema: SetViewershipDto }) body: SetViewershipInput,
-  ) {
-    return await this.viewershipService.set({ id, kind: "event" }, body.viewership);
   }
 
   @StaffOnly("tournaments.manage")
@@ -204,7 +185,7 @@ export class EventController {
         const stages = await Promise.all(found.stages.map(async ({ id }) => await this.stage(id)));
 
         return {
-          event: { ...mapEvent(found.event, stages), viewership: found.event.viewership },
+          event: mapEvent(found.event, stages),
           kind: "event",
         } satisfies TournamentPathResponse;
       }

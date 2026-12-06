@@ -234,20 +234,6 @@ setJsonLd(
       <TournamentEventPlayerStats v-if="showStats" :event-slug="event.slug" :stages="statsStages" />
 
       <template v-else>
-        <section v-if="event.viewership" aria-labelledby="tournament-event-viewership-title">
-          <HubRail>
-            <template #caption>
-              <h2 id="tournament-event-viewership-title">
-                {{ t("components.viewership.title") }}
-              </h2>
-            </template>
-            <ViewershipStats
-              :viewership="event.viewership"
-              :startgg="event.stages.every((stage) => stage.source === 'startgg')"
-            />
-          </HubRail>
-        </section>
-
         <section v-if="watchStreams.length > 0" aria-labelledby="tournament-event-watch-title">
           <HubRail>
             <template #caption>

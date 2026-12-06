@@ -63,9 +63,6 @@ import type { GameStatsStore } from "../../../match-stats/application/ports";
 import { GAME_STATS_STORE } from "../../../match-stats/infrastructure/game-stats.tokens";
 import { TournamentPlayerStatsService } from "../../../match-stats/application/tournament-player-stats.service";
 import { isRedistributable } from "../../../common/domain/data-source";
-import { ViewershipService } from "../../application/viewership.service";
-import { SetViewershipDto } from "./dto/set-viewership.dto";
-import type { SetViewershipInput } from "./dto/set-viewership.dto";
 import { PlayerAwardService } from "../../application/player-award.service";
 import { CreatePlayerAwardDto } from "./dto/create-player-award.dto";
 import type { CreatePlayerAwardInput } from "./dto/create-player-award.dto";
@@ -104,7 +101,6 @@ export class TournamentController {
     private readonly streamService: StreamService,
     private readonly lineupService: MatchLineupService,
     @Inject(GAME_STATS_STORE) private readonly gameStats: Pick<GameStatsStore, "byMatch">,
-    private readonly viewershipService: ViewershipService,
     private readonly playerStatsService: TournamentPlayerStatsService,
     private readonly deletionService: CompetitionDeletionService,
   ) {}
@@ -463,12 +459,6 @@ export class TournamentController {
   }
 
   @StaffOnly("tournaments.manage")
-  @Get("matches/:matchId/viewership")
-  async getMatchViewership(@Param("matchId") matchId: string) {
-    return await this.viewershipService.find({ id: matchId, kind: "match" });
-  }
-
-  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/lineups")
   async setMatchLineups(
     @Param("matchId") matchId: string,
@@ -478,15 +468,6 @@ export class TournamentController {
       matchId,
       this.lineupService.set(matchId, body.lineups),
     )) satisfies MatchLineupsResponse;
-  }
-
-  @StaffOnly("tournaments.manage")
-  @Put("matches/:matchId/viewership")
-  async setMatchViewership(
-    @Param("matchId") matchId: string,
-    @Body({ schema: SetViewershipDto }) body: SetViewershipInput,
-  ) {
-    return await this.viewershipService.set({ id: matchId, kind: "match" }, body.viewership);
   }
 
   @StaffOnly("tournaments.manage")

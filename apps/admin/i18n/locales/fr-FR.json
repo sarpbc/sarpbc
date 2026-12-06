@@ -92,10 +92,7 @@
       "backToSite": "Retour au site",
       "users": "Utilisateurs",
       "streamers": "Streamers en direct",
-      "circuits": "Circuits",
-      "seasons": "Saisons",
-      "onThisDay": "Ce jour-là",
-      "timeline": "Frise RLCS"
+      "onThisDay": "Ce jour-là"
     },
     "search": {
       "title": "Recherche",
@@ -256,17 +253,13 @@
         "set_tournament_prizes": "Répartition des gains",
         "update_tournament_prize": "Source ou correction de gain",
         "award_player": "Récompense joueur",
-        "award_season_player": "Récompense de saison",
         "set_event_streams": "Streams de l'événement",
         "set_tournament_streams": "Streams du tournoi",
         "set_match_streams": "Streams du match",
         "set_match_lineups": "Alignements du match",
         "set_tournament_roster": "Roster du stage",
-        "set_event_viewership": "Audience de l’événement",
-        "set_match_viewership": "Audience du match",
         "delete_match": "Suppression de match",
         "delete_team": "Suppression d'équipe",
-        "set_circuit_stage_scale": "Barème de points",
         "delete_tournament": "Suppression de phase",
         "delete_event": "Suppression d'événement",
         "link_pandascore": "Lien PandaScore"
@@ -302,18 +295,10 @@
         "playerIds": "Joueurs",
         "reason": "Motif",
         "mergeIntoTeamId": "Fusionner dans",
-        "circuitId": "Circuit",
-        "seasonId": "Saison",
-        "region": "Région",
-        "presentedBy": "Présenté par",
-        "tier": "Places à partir de {number}",
         "aliasName": "Ancien nom",
         "aliasFrom": "Du",
         "aliasTo": "Jusqu'au",
         "aliasPandascoreId": "Équipe PandaScore",
-        "worldwide": "Étape mondiale",
-        "regionTeams": "Équipes de la région",
-        "finish": "Place finale {placement}",
         "candidate": "Phase manuelle",
         "pandascoreName": "Phase PandaScore",
         "pandascoreId": "ID PandaScore",
@@ -684,46 +669,6 @@
           "invalid-language": "Saisissez un code ISO 639-1 à deux lettres, comme en ou fr."
         }
       },
-      "viewership": {
-        "eventAction": "Audience de l’événement",
-        "matchAction": "Audience",
-        "title": "Audience · {name}",
-        "description": "Pic et moyenne de spectateurs relevés par une source publique. Le site affiche les chiffres avec la source créditée à côté.",
-        "peakViewers": "Pic de spectateurs",
-        "averageViewers": "Moyenne de spectateurs",
-        "optional": "Facultatif",
-        "scope": "Périmètre",
-        "scopes": {
-          "official": "Diffusions officielles uniquement",
-          "with_costreams": "Co-streams inclus"
-        },
-        "measuredAt": "Mesuré le",
-        "sourceName": "Nom de la source",
-        "sourceNamePlaceholder": "Esports Charts",
-        "sourceUrl": "URL de la source",
-        "sourceUrlPlaceholder": "https://escharts.com/…",
-        "sourceRules": "Créditez une source publique comme Esports Charts ou un compteur public. Liquipedia, BLAST.tv et start.gg ne sont pas acceptés, et les statistiques de replays ne sont pas des audiences.",
-        "save": "Enregistrer l’audience",
-        "saved": "Audience enregistrée",
-        "clear": "Retirer l’audience",
-        "cleared": "Audience retirée",
-        "cancel": "Annuler",
-        "saveError": "Impossible d’enregistrer l’audience",
-        "loading": "Chargement de l’audience…",
-        "loadError": "Impossible de charger l’audience.",
-        "retry": "Réessayer",
-        "errors": {
-          "invalid-peak": "Saisissez un nombre entier de spectateurs.",
-          "invalid-average": "Saisissez un nombre entier de spectateurs, ou laissez vide.",
-          "average-above-peak": "La moyenne ne peut pas dépasser le pic.",
-          "missing-source-name": "Saisissez le nom de la source à créditer.",
-          "source-name-too-long": "Raccourcissez le nom de la source.",
-          "invalid-source-url": "Saisissez l’URL complète de la source.",
-          "source-url-not-https": "Utilisez un lien https.",
-          "forbidden-source": "Liquipedia, BLAST.tv et start.gg ne sont pas des sources acceptées.",
-          "invalid-measured-at": "Saisissez une date et une heure valides."
-        }
-      },
       "statsImport": {
         "title": "Stats des games",
         "hint": "Importez les stats des joueurs, game par game, depuis un groupe Ballchasing contenant les replays de ce tournoi, sous-groupes compris. Un replay n’est rattaché que si les équipes, les rosters et la date désignent un seul match et que les games concordent avec son score. Relancer le même groupe ignore les games déjà importées.",
@@ -972,11 +917,9 @@
           "prizes": "Gains",
           "awards": "Récompenses",
           "streams": "Listes de streams",
-          "viewerships": "Chiffres d'audience",
           "picks": "Pronostics",
           "comments": "Commentaires",
-          "statsImports": "Imports de statistiques",
-          "circuitEntries": "Entrées de circuit"
+          "statsImports": "Imports de statistiques"
         }
       },
       "exclusions": {
@@ -1402,241 +1345,6 @@
         "updateError": "Impossible de modifier ce rôle. Réessayez."
       }
     },
-    "circuits": {
-      "title": "Circuits",
-      "description": "Les circuits de points classent les équipes sur plusieurs étapes de tournoi. Chaque étape a un barème officiel, recopié depuis sa source publiée.",
-      "loading": "Chargement…",
-      "loadError": "Impossible de charger les circuits. Vérifiez votre connexion et réessayez.",
-      "empty": {
-        "title": "Aucun circuit",
-        "description": "Créez un circuit, puis rattachez-y des étapes de tournoi et leurs barèmes de points officiels."
-      },
-      "form": {
-        "name": "Nom",
-        "slug": "Slug",
-        "slugHint": "Laissez vide pour le générer à partir du nom.",
-        "season": "Saison",
-        "seasonHint": "Année de la saison du circuit, telle qu’indiquée dans le règlement officiel.",
-        "region": "Région",
-        "regionHint": "Par exemple EU, NA, MENA, SAM, OCE, APAC ou SSA. Laissez vide ou saisissez Worldwide pour un circuit mondial.",
-        "description": "Description",
-        "sourceUrl": "Règlement officiel",
-        "sourceUrlHint": "Lien vers le règlement ou l’annonce officielle du circuit. Jamais Liquipedia.",
-        "qualificationSpots": "Places de qualification",
-        "qualificationSpotsHint": "Nombre de premières places mises en avant dans le classement."
-      },
-      "create": {
-        "button": "Nouveau circuit",
-        "title": "Nouveau circuit",
-        "submit": "Créer le circuit",
-        "success": "Circuit créé",
-        "failed": "Impossible de créer le circuit."
-      },
-      "edit": {
-        "title": "Détails du circuit",
-        "submit": "Enregistrer",
-        "saved": "Circuit enregistré",
-        "failed": "Impossible d'enregistrer le circuit."
-      },
-      "delete": {
-        "title": "Supprimer le circuit",
-        "confirm": "Supprimer {name} ? Ses étapes et ses barèmes de points seront supprimés avec lui.",
-        "confirmButton": "Supprimer le circuit"
-      },
-      "stages": {
-        "title": "Étapes",
-        "hint": "Ajoutez des étapes PandaScore, manuelles ou start.gg. Les étapes start.gg ne comptent qu’ici : le site public et le MCP les excluent.",
-        "add": "Ajouter une étape",
-        "edit": "Modifier le barème",
-        "empty": "Aucune étape. Ajoutez une étape, puis saisissez son barème de points officiel.",
-        "tiers": "{count} palier | {count} paliers",
-        "remove": {
-          "title": "Retirer l'étape",
-          "confirm": "Retirer {name} de ce circuit ? Son barème de points sera supprimé.",
-          "confirmButton": "Retirer l'étape"
-        },
-        "worldwide": "Étape mondiale",
-        "regionTeams": "Étape mondiale, aucune équipe de la région | Étape mondiale, {count} équipe de la région | Étape mondiale, {count} équipes de la région",
-        "finishes": "{count} place finale | {count} places finales",
-        "startggNotice": "Données start.gg. Non affichées sur le site public ni dans le MCP."
-      },
-      "picker": {
-        "title": "Ajouter une étape",
-        "hint": "Recherchez une étape de tournoi à rattacher à ce circuit.",
-        "placeholder": "Rechercher un tournoi",
-        "empty": "Aucune étape de tournoi correspondante."
-      },
-      "scale": {
-        "title": "Barème de points",
-        "hint": "Recopiez les points depuis la page de règles officielle ou l'annonce. N'estimez jamais les points et ne complétez pas ceux qui ne sont pas publiés.",
-        "sourceUrl": "URL de la source",
-        "sourceUrlHint": "Page de règles officielle ou annonce",
-        "empty": "Aucun palier. Ajoutez un palier pour chaque tranche de places publiée.",
-        "from": "De la place",
-        "to": "À la place",
-        "points": "Points",
-        "addTier": "Ajouter un palier",
-        "removeTier": "Retirer le palier",
-        "save": "Enregistrer le barème",
-        "saveFailed": "Impossible d'enregistrer le barème de points.",
-        "errors": {
-          "incomplete": "Renseignez les trois valeurs.",
-          "range": "La dernière place ne peut pas précéder la première.",
-          "numbers": "Utilisez des nombres entiers : places de 1 à {maxPlacement}, points de 0 à {maxPoints}.",
-          "overlap": "Les tranches de places ne doivent pas se chevaucher."
-        },
-        "teamPlacement": "{name} ({placement}e place)",
-        "teamsLoading": "Chargement des équipes de cet événement…",
-        "teamsError": "Impossible de charger les équipes de cet événement.",
-        "noTeams": "Aucune équipe n’a encore joué cet événement.",
-        "region": {
-          "title": "Région",
-          "worldwide": "Étape mondiale",
-          "worldwideHint": "Des équipes de toutes les régions y jouent, comme dans un Major ou un championnat du monde.",
-          "worldwideCircuit": "Ce circuit est mondial : toutes les équipes de cette étape marquent des points.",
-          "teamsHint": "Seules les équipes sélectionnées marquent des points de cette étape dans le circuit {region}. Sélectionnez les équipes de la région {region}.",
-          "noneSelected": "Aucune équipe sélectionnée : cette étape ne rapporte aucun point dans ce circuit."
-        },
-        "finishes": {
-          "title": "Places finales des étapes précédentes",
-          "hint": "Saisissez la place finale officielle des équipes éliminées avant cette étape, par exemple les 9e à 16e places décidées en poules. Reprenez la place donnée par le règlement officiel, par exemple 9 pour une 9e–12e place. Elle remplace la place de l’équipe dans cette étape et rapporte les points de ce barème.",
-          "team": "Équipe",
-          "selectTeam": "Choisir une équipe",
-          "placement": "Place finale",
-          "add": "Ajouter une place finale",
-          "remove": "Retirer la place finale",
-          "errors": {
-            "incomplete": "Choisissez une équipe et saisissez sa place.",
-            "placement": "Saisissez un nombre entier de 1 à {maxPlacement}.",
-            "repeated": "Chaque équipe ne peut avoir qu’une place finale."
-          }
-        }
-      }
-    },
-    "seasons": {
-      "title": "Saisons",
-      "description": "Les saisons et les ligues portent les récompenses officielles qui ne relèvent d'aucune étape de tournoi, comme le MVP de la saison ou un MVP régional, ainsi que l'archive affichée sur la page publique des saisons : format, participants, leur parcours et le vainqueur.",
-      "loading": "Chargement…",
-      "loadError": "Impossible de charger les saisons. Vérifiez votre connexion et réessayez.",
-      "empty": {
-        "title": "Aucune saison",
-        "description": "Créez une saison ou une ligue, puis enregistrez les récompenses annoncées par l'organisateur."
-      },
-      "form": {
-        "name": "Nom",
-        "nameHint": "Tel que l'organisateur la nomme, par exemple RLCS 2024.",
-        "slug": "Slug public",
-        "slugHint": "Publie l'archive à l'adresse /seasons/<slug>, par exemple rlcs-2024. Laissez vide pour garder la saison hors du site public.",
-        "formatSummary": "Format",
-        "formatSummaryHint": "Comment la saison était organisée, avec vos mots. Facultatif.",
-        "phases": "Phases",
-        "phasesHint": "Facultatif. Listez les phases de la saison dans l'ordre, par exemple Open Qualifiers, Majors, Championnat du monde.",
-        "phaseName": "Phase {number}",
-        "phaseDescription": "Description",
-        "removePhase": "Retirer la phase {number}",
-        "addPhase": "Ajouter une phase",
-        "winner": "Vainqueur",
-        "winnerHint": "Choisissez parmi les participants. Ajoutez d'abord l'équipe ci-dessous.",
-        "noWinner": "Pas encore de vainqueur"
-      },
-      "create": {
-        "button": "Nouvelle saison",
-        "title": "Nouvelle saison",
-        "submit": "Créer la saison",
-        "success": "Saison créée",
-        "failed": "Impossible de créer la saison."
-      },
-      "edit": {
-        "title": "Détails de la saison",
-        "submit": "Enregistrer",
-        "saved": "Saison enregistrée",
-        "failed": "Impossible d'enregistrer la saison.",
-        "publishedAt": "Publiée à l'adresse",
-        "unpublished": "Non publiée. Ajoutez un slug public pour afficher cette saison sur le site."
-      },
-      "delete": {
-        "title": "Supprimer la saison",
-        "confirm": "Supprimer {name} ? Ses récompenses seront supprimées avec elle.",
-        "confirmButton": "Supprimer la saison"
-      },
-      "awards": {
-        "title": "Récompenses",
-        "hint": "N'enregistrez que les récompenses annoncées par un compte officiel : RLEsports, BLAST, l'organisateur ou la ligue. Jamais Liquipedia. Une saison compte une récompense de chaque type et un MVP régional par région.",
-        "empty": "Aucune récompense enregistrée pour cette saison.",
-        "addTitle": "Ajouter une récompense",
-        "add": "Ajouter la récompense",
-        "added": "{name} reçoit la récompense {type}",
-        "addFailed": "Impossible d'ajouter la récompense.",
-        "awardType": "Type de récompense",
-        "region": "Région",
-        "regionRequired": "Obligatoire pour un MVP régional.",
-        "regionOptional": "Facultatif. À renseigner quand la récompense couvre une seule région.",
-        "player": "Joueur",
-        "searchPlayer": "Rechercher un joueur",
-        "noPlayers": "Aucun joueur trouvé.",
-        "clearPlayer": "Retirer {name}",
-        "presentedBy": "Présenté par",
-        "presentedByHint": "Partenaire facultatif cité dans l'annonce, par exemple Ally.",
-        "presentedByValue": "Présenté par {name}",
-        "sourceUrl": "URL de la source",
-        "sourceUrlHint": "Annonce officielle de la récompense",
-        "types": {
-          "season_mvp": "MVP de la saison",
-          "regular_season_mvp": "MVP de la saison régulière",
-          "regional_mvp": "MVP régional"
-        },
-        "remove": {
-          "title": "Retirer la récompense",
-          "confirm": "Retirer la récompense {type} de {name} ?",
-          "confirmButton": "Retirer la récompense"
-        }
-      },
-      "unpublished": "Non publiée",
-      "participants": {
-        "title": "Participants",
-        "hint": "Les équipes qui ont pris part à la saison, choisies parmi les équipes existantes. Renseignez le parcours de chaque équipe sous son nom.",
-        "searchTeam": "Rechercher une équipe à ajouter",
-        "noTeams": "Aucune équipe correspondante.",
-        "empty": "Aucun participant pour l'instant.",
-        "added": "{name} ajoutée",
-        "addFailed": "Impossible d'ajouter l'équipe.",
-        "winner": "Vainqueur",
-        "remove": {
-          "title": "Retirer le participant",
-          "label": "Retirer {name}",
-          "confirm": "Retirer {name} et son parcours de cette saison ?",
-          "confirmButton": "Retirer le participant"
-        }
-      },
-      "path": {
-        "title": "Parcours",
-        "empty": "Aucun résultat enregistré pour l'instant.",
-        "note": "Note de parcours",
-        "noteHint": "Court résumé facultatif de la saison de l'équipe.",
-        "saveNote": "Enregistrer la note",
-        "noteSaved": "Note de parcours enregistrée",
-        "noteFailed": "Impossible d'enregistrer la note de parcours.",
-        "label": "Événement",
-        "labelPlaceholder": "par exemple Spring Major",
-        "result": "Résultat",
-        "resultPlaceholder": "par exemple 1er, Top 8, Qualifiée",
-        "link": "Lier un tournoi",
-        "unlink": "Retirer le lien vers le tournoi",
-        "linked": "Lié à {name}",
-        "add": "Ajouter le résultat",
-        "addFailed": "Impossible d'ajouter le résultat.",
-        "startgg": "start.gg · non affiché sur le site public",
-        "picker": {
-          "title": "Lier un tournoi",
-          "hint": "Recherchez l'étape de tournoi existante dont provient ce résultat."
-        },
-        "remove": {
-          "title": "Retirer le résultat",
-          "confirm": "Retirer {label} de ce parcours ?",
-          "confirmButton": "Retirer le résultat"
-        }
-      }
-    },
     "onThisDay": {
       "title": "Ce jour-là",
       "description": "Faits rédigés par le staff pour le bloc public « ce jour-là ». Les titres, finales et transferts viennent de la base de données ; n'ajoutez ici que ce que les données ne disent pas, avec la source officielle quand elle existe. Un fait s'affiche à son jour et son mois, à partir de son année si elle est renseignée.",
@@ -1703,57 +1411,6 @@
             "tournament": "Rechercher une phase"
           }
         }
-      }
-    },
-    "timeline": {
-      "title": "Frise RLCS",
-      "description": "Patchs du jeu et changements de format de compétition datés, affichés sur la frise RLCS publique. Saisissez la date et le nom de la source officielle, une courte note neutre rédigée avec vos mots en anglais et en français, ainsi que la source. Ne collez jamais les notes de patch d'Epic.",
-      "loading": "Chargement…",
-      "loadError": "Impossible de charger la frise. Vérifiez votre connexion et réessayez.",
-      "empty": {
-        "title": "Aucune entrée",
-        "description": "Ajoutez le premier patch ou changement de format, avec sa source officielle."
-      },
-      "kinds": {
-        "patch": "Patch",
-        "format": "Format"
-      },
-      "table": {
-        "date": "Date",
-        "kind": "Type",
-        "name": "Nom"
-      },
-      "create": {
-        "button": "Ajouter une entrée",
-        "title": "Ajouter une entrée",
-        "submit": "Ajouter l'entrée",
-        "success": "Entrée ajoutée",
-        "failed": "Impossible d'ajouter l'entrée."
-      },
-      "edit": {
-        "title": "Modifier l'entrée",
-        "submit": "Enregistrer",
-        "saved": "Entrée enregistrée",
-        "failed": "Impossible d'enregistrer l'entrée."
-      },
-      "delete": {
-        "title": "Supprimer l'entrée",
-        "confirmButton": "Supprimer",
-        "confirm": "Supprimer « {name} » ? Elle disparaît de la frise publique."
-      },
-      "form": {
-        "description": "Texte brut uniquement. Rien n'est réécrit ni généré.",
-        "date": "Date",
-        "dateInvalid": "Saisissez une date valide à partir de {min}.",
-        "kind": "Type",
-        "nameEn": "Nom anglais",
-        "nameFr": "Nom français",
-        "nameHint": "Court, tel que la source officielle le titre.",
-        "noteEn": "Note anglaise",
-        "noteFr": "Note française",
-        "noteHint": "Ce qui change pour la compétition, avec vos mots.",
-        "sourceUrl": "Source officielle",
-        "sourceUrlHint": "Obligatoire. Liquipedia et BLAST.tv ne sont pas acceptés."
       }
     },
     "oauthConsent": {

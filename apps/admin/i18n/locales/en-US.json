@@ -92,10 +92,7 @@
       "backToSite": "Back to Site",
       "users": "Users",
       "streamers": "Live Streamers",
-      "circuits": "Circuits",
-      "seasons": "Seasons",
-      "onThisDay": "On this day",
-      "timeline": "RLCS timeline"
+      "onThisDay": "On this day"
     },
     "search": {
       "title": "Search",
@@ -260,13 +257,9 @@
         "set_match_streams": "Match streams",
         "set_match_lineups": "Match lineups",
         "set_tournament_roster": "Stage roster",
-        "set_event_viewership": "Event viewership",
-        "set_match_viewership": "Match viewership",
         "award_player": "Player award",
-        "award_season_player": "Season award",
         "delete_match": "Delete match",
         "delete_team": "Delete team",
-        "set_circuit_stage_scale": "Points scale",
         "delete_tournament": "Stage deletion",
         "delete_event": "Event deletion",
         "link_pandascore": "PandaScore link"
@@ -302,18 +295,10 @@
         "playerIds": "Players",
         "reason": "Reason",
         "mergeIntoTeamId": "Merge into",
-        "circuitId": "Circuit",
-        "seasonId": "Season",
-        "region": "Region",
-        "presentedBy": "Presented by",
-        "tier": "Places from {number}",
         "aliasName": "Former name",
         "aliasFrom": "From",
         "aliasTo": "Until",
         "aliasPandascoreId": "PandaScore team",
-        "worldwide": "Worldwide stage",
-        "regionTeams": "Region teams",
-        "finish": "Final place {placement}",
         "candidate": "Manual stage",
         "pandascoreName": "PandaScore stage",
         "pandascoreId": "PandaScore ID",
@@ -684,46 +669,6 @@
           "invalid-language": "Enter a two-letter ISO 639-1 code, such as en or fr."
         }
       },
-      "viewership": {
-        "eventAction": "Event Viewership",
-        "matchAction": "Viewership",
-        "title": "Viewership · {name}",
-        "description": "Peak and average viewers from a public source. The site shows the numbers with the source credited next to them.",
-        "peakViewers": "Peak viewers",
-        "averageViewers": "Average viewers",
-        "optional": "Optional",
-        "scope": "Scope",
-        "scopes": {
-          "official": "Official broadcasts only",
-          "with_costreams": "Including co-streams"
-        },
-        "measuredAt": "Measured at",
-        "sourceName": "Source name",
-        "sourceNamePlaceholder": "Esports Charts",
-        "sourceUrl": "Source URL",
-        "sourceUrlPlaceholder": "https://escharts.com/…",
-        "sourceRules": "Credit a public source such as Esports Charts or a public viewer counter. Liquipedia, BLAST.tv and start.gg are not accepted, and replay statistics are not viewership.",
-        "save": "Save Viewership",
-        "saved": "Viewership saved",
-        "clear": "Remove Viewership",
-        "cleared": "Viewership removed",
-        "cancel": "Cancel",
-        "saveError": "Could not save viewership",
-        "loading": "Loading viewership…",
-        "loadError": "Could not load viewership.",
-        "retry": "Retry",
-        "errors": {
-          "invalid-peak": "Enter a whole number of viewers.",
-          "invalid-average": "Enter a whole number of viewers, or leave it empty.",
-          "average-above-peak": "The average cannot exceed the peak.",
-          "missing-source-name": "Enter the name of the source to credit.",
-          "source-name-too-long": "Shorten the source name.",
-          "invalid-source-url": "Enter the full URL of the source.",
-          "source-url-not-https": "Use an https link.",
-          "forbidden-source": "Liquipedia, BLAST.tv and start.gg are not accepted sources.",
-          "invalid-measured-at": "Enter a valid date and time."
-        }
-      },
       "statsImport": {
         "title": "Game Stats",
         "hint": "Import per-game player stats from a Ballchasing group of this tournament's replays, including its subgroups. Replays are attached only when the teams, rosters and date point to a single match and the games agree with its score. Running the same group again skips games already imported.",
@@ -972,11 +917,9 @@
           "prizes": "Prizes",
           "awards": "Awards",
           "streams": "Stream lists",
-          "viewerships": "Viewership figures",
           "picks": "Pick'em picks",
           "comments": "Comments",
-          "statsImports": "Stats imports",
-          "circuitEntries": "Circuit entries"
+          "statsImports": "Stats imports"
         }
       },
       "exclusions": {
@@ -1402,241 +1345,6 @@
         "updateError": "Could not change this role. Try again."
       }
     },
-    "circuits": {
-      "title": "Circuits",
-      "description": "Points circuits rank teams across several tournament stages. Each stage has an official points scale, copied from its published source.",
-      "loading": "Loading…",
-      "loadError": "Could not load circuits. Check your connection and try again.",
-      "empty": {
-        "title": "No Circuits Yet",
-        "description": "Create a circuit, then attach tournament stages and their official points scales."
-      },
-      "form": {
-        "name": "Name",
-        "slug": "Slug",
-        "slugHint": "Leave empty to generate it from the name.",
-        "season": "Season",
-        "seasonHint": "Year of the circuit season, as stated in the official rules.",
-        "region": "Region",
-        "regionHint": "For example EU, NA, MENA, SAM, OCE, APAC or SSA. Leave empty or enter Worldwide for a worldwide circuit.",
-        "description": "Description",
-        "sourceUrl": "Official rules",
-        "sourceUrlHint": "Link to the official circuit rules or announcement. Never Liquipedia.",
-        "qualificationSpots": "Qualification spots",
-        "qualificationSpotsHint": "Top places highlighted in the standings."
-      },
-      "create": {
-        "button": "New Circuit",
-        "title": "New Circuit",
-        "submit": "Create Circuit",
-        "success": "Circuit created",
-        "failed": "Could not create the circuit."
-      },
-      "edit": {
-        "title": "Circuit details",
-        "submit": "Save Changes",
-        "saved": "Circuit saved",
-        "failed": "Could not save the circuit."
-      },
-      "delete": {
-        "title": "Delete Circuit",
-        "confirm": "Delete {name}? Its stages and points scales are deleted with it.",
-        "confirmButton": "Delete Circuit"
-      },
-      "stages": {
-        "title": "Stages",
-        "hint": "Attach PandaScore, manual or start.gg stages. start.gg stages count only here: the public site and the MCP leave them out.",
-        "add": "Add Stage",
-        "edit": "Edit Scale",
-        "empty": "No stages yet. Add a stage, then enter its official points scale.",
-        "tiers": "{count} tier | {count} tiers",
-        "remove": {
-          "title": "Remove Stage",
-          "confirm": "Remove {name} from this circuit? Its points scale is deleted.",
-          "confirmButton": "Remove Stage"
-        },
-        "worldwide": "Worldwide stage",
-        "regionTeams": "Worldwide stage, no region team | Worldwide stage, {count} region team | Worldwide stage, {count} region teams",
-        "finishes": "{count} final place | {count} final places",
-        "startggNotice": "Data from start.gg. Not shown on the public site or in the MCP."
-      },
-      "picker": {
-        "title": "Add Stage",
-        "hint": "Search for a tournament stage to attach to this circuit.",
-        "placeholder": "Search tournaments",
-        "empty": "No matching tournament stages."
-      },
-      "scale": {
-        "title": "Points Scale",
-        "hint": "Copy the points from the official rules page or announcement. Never estimate or fill in points that are not published.",
-        "sourceUrl": "Source URL",
-        "sourceUrlHint": "Official rules page or announcement",
-        "empty": "No tiers yet. Add a tier for each published placement range.",
-        "from": "From place",
-        "to": "To place",
-        "points": "Points",
-        "addTier": "Add Tier",
-        "removeTier": "Remove tier",
-        "save": "Save Scale",
-        "saveFailed": "Could not save the points scale.",
-        "errors": {
-          "incomplete": "Fill in all three values.",
-          "range": "The last place cannot be before the first place.",
-          "numbers": "Use whole numbers: places from 1 to {maxPlacement}, points from 0 to {maxPoints}.",
-          "overlap": "Place ranges cannot overlap."
-        },
-        "teamPlacement": "{name} (place {placement})",
-        "teamsLoading": "Loading the teams of this event…",
-        "teamsError": "Could not load the teams of this event.",
-        "noTeams": "No team has played this event yet.",
-        "region": {
-          "title": "Region",
-          "worldwide": "Worldwide stage",
-          "worldwideHint": "Teams from every region play it, as in a Major or a world championship.",
-          "worldwideCircuit": "This circuit is worldwide, so every team of this stage earns points.",
-          "teamsHint": "Only the teams you select earn points from this stage in the {region} circuit. Select the teams from {region}.",
-          "noneSelected": "No team selected: this stage awards no points in this circuit."
-        },
-        "finishes": {
-          "title": "Final places from earlier stages",
-          "hint": "Enter the official final place of teams eliminated before this stage, such as 9th to 16th decided in groups. Use the place the official rules give, for example 9 for a 9th–12th finish. It replaces the team's place in this stage and earns points from this scale.",
-          "team": "Team",
-          "selectTeam": "Select a team",
-          "placement": "Final place",
-          "add": "Add Final Place",
-          "remove": "Remove final place",
-          "errors": {
-            "incomplete": "Select a team and enter its place.",
-            "placement": "Use a whole number from 1 to {maxPlacement}.",
-            "repeated": "Each team can have only one final place."
-          }
-        }
-      }
-    },
-    "seasons": {
-      "title": "Seasons",
-      "description": "Seasons and leagues hold the official awards that no single tournament stage holds, such as a Season MVP or a Regional MVP, and the archive shown on the public seasons page: format, participants, their path and the winner.",
-      "loading": "Loading…",
-      "loadError": "Could not load seasons. Check your connection and try again.",
-      "empty": {
-        "title": "No Seasons Yet",
-        "description": "Create a season or league, then record the awards its organiser announced."
-      },
-      "form": {
-        "name": "Name",
-        "nameHint": "As the organiser names it, e.g. RLCS 2024.",
-        "slug": "Public slug",
-        "slugHint": "Publishes the archive at /seasons/<slug>, e.g. rlcs-2024. Leave empty to keep the season off the public site.",
-        "formatSummary": "Format",
-        "formatSummaryHint": "How the season was organised, in your own words. Optional.",
-        "phases": "Phases",
-        "phasesHint": "Optional. List the phases of the season in order, e.g. Open Qualifiers, Majors, World Championship.",
-        "phaseName": "Phase {number}",
-        "phaseDescription": "Description",
-        "removePhase": "Remove phase {number}",
-        "addPhase": "Add Phase",
-        "winner": "Winner",
-        "winnerHint": "Pick among the participants. Add the team below first.",
-        "noWinner": "No winner yet"
-      },
-      "create": {
-        "button": "New Season",
-        "title": "New Season",
-        "submit": "Create Season",
-        "success": "Season created",
-        "failed": "Could not create the season."
-      },
-      "edit": {
-        "title": "Season details",
-        "submit": "Save Changes",
-        "saved": "Season saved",
-        "failed": "Could not save the season.",
-        "publishedAt": "Published at",
-        "unpublished": "Not published. Add a public slug to show this season on the site."
-      },
-      "delete": {
-        "title": "Delete Season",
-        "confirm": "Delete {name}? Its awards are deleted with it.",
-        "confirmButton": "Delete Season"
-      },
-      "awards": {
-        "title": "Awards",
-        "hint": "Record only awards announced by an official account: RLEsports, BLAST, the organiser or the league. Never Liquipedia. A season holds one award of each type and one Regional MVP per region.",
-        "empty": "No awards recorded for this season yet.",
-        "addTitle": "Add Award",
-        "add": "Add Award",
-        "added": "{name} is now {type}",
-        "addFailed": "Could not add the award.",
-        "awardType": "Award type",
-        "region": "Region",
-        "regionRequired": "Required for a Regional MVP.",
-        "regionOptional": "Optional. Fill it in when the award covers one region.",
-        "player": "Player",
-        "searchPlayer": "Search players",
-        "noPlayers": "No matching players.",
-        "clearPlayer": "Clear {name}",
-        "presentedBy": "Presented by",
-        "presentedByHint": "Optional partner named in the announcement, e.g. Ally.",
-        "presentedByValue": "Presented by {name}",
-        "sourceUrl": "Source URL",
-        "sourceUrlHint": "Official announcement of the award",
-        "types": {
-          "season_mvp": "Season MVP",
-          "regular_season_mvp": "Regular Season MVP",
-          "regional_mvp": "Regional MVP"
-        },
-        "remove": {
-          "title": "Remove Award",
-          "confirm": "Remove the {type} award of {name}?",
-          "confirmButton": "Remove Award"
-        }
-      },
-      "unpublished": "Not published",
-      "participants": {
-        "title": "Participants",
-        "hint": "Teams that took part in the season, picked from existing teams. Attach each team's path through the season below it.",
-        "searchTeam": "Search teams to add",
-        "noTeams": "No matching teams.",
-        "empty": "No participants yet.",
-        "added": "{name} added",
-        "addFailed": "Could not add the team.",
-        "winner": "Winner",
-        "remove": {
-          "title": "Remove Participant",
-          "label": "Remove {name}",
-          "confirm": "Remove {name} and its path from this season?",
-          "confirmButton": "Remove Participant"
-        }
-      },
-      "path": {
-        "title": "Path",
-        "empty": "No results recorded yet.",
-        "note": "Path note",
-        "noteHint": "Optional short summary of the team's season.",
-        "saveNote": "Save Note",
-        "noteSaved": "Path note saved",
-        "noteFailed": "Could not save the path note.",
-        "label": "Event",
-        "labelPlaceholder": "e.g. Spring Major",
-        "result": "Result",
-        "resultPlaceholder": "e.g. 1st, Top 8, Qualified",
-        "link": "Link Tournament",
-        "unlink": "Remove tournament link",
-        "linked": "Linked to {name}",
-        "add": "Add Result",
-        "addFailed": "Could not add the result.",
-        "startgg": "start.gg · not shown on the public site",
-        "picker": {
-          "title": "Link Tournament",
-          "hint": "Search for an existing tournament stage this result comes from."
-        },
-        "remove": {
-          "title": "Remove Result",
-          "confirm": "Remove {label} from this path?",
-          "confirmButton": "Remove Result"
-        }
-      }
-    },
     "onThisDay": {
       "title": "On this day",
       "description": "Facts staff write themselves for the public on-this-day block. Titles, finals and transfers are added from the database; enter here only what the data cannot say, with the official source when there is one. Facts show on their month and day, from their year on when one is set.",
@@ -1703,57 +1411,6 @@
             "tournament": "Search stages"
           }
         }
-      }
-    },
-    "timeline": {
-      "title": "RLCS timeline",
-      "description": "Dated game patches and competition format changes shown on the public RLCS timeline. Enter the date and name from the official source, a short neutral note in your own words in English and in French, and the source. Never paste Epic patch notes.",
-      "loading": "Loading…",
-      "loadError": "Could not load the timeline. Check your connection and try again.",
-      "empty": {
-        "title": "No Entries Yet",
-        "description": "Add the first patch or format change, with its official source."
-      },
-      "kinds": {
-        "patch": "Patch",
-        "format": "Format"
-      },
-      "table": {
-        "date": "Date",
-        "kind": "Type",
-        "name": "Name"
-      },
-      "create": {
-        "button": "Add entry",
-        "title": "Add an Entry",
-        "submit": "Add entry",
-        "success": "Entry added",
-        "failed": "Could not add the entry."
-      },
-      "edit": {
-        "title": "Edit Entry",
-        "submit": "Save",
-        "saved": "Entry saved",
-        "failed": "Could not save the entry."
-      },
-      "delete": {
-        "title": "Delete Entry",
-        "confirmButton": "Delete",
-        "confirm": "Delete \"{name}\"? It disappears from the public timeline."
-      },
-      "form": {
-        "description": "Plain text only. Nothing is rewritten or generated.",
-        "date": "Date",
-        "dateInvalid": "Enter a valid date from {min}.",
-        "kind": "Type",
-        "nameEn": "English name",
-        "nameFr": "French name",
-        "nameHint": "Short, as the official source titles it.",
-        "noteEn": "English note",
-        "noteFr": "French note",
-        "noteHint": "What changed for competitive play, in your own words.",
-        "sourceUrl": "Official source",
-        "sourceUrlHint": "Required. Liquipedia and BLAST.tv are not accepted."
       }
     },
     "oauthConsent": {

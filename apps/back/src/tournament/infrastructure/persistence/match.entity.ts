@@ -3,7 +3,7 @@ import type { MatchStaffField } from "../../domain/match";
 import { Collection } from "@mikro-orm/core";
 import { v4 } from "uuid";
 import type { OfficialMatchStream } from "../../domain/official-match-stream";
-import type { DataSource, MatchVod, Stream, Viewership } from "@sarpbc/types";
+import type { DataSource, MatchVod, Stream } from "@sarpbc/types";
 import type { Tournament } from "./tournament.entity";
 import type { TournamentParticipant } from "./tournament-participant.entity";
 import type { BracketLink } from "./bracket-link.entity";
@@ -27,7 +27,6 @@ export class Match {
   results = new Collection<MatchResult>(this);
   officialStreams: OfficialMatchStream[] = [];
   streams: Stream[] = [];
-  viewership: Viewership | null = null;
   vods: MatchVod[] = [];
   sourceUrl: string | null = null;
   staffFields: Opt<MatchStaffField[]> = [];

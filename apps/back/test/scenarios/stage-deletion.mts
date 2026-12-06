@@ -246,7 +246,7 @@ export const verifyStageDeletion = async ({
     [playoffs.id],
   );
   await execute(
-    `update "match" set "viewership" = '{"peak": 12000}', "streams" = '[{"url": "https://twitch.tv/rlesports"}]' where "id" = ?`,
+    `update "match" set "streams" = '[{"url": "https://twitch.tv/rlesports"}]' where "id" = ?`,
     [grandFinal],
   );
 
@@ -265,7 +265,6 @@ export const verifyStageDeletion = async ({
     name: "Deletion Playoffs",
     summary: {
       awards: 1,
-      circuitEntries: 0,
       comments: 1,
       events: 0,
       gameStats: 2,
@@ -279,7 +278,6 @@ export const verifyStageDeletion = async ({
       stages: 1,
       statsImports: 1,
       streams: 1,
-      viewerships: 1,
     },
   });
 

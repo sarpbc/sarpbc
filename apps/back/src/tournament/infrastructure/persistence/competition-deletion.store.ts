@@ -20,7 +20,6 @@ const count = z.coerce.number().int().nonnegative();
 const summaryRows = z.tuple([
   z.object({
     awards: count,
-    circuit_entries: count,
     comments: count,
     game_stats: count,
     games: count,
@@ -32,7 +31,6 @@ const summaryRows = z.tuple([
     replays: count,
     stats_imports: count,
     streams: count,
-    viewerships: count,
   }),
 ]);
 
@@ -43,10 +41,10 @@ const placeholders = (ids: readonly string[]) =>
 const SUMMARY_SQL = (stages: string) => `
   with
     "s" as (select "id" from "tournament" where "id" in (${stages})),
-    "m" as (select "id", "streams", "viewership" from "match" where "tournament_id" in (select "id" from "s")),
+    "m" as (select "id", "streams" from "match" where "tournament_id" in (select "id" from "s")),
     "g" as (select "id" from "match_game" where "match_id" in (select "id" from "m")),
     "r" as (select "id" from "match_game_replay" where "game_id" in (select "id" from "g")),
-    "e" as (select "streams", "viewership" from "tournament_event" where "id" = ?)
+    "e" as (select "streams" from "tournament_event" where "id" = ?)
   select
     (select count(*) from "m") as "matches",
     (select count(*) from "g") as "games",
@@ -59,12 +57,9 @@ const SUMMARY_SQL = (stages: string) => `
     (select count(*) from "tournament" where "id" in (select "id" from "s") and jsonb_array_length("streams") > 0)
       + (select count(*) from "m" where jsonb_array_length("streams") > 0)
       + (select count(*) from "e" where jsonb_array_length("streams") > 0) as "streams",
-    (select count(*) from "m" where "viewership" is not null)
-      + (select count(*) from "e" where "viewership" is not null) as "viewerships",
     (select count(*) from "pickem_choice" where "match_id" in (select "id" from "m")) as "picks",
     (select count(*) from "reply" where "match_id" in (select "id" from "m")) as "comments",
-    (select count(*) from "match_stats_import" where "tournament_id" in (select "id" from "s")) as "stats_imports",
-    (select count(*) from "circuit_stage" where "tournament_id" in (select "id" from "s")) as "circuit_entries"`;
+    (select count(*) from "match_stats_import" where "tournament_id" in (select "id" from "s")) as "stats_imports"`;
 
 const toDeletionEvent = (row: TournamentEventRow, stages: TournamentRow[]) =>
   ({
@@ -112,7 +107,6 @@ export class CompetitionDeletionStore
 
     return {
       awards: row.awards,
-      circuitEntries: row.circuit_entries,
       comments: row.comments,
       events: eventId === null ? 0 : 1,
       gameStats: row.game_stats,
@@ -126,7 +120,6 @@ export class CompetitionDeletionStore
       stages: stageIds.length,
       statsImports: row.stats_imports,
       streams: row.streams,
-      viewerships: row.viewerships,
     } satisfies CompetitionDeletionSummary;
   }
   async matchIds(stageIds: readonly string[]) {

@@ -1,6 +1,5 @@
 import type { TournamentDetail, TournamentListItem } from "./competition";
 import type { League } from "./league";
-import type { Viewership } from "./viewership";
 
 export interface TournamentEventRef {
   id: string;
@@ -25,9 +24,7 @@ export interface TournamentEvent<Stage> extends TournamentEventRef {
 /** An event without its stages, as site search lists it. */
 export type TournamentEventSummary = Omit<TournamentEvent<never>, "stages">;
 
-export interface TournamentEventDetail extends TournamentEvent<TournamentDetail> {
-  viewership: Viewership | null;
-}
+export type TournamentEventDetail = TournamentEvent<TournamentDetail>;
 
 export interface ManualEvent extends TournamentEvent<TournamentListItem> {
   /** The PandaScore sync follows the event, so a staff correction needs a source. */
