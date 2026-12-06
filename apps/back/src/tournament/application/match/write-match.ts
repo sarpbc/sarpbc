@@ -27,6 +27,7 @@ import type { BracketLinkInput, BracketSlot, MatchSides } from "@sarpbc/types";
 import { parseDataSourceUrl } from "../../../common/domain/data-source";
 import { isStaffField, recordCorrection } from "../../../common/domain/staff-fields";
 import type { MatchStaffField } from "../../domain/match";
+import { claimMatchForPandascore } from "../../domain/tournament-source";
 
 const requireParticipants = async (
   writer: MatchWriter,
@@ -242,6 +243,24 @@ const staffKeptFields = (match: Match, input: SyncedMatchInput) =>
 const playedBy = (input: SyncedMatchInput, participant: TournamentParticipant) =>
   (input.results ?? []).some((r) => r.participantId === participant.id && r.score > 0);
 
+const syncedMatch = async (writer: MatchWriter, input: SyncedMatchInput) => {
+  const synced = await writer.byPandascoreId(input.pandascoreId);
+
+  if (synced || input.claimMatchId === undefined) {
+    return synced;
+  }
+
+  const claimed = await writer.load(input.claimMatchId);
+
+  if (!claimed) {
+    throw new NotFoundError("Match not found");
+  }
+
+  claimMatchForPandascore(claimed, input.pandascoreId);
+
+  return claimed;
+};
+
 export const upsertSyncedMatchInTransaction = async (
   writer: MatchWriter,
   tournamentId: string,
@@ -254,7 +273,7 @@ export const upsertSyncedMatchInTransaction = async (
   }
 
   const participants = await requireParticipants(writer, tournamentId, input.participantIds);
-  let match = await writer.byPandascoreId(input.pandascoreId);
+  let match = await syncedMatch(writer, input);
 
   if (!match) {
     match = new Match();

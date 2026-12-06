@@ -1,6 +1,7 @@
 import { EntityManager } from "@mikro-orm/postgresql";
 import { RosterSyncWriter } from "../../../roster/infrastructure/roster-persistence";
 import { replyDeletion } from "../../../reply/infrastructure/composition";
+import { pandascoreLinkProposals } from "../../../roster-proposal/infrastructure/composition";
 import type { CompetitionTransaction, CompetitionWriteScope } from "../../application/ports";
 import { CompetitionAwardWriter } from "./player-award.writer";
 import { CompetitionPrizeWriter } from "./tournament-prize.writer";
@@ -10,6 +11,7 @@ import { CompetitionMatchWriter } from "./match.writer";
 import { CompetitionEventWriter } from "./event.writer";
 import { CompetitionDeletionStore } from "./competition-deletion.store";
 import { PandascoreExclusionStore } from "./pandascore-exclusion.store";
+import { CompetitionMergeStore } from "./competition-merge.store";
 
 const lazyWriteScope = (em: EntityManager) => {
   let tournaments: CompetitionTournamentWriter | undefined;
@@ -21,6 +23,7 @@ const lazyWriteScope = (em: EntityManager) => {
   let lineups: CompetitionLineupWriter | undefined;
   let deletions: CompetitionDeletionStore | undefined;
   let exclusions: PandascoreExclusionStore | undefined;
+  let merges: CompetitionMergeStore | undefined;
   const tournamentWriter = () => (tournaments ??= new CompetitionTournamentWriter(em));
 
   return {
@@ -44,8 +47,12 @@ const lazyWriteScope = (em: EntityManager) => {
     get lineups() {
       return (lineups ??= new CompetitionLineupWriter(em));
     },
+    linkProposals: pandascoreLinkProposals(em),
     get matches() {
       return (matches ??= new CompetitionMatchWriter(em, tournamentWriter()));
+    },
+    get merges() {
+      return (merges ??= new CompetitionMergeStore(em));
     },
     get prizes() {
       return (prizes ??= new CompetitionPrizeWriter(em));

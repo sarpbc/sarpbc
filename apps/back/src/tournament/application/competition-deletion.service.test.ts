@@ -213,14 +213,6 @@ describe(CompetitionDeletionService, () => {
     ]);
   });
 
-  it("deletes a duplicate stage without excluding it from the sync", async () => {
-    const deletion = await service.deleteStageWithoutExclusion("ps-playoffs");
-
-    expect(deletion).toStrictEqual({ eventId: "kickoff-2", removedEvent: true });
-    expect(log).toContain("stages ps-playoffs");
-    expect(exclusions).toStrictEqual([]);
-  });
-
   it("previews a stage, counting its event only when it is the last stage", async () => {
     await expect(service.preview({ id: "playoffs", kind: "tournament" })).resolves.toStrictEqual({
       excludedFromSync: false,

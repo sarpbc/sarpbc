@@ -2,6 +2,7 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import { markStaffFields } from "../../common/domain/staff-fields";
 import type { StaffCorrected } from "../../common/domain/staff-fields";
 import type { DataSource } from "@sarpbc/types";
+import type { MatchStaffField } from "./match";
 import type { TournamentStaffField } from "./tournament";
 
 export const assertPandascoreSyncAllowed = (source: DataSource) => {
@@ -27,6 +28,7 @@ export const claimForPandascore = (
     source: DataSource;
     pandascoreId: number | null;
     endAt: Date | null;
+    hasBracket: boolean;
   } & StaffCorrected<TournamentStaffField>,
   pandascoreId: number,
   providerEndAt: Date | null,
@@ -43,4 +45,24 @@ export const claimForPandascore = (
   if (tournament.endAt !== null && providerEndAt === null) {
     markStaffFields(tournament, ["endAt"]);
   }
+
+  if (tournament.hasBracket) {
+    markStaffFields(tournament, ["hasBracket"]);
+  }
+};
+
+/** The site's name, sides and bracket links stay; PandaScore then fills times, status and scores. */
+export const claimMatchForPandascore = (
+  match: { source: DataSource; pandascoreId: number | null } & StaffCorrected<MatchStaffField>,
+  pandascoreId: number,
+) => {
+  if (match.source !== "manual" || match.pandascoreId !== null) {
+    throw new InvalidInputError(
+      `Only manual matches can be linked to PandaScore; this one is source=${match.source}.`,
+    );
+  }
+
+  match.source = "pandascore";
+  match.pandascoreId = pandascoreId;
+  markStaffFields(match, ["bracket", "name", "participants"]);
 };

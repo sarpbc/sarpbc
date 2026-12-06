@@ -52,6 +52,34 @@ export const findAliasedPandascoreTeam = async (
   return alias ? alias.team.id : null;
 };
 
+const keptTeamId = (team: Team) => team.mergedInto?.id ?? team.id;
+
+/** A merged team resolves to the team it was merged into; an id on a team wins over an alias. */
+export const pandascoreTeamIds = async (
+  em: Pick<EntityManager, "find">,
+  pandascoreIds: readonly number[],
+) => {
+  const ids = [...new Set(pandascoreIds)];
+
+  if (ids.length === 0) {
+    return new Map<number, string>();
+  }
+
+  const [teams, aliases] = await Promise.all([
+    em.find(Team, { pandascoreId: { $in: ids } }, { populate: ["mergedInto"] }),
+    em.find(TeamAlias, { pandascoreId: { $in: ids } }, { populate: ["team.mergedInto"] }),
+  ]);
+
+  return new Map<number, string>([
+    ...aliases.flatMap(({ pandascoreId, team }) =>
+      pandascoreId === null ? [] : [[pandascoreId, keptTeamId(team)] as const],
+    ),
+    ...teams.flatMap((team) =>
+      team.pandascoreId === null ? [] : [[team.pandascoreId, keptTeamId(team)] as const],
+    ),
+  ]);
+};
+
 export const availablePlayerSlug = async (
   em: Pick<EntityManager, "findOne">,
   pandascoreId: number,

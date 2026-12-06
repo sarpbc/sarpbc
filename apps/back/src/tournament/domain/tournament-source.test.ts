@@ -3,7 +3,9 @@ import {
   assertPandascoreSyncAllowed,
   assertPandascoreUpsertAllowed,
   claimForPandascore,
+  claimMatchForPandascore,
 } from "./tournament-source";
+import type { MatchStaffField } from "./match";
 import type { TournamentStaffField } from "./tournament";
 
 describe("tournament source", () => {
@@ -21,6 +23,7 @@ describe("tournament source", () => {
 
     const tournament = {
       endAt: new Date("2025-03-02T00:00Z"),
+      hasBracket: true,
       id: "t1",
       pandascoreId: null,
       source: "manual" as const,
@@ -31,12 +34,28 @@ describe("tournament source", () => {
     expect(tournament).toMatchObject({
       pandascoreId: 42,
       source: "pandascore",
-      staffFields: ["endAt"],
+      staffFields: ["endAt", "hasBracket"],
     });
   });
 
+  it("claims a manual match and keeps its name, sides and bracket links", () => {
+    const staffFields: MatchStaffField[] = [];
+    const match = { pandascoreId: null, source: "manual" as const, staffFields };
+
+    claimMatchForPandascore(match, 7);
+
+    expect(match).toStrictEqual({
+      pandascoreId: 7,
+      source: "pandascore",
+      staffFields: ["bracket", "name", "participants"],
+    });
+    expect(() => {
+      claimMatchForPandascore(match, 8);
+    }).toThrow("source=pandascore");
+  });
+
   it("refuses to claim a synced or start.gg tournament", () => {
-    const base = { endAt: null, id: "t1", pandascoreId: null, staffFields: [] };
+    const base = { endAt: null, hasBracket: false, id: "t1", pandascoreId: null, staffFields: [] };
     expect(() => {
       claimForPandascore({ ...base, source: "startgg" }, 42, null);
     }).toThrow("source=startgg");

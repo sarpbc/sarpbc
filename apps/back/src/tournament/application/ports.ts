@@ -6,6 +6,7 @@ import type {
   PlayerProfileAward,
   MatchLineupInput,
   PrizeEntry,
+  RosterChange,
   StatsEra,
   TournamentAwardListItem,
   TournamentPrizes,
@@ -165,6 +166,8 @@ export interface MatchWriter {
   tournament: (id: string) => Promise<TournamentSummary | null>;
   participants: (tournamentId: string) => Promise<TournamentParticipant[]>;
   bracket: (tournamentId: string) => Promise<StageBracket>;
+  /** The stage's matches without a PandaScore id. */
+  unclaimed: (tournamentId: string) => Promise<Match[]>;
 }
 
 export interface RosterIdentityWriter {
@@ -173,6 +176,8 @@ export interface RosterIdentityWriter {
     command: UpsertPlayerCommand,
     currentTeamId?: string | null,
   ) => Promise<{ id: string }>;
+  /** The local teams following these PandaScore ids, directly or through an alias; creates none. */
+  teamIdsByPandascoreIds: (ids: readonly number[]) => Promise<ReadonlyMap<number, string>>;
 }
 
 export type AwardParticipantRef = { participantId: string } | { teamId: string };
@@ -302,6 +307,66 @@ export interface PandascoreExclusionQueries {
   excludedIds: () => Promise<{ tournaments: Set<number>; series: Set<number> }>;
 }
 
+export type PandascoreLinkChange = Omit<Extract<RosterChange, { kind: "link_pandascore" }>, "kind">;
+
+/** Staff review of an uncertain link between a PandaScore tournament and a manual stage. */
+export interface PandascoreLinkProposals {
+  /** Pending while any proposal for this id awaits review, else rejected when one was rejected. */
+  status: (pandascoreId: number) => Promise<"pending" | "rejected" | null>;
+  propose: (change: PandascoreLinkChange) => Promise<void>;
+}
+
+export interface MergeParticipant {
+  id: string;
+  teamId: string | null;
+}
+
+export interface MergeStageMatch {
+  id: string;
+  pandascoreId: number | null;
+  name: string;
+  beginAt: Date | null;
+  participants: MergeParticipant[];
+}
+
+export interface MovedAttachments {
+  games: number;
+  lineups: number;
+  comments: number;
+  picks: number;
+  streams: number;
+  viewership: number;
+  vods: number;
+}
+
+/**
+ * Moves what a duplicate stage holds onto the stage it duplicates. Reads and writes go straight to
+ * the database, before the ORM loads any of these rows, so nothing it changes is read stale.
+ */
+export interface CompetitionMergeWriter {
+  matches: (stageId: string) => Promise<MergeStageMatch[]>;
+  participants: (stageId: string) => Promise<MergeParticipant[]>;
+  /**
+   * Moves each kind of attachment the target match lacks (games with their replays and stats,
+   * lineups, streams, viewership, VODs), the comments, and the picks of users without one on the
+   * target; `participants` maps the source's participants to the target's.
+   */
+  moveAttachments: (
+    fromMatchId: string,
+    toMatchId: string,
+    participants: ReadonlyMap<string, string>,
+  ) => Promise<MovedAttachments>;
+  moveParticipant: (participantId: string, stageId: string) => Promise<void>;
+  /** Moves the match with its scores, lineups, games and picks, remapping their participants. */
+  moveMatch: (
+    matchId: string,
+    stageId: string,
+    participants: ReadonlyMap<string, string>,
+  ) => Promise<void>;
+  /** Deletes an event that holds no stage any more. */
+  removeEvent: (eventId: string) => Promise<void>;
+}
+
 export interface CompetitionWriteScope {
   tournaments: TournamentWriter;
   events: EventWriter;
@@ -313,6 +378,8 @@ export interface CompetitionWriteScope {
   deletions: CompetitionDeletionWriter;
   comments: MatchCommentDeletion;
   exclusions: PandascoreExclusionWriter;
+  linkProposals: PandascoreLinkProposals;
+  merges: CompetitionMergeWriter;
 }
 
 export interface CompetitionTransaction {

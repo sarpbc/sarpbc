@@ -310,6 +310,8 @@ const deletionChange = (
   }
 };
 
+const PANDASCORE_SYNC_AUTHOR = "PandaScore sync";
+
 const redistributableChange = (change: RosterChange, sourceUrl: string) => {
   if (
     change.kind === "set_event_streams" ||
@@ -907,7 +909,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
     }),
 
     defineTool({
-      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, circuits, deletions), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. Applied proposals carry the created or updated entityId.`,
+      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, circuits, deletions, PandaScore links), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status, author and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. A link_pandascore proposal comes from the PandaScore sync (author "${PANDASCORE_SYNC_AUTHOR}") when it is unsure which manual stage a PandaScore tournament is: it names the best manual candidate, the PandaScore tournament and the confidence (0 to 1); approving it links them like sync_pandascore with pandascoreId and tournamentId. Applied proposals carry the created or updated entityId.`,
       handler: async ({ status }) => {
         const { proposals, names } = await rosterProposalService.list(
           status ?? DEFAULT_PROPOSAL_STATUS,
@@ -920,6 +922,10 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
             createdAt: proposal.createdAt,
             entityId: proposal.entityId,
             id: proposal.id,
+            proposedBy:
+              proposal.proposedById === null
+                ? PANDASCORE_SYNC_AUTHOR
+                : (names[proposal.proposedById] ?? proposal.proposedById),
             sourceUrl: proposal.sourceUrl,
             status: proposal.status,
           })),

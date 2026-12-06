@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { z } from "zod";
 import type { TournamentQueries } from "../../src/tournament/application/ports.ts";
+import { importedStage } from "./support.mts";
 import type { Application, Orm, Request, RequestContextType } from "./support.mts";
 
 const idRow = z.looseObject({ id: z.string() });
@@ -185,8 +186,8 @@ export const verifyCompetitionImport = async ({
     status: "not_started",
   };
 
-  const imported = await run(
-    async () => await sync.upsertTournament(tournamentCommand, [final, semifinal]),
+  const imported = await run(async () =>
+    importedStage(await sync.upsertTournament(tournamentCommand, [final, semifinal])),
   );
 
   const read = async <T,>(path: string, schema: z.ZodType<T>) => {
@@ -235,8 +236,8 @@ export const verifyCompetitionImport = async ({
     { imageUrl: "https://example.test/local-cup.png" },
     staffCookie,
   );
-  await run(
-    async () =>
+  await run(async () =>
+    importedStage(
       await sync.upsertTournament(
         {
           ...tournamentCommand,
@@ -245,6 +246,7 @@ export const verifyCompetitionImport = async ({
         },
         [semifinal, final],
       ),
+    ),
   );
   view = await tournamentView(imported.id);
   assert.equal(view.name, "Imported Championship Updated");
@@ -268,8 +270,8 @@ export const verifyCompetitionImport = async ({
   };
 
   const versionsBeforeResync = await rowVersions();
-  await run(
-    async () =>
+  await run(async () =>
+    importedStage(
       await sync.upsertTournament(
         {
           ...tournamentCommand,
@@ -278,6 +280,7 @@ export const verifyCompetitionImport = async ({
         },
         [semifinal, final],
       ),
+    ),
   );
   assert.deepEqual(
     await rowVersions(),
@@ -401,14 +404,15 @@ export const verifyCompetitionImport = async ({
     player.id,
   );
 
-  const qualifier = await run(
-    async () =>
+  const qualifier = await run(async () =>
+    importedStage(
       await sync.upsertTournament({
         league: tournamentCommand.league,
         name: "Imported Championship Updated",
         pandascoreId: 9302,
         serie: { fullName: "Spring Qualifier", pandascoreId: 9602, year: 2026 },
       }),
+    ),
   );
 
   assert.equal(qualifier.event.slug, "imported-league-spring-qualifier-2026");

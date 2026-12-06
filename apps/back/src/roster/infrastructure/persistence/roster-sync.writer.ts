@@ -9,6 +9,7 @@ import {
   findAliasedPandascoreTeam,
   findPandascorePlayer,
   findPandascoreTeam,
+  pandascoreTeamIds,
 } from "./pandascore-adoption";
 import type { UpsertPlayerCommand, UpsertTeamCommand } from "../../application/imports";
 
@@ -16,7 +17,12 @@ export class RosterSyncWriter {
   private readonly teams = new Map<string, Team>();
   private readonly aliasedTeams = new Map<string, string | null>();
   private readonly players = new Map<number, Player>();
-  constructor(private readonly em: Pick<EntityManager, "findOne" | "persist" | "getReference">) {}
+  constructor(
+    private readonly em: Pick<EntityManager, "find" | "findOne" | "persist" | "getReference">,
+  ) {}
+  async teamIdsByPandascoreIds(ids: readonly number[]) {
+    return await pandascoreTeamIds(this.em, ids);
+  }
   async upsertTeam(input: UpsertTeamCommand) {
     const key = input.pandascoreId === undefined ? input.slug : String(input.pandascoreId);
 

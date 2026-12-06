@@ -20,6 +20,7 @@ const playerReferences: ReferenceTable = {
   delete_match: none,
   delete_team: none,
   delete_tournament: none,
+  link_pandascore: none,
   merge_players: (change) => [change.keptId, change.duplicateId],
   merge_teams: none,
   remove_player_from_team: (change) => [change.playerId],
@@ -55,6 +56,7 @@ const teamReferences: ReferenceTable = {
       ? [change.teamId, change.mergeIntoTeamId]
       : [change.teamId],
   delete_tournament: none,
+  link_pandascore: none,
   merge_players: none,
   merge_teams: (change) => [change.keptId, change.duplicateId],
   remove_player_from_team: (change) => [change.teamId],

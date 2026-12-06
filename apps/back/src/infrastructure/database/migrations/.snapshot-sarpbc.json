@@ -8261,7 +8261,7 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "unique": false,
           "length": null,
           "precision": null,
@@ -8368,7 +8368,8 @@
           "localTableName": "public.roster_proposal",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "set null"
         },
         "roster_proposal_reviewed_by_id_foreign": {
           "columnNames": ["reviewed_by_id"],

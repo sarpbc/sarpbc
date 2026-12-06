@@ -56,13 +56,11 @@ const planFor = async (reads: PlanReads, { kind, id }: CompetitionDeletionTarget
   }
 };
 
-const removePlan = async (
-  { deletions, comments, events, exclusions }: CompetitionWriteScope,
-  plan: DeletionPlan,
-  excludedById: string | null,
-  recordsExclusions: boolean,
+/** Removes stages with every row recorded for them, inside the caller's competition transaction. */
+export const removeStages = async (
+  { deletions, comments }: Pick<CompetitionWriteScope, "deletions" | "comments">,
+  stageIds: readonly string[],
 ) => {
-  const stageIds = plan.stages.map(({ id }) => id);
   const matchIds = await deletions.matchIds(stageIds);
 
   // WARNING: a comment loses its match link once the match is gone, so comments go first.
@@ -77,16 +75,24 @@ const removePlan = async (
   await deletions.removePrizes(stageIds);
   await deletions.removeParticipants(stageIds);
   await deletions.removeStages(stageIds);
+};
+
+const removePlan = async (
+  scope: CompetitionWriteScope,
+  plan: DeletionPlan,
+  excludedById: string | null,
+) => {
+  const { events, exclusions } = scope;
+  const stageIds = plan.stages.map(({ id }) => id);
+  await removeStages(scope, stageIds);
 
   if (plan.removesEvent) {
     await events.remove(plan.eventId);
   }
 
-  if (recordsExclusions) {
-    await mapSequentially(plan.exclusions, async (exclusion) => {
-      await exclusions.add({ ...exclusion, excludedById });
-    });
-  }
+  await mapSequentially(plan.exclusions, async (exclusion) => {
+    await exclusions.add({ ...exclusion, excludedById });
+  });
 
   return stageIds;
 };
@@ -114,11 +120,21 @@ export class CompetitionDeletionService {
   }
   /** A PandaScore stage or serie deleted here is excluded from the sync until staff lift it. */
   async delete(target: CompetitionDeletionTarget, excludedById: string | null) {
-    return await this.run(target, excludedById, true);
-  }
-  /** Removes a stage duplicating another one without excluding its PandaScore id from the sync. */
-  async deleteStageWithoutExclusion(id: string) {
-    return await this.run({ id, kind: "tournament" }, null, false);
+    const { stageIds, deletion } = await this.transaction.run(async (scope) => {
+      const plan = await planFor(scope.deletions, target);
+
+      return {
+        deletion: {
+          eventId: plan.eventId,
+          removedEvent: plan.removesEvent,
+        } satisfies CompetitionDeletion,
+        stageIds: await removePlan(scope, plan, excludedById),
+      };
+    });
+
+    await this.afterCommit.settle({ tournamentIds: stageIds });
+
+    return deletion;
   }
   private async previewOf(plan: DeletionPlan) {
     return {
@@ -129,26 +145,5 @@ export class CompetitionDeletionService {
         stageIds: plan.stages.map(({ id }) => id),
       }),
     } satisfies CompetitionDeletionPreview;
-  }
-  private async run(
-    target: CompetitionDeletionTarget,
-    excludedById: string | null,
-    recordsExclusions: boolean,
-  ) {
-    const { stageIds, deletion } = await this.transaction.run(async (scope) => {
-      const plan = await planFor(scope.deletions, target);
-
-      return {
-        deletion: {
-          eventId: plan.eventId,
-          removedEvent: plan.removesEvent,
-        } satisfies CompetitionDeletion,
-        stageIds: await removePlan(scope, plan, excludedById, recordsExclusions),
-      };
-    });
-
-    await this.afterCommit.settle({ tournamentIds: stageIds });
-
-    return deletion;
   }
 }

@@ -225,7 +225,7 @@
     },
     "proposals": {
       "title": "Roster Proposals",
-      "subtitle": "Sourced roster, player, team, prize distribution and award changes, and match or team deletions, proposed through the MCP. Nothing applies until a staff member approves it.",
+      "subtitle": "Sourced roster, player, team, prize distribution and award changes, and match or team deletions, proposed through the MCP, and links to a manual stage the PandaScore sync could not make on its own. Nothing applies until a staff member approves it.",
       "loadError": "Could not load roster proposals.",
       "empty": "No roster proposals to review.",
       "approve": "Approve",
@@ -268,7 +268,8 @@
         "delete_team": "Delete team",
         "set_circuit_stage_scale": "Points scale",
         "delete_tournament": "Stage deletion",
-        "delete_event": "Event deletion"
+        "delete_event": "Event deletion",
+        "link_pandascore": "PandaScore link"
       },
       "fields": {
         "playerId": "Player",
@@ -312,7 +313,12 @@
         "aliasPandascoreId": "PandaScore team",
         "worldwide": "Worldwide stage",
         "regionTeams": "Region teams",
-        "finish": "Final place {placement}"
+        "finish": "Final place {placement}",
+        "candidate": "Manual stage",
+        "pandascoreName": "PandaScore stage",
+        "pandascoreId": "PandaScore ID",
+        "confidence": "Confidence",
+        "otherCandidates": "Other candidates"
       },
       "playerStatus": {
         "active": "Active",
@@ -336,7 +342,8 @@
         "noStreams": "Clear the list",
         "noLineups": "Clear the lineups",
         "sourceOnly": "Source only",
-        "noPlayers": "Clear the players"
+        "noPlayers": "Clear the players",
+        "candidate": "{name} ({confidence})"
       },
       "messages": {
         "bulkApproved": "{count} proposal approved and applied | {count} proposals approved and applied",
@@ -348,7 +355,8 @@
         "delete_team": "Approving permanently deletes this team, or merges it into the named team. A team that still has players, contracts, participations, matches or prizes is refused.",
         "delete_tournament": "Approving permanently deletes this stage with its matches, games, stats, participants, prizes and awards, and its event when it is the last stage. Players, teams, contracts and leagues are kept. A PandaScore stage is no longer imported.",
         "delete_event": "Approving permanently deletes this event with all its stages, matches, games, stats, participants, prizes and awards. Players, teams, contracts and leagues are kept. A PandaScore event is no longer imported."
-      }
+      },
+      "pandascoreSync": "PandaScore sync"
     },
     "tournaments": {
       "title": "Tournaments",

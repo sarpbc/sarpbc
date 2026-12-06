@@ -23,6 +23,7 @@ import { SeasonModule } from "../../season/infrastructure/season.module";
 import { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
 import { TournamentModule } from "../../tournament/infrastructure/tournament.module";
+import { SyncPandascoreTournamentUseCase } from "../../tournament/application/sync/sync-pandascore-tournament.use-case";
 import { RosterProposalService } from "../application/roster-proposal.service";
 import { RosterProposalController } from "./http/roster-proposal.controller";
 import { RosterProposal } from "./persistence/roster-proposal.entity";
@@ -63,6 +64,7 @@ import {
         SeasonService,
         ManualTournamentService,
         CompetitionDeletionService,
+        SyncPandascoreTournamentUseCase,
       ],
       provide: RosterProposalService,
       useFactory: (
@@ -84,6 +86,7 @@ import {
         seasons: SeasonService,
         tournamentRosters: ManualTournamentService,
         competitionDeletions: CompetitionDeletionService,
+        pandascoreLinks: SyncPandascoreTournamentUseCase,
       ) =>
         new RosterProposalService(
           rosterProposalStore(em),
@@ -105,6 +108,7 @@ import {
           seasons,
           tournamentRosters,
           competitionDeletions,
+          pandascoreLinks,
         ),
     },
   ],

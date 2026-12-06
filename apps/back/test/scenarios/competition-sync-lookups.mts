@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { UpsertTournamentCommand } from "../../src/tournament/application/feed.ts";
 import { verifyCountries } from "./countries.mts";
 import { mapSequentially } from "../../src/common/application/sequentially.ts";
-import { byText } from "./support.mts";
+import { byText, importedStage } from "./support.mts";
 import type { Application, Orm, Payload, Request, RequestContextType } from "./support.mts";
 
 const idRef = z.object({ id: z.string() });
@@ -46,7 +46,7 @@ export const verifyCompetitionSyncLookups = async ({
   const league = { name: "Lookup League", pandascoreId: 9701, slug: "lookup-league" };
 
   const upsert = async (command: Omit<UpsertTournamentCommand, "league">) =>
-    await run(async () => await sync.upsertTournament({ league, ...command }));
+    await run(async () => importedStage(await sync.upsertTournament({ league, ...command })));
 
   const view = async (id: string) => {
     const response2 = await request("GET", `/tournaments/${id}`);
@@ -180,16 +180,47 @@ export const verifyCompetitionSyncLookups = async ({
     return response.json(stageBody).tournament;
   });
 
-  const separate = await upsert({
+  const twinFinals = {
     beginAt: new Date("2026-05-01T12:00:00Z"),
+    league,
     name: "Finals",
     pandascoreId: 9716,
     serie: { fullName: "Twin", pandascoreId: 9805, year: 2026 },
-  });
+  };
 
+  const proposed = await mapSequentially(
+    [1, 2],
+    async () => await run(async () => await sync.upsertTournament(twinFinals)),
+  );
+
+  assert.deepEqual(
+    proposed.map((outcome) => outcome.kind === "proposed" && outcome.link.created),
+    [true, false],
+    "several matching manual tournaments are proposed to staff once, never linked automatically",
+  );
   assert.ok(
-    !twins.some((twin) => twin.id === separate.id),
-    "several matching manual tournaments are never linked automatically",
+    proposed.every(
+      (outcome) =>
+        outcome.kind === "proposed" && twins.some((twin) => twin.id === outcome.link.tournamentId),
+    ),
+  );
+
+  const execute = async (query: string) => await orm.em.fork().getConnection().execute(query);
+
+  const proposals = z
+    .array(z.object({ proposed_by_id: z.string().nullable(), status: z.string() }))
+    .parse(
+      await execute(
+        `select "proposed_by_id", "status" from "roster_proposal"
+        where "change"->>'kind' = 'link_pandascore' and "change"->>'pandascoreId' = '9716'`,
+      ),
+    );
+
+  assert.deepEqual(proposals, [{ proposed_by_id: null, status: "pending" }]);
+  assert.deepEqual(
+    await execute(`select "id" from "tournament" where "pandascore_id" = 9716`),
+    [],
+    "nothing is imported while staff review the link",
   );
 
   const views = await Promise.all(twins.map(async (twin) => await view(twin.id)));

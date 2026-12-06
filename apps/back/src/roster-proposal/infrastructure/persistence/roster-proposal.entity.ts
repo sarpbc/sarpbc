@@ -7,7 +7,7 @@ export class RosterProposal {
   change!: RosterChange;
   sourceUrl!: string;
   status: RosterProposalStatus = "pending";
-  proposedBy!: User;
+  proposedBy: User | null = null;
   reviewedBy: User | null = null;
   reviewedAt: Date | null = null;
   entityId: string | null = null;
@@ -22,7 +22,7 @@ export const RosterProposalSchema = defineEntity({
     createdAt: p.datetime().type("timestamptz").defaultRaw("now()"),
     entityId: p.uuid().nullable(),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
-    proposedBy: p.manyToOne(User),
+    proposedBy: p.manyToOne(User).nullable(),
     reviewedAt: p.datetime().type("timestamptz").nullable(),
     reviewedBy: p.manyToOne(User).nullable(),
     sourceUrl: p.text(),

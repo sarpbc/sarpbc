@@ -12,6 +12,7 @@ import { ForbiddenError } from "../../common/domain/errors/forbidden-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { Player } from "../../roster/domain/player";
+import { RosterProposal } from "../domain/roster-proposal";
 import { RosterProposalService } from "./roster-proposal.service";
 
 describe(RosterProposalService, () => {
@@ -36,6 +37,7 @@ describe(RosterProposalService, () => {
   let failNext: ReturnType<typeof setup>["failNext"];
   let competitionDeletions: ReturnType<typeof setup>["competitionDeletions"];
   let mergedPlayers: ReturnType<typeof setup>["mergedPlayers"];
+  let pandascoreLinks: ReturnType<typeof setup>["pandascoreLinks"];
   let service: RosterProposalService;
 
   beforeEach(() => {
@@ -60,6 +62,7 @@ describe(RosterProposalService, () => {
       failNext,
       mergedPlayers,
       competitionDeletions,
+      pandascoreLinks,
       service,
     } = setup());
   });
@@ -77,6 +80,27 @@ describe(RosterProposalService, () => {
       "",
       "journalist",
     );
+
+  const proposeLink = async () => {
+    const proposal = Object.assign(new RosterProposal(), {
+      change: {
+        candidates: [
+          { confidence: 0.8, tournamentId: "kickoff-playoffs" },
+          { confidence: 0.7, tournamentId: "kickoff-groups" },
+        ],
+        confidence: 0.8,
+        kind: "link_pandascore",
+        pandascoreId: 4242,
+        pandascoreName: "RLCS Club Championship Kick-Off 2027 Playoffs",
+        tournamentId: "kickoff-playoffs",
+      },
+      proposedById: null,
+    });
+
+    await store.save(proposal);
+
+    return proposal;
+  };
 
   const deleteStage = async (tournamentId: string) =>
     await service.propose(
@@ -744,6 +768,31 @@ describe(RosterProposalService, () => {
 
       expect(store.names).toHaveBeenCalledWith(
         expect.objectContaining({ events: ["kickoff-2"], tournaments: ["ps-playoffs"] }),
+      );
+    });
+  });
+
+  describe("PandaScore link proposals", () => {
+    it("links the candidate stage through the explicit sync once a tournament manager approves", async () => {
+      const { id } = await proposeLink();
+
+      const approved = await service.approve(id, "admin");
+
+      expect(staff.permissions).toStrictEqual(["tournaments.manage"]);
+      expect(pandascoreLinks.executeByPandascoreId).toHaveBeenCalledWith(4242, "kickoff-playoffs");
+      expect(approved).toMatchObject({ entityId: "kickoff-playoffs", status: "applied" });
+    });
+
+    it("names every candidate stage and no author for a sync proposal", async () => {
+      await proposeLink();
+
+      await service.list("pending");
+
+      expect(store.names).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tournaments: ["kickoff-playoffs", "kickoff-groups"],
+          users: [],
+        }),
       );
     });
   });

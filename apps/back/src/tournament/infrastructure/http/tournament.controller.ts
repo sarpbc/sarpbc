@@ -245,12 +245,13 @@ export class TournamentController {
       throw new BadRequestException("pandascoreId must be a positive integer");
     }
 
-    const tournament = await this.syncTournaments.executeByPandascoreId(pandascoreId);
+    const outcome = await this.syncTournaments.executeByPandascoreId(pandascoreId);
 
     return {
       pandascoreId,
+      proposedLink: outcome.kind === "proposed" ? outcome.link : null,
       success: true,
-      tournamentId: tournament.id,
+      tournamentId: outcome.kind === "imported" ? outcome.tournament.id : null,
     };
   }
 

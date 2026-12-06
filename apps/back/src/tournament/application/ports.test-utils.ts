@@ -149,6 +149,10 @@ export const memoryMatchWriter = () => {
     timings: async (tournamentId: string) => timingsByTournament.get(tournamentId) ?? [],
     timingsByTournament,
     tournament: async (id: string) => summaries.get(id) ?? null,
+    unclaimed: async (tournamentId: string) =>
+      [...matches.values()].filter(
+        (match) => match.tournament.id === tournamentId && match.pandascoreId === null,
+      ),
   };
 };
 

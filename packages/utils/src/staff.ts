@@ -26,6 +26,7 @@ const REQUIRED_PERMISSION: Record<RosterChange["kind"], StaffPermission> = {
   delete_match: "tournaments.manage",
   delete_team: "teams.manage",
   delete_tournament: "tournaments.manage",
+  link_pandascore: "tournaments.manage",
   merge_players: "players.manage",
   merge_teams: "teams.manage",
   remove_player_from_team: "players.manage",

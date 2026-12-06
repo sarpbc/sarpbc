@@ -138,6 +138,17 @@ export type RosterChange =
       reason: string;
       /** Computed when proposed; approval deletes what exists then. */
       summary: CompetitionDeletionSummary;
+    }
+  | {
+      kind: "link_pandascore";
+      /** The manual stage the sync found closest to the PandaScore tournament. */
+      tournamentId: string;
+      pandascoreId: number;
+      pandascoreName: string;
+      /** Between 0 and 1. */
+      confidence: number;
+      /** Every manual stage close enough to be proposed, best first. */
+      candidates?: { tournamentId: string; confidence: number }[];
     };
 
 export const ROSTER_PROPOSAL_STATUSES = ["pending", "applied", "rejected"] as const;
@@ -149,7 +160,8 @@ export interface RosterProposal {
   change: RosterChange;
   sourceUrl: string;
   status: RosterProposalStatus;
-  proposedById: string;
+  /** Null when the PandaScore sync proposed it. */
+  proposedById: string | null;
   reviewedById: string | null;
   reviewedAt: string | null;
   entityId: string | null;

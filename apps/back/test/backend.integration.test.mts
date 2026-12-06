@@ -23,6 +23,7 @@ import { verifyDoubleEliminationBracket } from "./scenarios/double-elimination-b
 import { verifyMatchStats } from "./scenarios/match-stats.mts";
 import { issueMcpToken } from "./scenarios/mcp-oauth.mts";
 import { verifyOnThisDay } from "./scenarios/on-this-day.mts";
+import { verifyPandascoreLink } from "./scenarios/pandascore-link.mts";
 import { verifyRecords } from "./scenarios/records.mts";
 import { verifySeasonArchives, verifySeasonAwards } from "./scenarios/seasons.mts";
 import { verifySitemap } from "./scenarios/sitemap.mts";
@@ -3025,6 +3026,13 @@ describe("backend integration", () => {
         "staff delete a double elimination stage and a multi-stage event with all their data, keep players, teams, contracts and the league, and lift the PandaScore exclusion",
         async () => {
           await verifyStageDeletion({ memberCookie, orm, request, staffCookie });
+        },
+      );
+
+      await check(
+        "staff link a PandaScore stage to the manual stage it duplicated: matches pair by teams and round, keep the site's sides and bracket links, and the duplicate and its event go without an exclusion",
+        async () => {
+          await verifyPandascoreLink({ RequestContext, app, orm, request, staffCookie });
         },
       );
 

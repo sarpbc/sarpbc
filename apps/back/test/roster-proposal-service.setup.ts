@@ -20,6 +20,7 @@ import { Tournament } from "../src/tournament/domain/tournament";
 import type { StreamEditSource, StreamOwner } from "../src/tournament/domain/stream";
 import { requireViewership } from "../src/tournament/domain/viewership";
 import type { ViewershipOwner } from "../src/tournament/domain/viewership";
+import type { TournamentImport } from "../src/tournament/application/sync/sync-applied";
 
 const teamGuard = async (id: string) => {
   if (id === "kc") {
@@ -67,6 +68,7 @@ type FailureKey =
   | "awards.createForTeam"
   | "awards.requireProposable"
   | "competitionDeletions.delete"
+  | "pandascoreLinks.executeByPandascoreId"
   | "lineups.set"
   | "logos.discard"
   | "logos.upload"
@@ -445,6 +447,21 @@ export const setupRosterProposalService = () => {
     },
   };
 
+  const pandascoreLinks = {
+    executeByPandascoreId: async (pandascoreId: number, tournamentId?: string) => {
+      throwIfFailing("pandascoreLinks.executeByPandascoreId");
+
+      return {
+        claimedMatches: 0,
+        createdMatches: 0,
+        kind: "imported",
+        merged: null,
+        tournament: Object.assign(new Tournament(), { id: tournamentId ?? "", pandascoreId }),
+      } satisfies TournamentImport;
+    },
+  };
+
+  vi.spyOn(pandascoreLinks, "executeByPandascoreId");
   vi.spyOn(competitionDeletions, "delete");
   vi.spyOn(competitionDeletions, "requireProposable");
 
@@ -474,6 +491,7 @@ export const setupRosterProposalService = () => {
     seasons,
     tournamentRosters,
     competitionDeletions,
+    pandascoreLinks,
   );
 
   return {
@@ -487,6 +505,7 @@ export const setupRosterProposalService = () => {
     matches,
     mergedPlayers,
     merges,
+    pandascoreLinks,
     players,
     prizes,
     saved,

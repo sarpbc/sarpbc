@@ -4,6 +4,7 @@ import type { RosterProposal, StreamInput, Viewership } from "@sarpbc/types";
 import { getApiErrorMessage, hasPermission, parseLocale, requiredPermission } from "@sarpbc/utils";
 
 const { t, locale } = useI18n();
+const localePath = useLocalePath();
 const toast = useToast();
 const reportError = useReportError();
 
@@ -35,6 +36,15 @@ const proposals = computed(() => data.value?.proposals ?? []);
 const names = computed(() => data.value?.names ?? {});
 
 const nameOf = (id: string) => names.value[id] ?? id;
+
+const proposerName = ({ proposedById }: RosterProposal) =>
+  proposedById === null ? t("page.proposals.pandascoreSync") : nameOf(proposedById);
+
+const formatConfidence = (confidence: number) =>
+  new Intl.NumberFormat(parseLocale(locale.value), {
+    maximumFractionDigits: 0,
+    style: "percent",
+  }).format(confidence);
 
 const formatValue = (key: string, value: string | boolean | null) => {
   if (value === null) {
@@ -409,11 +419,57 @@ const competitionDeletionRows = (
   ] satisfies ProposalRow[];
 };
 
+const pandascoreLinkRows = (
+  change: Extract<RosterProposal["change"], { kind: "link_pandascore" }>,
+) => {
+  const others = (change.candidates ?? []).filter(
+    ({ tournamentId }) => tournamentId !== change.tournamentId,
+  );
+
+  return [
+    {
+      key: "pandascoreName",
+      label: t("page.proposals.fields.pandascoreName"),
+      value: change.pandascoreName,
+    },
+    {
+      key: "pandascoreId",
+      label: t("page.proposals.fields.pandascoreId"),
+      value: String(change.pandascoreId),
+    },
+    {
+      key: "confidence",
+      label: t("page.proposals.fields.confidence"),
+      value: formatConfidence(change.confidence),
+    },
+    ...(others.length === 0
+      ? []
+      : [
+          {
+            key: "otherCandidates",
+            label: t("page.proposals.fields.otherCandidates"),
+            value: others
+              .map(({ tournamentId, confidence }) =>
+                t("page.proposals.values.candidate", {
+                  confidence: formatConfidence(confidence),
+                  name: nameOf(tournamentId),
+                }),
+              )
+              .join(", "),
+          },
+        ]),
+  ] satisfies ProposalRow[];
+};
+
 const changeRows = (proposal: RosterProposal) => {
   const { change } = proposal;
 
   if (change.kind === "set_tournament_prizes") {
     return prizesRows(change);
+  }
+
+  if (change.kind === "link_pandascore") {
+    return pandascoreLinkRows(change);
   }
 
   if (change.kind === "delete_tournament" || change.kind === "delete_event") {
@@ -651,6 +707,17 @@ const reviewSelected = async (action: ReviewAction) => {
             <template #change-cell="{ row }">
               <div class="flex min-w-80 flex-col gap-2 py-2 whitespace-normal text-default">
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+                  <template v-if="row.original.change.kind === 'link_pandascore'">
+                    <dt class="text-muted">{{ $t("page.proposals.fields.candidate") }}</dt>
+                    <dd class="break-all">
+                      <SLink
+                        :to="localePath(`/tournaments/${row.original.change.tournamentId}`)"
+                        translate="no"
+                      >
+                        {{ nameOf(row.original.change.tournamentId) }}
+                      </SLink>
+                    </dd>
+                  </template>
                   <template v-for="field in changeRows(row.original)" :key="field.key">
                     <dt class="text-muted">{{ field.label }}</dt>
                     <dd class="break-all" translate="no">{{ field.value }}</dd>
@@ -702,7 +769,7 @@ const reviewSelected = async (action: ReviewAction) => {
             </template>
 
             <template #proposedBy-cell="{ row }">
-              <span translate="no">{{ nameOf(row.original.proposedById) }}</span>
+              <span translate="no">{{ proposerName(row.original) }}</span>
             </template>
 
             <template #createdAt-cell="{ row }">

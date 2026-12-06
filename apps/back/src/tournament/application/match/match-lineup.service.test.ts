@@ -73,6 +73,7 @@ describe(MatchLineupService, () => {
     save: unused,
     timings: unused,
     tournament: unused,
+    unclaimed: unused,
   };
 
   const lineupWriter: LineupWriter = {
@@ -99,7 +100,13 @@ describe(MatchLineupService, () => {
       return unused();
     },
     lineups: lineupWriter,
+    get linkProposals() {
+      return unused();
+    },
     matches: matchWriter,
+    get merges() {
+      return unused();
+    },
     get prizes() {
       return unused();
     },

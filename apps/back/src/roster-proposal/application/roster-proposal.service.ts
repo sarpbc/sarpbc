@@ -26,6 +26,7 @@ import type { StreamService } from "../../tournament/application/stream.service"
 import type { ViewershipService } from "../../tournament/application/viewership.service";
 import type { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import type { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
+import type { SyncPandascoreTournamentUseCase } from "../../tournament/application/sync/sync-pandascore-tournament.use-case";
 import type { CircuitService } from "../../circuit/application/circuit.service";
 import type { SeasonService } from "../../season/application/season.service";
 import type { TournamentPrizeService } from "../../tournament/application/tournament-prize.service";
@@ -124,7 +125,14 @@ export interface TeamLogoProposal {
   imageUrl: string;
 }
 
+type PandascoreLinks = Pick<SyncPandascoreTournamentUseCase, "executeByPandascoreId">;
+
 const LIST_LIMIT = 100;
+
+const linkedTournamentIds = (change: RosterChange) =>
+  change.kind === "link_pandascore"
+    ? [change.tournamentId, ...(change.candidates ?? []).map(({ tournamentId }) => tournamentId)]
+    : [];
 
 export class RosterProposalService {
   constructor(
@@ -147,6 +155,7 @@ export class RosterProposalService {
     private readonly seasons: Seasons,
     private readonly tournamentRosters: TournamentRosters,
     private readonly competitionDeletions: CompetitionDeletions,
+    private readonly pandascoreLinks: PandascoreLinks,
   ) {}
 
   async propose(proposed: ProposedChange, sourceUrl: string, proposedById: string) {
@@ -240,7 +249,12 @@ export class RosterProposalService {
       await this.requireTeamRemoval(change.teamId, change.mergeIntoTeamId);
     }
 
-    const proposal = Object.assign(new RosterProposal(), { change, proposedById, sourceUrl });
+    const proposal: RosterProposal = Object.assign(new RosterProposal(), {
+      change,
+      proposedById,
+      sourceUrl,
+    });
+
     await this.store.save(proposal);
 
     return proposal;
@@ -327,11 +341,15 @@ export class RosterProposalService {
             change.kind === "set_circuit_stage_scale" ||
             change.kind === "delete_tournament"
               ? [change.tournamentId]
-              : [],
+              : linkedTournamentIds(change),
           ),
         ),
       ],
-      users: [...new Set(proposals.map(({ proposedById }) => proposedById))],
+      users: [
+        ...new Set(
+          proposals.flatMap(({ proposedById }) => (proposedById === null ? [] : [proposedById])),
+        ),
+      ],
     });
 
     return { names, proposals };
@@ -504,6 +522,14 @@ export class RosterProposalService {
         await this.competitionDeletions.delete(target, reviewerId);
 
         return change.tournamentId;
+      },
+      link_pandascore: async ({ pandascoreId, tournamentId }) => {
+        const outcome = await this.pandascoreLinks.executeByPandascoreId(
+          pandascoreId,
+          tournamentId,
+        );
+
+        return outcome.kind === "imported" ? outcome.tournament.id : tournamentId;
       },
       merge_players: async (change) =>
         await keptIdOf(this.merges.mergePlayers(change.keptId, change.duplicateId)),

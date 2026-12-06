@@ -22,10 +22,10 @@ export class SyncAllTournamentsUseCase {
         return null;
       }
 
-      const tournament = await this.synchronization.upsertTournament(command);
+      const outcome = await this.synchronization.upsertTournament(command);
       known.add(command.pandascoreId);
 
-      return tournament.id;
+      return outcome.kind === "imported" ? outcome.tournament.id : null;
     });
 
     return upserted.filter((id): id is string => id !== null);

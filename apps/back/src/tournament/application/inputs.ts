@@ -88,6 +88,8 @@ export interface SyncedMatchInput extends MatchFields {
   forfeitWinnerId: string | null;
   previousMatches?: { type: "winner" | "loser"; matchPandascoreId: number }[];
   officialStreams?: OfficialMatchStream[];
+  /** The manual match of the stage this PandaScore match turns out to be, when none has its id yet. */
+  claimMatchId?: string;
 }
 
 export interface UpdateMatchInput {
