@@ -470,7 +470,8 @@
           "openMatch": "Voir {teamA} – {teamB}",
           "tabs": {
             "pickem": "Pick'em",
-            "leaderboard": "Classement"
+            "leaderboard": "Classement",
+            "label": "Sections du pick'em"
           },
           "leaderboard": {
             "yourRank": "Votre rang : #{rank} sur {total}, {points} pts",
@@ -767,7 +768,8 @@
           "matches": "Matchs",
           "events": "Événements",
           "trophies": "Trophées",
-          "earnings": "Gains"
+          "earnings": "Gains",
+          "roster": "Rosters"
         },
         "roster": {
           "empty": "Aucun joueur n'est actuellement listé.",
@@ -797,16 +799,15 @@
           }
         },
         "rosterHistory": {
-          "title": "Historique de l'effectif",
-          "current": "Actuel",
-          "present": "Aujourd'hui",
-          "joinedLabel": "Arrivées",
-          "leftLabel": "Départs",
-          "showAll": "Voir tout l'historique ({count})",
-          "showLess": "Voir moins",
           "empty": "Aucun historique d'effectif pour le moment.",
           "emptyHint": "Les compositions apparaîtront ici dès que des contrats seront enregistrés pour cette équipe.",
-          "error": "Impossible de charger l'historique de l'effectif de cette équipe. Vérifiez votre connexion et réessayez."
+          "error": "Impossible de charger l'historique de l'effectif de cette équipe. Vérifiez votre connexion et réessayez.",
+          "players": "Joueurs",
+          "staff": "Staff",
+          "since": "depuis {date}",
+          "range": "{start} – {end}",
+          "benchOrLoan": "Remplaçant ou prêté",
+          "loading": "Chargement de l'historique de l'effectif"
         },
         "trophies": {
           "title": "Palmarès",
@@ -850,6 +851,10 @@
         },
         "kicker": "Équipe",
         "seoDescriptionWithRoster": "{name}, effectif Rocket League : {players}. Suivez l’équipe sur sarpbc.org avec ses matchs à venir, résultats récents et tournois."
+      },
+      "roster": {
+        "seoTitle": "{name} : historique du roster {'|'} sarpbc.org",
+        "seoDescription": "Tous les joueurs passés par {name} depuis {year}, {count} au total, avec les dates d'arrivée et de départ de chacun."
       }
     },
     "tournaments": {

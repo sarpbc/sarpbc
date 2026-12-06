@@ -14,6 +14,9 @@ export const shortDateTimeFormatter = (locale: string) =>
     month: "short",
   });
 
+export const monthYearFormatter = (locale: string) =>
+  new DateFormatter(locale, { month: "short", timeZone: "UTC", year: "numeric" });
+
 export const mediumDateFormatter = (locale: string) =>
   new DateFormatter(locale, { dateStyle: "medium" });
 

@@ -64,6 +64,7 @@ const eventMeta = (event: EntityEventListItem) =>
             {{ t(`page.${kind}.slug.events.sectionTitle`) }}
           </h2>
           <STabs
+            variant="subtle"
             :model-value="tab"
             :items="tabItems"
             :ariaLabel="t(`page.${kind}.slug.events.sectionTitle`)"

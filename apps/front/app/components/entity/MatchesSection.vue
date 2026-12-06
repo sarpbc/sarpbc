@@ -73,6 +73,7 @@ const listVariant = computed<"upcoming" | "result">(() => {
             {{ t(`page.${kind}.slug.matches.sectionTitle`) }}
           </h2>
           <STabs
+            variant="subtle"
             :model-value="tab"
             :items="tabItems"
             :ariaLabel="t(`page.${kind}.slug.matches.sectionTitle`)"

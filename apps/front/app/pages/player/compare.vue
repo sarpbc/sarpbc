@@ -391,6 +391,7 @@ setPageSeo({
           </div>
           <div v-if="pair" class="flex min-w-0 flex-col gap-2">
             <STabs
+              variant="subtle"
               :model-value="era ?? ALL_ERAS"
               :items="eraOptions"
               :ariaLabel="t('page.player.compare.era.label')"

@@ -137,7 +137,12 @@ const best = computed(
 <template>
   <div v-if="game" class="flex flex-col gap-3">
     <div v-if="games.length > 1" class="flex h-row items-center">
-      <STabs v-model="selected" :items="tabs" :ariaLabel="t('page.match.detail.stats.games')" />
+      <STabs
+        variant="subtle"
+        v-model="selected"
+        :items="tabs"
+        :ariaLabel="t('page.match.detail.stats.games')"
+      />
     </div>
 
     <HubPanel v-for="team in teams" :key="team.participantId">

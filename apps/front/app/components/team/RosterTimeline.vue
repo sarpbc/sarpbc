@@ -1,15 +1,13 @@
 <script lang="ts" setup>
-import { isStaffContractRole } from "@sarpbc/utils";
-import type { TeamRosterEra } from "~/types/roster";
-
-const VISIBLE_ERAS = 6;
+import { playerPath, staffPath } from "@sarpbc/utils";
+import type { RosterStint, RosterTimelineRow, TeamRosterTimeline } from "~/types/roster";
 
 const {
-  eras,
+  timeline,
   pending = false,
   hasError = false,
 } = defineProps<{
-  eras: TeamRosterEra[];
+  timeline: TeamRosterTimeline | null;
   pending?: boolean;
   hasError?: boolean;
 }>();
@@ -19,157 +17,197 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
+const localePath = useLocalePath();
 
-const headingId = "team-roster-history-title";
-const showAll = ref(false);
+const monthYear = computed(() => monthYearFormatter(locale.value));
 
-const mediumDate = computed(() => mediumDateFormatter(locale.value));
+const span = computed(() => (timeline ? Math.max(timeline.endMs - timeline.startMs, 1) : 1));
 
-const visibleEras = computed(() => (showAll.value ? eras : eras.slice(0, VISIBLE_ERAS)));
+const percent = (ms: number) => (timeline ? ((ms - timeline.startMs) / span.value) * 100 : 0);
 
-const hasHiddenEras = computed(() => eras.length > VISIBLE_ERAS);
-
-const formatDate = (value: string | null) => {
-  if (!value) {
-    return null;
+const years = computed(() => {
+  if (!timeline) {
+    return [];
   }
 
-  return mediumDate.value.format(new Date(value));
+  const first = new Date(timeline.startMs).getUTCFullYear() + 1;
+  const last = new Date(timeline.endMs).getUTCFullYear();
+
+  return Array.from({ length: Math.max(last - first + 1, 0) }, (_, index) => {
+    const year = first + index;
+
+    return { left: percent(Date.UTC(year, 0, 1)), year };
+  });
+});
+
+const groups = computed(() =>
+  timeline
+    ? [
+        { key: "players", rows: timeline.players, staff: false },
+        { key: "staff", rows: timeline.staff, staff: true },
+      ].filter((group) => group.rows.length > 0)
+    : [],
+);
+
+const hasBench = computed(
+  () =>
+    timeline?.players.some((row) => row.stints.some((stint) => stint.role !== "active")) ?? false,
+);
+
+const barStyle = (stint: RosterStint) => {
+  const left = percent(stint.startMs);
+  const right = percent(stint.endMs ?? timeline?.endMs ?? stint.startMs);
+
+  return { left: `${left}%`, width: `max(${right - left}%, 0.25rem)` };
 };
 
-const formatEraRange = (era: TeamRosterEra) => {
-  const start = formatDate(era.start);
-
-  if (era.isCurrent) {
-    return `${start} – ${t("page.team.slug.rosterHistory.present")}`;
+const barClass = (stint: RosterStint, staff: boolean) => {
+  if (staff) {
+    return "bg-violet-solid";
   }
 
-  const end = formatDate(era.end);
-
-  return end ? `${start} – ${end}` : start;
+  return stint.role === "active" ? "bg-blue-solid" : "bg-blue-solid/40";
 };
 
-const roleLabel = (role: TeamRosterEra["members"][number]["role"]) =>
-  t(`common.contractRole.${role}`);
+const DAY_MS = 86_400_000;
 
-const memberNames = (members: TeamRosterEra["members"]) =>
-  members.map((member) => member.name).join(", ");
+interface Period {
+  startMs: number;
+  endMs: number | null;
+}
+
+const periods = (stints: readonly RosterStint[]) => {
+  const merged: Period[] = [];
+
+  for (const stint of stints) {
+    const last = merged.at(-1);
+
+    if (last && last.endMs !== null && stint.startMs - last.endMs <= DAY_MS) {
+      last.endMs = stint.endMs === null ? null : Math.max(last.endMs, stint.endMs);
+    } else {
+      merged.push({ endMs: stint.endMs, startMs: stint.startMs });
+    }
+  }
+
+  return merged;
+};
+
+const periodLabel = ({ startMs, endMs }: Period) => {
+  const start = monthYear.value.format(new Date(startMs));
+
+  return endMs === null
+    ? t("page.team.slug.rosterHistory.since", { date: start })
+    : t("page.team.slug.rosterHistory.range", {
+        end: monthYear.value.format(new Date(endMs)),
+        start,
+      });
+};
+
+const rowLabel = (row: RosterTimelineRow) => periods(row.stints).map(periodLabel).join(", ");
+
+const profilePath = (row: RosterTimelineRow, staff: boolean) =>
+  localePath(staff ? staffPath(row.slug) : playerPath(row.slug));
 </script>
 
 <template>
-  <section :aria-labelledby="headingId">
-    <HubRail>
-      <template #caption>
-        <h2 :id="headingId">
-          {{ t("page.team.slug.rosterHistory.title") }}
-        </h2>
-      </template>
+  <div v-if="pending" class="flex flex-col gap-2" aria-live="polite">
+    <span class="sr-only">{{ t("page.team.slug.rosterHistory.loading") }}</span>
+    <div v-for="index in 5" :key="index" class="flex h-row items-center gap-4 px-2">
+      <SSkeleton class="h-4 w-40 shrink-0" />
+      <SSkeleton class="h-2 flex-1 rounded-full" />
+    </div>
+  </div>
 
-      <div v-if="pending" class="flex flex-col gap-4" aria-live="polite">
-        <div v-for="index in 3" :key="index" class="flex gap-4 pl-1">
-          <SSkeleton class="w-0.5 shrink-0 self-stretch" />
-          <div class="flex flex-1 flex-col gap-2 pb-4">
-            <SSkeleton class="h-4 w-40" />
-            <SSkeleton class="h-10 w-full" />
-            <SSkeleton class="h-10 w-full" />
-          </div>
-        </div>
-      </div>
+  <HubCard v-else-if="hasError">
+    <SErrorState :message="t('page.team.slug.rosterHistory.error')" @retry="emit('retry')" />
+  </HubCard>
 
-      <HubCard v-else-if="hasError">
-        <SErrorState :message="t('page.team.slug.rosterHistory.error')" @retry="emit('retry')" />
-      </HubCard>
+  <HubCard v-else-if="!timeline">
+    <SEmptyState
+      icon="i-fluent-people-team-24-regular"
+      :title="t('page.team.slug.rosterHistory.empty')"
+      :hint="t('page.team.slug.rosterHistory.emptyHint')"
+    />
+  </HubCard>
 
-      <HubCard v-else-if="eras.length === 0">
-        <div class="flex flex-col items-center gap-2 py-8 px-4 text-center">
-          <Icon name="i-fluent-people-team-24-regular" class="text-3xl text-muted" />
-          <p class="text-sm text-muted text-pretty">
-            {{ t("page.team.slug.rosterHistory.empty") }}
-          </p>
-          <p class="text-xs text-muted text-pretty">
-            {{ t("page.team.slug.rosterHistory.emptyHint") }}
-          </p>
-        </div>
-      </HubCard>
+  <div v-else class="flex flex-col gap-12">
+    <section
+      v-for="group in groups"
+      :key="group.key"
+      :aria-labelledby="`team-roster-${group.key}-title`"
+    >
+      <HubRail>
+        <template #caption>
+          <h2 :id="`team-roster-${group.key}-title`">
+            {{ t(`page.team.slug.rosterHistory.${group.key}`) }}
+          </h2>
+        </template>
 
-      <div v-else class="flex flex-col gap-2">
-        <ol class="flex flex-col gap-0 list-none m-0 p-0">
-          <li v-for="era in visibleEras" :key="era.id" class="flex gap-4 pl-1">
-            <div
-              class="w-0.5 shrink-0 self-stretch"
-              :class="era.isCurrent ? 'bg-primary' : 'bg-default'"
-              aria-hidden="true"
-            />
-
-            <div class="flex flex-1 flex-col gap-3 pb-6 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <time
-                  :datetime="era.start"
-                  class="text-sm font-medium"
-                  :class="era.isCurrent ? 'text-primary' : 'text-highlighted'"
-                >
-                  {{ formatEraRange(era) }}
-                </time>
-                <SBadge v-if="era.isCurrent" color="info">
-                  {{ t("page.team.slug.rosterHistory.current") }}
-                </SBadge>
-              </div>
-
-              <ul class="flex flex-col gap-2 list-none m-0 p-0">
-                <li v-for="member in era.members" :key="member.contractId">
-                  <TeamMember
-                    :name="member.name"
-                    :slug="member.slug"
-                    :image-url="member.imageUrl"
-                    :role="member.role === 'active' ? undefined : roleLabel(member.role)"
-                    :staff="isStaffContractRole(member.role)"
-                  />
-                </li>
-              </ul>
-
-              <div
-                v-if="era.joined.length > 0 || era.left.length > 0"
-                class="flex flex-col gap-1 text-sm text-muted"
+        <div class="flex flex-col">
+          <div class="flex h-row-dense items-end px-2" aria-hidden="true">
+            <div class="hidden w-54 shrink-0 sm:block" />
+            <div class="relative h-full flex-1">
+              <span
+                v-for="(tick, index) in years"
+                :key="tick.year"
+                class="absolute bottom-1 -translate-x-1/2 text-xs text-muted tabular-nums"
+                :class="index % 2 === 1 && years.length > 6 ? 'max-sm:hidden' : undefined"
+                :style="{ left: `${tick.left}%` }"
               >
-                <p v-if="era.joined.length > 0" class="flex items-start gap-1.5">
-                  <Icon
-                    name="i-fluent-arrow-down-24-regular"
-                    class="shrink-0 mt-0.5 text-green-text"
-                  />
-                  <span>
-                    <span class="font-medium text-highlighted">
-                      {{ t("page.team.slug.rosterHistory.joinedLabel") }}:
-                    </span>
-                    {{ memberNames(era.joined) }}
-                  </span>
-                </p>
-                <p v-if="era.left.length > 0" class="flex items-start gap-1.5">
-                  <Icon name="i-fluent-arrow-up-24-regular" class="shrink-0 mt-0.5 text-red-text" />
-                  <span>
-                    <span class="font-medium text-highlighted">
-                      {{ t("page.team.slug.rosterHistory.leftLabel") }}:
-                    </span>
-                    {{ memberNames(era.left) }}
-                  </span>
-                </p>
-              </div>
+                {{ tick.year }}
+              </span>
             </div>
-          </li>
-        </ol>
+          </div>
 
-        <SButton
-          v-if="hasHiddenEras"
-          variant="tertiary"
-          class="self-start"
-          @click="showAll = !showAll"
+          <ol class="m-0 flex list-none flex-col p-0">
+            <li
+              v-for="row in group.rows"
+              :key="row.playerId"
+              class="flex flex-col gap-1 px-2 py-2 sm:min-h-row sm:flex-row sm:items-center sm:gap-0 sm:py-1"
+            >
+              <div class="flex min-w-0 flex-col gap-0.5 sm:w-54 sm:shrink-0 sm:pe-4">
+                <SLink
+                  :to="profilePath(row, group.staff)"
+                  class="truncate text-sm"
+                  :class="row.current ? 'text-highlighted' : undefined"
+                >
+                  {{ row.name }}
+                </SLink>
+                <span class="text-xs text-muted tabular-nums">{{ rowLabel(row) }}</span>
+              </div>
+              <div class="relative h-4 flex-1" aria-hidden="true">
+                <span
+                  v-for="tick in years"
+                  :key="tick.year"
+                  class="absolute inset-y-0 w-px bg-elevated"
+                  :style="{ left: `${tick.left}%` }"
+                />
+                <span
+                  v-for="stint in row.stints"
+                  :key="stint.contractId"
+                  class="absolute top-1/2 h-2 -translate-y-1/2 rounded-full"
+                  :class="barClass(stint, group.staff)"
+                  :style="barStyle(stint)"
+                />
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <ul
+          v-if="!group.staff && hasBench"
+          class="m-0 mt-3 flex list-none flex-wrap gap-4 p-0 px-2 text-xs text-muted"
         >
-          {{
-            showAll
-              ? t("page.team.slug.rosterHistory.showLess")
-              : t("page.team.slug.rosterHistory.showAll", { count: eras.length })
-          }}
-        </SButton>
-      </div>
-    </HubRail>
-  </section>
+          <li class="flex items-center gap-2">
+            <span class="h-2 w-4 rounded-full bg-blue-solid" aria-hidden="true" />
+            {{ t("common.contractRole.active") }}
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="h-2 w-4 rounded-full bg-blue-solid/40" aria-hidden="true" />
+            {{ t("page.team.slug.rosterHistory.benchOrLoan") }}
+          </li>
+        </ul>
+      </HubRail>
+    </section>
+  </div>
 </template>

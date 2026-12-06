@@ -186,7 +186,7 @@ Prefer `@sarpbc/design` (`SButton`, `SFormField`, `SLink`, `SModal`, `STable`, â
 | `SEmptyState`     | Nothing to show: icon, title, optional hint, actions in the default slot                                                                            |
 | `HubPagination`   | Previous / page / next bar on one `h-row`                                                                                                           |
 | `HubLetterFilter` | Directory Aâ€“Z filter on one `h-row`; scrolls horizontally when the column is too narrow                                                             |
-| `HubTabNav`       | Same look as `STabs` for tabs that are routes (`aria-current`), e.g. tournament stage sections                                                      |
+| `HubTabNav`       | A page's sections as routes, centered on one `h-row` under its header (`STabLinks`): entity profiles, tournament stages, pick'ems                   |
 
 #### Actions and interactive states
 
@@ -201,7 +201,7 @@ Use `SButton` directly. Every button picks one rung of this ladder; its props ar
 
 - Primary is brand blue in both themes. Do not use inverted neutral solid buttons as the main action.
 - Secondary buttons draw their edge in the same hairline as cards and rows, so a button sitting against a card reads as one surface.
-- Buttons are `sm` (24px) or `md` (28px, default) and share the 13px control text with fields. A single choice among options is an `SRadioGroup`, not a row of buttons; switching views of the same content is `STabs`.
+- Buttons are `sm` (24px) or `md` (28px, default) and share the 13px control text with fields. A single choice among options is an `SRadioGroup`, not a row of buttons; switching views of the same content is `STabs`. One tab style exists: the page's own sections use the boxed `primary` variant (`HubTabNav` when they are routes); views inside one section, such as upcoming and past matches or a game's stats, use `variant="subtle"`, plain labels in the section caption or toolbar. Never nest two boxed tab rows.
 - Labels inside a clickable row are text (`text-muted`), not badges or buttons. The row hover already signals the target.
 - **Hover:** clickable rows, tiles and cards use the `interactive-surface` utility (`bg-elevated` on hover and press, no transition), matching tertiary buttons. Do not add other hover fills.
 - **Selected:** toggles set `aria-pressed`, and in-page view switches set `aria-current="page"`. Both use the `selectable` utility, which adds `bg-elevated`, `text-highlighted` and a 1px inverted inner outline. Keyboard focus keeps priority. Do not mark a selection with primary color or thicker rings.

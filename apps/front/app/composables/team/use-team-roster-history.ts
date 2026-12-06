@@ -1,246 +1,91 @@
-import { isNonEmptyString } from "@sarpbc/utils";
+import { isNonEmptyString, isStaffContractRole } from "@sarpbc/utils";
 import type { MaybeRef } from "vue";
-import { CONTRACT_ROLES } from "@sarpbc/types";
 import type { TeamContract } from "@sarpbc/types";
 import { getTeamContracts } from "~/composables/team/api";
-import type { TeamRosterEra, TeamRosterEraMember } from "~/types/roster";
+import type { RosterStint, RosterTimelineRow, TeamRosterTimeline } from "~/types/roster";
 
 interface TeamRosterHistoryPayload {
   contracts: TeamContract[];
   fetchedAt: number;
 }
 
-interface NormalizedContract {
-  contract: TeamContract;
-  startMs: number;
-  endMs: number | null;
-}
+const toStint = (contract: TeamContract, now: number) => {
+  const startMs = new Date(contract.startDate).getTime();
 
-const toMember = (contract: TeamContract) => ({
-  contractId: contract.id,
-  imageUrl: contract.player.imageUrl,
-  name: contract.player.name,
-  playerId: contract.player.id,
-  role: contract.role,
-  slug: contract.player.slug,
-});
-
-const sortMembers = (members: TeamRosterEraMember[]) =>
-  members.toSorted((a, b) => {
-    const roleDiff = CONTRACT_ROLES.indexOf(a.role) - CONTRACT_ROLES.indexOf(b.role);
-
-    if (roleDiff !== 0) {
-      return roleDiff;
-    }
-
-    return a.name.localeCompare(b.name, "en");
-  });
-
-const normalizeContracts = (contracts: TeamContract[], now: number) => {
-  const result: NormalizedContract[] = [];
-
-  for (const contract of contracts) {
-    const startMs = new Date(contract.startDate).getTime();
-
-    if (Number.isNaN(startMs) || startMs > now) {
-      continue;
-    }
-
-    let endMs: number | null = isNonEmptyString(contract.endDate)
-      ? new Date(contract.endDate).getTime()
-      : null;
-
-    if (endMs !== null && Number.isNaN(endMs)) {
-      endMs = null;
-    }
-
-    if (endMs !== null && endMs < startMs) {
-      endMs = startMs;
-    }
-
-    result.push({ contract, endMs, startMs });
+  if (Number.isNaN(startMs) || startMs > now) {
+    return null;
   }
 
-  return result;
-};
-
-const getMembersAt = (normalized: NormalizedContract[], timeMs: number) => {
-  const members: TeamRosterEraMember[] = [];
-  const seen = new Set<string>();
-
-  for (const { contract, startMs, endMs } of normalized) {
-    if (startMs > timeMs) {
-      continue;
-    }
-
-    if (endMs !== null) {
-      if (endMs < timeMs) {
-        continue;
-      }
-
-      if (endMs === timeMs && endMs !== startMs) {
-        continue;
-      }
-    }
-
-    if (seen.has(contract.player.id)) {
-      continue;
-    }
-
-    seen.add(contract.player.id);
-    members.push(toMember(contract));
-  }
-
-  return members;
-};
-
-const sortByPlayerId = (members: TeamRosterEraMember[]) =>
-  members.toSorted((left, right) => left.playerId.localeCompare(right.playerId));
-
-const sameRoster = (a: TeamRosterEraMember[], b: TeamRosterEraMember[]) => {
-  if (a.length !== b.length) {
-    return false;
-  }
-
-  const sortedA = sortByPlayerId(a);
-  const sortedB = sortByPlayerId(b);
-
-  return sortedA.every(
-    (member, index) =>
-      member.playerId === sortedB[index]?.playerId && member.role === sortedB[index]?.role,
-  );
-};
-
-const diffMembers = (previous: TeamRosterEraMember[] | null, current: TeamRosterEraMember[]) => {
-  if (!previous) {
-    return { joined: current, left: [] };
-  }
-
-  const previousIds = new Set(previous.map((member) => member.playerId));
-  const currentIds = new Set(current.map((member) => member.playerId));
+  const parsedEnd = isNonEmptyString(contract.endDate)
+    ? new Date(contract.endDate).getTime()
+    : Number.NaN;
 
   return {
-    joined: current.filter((member) => !previousIds.has(member.playerId)),
-    left: previous.filter((member) => !currentIds.has(member.playerId)),
-  };
+    contractId: contract.id,
+    endMs: Number.isNaN(parsedEnd) ? null : Math.max(parsedEnd, startMs),
+    role: contract.role,
+    startMs,
+  } satisfies RosterStint;
 };
 
-const mergeAdjacentEras = (
-  eras: {
-    startMs: number;
-    endMs: number | null;
-    isCurrent: boolean;
-    members: TeamRosterEraMember[];
-  }[],
-) => {
-  if (eras.length <= 1) {
-    return eras;
-  }
+const groupRows = (contracts: readonly TeamContract[], now: number) => {
+  const rows = new Map<string, RosterTimelineRow>();
 
-  const merged: typeof eras = [];
+  for (const contract of contracts) {
+    const stint = toStint(contract, now);
 
-  for (const era of eras) {
-    const last = merged.at(-1);
-
-    if (last && sameRoster(last.members, era.members)) {
-      last.endMs = era.endMs;
-      last.isCurrent = era.isCurrent;
+    if (!stint) {
       continue;
     }
 
-    merged.push({ ...era, members: [...era.members] });
+    const row = rows.get(contract.player.id) ?? {
+      current: false,
+      imageUrl: contract.player.imageUrl,
+      name: contract.player.name,
+      playerId: contract.player.id,
+      slug: contract.player.slug,
+      stints: [],
+    };
+
+    row.stints.push(stint);
+    row.current ||= stint.endMs === null;
+    rows.set(contract.player.id, row);
   }
 
-  return merged;
+  return [...rows.values()]
+    .map((row) => ({ ...row, stints: row.stints.toSorted((a, b) => a.startMs - b.startMs) }))
+    .toSorted(
+      (a, b) =>
+        (a.stints[0]?.startMs ?? 0) - (b.stints[0]?.startMs ?? 0) ||
+        a.name.localeCompare(b.name, "en"),
+    );
 };
 
-const buildTeamRosterEras = (contracts: TeamContract[], now: number) => {
-  const normalized = normalizeContracts(contracts, now);
+const buildTeamRosterTimeline = (contracts: readonly TeamContract[], now: number) => {
+  const players = groupRows(
+    contracts.filter((contract) => !isStaffContractRole(contract.role)),
+    now,
+  );
 
-  if (normalized.length === 0) {
-    return [];
+  const staff = groupRows(
+    contracts.filter((contract) => isStaffContractRole(contract.role)),
+    now,
+  );
+
+  const stints = [...players, ...staff].flatMap((row) => row.stints);
+
+  if (stints.length === 0) {
+    return null;
   }
 
-  const boundarySet = new Set<number>();
-
-  for (const { startMs, endMs } of normalized) {
-    boundarySet.add(startMs);
-
-    if (endMs !== null) {
-      boundarySet.add(endMs);
-    }
-  }
-
-  const hasOpenContract = normalized.some(({ endMs }) => endMs === null);
-
-  if (hasOpenContract) {
-    boundarySet.add(now);
-  }
-
-  const boundaries = [...boundarySet].toSorted((left, right) => left - right);
-
-  const rawEras: {
-    startMs: number;
-    endMs: number | null;
-    isCurrent: boolean;
-    members: TeamRosterEraMember[];
-  }[] = [];
-
-  for (const [index, startMs] of boundaries.entries()) {
-    const members = getMembersAt(normalized, startMs);
-
-    if (members.length === 0) {
-      continue;
-    }
-
-    const isLast = index === boundaries.length - 1;
-    let endMs: number | null;
-    let isCurrent = false;
-
-    if (isLast) {
-      const memberPlayerIds = new Set(members.map((member) => member.playerId));
-
-      const anyOpenMember = normalized.some(
-        ({ contract, endMs: contractEndMs }) =>
-          memberPlayerIds.has(contract.player.id) && contractEndMs === null,
-      );
-
-      if (anyOpenMember) {
-        endMs = null;
-        isCurrent = true;
-      } else if (boundaries.length === 1) {
-        endMs = startMs;
-      } else {
-        endMs = null;
-      }
-    } else {
-      endMs = boundaries[index + 1] ?? null;
-    }
-
-    rawEras.push({ endMs, isCurrent, members, startMs });
-  }
-
-  const mergedEras = mergeAdjacentEras(rawEras);
-  let previousMembers: TeamRosterEraMember[] | null = null;
-  const eras: TeamRosterEra[] = [];
-
-  for (const era of mergedEras) {
-    const sortedMembers = sortMembers(era.members);
-    const { joined, left } = diffMembers(previousMembers, sortedMembers);
-    previousMembers = sortedMembers;
-
-    eras.push({
-      end: era.endMs === null ? null : new Date(era.endMs).toISOString(),
-      id: `${era.startMs}-${era.endMs ?? "now"}`,
-      isCurrent: era.isCurrent,
-      joined: sortMembers(joined),
-      left: sortMembers(left),
-      members: sortedMembers,
-      start: new Date(era.startMs).toISOString(),
-    });
-  }
-
-  return eras.toReversed();
+  return {
+    endMs: stints.some((stint) => stint.endMs === null)
+      ? now
+      : Math.max(...stints.map((stint) => stint.endMs ?? now)),
+    players,
+    staff,
+    startMs: Math.min(...stints.map((stint) => stint.startMs)),
+  } satisfies TeamRosterTimeline;
 };
 
 export const useTeamRosterHistory = (teamId: MaybeRef<string | undefined>) => {
@@ -258,14 +103,14 @@ export const useTeamRosterHistory = (teamId: MaybeRef<string | undefined>) => {
     },
   );
 
-  const eras = computed(() =>
-    buildTeamRosterEras(data.value?.contracts ?? [], data.value?.fetchedAt ?? 0),
+  const timeline = computed(() =>
+    buildTeamRosterTimeline(data.value?.contracts ?? [], data.value?.fetchedAt ?? 0),
   );
 
   return {
-    eras,
     error,
     pending,
     refresh,
+    timeline,
   };
 };

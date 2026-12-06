@@ -157,6 +157,7 @@ export {
   stageStatsPath,
   staffPath,
   teamPath,
+  teamRosterPath,
   tournamentEventPath,
   tournamentStagePath,
   unlocalizedPath,

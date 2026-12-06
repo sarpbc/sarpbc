@@ -470,7 +470,8 @@
           "openMatch": "{teamA} vs. {teamB} ansehen",
           "tabs": {
             "pickem": "Pick'em",
-            "leaderboard": "Rangliste"
+            "leaderboard": "Rangliste",
+            "label": "Pick'em-Bereiche"
           },
           "leaderboard": {
             "yourRank": "Dein Rang: #{rank} von {total}, {points} Pkt.",
@@ -767,7 +768,8 @@
           "matches": "Matches",
           "events": "Events",
           "trophies": "Trophäen",
-          "earnings": "Preisgeld"
+          "earnings": "Preisgeld",
+          "roster": "Rosters"
         },
         "roster": {
           "empty": "Aktuell keine Spieler gelistet.",
@@ -797,16 +799,15 @@
           }
         },
         "rosterHistory": {
-          "title": "Roster-Historie",
-          "current": "Aktuell",
-          "present": "Heute",
-          "joinedLabel": "Beitritt",
-          "leftLabel": "Abgang",
-          "showAll": "Ganze Historie zeigen ({count})",
-          "showLess": "Weniger zeigen",
           "empty": "Noch keine Roster-Historie.",
           "emptyHint": "Lineups erscheinen hier, sobald Spielerverträge für dieses Team erfasst sind.",
-          "error": "Die Roster-Historie dieses Teams konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+          "error": "Die Roster-Historie dieses Teams konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "players": "Spieler",
+          "staff": "Staff",
+          "since": "seit {date}",
+          "range": "{start} – {end}",
+          "benchOrLoan": "Ersatz oder verliehen",
+          "loading": "Kaderverlauf wird geladen"
         },
         "trophies": {
           "title": "Trophäen",
@@ -850,6 +851,10 @@
         },
         "kicker": "Team",
         "seoDescriptionWithRoster": "Rocket League Roster von {name}: {players}. Verfolge das Team auf sarpbc.org mit kommenden Matches, aktuellen Ergebnissen und Turnierteilnahmen."
+      },
+      "roster": {
+        "seoTitle": "{name}: Kaderverlauf {'|'} sarpbc.org",
+        "seoDescription": "Alle Spieler, die seit {year} für {name} gespielt haben, insgesamt {count}, mit Ein- und Austrittsdatum."
       }
     },
     "tournaments": {
