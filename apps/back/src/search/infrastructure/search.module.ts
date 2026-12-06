@@ -1,6 +1,5 @@
 import { PlayerService } from "../../roster/application/player.service";
 import { TeamService } from "../../roster/application/team.service";
-import type { EventQueries, TournamentQueries } from "../../tournament/application/ports";
 import {
   EVENT_QUERIES,
   TOURNAMENT_QUERIES,
@@ -10,22 +9,14 @@ import { SearchController } from "./http/search.controller";
 import { SearchService } from "../application/search.service";
 import { RosterModule } from "../../roster/infrastructure/roster.module";
 import { TournamentModule } from "../../tournament/infrastructure/tournament.module";
+import { construct } from "../../common/infrastructure/construct";
 
 @Module({
   controllers: [SearchController],
-  exports: [SearchService],
+
   imports: [RosterModule, TournamentModule],
   providers: [
-    {
-      inject: [PlayerService, TeamService, TOURNAMENT_QUERIES, EVENT_QUERIES],
-      provide: SearchService,
-      useFactory: (
-        players: PlayerService,
-        teams: TeamService,
-        tournaments: TournamentQueries,
-        events: EventQueries,
-      ) => new SearchService(players, teams, tournaments, events),
-    },
+    construct(SearchService, [PlayerService, TeamService, TOURNAMENT_QUERIES, EVENT_QUERIES]),
   ],
 })
 export class SearchModule {}

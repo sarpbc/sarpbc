@@ -32,7 +32,7 @@ export class MikroNewsNoteStore implements NewsNoteStore {
   async find(id: string) {
     const row = await this.em.findOne(NewsNote, { id }, { populate: ["author"] });
 
-    return row ? toRecord(row) : null;
+    return row && toRecord(row);
   }
 
   async save(note: NewsNoteRecord) {

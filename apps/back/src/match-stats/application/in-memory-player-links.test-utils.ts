@@ -3,13 +3,10 @@ import type { PlayerLink, PlayerLinkStore } from "./ports";
 
 export class InMemoryPlayerLinks implements PlayerLinkStore {
   readonly linked: PlayerLink[] = [];
-  private readonly rosterList: StatsRoster[];
-  private readonly repointed: number;
-
-  constructor(rosterList: StatsRoster[], repointed: number) {
-    this.rosterList = rosterList;
-    this.repointed = repointed;
-  }
+  constructor(
+    private readonly rosterList: StatsRoster[],
+    private readonly repointed: number,
+  ) {}
 
   async accounts() {
     return [];

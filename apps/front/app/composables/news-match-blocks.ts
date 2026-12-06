@@ -32,10 +32,7 @@ export const provideNewsMatchBlocks = (key: MaybeRefOrGetter<string>, contents: 
       const responses = await Promise.all(
         chunk(blockKeys.value, NEWS_MATCH_BLOCKS_PER_REQUEST).map(
           async (block) =>
-            await apiFetch<MatchBlocksResponse>("/matches/blocks", {
-              method: "GET",
-              query: { block },
-            }),
+            await apiFetch<MatchBlocksResponse>("/matches/blocks", { query: { block } }),
         ),
       );
 

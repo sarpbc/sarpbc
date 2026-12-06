@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { DateFormatter } from "@internationalized/date";
 import * as z from "zod";
-import { matchPath, tournamentStageLabel } from "@sarpbc/utils";
+import { getApiErrorMessage, matchPath, tournamentStageLabel } from "@sarpbc/utils";
 import type { RadioStatus } from "@sarpbc/design";
 import type { TournamentDetailMatch } from "@sarpbc/types";
 import {
@@ -321,7 +321,7 @@ const pickTeam = async (matchId: string, participantId: string) => {
   } catch (error) {
     toast.add({
       color: "danger",
-      title: pickemApiErrorMessage(error, t("page.game.pickems.detail.pickFailed")),
+      title: getApiErrorMessage(error) ?? t("page.game.pickems.detail.pickFailed"),
     });
   } finally {
     submittingMatchId.value = null;

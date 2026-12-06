@@ -1,8 +1,6 @@
 import { defineEntity, p } from "@mikro-orm/core";
 import { User } from "../../../user/infrastructure/user-persistence";
-import { PostRepository } from "./post.repository";
 import { PostType } from "../../domain/post-type.enum";
-import { TopicRepository } from "./topic.repository";
 import { Topic } from "./topic.entity";
 import { Post } from "./post.entity";
 import { PostTranslation } from "./post-translation.entity";
@@ -24,7 +22,6 @@ export const TopicSchema = defineEntity({
       .nullable()
       .onUpdate(() => new Date()),
   },
-  repository: () => TopicRepository,
 });
 
 export const PostSchema = defineEntity({
@@ -51,7 +48,6 @@ export const PostSchema = defineEntity({
       .nullable()
       .onUpdate(() => new Date()),
   },
-  repository: () => PostRepository,
 });
 
 export const PostTranslationSchema = defineEntity({

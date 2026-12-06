@@ -3,13 +3,6 @@ import { NodeViewWrapper } from "@tiptap/vue-3";
 import type { NodeViewProps } from "@tiptap/vue-3";
 
 const { node, selected } = defineProps<NodeViewProps>();
-
-const kind = computed(() => (node.type.name === "teamTag" ? "team" : "player"));
-const label = computed(() => String(node.attrs.label ?? ""));
-
-const icon = computed(() =>
-  kind.value === "team" ? "i-fluent-people-team-24-regular" : "i-fluent-person-24-regular",
-);
 </script>
 
 <template>
@@ -21,8 +14,15 @@ const icon = computed(() =>
       translate="no"
       data-drag-handle
     >
-      <Icon :name="icon" class="size-3.5 shrink-0" />
-      @{{ label }}
+      <Icon
+        :name="
+          node.type.name === 'teamTag'
+            ? 'i-fluent-people-team-24-regular'
+            : 'i-fluent-person-24-regular'
+        "
+        class="size-3.5 shrink-0"
+      />
+      @{{ node.attrs.label ?? "" }}
     </span>
   </NodeViewWrapper>
 </template>

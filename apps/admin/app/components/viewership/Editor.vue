@@ -8,12 +8,6 @@ import {
 } from "@sarpbc/utils";
 import type { ViewershipError } from "@sarpbc/utils";
 
-type ViewershipField = "peakViewers" | "averageViewers" | "measuredAt" | "sourceName" | "sourceUrl";
-
-interface FieldFeedback {
-  error?: string;
-}
-
 interface ViewershipForm {
   peakViewers: string;
   averageViewers: string;
@@ -34,23 +28,16 @@ const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
 
-const emptyForm = () => {
-  const empty: ViewershipForm = {
-    averageViewers: "",
-    measuredAt: "",
-    peakViewers: "",
-    scope: "official",
-    sourceName: "",
-    sourceUrl: "",
-  };
+const form = ref<ViewershipForm>({
+  averageViewers: "",
+  measuredAt: "",
+  peakViewers: "",
+  scope: "official",
+  sourceName: "",
+  sourceUrl: "",
+});
 
-  return empty;
-};
-
-const form = ref<ViewershipForm>(emptyForm());
 const stored = ref(false);
-const loading = ref(false);
-const loadFailed = ref(false);
 const saving = ref(false);
 
 const scopeOptions = computed(() =>
@@ -61,15 +48,6 @@ const scopeOptions = computed(() =>
 );
 
 const toCount = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
-
-const toViewership = (values: ViewershipForm) => ({
-  averageViewers: values.averageViewers.trim() === "" ? null : toCount(values.averageViewers),
-  measuredAt: values.measuredAt ? new Date(values.measuredAt).toISOString() : null,
-  peakViewers: toCount(values.peakViewers),
-  scope: values.scope,
-  sourceName: values.sourceName,
-  sourceUrl: values.sourceUrl,
-});
 
 const fieldOf = (error: ViewershipError) => {
   switch (error) {
@@ -105,56 +83,44 @@ const fieldOf = (error: ViewershipError) => {
   }
 };
 
-const parsed = computed(() => parseViewership(toViewership(form.value)));
+const parsed = computed(() => {
+  const values = form.value;
 
-const feedback = (field: ViewershipField) => {
+  return parseViewership({
+    averageViewers: values.averageViewers.trim() === "" ? null : toCount(values.averageViewers),
+    measuredAt: values.measuredAt ? new Date(values.measuredAt).toISOString() : null,
+    peakViewers: toCount(values.peakViewers),
+    scope: values.scope,
+    sourceName: values.sourceName,
+    sourceUrl: values.sourceUrl,
+  });
+});
+
+const feedback = (field: ReturnType<typeof fieldOf>) => {
   const result = parsed.value;
 
-  if (result.ok || fieldOf(result.error) !== field) {
-    return {};
-  }
-
-  return { error: t(`page.tournaments.viewership.errors.${result.error}`) };
+  return result.ok || fieldOf(result.error) !== field
+    ? {}
+    : { error: t(`page.tournaments.viewership.errors.${result.error}`) };
 };
 
 const apply = (viewership: Viewership | null) => {
   stored.value = viewership !== null;
-  form.value = viewership
-    ? {
-        averageViewers: viewership.averageViewers === null ? "" : String(viewership.averageViewers),
-        measuredAt: formatDateTimeForInput(viewership.measuredAt),
-        peakViewers: String(viewership.peakViewers),
-        scope: viewership.scope,
-        sourceName: viewership.sourceName,
-        sourceUrl: viewership.sourceUrl,
-      }
-    : emptyForm();
+  form.value = {
+    averageViewers: viewership?.averageViewers?.toString() ?? "",
+    measuredAt: formatDateTimeForInput(viewership?.measuredAt),
+    peakViewers: viewership?.peakViewers.toString() ?? "",
+    scope: viewership?.scope ?? "official",
+    sourceName: viewership?.sourceName ?? "",
+    sourceUrl: viewership?.sourceUrl ?? "",
+  };
 };
 
 const load = async () => {
-  loading.value = true;
-  loadFailed.value = false;
+  const response = await getViewership(path);
 
-  try {
-    const response = await getViewership(path);
-
-    apply(response.viewership);
-  } catch {
-    loadFailed.value = true;
-  } finally {
-    loading.value = false;
-  }
+  apply(response.viewership);
 };
-
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) {
-      void load();
-    }
-  },
-  { immediate: true },
-);
 
 const save = async (viewership: Viewership | null, message: string) => {
   saving.value = true;
@@ -182,131 +148,103 @@ const submit = () => {
 </script>
 
 <template>
-  <SModal
+  <DashboardLoadedModal
     v-model:open="open"
     :title="title"
-    :description="t('page.tournaments.viewership.description')"
     size="lg"
+    prefix="page.tournaments.viewership"
+    :load="load"
   >
-    <template #body>
-      <p v-if="loading" class="text-sm text-muted" aria-live="polite">
-        {{ t("page.tournaments.viewership.loading") }}
-      </p>
-
-      <div v-else-if="loadFailed" class="flex flex-col items-start gap-2">
-        <p class="text-sm text-error">{{ t("page.tournaments.viewership.loadError") }}</p>
-        <SButton
-          variant="secondary"
-          size="sm"
-          :label="t('page.tournaments.viewership.retry')"
-          @click="load"
-        />
-      </div>
-
-      <form
-        v-else
-        id="viewership-form"
-        class="grid grid-cols-1 gap-3 sm:grid-cols-2"
-        @submit.prevent="submit"
+    <form
+      id="viewership-form"
+      class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+      @submit.prevent="submit"
+    >
+      <SFormField
+        :label="t('page.tournaments.viewership.peakViewers')"
+        required
+        v-bind="feedback('peakViewers')"
       >
-        <SFormField
-          :label="t('page.tournaments.viewership.peakViewers')"
-          required
-          v-bind="feedback('peakViewers')"
-        >
-          <SInput
-            v-model="form.peakViewers"
-            inputmode="numeric"
-            autocomplete="off"
-            class="w-full"
-          />
-        </SFormField>
+        <SInput v-model="form.peakViewers" inputmode="numeric" autocomplete="off" class="w-full" />
+      </SFormField>
 
-        <SFormField
-          :label="t('page.tournaments.viewership.averageViewers')"
-          :hint="t('page.tournaments.viewership.optional')"
-          v-bind="feedback('averageViewers')"
-        >
-          <SInput
-            v-model="form.averageViewers"
-            inputmode="numeric"
-            autocomplete="off"
-            class="w-full"
-          />
-        </SFormField>
-
-        <SFormField :label="t('page.tournaments.viewership.scope')">
-          <SSelect v-model="form.scope" :items="scopeOptions" class="w-full" />
-        </SFormField>
-
-        <SFormField
-          :label="t('page.tournaments.viewership.measuredAt')"
-          :hint="t('page.tournaments.viewership.optional')"
-          v-bind="feedback('measuredAt')"
-        >
-          <SInput v-model="form.measuredAt" type="datetime-local" step="1" class="w-full" />
-        </SFormField>
-
-        <SFormField
-          :label="t('page.tournaments.viewership.sourceName')"
-          required
-          v-bind="feedback('sourceName')"
-        >
-          <SInput
-            v-model="form.sourceName"
-            :maxlength="VIEWERSHIP_SOURCE_NAME_MAX_LENGTH"
-            autocomplete="off"
-            class="w-full"
-            :placeholder="t('page.tournaments.viewership.sourceNamePlaceholder')"
-          />
-        </SFormField>
-
-        <SFormField
-          :label="t('page.tournaments.viewership.sourceUrl')"
-          required
-          v-bind="feedback('sourceUrl')"
-        >
-          <SInput
-            v-model="form.sourceUrl"
-            type="url"
-            inputmode="url"
-            :maxlength="VIEWERSHIP_SOURCE_URL_MAX_LENGTH"
-            class="w-full"
-            :placeholder="t('page.tournaments.viewership.sourceUrlPlaceholder')"
-          />
-        </SFormField>
-
-        <p class="text-xs text-muted sm:col-span-2">
-          {{ t("page.tournaments.viewership.sourceRules") }}
-        </p>
-      </form>
-    </template>
-
-    <template #footer>
-      <div class="flex w-full flex-row flex-wrap justify-between gap-2">
-        <SButton
-          variant="secondary"
-          danger
-          icon="i-fluent-delete-24-regular"
-          :label="t('page.tournaments.viewership.clear')"
-          :disabled="loading || loadFailed || !stored || saving"
-          @click="save(null, t('page.tournaments.viewership.cleared'))"
+      <SFormField
+        :label="t('page.tournaments.viewership.averageViewers')"
+        :hint="t('page.tournaments.viewership.optional')"
+        v-bind="feedback('averageViewers')"
+      >
+        <SInput
+          v-model="form.averageViewers"
+          inputmode="numeric"
+          autocomplete="off"
+          class="w-full"
         />
-        <div class="flex flex-row gap-2">
-          <SButton
-            variant="tertiary"
-            :label="t('page.tournaments.viewership.cancel')"
-            @click="open = false"
-          />
-          <SButton
-            type="submit"
-            form="viewership-form"
-            :label="t('page.tournaments.viewership.save')"
-            :loading="saving"
-            :disabled="loading || loadFailed || !parsed.ok"
-          />
-        </div>
-      </div>
+      </SFormField>
+
+      <SFormField :label="t('page.tournaments.viewership.scope')">
+        <SSelect v-model="form.scope" :items="scopeOptions" class="w-full" />
+      </SFormField>
+
+      <SFormField
+        :label="t('page.tournaments.viewership.measuredAt')"
+        :hint="t('page.tournaments.viewership.optional')"
+        v-bind="feedback('measuredAt')"
+      >
+        <SInput v-model="form.measuredAt" type="datetime-local" step="1" class="w-full" />
+      </SFormField>
+
+      <SFormField
+        :label="t('page.tournaments.viewership.sourceName')"
+        required
+        v-bind="feedback('sourceName')"
+      >
+        <SInput
+          v-model="form.sourceName"
+          :maxlength="VIEWERSHIP_SOURCE_NAME_MAX_LENGTH"
+          autocomplete="off"
+          class="w-full"
+          :placeholder="t('page.tournaments.viewership.sourceNamePlaceholder')"
+        />
+      </SFormField>
+
+      <SFormField
+        :label="t('page.tournaments.viewership.sourceUrl')"
+        required
+        v-bind="feedback('sourceUrl')"
+      >
+        <SInput
+          v-model="form.sourceUrl"
+          type="url"
+          inputmode="url"
+          :maxlength="VIEWERSHIP_SOURCE_URL_MAX_LENGTH"
+          class="w-full"
+          :placeholder="t('page.tournaments.viewership.sourceUrlPlaceholder')"
+        />
+      </SFormField>
+
+      <p class="text-xs text-muted sm:col-span-2">
+        {{ t("page.tournaments.viewership.sourceRules") }}
+      </p>
+    </form>
+
+    <template #secondary="{ blocked }">
+      <SButton
+        variant="secondary"
+        danger
+        icon="i-fluent-delete-24-regular"
+        :label="t('page.tournaments.viewership.clear')"
+        :disabled="blocked || !stored || saving"
+        @click="save(null, t('page.tournaments.viewership.cleared'))"
+      />
     </template>
-  </SModal>
+    <template #save="{ blocked }">
+      <SButton
+        type="submit"
+        form="viewership-form"
+        :label="t('page.tournaments.viewership.save')"
+        :loading="saving"
+        :disabled="blocked || !parsed.ok"
+      />
+    </template>
+  </DashboardLoadedModal>
 </template>

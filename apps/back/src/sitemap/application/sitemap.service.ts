@@ -27,10 +27,9 @@ import type {
 } from "./ports";
 
 const dated = (path: string, lastmod: Date) =>
-  ({
-    lastmod: lastmod.toISOString(),
-    path,
-  }) satisfies SitemapEntry;
+  ({ lastmod: lastmod.toISOString(), path }) satisfies SitemapEntry;
+
+const undated = (path: string) => ({ lastmod: null, path }) satisfies SitemapEntry;
 
 const latestByKey = (rows: { key: string; lastmod: Date }[]) => {
   const latest = new Map<string, Date>();
@@ -88,7 +87,7 @@ export class SitemapService {
       }
 
       case "tournaments": {
-        return tournamentEntries(await this.queries.stages()) satisfies SitemapEntry[];
+        return tournamentEntries(await this.queries.stages());
       }
 
       case "matches": {
@@ -96,61 +95,46 @@ export class SitemapService {
 
         return matches
           .filter(isListedMatch)
-          .map((match) =>
-            dated(matchPath(match.publicId, matchPublicSlug(match)), match.lastmod),
-          ) satisfies SitemapEntry[];
+          .map((match) => dated(matchPath(match.publicId, matchPublicSlug(match)), match.lastmod));
       }
 
       case "players": {
         const slugs = await this.queries.playerSlugs();
 
-        return slugs.map((slug) => ({
-          lastmod: null,
-          path: playerPath(slug),
-        })) satisfies SitemapEntry[];
+        return slugs.map((slug) => undated(playerPath(slug)));
       }
 
       case "staff": {
         const slugs = await this.queries.staffSlugs();
 
-        return slugs.map((slug) => ({
-          lastmod: null,
-          path: staffPath(slug),
-        })) satisfies SitemapEntry[];
+        return slugs.map((slug) => undated(staffPath(slug)));
       }
 
       case "teams": {
         const teams = await this.queries.teams();
 
         return teams.flatMap(({ slug, hasRoster }) => [
-          { lastmod: null, path: teamPath(slug) },
-          ...(hasRoster ? [{ lastmod: null, path: teamRosterPath(slug) }] : []),
-        ]) satisfies SitemapEntry[];
+          undated(teamPath(slug)),
+          ...(hasRoster ? [undated(teamRosterPath(slug))] : []),
+        ]);
       }
 
       case "circuits": {
         const circuits = await this.queries.circuits();
 
-        return circuits.map(({ slug, lastmod }) =>
-          dated(circuitPath(slug), lastmod),
-        ) satisfies SitemapEntry[];
+        return circuits.map(({ slug, lastmod }) => dated(circuitPath(slug), lastmod));
       }
 
       case "seasons": {
         const seasons = await this.queries.seasons();
 
-        return seasons.map(({ slug, lastmod }) =>
-          dated(seasonArchivePath(slug), lastmod),
-        ) satisfies SitemapEntry[];
+        return seasons.map(({ slug, lastmod }) => dated(seasonArchivePath(slug), lastmod));
       }
 
       case "countries": {
         const codes = await this.queries.countryCodes();
 
-        return codes.map((code) => ({
-          lastmod: null,
-          path: countryPath(code),
-        })) satisfies SitemapEntry[];
+        return codes.map((code) => undated(countryPath(code)));
       }
 
       case "forum": {
@@ -158,7 +142,7 @@ export class SitemapService {
 
         return posts.map(({ publicId, title, lastmod }) =>
           dated(forumPostPath(publicId, forumPostSlug(title)), lastmod),
-        ) satisfies SitemapEntry[];
+        );
       }
 
       default: {

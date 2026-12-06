@@ -15,13 +15,8 @@ const {
 } = await useAsyncData(`admin-news-${slug}`, () => getNewsArticleAdmin(slug));
 
 const items = computed(() => [
-  {
-    label: t("page.news.title"),
-    to: localePath("/news"),
-  },
-  {
-    label: article.value?.title || article.value?.titleFr || slug,
-  },
+  { label: t("page.news.title"), to: localePath("/news") },
+  { label: article.value?.title || article.value?.titleFr || slug },
 ]);
 
 const title = ref("");
@@ -64,21 +59,7 @@ const isSaving = ref(false);
 const isPublishing = ref(false);
 const isModalOpen = ref(false);
 
-const { slugError, titleError, validate } = useArticleValidation({
-  slug: articleSlug,
-  title,
-  titleFr,
-});
-
-const openSaveModal = () => {
-  isModalOpen.value = true;
-};
-
 const saveArticle = async () => {
-  if (!validate()) {
-    return;
-  }
-
   isSaving.value = true;
 
   try {
@@ -97,10 +78,7 @@ const saveArticle = async () => {
     });
 
     isModalOpen.value = false;
-    toast.add({
-      color: "success",
-      title: t("page.news.edit.saved"),
-    });
+    toast.add({ color: "success", title: t("page.news.edit.saved") });
 
     if (updated.slug !== slug) {
       await navigateTo(localePath(`/news/${updated.slug}`));
@@ -118,10 +96,7 @@ const togglePublish = async () => {
   }
 
   if (isDraft.value && (title.value.trim() === "" || content.value.trim() === "")) {
-    toast.add({
-      color: "danger",
-      title: t("page.news.validation.englishRequiredToPublish"),
-    });
+    toast.add({ color: "danger", title: t("page.news.validation.englishRequiredToPublish") });
 
     return;
   }
@@ -158,93 +133,37 @@ const togglePublish = async () => {
       >
         {{ isDraft ? $t("page.news.edit.publish") : $t("page.news.edit.unpublish") }}
       </SButton>
-      <SModal
+      <NewsSaveModal
         v-model:open="isModalOpen"
-        :title="$t('page.news.edit.save')"
-        :dismissible="!isSaving"
+        v-model:title="title"
+        v-model:title-fr="titleFr"
+        v-model:slug="articleSlug"
+        v-model:type="articleType"
+        v-model:image-url="imageUrl"
+        :heading="$t('page.news.edit.save')"
+        :saving="isSaving"
+        slug-required
+        @save="saveArticle"
       >
-        <SButton :label="$t('common.save')" @click="openSaveModal" />
-
-        <template #body>
-          <div class="flex flex-col gap-4">
-            <SFormField :label="$t('page.news.locale.titleEn')" :error="titleError">
-              <SInput v-model="title" class="w-full" autocomplete="off" spellcheck="false" />
-            </SFormField>
-            <SFormField
-              :label="$t('page.news.locale.titleFr')"
-              :hint="$t('page.news.locale.fallbackHint')"
-            >
-              <SInput v-model="titleFr" class="w-full" autocomplete="off" spellcheck="false" />
-            </SFormField>
-            <SFormField
-              :label="$t('page.news.create.slugField')"
-              :hint="$t('page.news.create.slugHint')"
-              required
-              :error="slugError"
-            >
-              <SInput
-                v-model="articleSlug"
-                class="w-full"
-                :placeholder="$t('page.news.create.slugPlaceholder')"
-                spellcheck="false"
-                autocomplete="off"
-                @keydown.enter="saveArticle"
-              />
-            </SFormField>
-            <SFormField :label="$t('page.news.type.label')">
-              <SRadioGroup
-                v-model="articleType"
-                orientation="horizontal"
-                :items="[
-                  { value: 'article', label: $t('page.news.type.article') },
-                  { value: 'short', label: $t('page.news.type.short') },
-                ]"
-              />
-            </SFormField>
-            <SFormField :label="$t('page.news.seo.titleEn')" :hint="$t('page.news.seo.titleHint')">
-              <SInput v-model="seoTitle" class="w-full" autocomplete="off" />
-            </SFormField>
-            <SFormField
-              :label="$t('page.news.seo.descriptionEn')"
-              :hint="$t('page.news.seo.descriptionHint')"
-            >
-              <STextarea v-model="seoDescription" class="w-full" :rows="2" />
-            </SFormField>
-            <SFormField :label="$t('page.news.seo.titleFr')" :hint="$t('page.news.seo.titleHint')">
-              <SInput v-model="seoTitleFr" class="w-full" autocomplete="off" />
-            </SFormField>
-            <SFormField
-              :label="$t('page.news.seo.descriptionFr')"
-              :hint="$t('page.news.seo.descriptionHint')"
-            >
-              <STextarea v-model="seoDescriptionFr" class="w-full" :rows="2" />
-            </SFormField>
-            <SFormField :label="$t('page.news.cover.label')">
-              <ImageUpload
-                target="news"
-                v-model:image-url="imageUrl"
-                :article-slug="articleSlug"
-                :article-title="title || titleFr"
-              />
-            </SFormField>
-          </div>
-        </template>
-
-        <template #footer>
-          <SButton
-            variant="secondary"
-            :label="$t('page.news.create.cancel')"
-            :disabled="isSaving"
-            @click="isModalOpen = false"
-          />
-          <SButton
-            :label="$t('common.save')"
-            :loading="isSaving"
-            :disabled="isSaving"
-            @click="saveArticle"
-          />
-        </template>
-      </SModal>
+        <SFormField :label="$t('page.news.seo.titleEn')" :hint="$t('page.news.seo.titleHint')">
+          <SInput v-model="seoTitle" class="w-full" autocomplete="off" />
+        </SFormField>
+        <SFormField
+          :label="$t('page.news.seo.descriptionEn')"
+          :hint="$t('page.news.seo.descriptionHint')"
+        >
+          <STextarea v-model="seoDescription" class="w-full" :rows="2" />
+        </SFormField>
+        <SFormField :label="$t('page.news.seo.titleFr')" :hint="$t('page.news.seo.titleHint')">
+          <SInput v-model="seoTitleFr" class="w-full" autocomplete="off" />
+        </SFormField>
+        <SFormField
+          :label="$t('page.news.seo.descriptionFr')"
+          :hint="$t('page.news.seo.descriptionHint')"
+        >
+          <STextarea v-model="seoDescriptionFr" class="w-full" :rows="2" />
+        </SFormField>
+      </NewsSaveModal>
     </template>
 
     <SErrorState

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LiveStreamSource } from "../../application/ports/live-stream-source";
+import type { LiveStreamSource } from "../../application/ports";
 import type { TwitchAppToken } from "./twitch-app-token";
 
 export const ROCKET_LEAGUE_GAME_ID = "30921";
@@ -28,13 +28,15 @@ export class TwitchHelixSource implements LiveStreamSource {
   ) {}
 
   async findLiveRocketLeague(logins: readonly string[]) {
-    const batches: string[][] = [];
-
-    for (let start = 0; start < logins.length; start += HELIX_LOGINS_PER_REQUEST) {
-      batches.push(logins.slice(start, start + HELIX_LOGINS_PER_REQUEST));
-    }
-
-    const results = await Promise.all(batches.map(async (batch) => await this.fetchStreams(batch)));
+    const results = await Promise.all(
+      Array.from(
+        { length: Math.ceil(logins.length / HELIX_LOGINS_PER_REQUEST) },
+        async (_, index) =>
+          await this.fetchStreams(
+            logins.slice(index * HELIX_LOGINS_PER_REQUEST, (index + 1) * HELIX_LOGINS_PER_REQUEST),
+          ),
+      ),
+    );
 
     return results
       .flat()
@@ -47,14 +49,12 @@ export class TwitchHelixSource implements LiveStreamSource {
       }));
   }
 
-  private async fetchStreams(logins: string[]) {
+  private async fetchStreams(logins: readonly string[]) {
     const url = new URL(STREAMS_URL);
-
-    for (const login of logins) {
-      url.searchParams.append("user_login", login);
-    }
-
-    url.searchParams.set("first", String(HELIX_LOGINS_PER_REQUEST));
+    url.search = new URLSearchParams([
+      ...logins.map((login) => ["user_login", login]),
+      ["first", String(HELIX_LOGINS_PER_REQUEST)],
+    ]).toString();
 
     let token = await this.token.get();
     let response = await this.request(url, token);

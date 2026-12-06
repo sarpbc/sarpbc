@@ -39,6 +39,9 @@ const NEWS_ALLOWED_ATTRS = {
   th: new Set(["colspan", "rowspan"]),
 } as const;
 
+const ATTRIBUTE =
+  /(?<name>[a-zA-Z_:][\w:.-]*)\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>\S+))/gu;
+
 const isSafeUrl = (value: string) => {
   const trimmed = value.trim().toLowerCase();
 
@@ -175,29 +178,15 @@ export const sanitizeNewsHtml = (value: string) =>
         return `<${name}>`;
       }
 
-      const attrs: string[] = [];
+      const attrs = [...rawAttrs.matchAll(ATTRIBUTE)].flatMap(({ groups }) => {
+        const attrName = (groups?.name ?? "").toLowerCase();
+        const attrValue = groups?.double ?? groups?.single ?? groups?.bare ?? "";
+        const unsafeUrl = (attrName === "href" || attrName === "src") && !isSafeUrl(attrValue);
 
-      const attrRe =
-        /(?<name>[a-zA-Z_:][\w:.-]*)\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>\S+))/gu;
-
-      let match = attrRe.exec(rawAttrs);
-
-      while (match) {
-        const groups: Record<string, string | undefined> = match.groups ?? {};
-        const attrName = (groups.name ?? "").toLowerCase();
-        const attrValue = groups.double ?? groups.single ?? groups.bare ?? "";
-        match = attrRe.exec(rawAttrs);
-
-        if (!allowed.has(attrName) || attrName.startsWith("on")) {
-          continue;
-        }
-
-        if ((attrName === "href" || attrName === "src") && !isSafeUrl(attrValue)) {
-          continue;
-        }
-
-        attrs.push(`${attrName}="${attrValue.replaceAll('"', "&quot;")}"`);
-      }
+        return allowed.has(attrName) && !unsafeUrl
+          ? [`${attrName}="${attrValue.replaceAll('"', "&quot;")}"`]
+          : [];
+      });
 
       const attrString = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
 

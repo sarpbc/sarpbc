@@ -1,7 +1,5 @@
 import { daysFromToday, parseMatchDate } from "./calendar-day";
 
-export type MatchRailTitleKind = "today" | "tomorrow" | "upcoming";
-
 interface MatchWithBeginAt {
   beginAt?: Date | string | null;
 }

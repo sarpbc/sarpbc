@@ -27,11 +27,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     });
 
     this.client.on("error", (error: Error) => {
-      log.error({
-        component: RedisService.name,
-        error: error instanceof Error ? error : new Error(String(error)),
-        message: "Redis connection error",
-      });
+      log.error({ component: RedisService.name, error, message: "Redis connection error" });
     });
   }
 
@@ -60,17 +56,17 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     value: string,
     ttlInSeconds: number,
   ) {
-    const written = await this.client.eval(
-      SET_WHILE_HELD_SCRIPT,
-      2,
-      lockKey,
-      key,
-      lockValue,
-      value,
-      ttlInSeconds,
+    return (
+      (await this.client.eval(
+        SET_WHILE_HELD_SCRIPT,
+        2,
+        lockKey,
+        key,
+        lockValue,
+        value,
+        ttlInSeconds,
+      )) === 1
     );
-
-    return written === 1;
   }
 
   async get(key: string) {

@@ -38,9 +38,6 @@ export const replyDeletion = (em: EntityManager) => {
   const service = new ReplyService(scope.replies, { run: async (work) => await work(scope) });
 
   return {
-    deleteAllForPost: async (id: string) => {
-      await service.deleteAllForTarget("forumPost", id);
-    },
     deleteAllForTarget: async (type: ReplyTarget["kind"], id: string) => {
       await service.deleteAllForTarget(type, id);
     },

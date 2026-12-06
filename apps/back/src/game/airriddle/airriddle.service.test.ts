@@ -3,8 +3,7 @@ import { AirRiddleService } from "./application/airriddle.service";
 import { InMemoryDailyRiddles } from "./application/in-memory-daily-riddles.test-utils";
 import { InMemoryRiddlePlayers } from "./application/in-memory-riddle-players.test-utils";
 import { RecordingRiddleRuntime } from "./application/recording-riddle-runtime.test-utils";
-import { evaluateGuess } from "./domain/airriddle";
-import { AirRiddleResultEnum as Result } from "./domain/airriddle-result.enum";
+import { AirRiddleResultEnum as Result, evaluateGuess } from "./domain/airriddle";
 
 describe(AirRiddleService, () => {
   const today = new RecordingRiddleRuntime().now();

@@ -26,15 +26,11 @@ export class MemoryUserStore implements UserQueries, UserWriter {
     });
   }
 
-  async findByEmail(email: string) {
-    return await Promise.resolve(this.users.find((user) => user.email === email) ?? null);
-  }
-
   async findById(id: string) {
     return await Promise.resolve(this.users.find((user) => user.id === id) ?? null);
   }
 
-  async existsByUserName(userName: string, excludeUserId?: string) {
+  async existsByUserName(userName: string, excludeUserId: string) {
     return await Promise.resolve(
       this.users.some((user) => user.userName === userName && user.id !== excludeUserId),
     );
@@ -42,12 +38,6 @@ export class MemoryUserStore implements UserQueries, UserWriter {
 
   async save(user: User) {
     this.saves.push(user);
-
-    if (!this.users.includes(user)) {
-      user.id ||= `user-${this.users.length + 1}`;
-      this.users.push(user);
-    }
-
     await Promise.resolve();
   }
 }

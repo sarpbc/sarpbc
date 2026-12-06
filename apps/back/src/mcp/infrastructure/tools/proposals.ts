@@ -2,7 +2,10 @@ import type { RosterChange, StaffPermission } from "@sarpbc/types";
 import { requiredPermission } from "@sarpbc/utils";
 import { ForbiddenError } from "../../../common/domain/errors/forbidden-error";
 import type { McpUser } from "../mcp-user";
-import type { RosterProposalService } from "../../../roster-proposal/application/roster-proposal.service";
+import type {
+  ProposedChange,
+  RosterProposalService,
+} from "../../../roster-proposal/application/roster-proposal.service";
 import type { RosterProposal } from "../../../roster-proposal/domain/roster-proposal";
 import { roleHasPermission } from "../../../user/domain/staff-access";
 import { adminRosterProposalsUrl } from "../urls";
@@ -30,8 +33,8 @@ export const proposed = (proposal: RosterProposal, sourceUrl: string | undefined
 
 export const proposer =
   (proposals: Pick<RosterProposalService, "propose">) =>
-  async (change: RosterChange, sourceUrl: string, userId: string) =>
-    proposed(await proposals.propose(change, sourceUrl, userId), sourceUrl);
+  async (change: ProposedChange, sourceUrl: string | undefined, userId: string) =>
+    proposed(await proposals.propose(change, sourceUrl ?? "", userId), sourceUrl);
 
 export const requirePermission = (user: McpUser, permission: StaffPermission) => {
   if (!roleHasPermission(user.role, permission)) {

@@ -103,7 +103,7 @@ export class InMemoryForumScope implements ForumWriteScope, ForumTransaction {
   };
 
   readonly replies = {
-    deleteAllForPost: async () => {
+    deleteAllForTarget: async () => {
       if (this.replyDeletionFailure) {
         throw this.replyDeletionFailure;
       }

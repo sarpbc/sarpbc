@@ -135,12 +135,12 @@ export class RecordQueries implements RecordSources {
         ({
           endAt: row.end_at,
           format: row.format,
-          nationalTeam: row.team_national === true,
+          national: row.team_national === true,
           players: (playersByStage.get(row.id) ?? []).map(
             ({ id, name, slug, birthday }) =>
               ({ birthday, id, name, slug }) satisfies AlmanacPlayer,
           ),
-          source: row.source,
+          sources: [row.source],
           stage: {
             event: { name: row.event_name, slug: row.event_slug },
             name: row.name,
@@ -177,10 +177,9 @@ export class RecordQueries implements RecordSources {
           endAt: row.end_at,
           format: row.format,
           loserTeamId: row.loser_team_id,
-          nationalTeams: row.national,
+          national: row.national,
           order: row.public_id,
-          source: row.source,
-          stageSource: row.stage_source,
+          sources: [row.source, row.stage_source],
           venue: venueOf(row.stage_type),
           winnerTeamId: row.winner_team_id,
         }) satisfies AlmanacSeries,

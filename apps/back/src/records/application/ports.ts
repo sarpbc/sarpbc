@@ -18,24 +18,21 @@ export interface AlmanacPlayer {
   birthday: string | null;
 }
 
-export interface EventTitle {
-  endAt: Date;
+export interface CountedRow {
   venue: RecordVenue | null;
-  nationalTeam: boolean;
+  national: boolean;
   format: TournamentFormat;
-  source: DataSource;
+  sources: DataSource[];
+}
+
+export interface EventTitle extends CountedRow {
+  endAt: Date;
   stage: RecordStage;
   team: AlmanacTeam | null;
   players: AlmanacPlayer[];
 }
 
-export interface AlmanacSeries extends DecidedSeries {
-  venue: RecordVenue | null;
-  nationalTeams: boolean;
-  format: TournamentFormat;
-  source: DataSource;
-  stageSource: DataSource;
-}
+export interface AlmanacSeries extends DecidedSeries, CountedRow {}
 
 export interface RecordSources {
   eventTitles: () => Promise<EventTitle[]>;

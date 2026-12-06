@@ -1,16 +1,25 @@
 <script setup lang="ts" generic="T">
+import { getApiErrorMessage } from "@sarpbc/utils";
+
 const target = defineModel<T | null>("target", { required: true });
 
-const { remove } = defineProps<{
+const {
+  remove,
+  failedTitle = null,
+  icon = "i-fluent-delete-24-regular",
+} = defineProps<{
   title: string;
   confirmLabel: string;
   message: (item: T) => string;
   remove: (item: T) => Promise<void>;
+  icon?: string;
+  failedTitle?: string | null;
 }>();
 
 const emit = defineEmits<{ deleted: [] }>();
 
 const reportError = useReportError();
+const toast = useToast();
 const isDeleting = ref(false);
 const shown = shallowRef<T | null>(target.value);
 
@@ -43,7 +52,11 @@ const confirm = async () => {
     target.value = null;
     emit("deleted");
   } catch (error) {
-    reportError(error);
+    if (failedTitle === null) {
+      reportError(error);
+    } else {
+      toast.add({ color: "danger", title: getApiErrorMessage(error) ?? failedTitle });
+    }
   } finally {
     isDeleting.value = false;
   }
@@ -56,13 +69,7 @@ const confirm = async () => {
       <p>{{ shown === null ? "" : message(shown) }}</p>
     </template>
     <template #footer>
-      <SButton
-        icon="i-fluent-delete-24-regular"
-        danger
-        :label="confirmLabel"
-        :loading="isDeleting"
-        @click="confirm"
-      />
+      <SButton :icon="icon" danger :label="confirmLabel" :loading="isDeleting" @click="confirm" />
       <SButton
         variant="secondary"
         :label="$t('common.cancel')"

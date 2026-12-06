@@ -12,7 +12,14 @@ import { RECORD_TABLE_SIZE } from "@sarpbc/types";
 import { SITE_TIME_ZONE, calendarDayIn, formatIsoDay, parseIsoDay } from "@sarpbc/utils";
 import { isRedistributable } from "../../common/domain/data-source";
 import { ageOn, countTitles, longestWinStreaks, rankTop } from "../domain/records";
-import type { AlmanacPlayer, AlmanacSeries, AlmanacTeam, EventTitle, RecordSources } from "./ports";
+import type {
+  AlmanacPlayer,
+  AlmanacSeries,
+  AlmanacTeam,
+  CountedRow,
+  EventTitle,
+  RecordSources,
+} from "./ports";
 
 const RECORD_FORMAT = "3v3";
 
@@ -30,18 +37,11 @@ const toPlayer = ({ name, slug }: AlmanacPlayer) => ({ name, slug }) satisfies R
 
 const parisDay = (at: Date) => calendarDayIn(at, SITE_TIME_ZONE);
 
-const isCounted = (venue: RecordVenue | null) => (title: EventTitle) =>
-  title.format === RECORD_FORMAT &&
-  !title.nationalTeam &&
-  isRedistributable(title.source) &&
-  (venue === null || title.venue === venue);
-
-const isCountedSeries = (venue: RecordVenue | null) => (series: AlmanacSeries) =>
-  series.format === RECORD_FORMAT &&
-  !series.nationalTeams &&
-  isRedistributable(series.source) &&
-  isRedistributable(series.stageSource) &&
-  (venue === null || series.venue === venue);
+const isCounted = (venue: RecordVenue | null) => (row: CountedRow) =>
+  row.format === RECORD_FORMAT &&
+  !row.national &&
+  row.sources.every(isRedistributable) &&
+  (venue === null || row.venue === venue);
 
 const teamTitles = (titles: EventTitle[]) =>
   rankTop(
@@ -114,7 +114,7 @@ export class RecordBookService {
       playerTitles: playerTitles(titles),
       teamTitles: teamTitles(titles),
       venue,
-      winStreaks: await this.winStreaks(allSeries.filter(isCountedSeries(venue))),
+      winStreaks: await this.winStreaks(allSeries.filter(isCounted(venue))),
       youngestChampions: youngestChampions(titles),
     } satisfies RecordBook;
   }

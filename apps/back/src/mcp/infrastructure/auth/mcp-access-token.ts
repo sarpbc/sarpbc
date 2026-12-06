@@ -64,25 +64,18 @@ export class McpAccessTokenVerifier {
     ) satisfies McpTokenCheck;
   }
 
-  private async verify(token: string): Promise<JWTPayload | null> {
-    const options = { audience: this.urls.resource, issuer: this.urls.issuer };
-
+  private async verify(token: string, reload = false): Promise<JWTPayload | null> {
     try {
-      const verified = await jwtVerify(token, await this.getKey(false), options);
+      const verified = await jwtVerify(token, await this.getKey(reload), {
+        audience: this.urls.resource,
+        issuer: this.urls.issuer,
+      });
 
       return verified.payload;
     } catch (error) {
-      if (!(error instanceof errors.JWKSNoMatchingKey)) {
-        return null;
-      }
-    }
-
-    try {
-      const verified = await jwtVerify(token, await this.getKey(true), options);
-
-      return verified.payload;
-    } catch {
-      return null;
+      return !reload && error instanceof errors.JWKSNoMatchingKey
+        ? await this.verify(token, true)
+        : null;
     }
   }
 

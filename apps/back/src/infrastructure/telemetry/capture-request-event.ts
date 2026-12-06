@@ -1,14 +1,7 @@
 import type { PostHogProperties, PostHogService } from "./posthog.service";
 
-const singleHeader = (value: string | string[] | undefined) => {
-  if (!Array.isArray(value)) {
-    return value;
-  }
-
-  const [first]: (string | undefined)[] = value;
-
-  return first;
-};
+const singleHeader = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value.at(0) : value;
 
 export const captureRequestEvent = async (
   posthog: PostHogService,

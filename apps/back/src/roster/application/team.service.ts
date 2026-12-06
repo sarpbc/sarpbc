@@ -8,13 +8,24 @@ import type { TeamStaffField } from "../domain/team";
 import { CreateTeamInput, UpdateTeamInput } from "./inputs";
 import { Team } from "../domain/team";
 import { assertTeamDeletable } from "../domain/team-deletion";
+import { assignDefined } from "./assign-defined";
 import type {
+  DirectorySearchProps,
   RosterTransaction,
   RosterWriteScope,
   TeamCompetitionUsage,
   TeamQueries,
 } from "./ports";
-import type { DirectorySearchProps } from "./search-props";
+
+const requireTeam = async (teams: Pick<TeamQueries, "findById">, id: string) => {
+  const team = await teams.findById(id);
+
+  if (!team) {
+    throw new NotFoundError(`Team with id "${id}" not found`);
+  }
+
+  return team;
+};
 
 export class TeamService {
   constructor(
@@ -40,26 +51,23 @@ export class TeamService {
   }
 
   private async resolveMerged(team: Team | null) {
-    return team?.mergedIntoId !== null &&
-      team?.mergedIntoId !== undefined &&
-      team.mergedIntoId !== ""
-      ? await this.teams.findById(team.mergedIntoId)
-      : team;
+    return team === null || team.mergedIntoId === null
+      ? team
+      : await this.teams.findById(team.mergedIntoId);
   }
 
   async create(dto: CreateTeamInput) {
     return await this.transaction.run(async ({ teams }) => {
-      const team = new Team();
-      team.name = dto.name;
-      team.location = dto.location ?? null;
-      team.imageUrl = dto.imageUrl ?? null;
-      team.darkModeImageUrl = dto.darkModeImageUrl ?? null;
-      team.slug = dto.slug ?? (toSlug(dto.name) || "team");
-      team.sourceUrl = parseDataSourceUrl(dto.sourceUrl ?? null);
+      const team = Object.assign(new Team(), {
+        darkModeImageUrl: dto.darkModeImageUrl ?? null,
+        imageUrl: dto.imageUrl ?? null,
+        location: dto.location ?? null,
+        name: dto.name,
+        slug: dto.slug ?? (toSlug(dto.name) || "team"),
+        sourceUrl: parseDataSourceUrl(dto.sourceUrl ?? null),
+      });
 
-      if (dto.source !== undefined) {
-        team.source = dto.source;
-      }
+      assignDefined(team, { source: dto.source });
 
       if (await teams.findBySlug(team.slug)) {
         throw new ConflictError(`A team with slug "${team.slug}" already exists`);
@@ -73,15 +81,17 @@ export class TeamService {
 
   async update(id: string, dto: UpdateTeamInput) {
     return await this.transaction.run(async ({ teams }) => {
-      const team = await teams.findById(id);
+      const team = await requireTeam(teams, id);
 
-      if (!team) {
-        throw new NotFoundError(`Team with id "${id}" not found`);
-      }
-
-      if (team.mergedIntoId !== null && team.mergedIntoId !== "") {
+      if (team.mergedIntoId !== null) {
         throw new InvalidInputError(
           `${team.name} was merged into team "${team.mergedIntoId}"; edit that team instead`,
+        );
+      }
+
+      if (dto.active === false && team.players.length > 0) {
+        throw new InvalidInputError(
+          `Remove the ${team.players.length} current players before marking "${team.name}" inactive`,
         );
       }
 
@@ -96,47 +106,17 @@ export class TeamService {
         );
       }
 
-      if (dto.name !== undefined) {
-        team.name = dto.name;
-      }
-
-      if (dto.location !== undefined) {
-        team.location = dto.location;
-      }
-
-      if (dto.imageUrl !== undefined) {
-        team.imageUrl = dto.imageUrl;
-      }
-
-      if (dto.darkModeImageUrl !== undefined) {
-        team.darkModeImageUrl = dto.darkModeImageUrl;
-      }
-
-      if (dto.logoLightUrl !== undefined) {
-        team.logoLightUrl = dto.logoLightUrl;
-      }
-
-      if (dto.logoDarkUrl !== undefined) {
-        team.logoDarkUrl = dto.logoDarkUrl;
-      }
-
-      if (dto.slug !== undefined) {
-        team.slug = dto.slug;
-      }
-
-      if (dto.active === false && team.players.length > 0) {
-        throw new InvalidInputError(
-          `Remove the ${team.players.length} current players before marking "${team.name}" inactive`,
-        );
-      }
-
-      if (dto.active !== undefined) {
-        team.active = dto.active;
-      }
-
-      if (dto.national !== undefined) {
-        team.national = dto.national;
-      }
+      assignDefined(team, {
+        active: dto.active,
+        darkModeImageUrl: dto.darkModeImageUrl,
+        imageUrl: dto.imageUrl,
+        location: dto.location,
+        logoDarkUrl: dto.logoDarkUrl,
+        logoLightUrl: dto.logoLightUrl,
+        name: dto.name,
+        national: dto.national,
+        slug: dto.slug,
+      });
 
       if (dto.sourceUrl !== undefined) {
         team.sourceUrl = parseDataSourceUrl(dto.sourceUrl);
@@ -159,20 +139,15 @@ export class TeamService {
   }
 
   private async deletable({ teams, contracts }: RosterWriteScope, id: string) {
-    const team = await teams.findById(id);
-
-    if (!team) {
-      throw new NotFoundError(`Team with id "${id}" not found`);
-    }
+    const team = await requireTeam(teams, id);
 
     const teamContracts = await contracts.findByTeam(id);
-    const references = await this.usage.teamReferences(id);
 
     assertTeamDeletable(team, {
       contracts: teamContracts.length,
       players: team.players.length,
       redirects: await teams.redirectCount(id),
-      ...references,
+      ...(await this.usage.teamReferences(id)),
     });
 
     return team;

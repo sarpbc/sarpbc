@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import { HoverCardContent, HoverCardPortal, HoverCardRoot, HoverCardTrigger } from "reka-ui";
 
-import type { OverlayAlign, OverlaySide } from "../types.ts";
-
 const open = defineModel<boolean>("open", { default: false });
-
-const { align = "center", side = "bottom" } = defineProps<{
-  align?: OverlayAlign;
-  side?: OverlaySide;
-}>();
 
 const toggleOnTouch = (event: PointerEvent) => {
   if (event.pointerType === "touch") {
@@ -23,13 +16,7 @@ const toggleOnTouch = (event: PointerEvent) => {
       <slot />
     </HoverCardTrigger>
     <HoverCardPortal>
-      <HoverCardContent
-        class="sb-hover-card"
-        :side="side"
-        :align="align"
-        :side-offset="8"
-        :collision-padding="8"
-      >
+      <HoverCardContent class="sb-hover-card" :side-offset="8" :collision-padding="8">
         <slot name="content" />
       </HoverCardContent>
     </HoverCardPortal>

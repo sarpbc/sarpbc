@@ -49,22 +49,15 @@ const submit = () => {
     return;
   }
 
-  const input: CircuitInput = {
+  emit("submit", {
     description: description.value.trim() || null,
     name: name.value.trim(),
     qualificationSpots: qualificationSpots.value,
     region: region.value.trim() || null,
     season: seasonValue,
+    slug: slug.value.trim() || undefined,
     sourceUrl: sourceUrl.value.trim(),
-  };
-
-  const trimmedSlug = slug.value.trim();
-
-  if (trimmedSlug) {
-    input.slug = trimmedSlug;
-  }
-
-  emit("submit", input);
+  });
 };
 </script>
 

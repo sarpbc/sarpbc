@@ -12,6 +12,8 @@ import type {
   PickemWrites,
 } from "../../application/ports";
 
+const PICK_POPULATE = ["user", "match", "pickedParticipant"] as const;
+
 const toPick = (row: PickemChoice) => ({
   createdAt: new Date(row.createdAt),
   id: row.id,
@@ -27,6 +29,12 @@ const toNamedPick = (row: PickemChoice) => ({
   user: { id: row.user.id, userName: row.user.userName },
 });
 
+interface TournamentPickFilter {
+  match: { tournament: { id: string } };
+  user?: { id: string };
+  scored?: boolean;
+}
+
 // WARNING: serialize picks and scoring of one match, so a pick is never read as unscored while it is being scored.
 const lockMatchPicks = async (tx: EntityManager, matchId: string) => {
   await tx.execute("select pg_advisory_xact_lock(hashtextextended(?, 0))", [
@@ -34,18 +42,12 @@ const lockMatchPicks = async (tx: EntityManager, matchId: string) => {
   ]);
 };
 
-interface TournamentPickFilter {
-  match: { tournament: { id: string } };
-  user?: { id: string };
-  scored?: boolean;
-}
-
 export class MikroPickemStore implements PickemReads, PickemTransaction {
   constructor(private readonly em: EntityManager) {}
   async list(tournamentId: string, { userId, scoredOnly }: PickFilter = {}) {
     const where: TournamentPickFilter = { match: { tournament: { id: tournamentId } } };
 
-    if (userId !== undefined && userId !== "") {
+    if (userId !== undefined) {
       where.user = { id: userId };
     }
 
@@ -53,9 +55,7 @@ export class MikroPickemStore implements PickemReads, PickemTransaction {
       where.scored = true;
     }
 
-    const rows = await this.em.find(PickemChoice, where, {
-      populate: ["user", "match", "pickedParticipant"],
-    });
+    const rows = await this.em.find(PickemChoice, where, { populate: PICK_POPULATE });
 
     return rows.map(toNamedPick);
   }
@@ -69,7 +69,7 @@ export class MikroPickemStore implements PickemReads, PickemTransaction {
           const row = await tx.findOne(
             PickemChoice,
             { match: { id: matchId }, user: { id: userId } },
-            { populate: ["user", "match", "pickedParticipant"], refresh: true },
+            { populate: PICK_POPULATE, refresh: true },
           );
 
           return row ? toPick(row) : null;
@@ -93,7 +93,7 @@ export class MikroPickemStore implements PickemReads, PickemTransaction {
           const rows = await tx.find(
             PickemChoice,
             { match: { id: matchId }, scored: false },
-            { populate: ["user", "match", "pickedParticipant"], refresh: true },
+            { populate: PICK_POPULATE, refresh: true },
           );
 
           return rows.map(toPick);

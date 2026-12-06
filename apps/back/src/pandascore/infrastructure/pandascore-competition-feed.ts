@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { z } from "zod";
 import type { CompetitionFeed, CompetitionIncident } from "../../tournament/application/feed";
 import { PandascoreApiClient } from "./pandascore-api.client";
 import { standingSchema, tournamentSchema } from "./dto/tournament.dto";
@@ -10,122 +11,108 @@ import { toUpsertTeamCommand } from "./mappers/pandascore-team.mapper";
 import { toImportedPlayer } from "./mappers/pandascore-player.mapper";
 import { toUpsertLeagueCommand } from "./mappers/pandascore-league.mapper";
 import { toUpsertSerieCommand, parseProviderDeletion } from "./mappers/pandascore-serie.mapper";
+import type { PandascoreJson } from "./pandascore-api.client";
+
+const toTournament = (value: PandascoreJson) =>
+  toUpsertTournamentCommand(tournamentSchema.parse(value));
+
+const toMatch = (value: PandascoreJson) => toUpsertMatchCommand(matchSchema.parse(value));
+
+type IncidentDto = z.infer<typeof incidentSchema>;
+
+const upsertChange = (incident: Exclude<IncidentDto, { change_type: "deletion" }>) => {
+  switch (incident.type) {
+    case "tournament": {
+      return { command: toUpsertTournamentCommand(incident.object), kind: incident.type };
+    }
+
+    case "match": {
+      return { command: toUpsertMatchCommand(incident.object), kind: incident.type };
+    }
+
+    case "team": {
+      return { command: toUpsertTeamCommand(incident.object), kind: incident.type };
+    }
+
+    case "player": {
+      return { command: toImportedPlayer(incident.object), kind: incident.type };
+    }
+
+    case "league": {
+      return { command: toUpsertLeagueCommand(incident.object), kind: incident.type };
+    }
+
+    case "serie": {
+      return { command: toUpsertSerieCommand(incident.object), kind: incident.type };
+    }
+
+    default: {
+      const exhaustive: never = incident;
+
+      return exhaustive;
+    }
+  }
+};
+
+const toIncident = (value: PandascoreJson) => {
+  const incident = incidentSchema.parse(value);
+  const base = { id: incident.id, modifiedAt: new Date(incident.modified_at) };
+
+  return (
+    incident.change_type === "deletion"
+      ? {
+          ...base,
+          changeType: incident.change_type,
+          deletion: parseProviderDeletion(incident.object),
+          kind: incident.type,
+        }
+      : { ...base, changeType: incident.change_type, ...upsertChange(incident) }
+  ) satisfies CompetitionIncident;
+};
 
 @Injectable()
 export class PandascoreCompetitionFeed implements CompetitionFeed {
   constructor(private readonly apiClient: PandascoreApiClient) {}
+
   async getTournaments() {
     const tournaments = await this.apiClient.getTournaments();
 
-    return tournaments.map((v) => toUpsertTournamentCommand(tournamentSchema.parse(v)));
+    return tournaments.map(toTournament);
   }
+
   async getTournamentById(id: number) {
     const value = await this.apiClient.getTournamentById(id);
 
-    return value === null ? null : toUpsertTournamentCommand(tournamentSchema.parse(value));
+    return value === null ? null : toTournament(value);
   }
+
   async getTournamentBrackets(id: number) {
     const brackets = await this.apiClient.getTournamentBrackets(id);
 
-    return brackets.map((v) => toUpsertMatchCommand(matchSchema.parse(v)));
+    return brackets.map(toMatch);
   }
+
   async getTournamentMatches(id: number) {
     const matches = await this.apiClient.getTournamentMatches(id);
 
-    return matches.map((v) => toUpsertMatchCommand(matchSchema.parse(v)));
+    return matches.map(toMatch);
   }
+
   async getTournamentStandings(id: number) {
     const standings = await this.apiClient.getTournamentStandings(id);
 
-    if (standings === null) {
-      return null;
-    }
+    return (
+      standings?.flatMap((value) => {
+        const { rank, team } = standingSchema.parse(value);
 
-    return standings.flatMap((value) => {
-      const { rank, team } = standingSchema.parse(value);
-
-      return team ? [{ rank, teamPandascoreId: team.id }] : [];
-    });
+        return team ? [{ rank, teamPandascoreId: team.id }] : [];
+      }) ?? null
+    );
   }
+
   async listIncidents(params: { since: Date }) {
     const incidents = await this.apiClient.listIncidents(params);
 
-    return incidents.map<CompetitionIncident>((v) => {
-      const i = incidentSchema.parse(v);
-      const base = { id: i.id, modifiedAt: new Date(i.modified_at) };
-
-      if (i.change_type === "deletion") {
-        return {
-          ...base,
-          changeType: "deletion",
-          deletion: parseProviderDeletion(i.object),
-          kind: i.type,
-        };
-      }
-
-      const changeType = i.change_type;
-
-      switch (i.type) {
-        case "tournament": {
-          return {
-            ...base,
-            changeType,
-            command: toUpsertTournamentCommand(i.object),
-            kind: i.type,
-          };
-        }
-
-        case "match": {
-          return {
-            ...base,
-            changeType,
-            command: toUpsertMatchCommand(i.object),
-            kind: i.type,
-          };
-        }
-
-        case "team": {
-          return {
-            ...base,
-            changeType,
-            command: toUpsertTeamCommand(i.object),
-            kind: i.type,
-          };
-        }
-
-        case "player": {
-          return {
-            ...base,
-            changeType,
-            command: toImportedPlayer(i.object),
-            kind: i.type,
-          };
-        }
-
-        case "league": {
-          return {
-            ...base,
-            changeType,
-            command: toUpsertLeagueCommand(i.object),
-            kind: i.type,
-          };
-        }
-
-        case "serie": {
-          return {
-            ...base,
-            changeType,
-            command: toUpsertSerieCommand(i.object),
-            kind: i.type,
-          };
-        }
-
-        default: {
-          const neverIncident: never = i;
-
-          return neverIncident;
-        }
-      }
-    });
+    return incidents.map(toIncident);
   }
 }

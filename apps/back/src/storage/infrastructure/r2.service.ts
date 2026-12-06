@@ -12,11 +12,12 @@ import { nodeEnvironment } from "../../infrastructure/config/env.validation";
 import { IMAGE_FILE_EXTENSIONS } from "@sarpbc/utils";
 import type { ImageContentType, ImageUploadTarget } from "@sarpbc/utils";
 import type { ObjectStorage } from "../application/ports/object-storage";
-import { IMAGE_PREFIXES } from "../domain/image-target";
+import { IMAGE_PREFIXES } from "../domain/image-upload";
 
 interface R2Connection {
   client: S3Client;
-  publicUrl: (key: string) => string;
+  bucket: string;
+  publicBaseUrl: string;
 }
 
 export interface ObjectOperationLogger {
@@ -25,9 +26,7 @@ export interface ObjectOperationLogger {
   emit: () => void;
 }
 
-export type ObjectOperationLoggerFactory = (
-  context: Record<string, string | number | undefined>,
-) => ObjectOperationLogger;
+type LogFields = Record<string, string | number | undefined>;
 
 const imageKey = (target: ImageUploadTarget, contentType: ImageContentType) =>
   `${IMAGE_PREFIXES[target]}/${randomUUID()}.${IMAGE_FILE_EXTENSIONS[contentType]}`;
@@ -36,8 +35,8 @@ export class R2Service implements ObjectStorage {
   private connection: R2Connection | null = null;
 
   constructor(
-    private readonly configService: ConfigService,
-    private readonly createLogger: ObjectOperationLoggerFactory,
+    private readonly config: ConfigService,
+    private readonly createLogger: (context: LogFields) => ObjectOperationLogger,
   ) {}
 
   private connect() {
@@ -45,27 +44,21 @@ export class R2Service implements ObjectStorage {
       return this.connection;
     }
 
-    const accountId = this.configService.get<string>("r2_account_id");
+    const accountId = this.config.get<string>("r2_account_id");
 
     const endpoint =
-      this.configService.get<string>("r2_endpoint")?.replace(/\/$/u, "") ??
-      (accountId !== undefined && accountId !== ""
-        ? `https://${accountId}.r2.cloudflarestorage.com`
-        : undefined);
+      this.config.get<string>("r2_endpoint")?.replace(/\/$/u, "") ??
+      (accountId === undefined ? undefined : `https://${accountId}.r2.cloudflarestorage.com`);
 
-    const accessKeyId = this.configService.get<string>("r2_access_key_id");
-    const secretAccessKey = this.configService.get<string>("r2_secret_access_key");
-    const publicBaseUrl = this.configService.get<string>("r2_public_base_url");
+    const accessKeyId = this.config.get<string>("r2_access_key_id");
+    const secretAccessKey = this.config.get<string>("r2_secret_access_key");
+    const publicBaseUrl = this.config.get<string>("r2_public_base_url");
 
     if (
       endpoint === undefined ||
-      endpoint === "" ||
       accessKeyId === undefined ||
-      accessKeyId === "" ||
       secretAccessKey === undefined ||
-      secretAccessKey === "" ||
-      publicBaseUrl === undefined ||
-      publicBaseUrl === ""
+      publicBaseUrl === undefined
     ) {
       throw new InternalServerErrorException(
         "R2 storage is not configured. Set R2 credentials, R2_ENDPOINT (or R2_ACCOUNT_ID), and R2_PUBLIC_BASE_URL.",
@@ -73,105 +66,104 @@ export class R2Service implements ObjectStorage {
     }
 
     this.connection = {
+      bucket: this.config.getOrThrow<string>("r2_bucket"),
       client: new S3Client({
         credentials: { accessKeyId, secretAccessKey },
         endpoint,
         region: "auto",
       }),
-      publicUrl: (key) => `${publicBaseUrl.replace(/\/$/u, "")}/${key}`,
+      publicBaseUrl: publicBaseUrl.replace(/\/$/u, ""),
     };
 
     return this.connection;
   }
 
-  private get bucket() {
-    return this.configService.getOrThrow<string>("r2_bucket");
-  }
-
   async createImageUploadUrl(contentType: ImageContentType, target: ImageUploadTarget) {
-    const { client, publicUrl } = this.connect();
+    const { client, bucket, publicBaseUrl } = this.connect();
     const key = imageKey(target, contentType);
-
-    const command = new PutObjectCommand({
-      Bucket: this.bucket,
-      ContentType: contentType,
-      Key: key,
-    });
-
+    const command = new PutObjectCommand({ Bucket: bucket, ContentType: contentType, Key: key });
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
 
-    return { key, publicUrl: publicUrl(key), uploadUrl };
+    return { key, publicUrl: `${publicBaseUrl}/${key}`, uploadUrl };
   }
 
-  async uploadImage(buffer: Uint8Array, contentType: ImageContentType, target: ImageUploadTarget) {
+  async uploadImage(bytes: Uint8Array, contentType: ImageContentType, target: ImageUploadTarget) {
     const key = imageKey(target, contentType);
 
-    return await this.objectOperation(
+    return await this.store(
       "uploadImage",
-      { imageContentType: contentType, imageSize: buffer.byteLength, key, target },
-      async ({ client, publicUrl }) => {
+      { imageContentType: contentType, imageSize: bytes.byteLength, key, target },
+      key,
+      async (client, bucket) =>
         await client.send(
-          new PutObjectCommand({
-            Body: buffer,
-            Bucket: this.bucket,
-            ContentType: contentType,
-            Key: key,
-          }),
-        );
-
-        return { key, publicUrl: publicUrl(key) };
-      },
+          new PutObjectCommand({ Body: bytes, Bucket: bucket, ContentType: contentType, Key: key }),
+        ),
       "Image could not be stored. Try again, or pick a different JPEG, PNG, WebP, or GIF.",
     );
   }
 
   async putObject(key: string, bytes: Uint8Array, contentType: string) {
-    return await this.objectOperation(
+    return await this.store(
       "putObject",
       { imageContentType: contentType, imageSize: bytes.byteLength, key },
-      async ({ client, publicUrl }) => {
+      key,
+      async (client, bucket) =>
         await client.send(
           new PutObjectCommand({
             Body: bytes,
-            Bucket: this.bucket,
+            Bucket: bucket,
             CacheControl: "public, max-age=31536000, immutable",
             ContentType: contentType,
             Key: key,
           }),
-        );
-
-        return { key, publicUrl: publicUrl(key) };
-      },
+        ),
     );
   }
 
   async copyObject(sourceKey: string, key: string) {
-    return await this.objectOperation(
+    return await this.store(
       "copyObject",
       { key, sourceKey },
-      async ({ client, publicUrl }) => {
+      key,
+      async (client, bucket) =>
         await client.send(
           new CopyObjectCommand({
-            Bucket: this.bucket,
-            CopySource: encodeURI(`${this.bucket}/${sourceKey}`),
+            Bucket: bucket,
+            CopySource: encodeURI(`${bucket}/${sourceKey}`),
             Key: key,
           }),
-        );
-
-        return { key, publicUrl: publicUrl(key) };
-      },
+        ),
     );
   }
 
   async deleteObject(key: string) {
-    await this.objectOperation("deleteObject", { key }, async ({ client }) => {
-      await client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
+    await this.operation("deleteObject", { key }, async ({ client, bucket }) => {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
     });
   }
 
-  private async objectOperation<T>(
+  private async store(
     action: string,
-    fields: Record<string, string | number | undefined>,
+    fields: LogFields,
+    key: string,
+    send: (client: S3Client, bucket: string) => Promise<object>,
+    failureMessage?: string,
+  ) {
+    return await this.operation(
+      action,
+      fields,
+      async ({ client, bucket, publicBaseUrl }) => {
+        await send(client, bucket);
+
+        return { key, publicUrl: `${publicBaseUrl}/${key}` };
+      },
+      failureMessage,
+    );
+  }
+
+  private async operation<T>(
+    action: string,
+    fields: LogFields,
     work: (connection: R2Connection) => Promise<T>,
     failureMessage = "The image could not be stored. Try again.",
   ) {
@@ -179,7 +171,7 @@ export class R2Service implements ObjectStorage {
 
     const log = this.createLogger({
       action,
-      bucket: this.bucket,
+      bucket: connection.bucket,
       component: R2Service.name,
       environment: nodeEnvironment(),
       ...fields,

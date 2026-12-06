@@ -27,7 +27,6 @@ defineOptions({ inheritAttrs: false });
 const {
   disabled = false,
   groups = null,
-  id = null,
   items = null,
   loading = false,
   modelValue = null,
@@ -35,7 +34,6 @@ const {
 } = defineProps<{
   disabled?: boolean;
   groups?: readonly SelectGroup<T>[] | null;
-  id?: string | null;
   items?: readonly SelectOption<T>[] | null;
   loading?: boolean;
   modelValue?: T | null;
@@ -63,7 +61,7 @@ const selectedLabel = computed(
     @update:model-value="emit('update:modelValue', $event)"
   >
     <SelectTrigger
-      :id="id ?? field?.id"
+      :id="field?.id"
       class="sb-select"
       :aria-invalid="field?.invalid.value || undefined"
       :aria-describedby="field?.describedBy.value"

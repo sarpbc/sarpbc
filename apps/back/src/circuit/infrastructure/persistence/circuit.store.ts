@@ -16,7 +16,6 @@ import {
 } from "../../../tournament/infrastructure/competition-persistence";
 import type { CircuitStore } from "../../application/ports";
 import type { CircuitStageSettings } from "../../domain/circuit-scale";
-import type { StagePlacement } from "../../domain/circuit-standings";
 import { Circuit } from "./circuit.entity";
 import { CircuitStage } from "./circuit-stage.entity";
 import { CircuitStageTeam } from "./circuit-stage-team.entity";
@@ -106,11 +105,8 @@ export class CircuitPersistence implements CircuitStore {
     return row ? toSummary(row) : null;
   }
 
-  async slugTaken(slug: string, exceptId: string | null) {
-    const filter =
-      exceptId !== null && exceptId !== "" ? { id: { $ne: exceptId }, slug } : { slug };
-
-    return (await this.em.count(Circuit, filter)) > 0;
+  async slugTaken(slug: string, exceptId: string) {
+    return (await this.em.count(Circuit, { id: { $ne: exceptId }, slug })) > 0;
   }
 
   async withSeason(season: number | null) {
@@ -172,19 +168,14 @@ export class CircuitPersistence implements CircuitStore {
         )
       : [];
 
-    const placements = new Map<string, StagePlacement[]>();
-
-    for (const participant of participants) {
-      const { id } = participant.tournament;
-      placements.set(id, [...(placements.get(id) ?? []), ...toPlacement(participant)]);
-    }
+    const placements = Map.groupBy(participants, ({ tournament }) => tournament.id);
 
     return rows.map((stage) => ({
       beginAt: stage.tournament.beginAt,
       endAt: stage.tournament.endAt,
       event: eventRef(stage.tournament),
       finishes: finishes(stage),
-      placements: placements.get(stage.tournament.id) ?? [],
+      placements: (placements.get(stage.tournament.id) ?? []).flatMap(toPlacement),
       regionTeamIds: regionTeams(stage).map(({ id }) => id),
       scale: stage.scale,
       source: stage.tournament.source,
@@ -263,11 +254,11 @@ export class CircuitPersistence implements CircuitStore {
   }
 
   async removeStage(circuitId: string, tournamentId: string) {
-    const removed = await this.em.nativeDelete(CircuitStage, {
-      circuit: { id: circuitId },
-      tournament: { id: tournamentId },
-    });
-
-    return removed > 0;
+    return (
+      (await this.em.nativeDelete(CircuitStage, {
+        circuit: { id: circuitId },
+        tournament: { id: tournamentId },
+      })) > 0
+    );
   }
 }

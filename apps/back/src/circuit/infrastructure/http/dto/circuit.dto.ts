@@ -12,6 +12,8 @@ import {
   MIN_CIRCUIT_SEASON,
 } from "@sarpbc/utils";
 
+const httpUrl = z.url().regex(/^https?:\/\//u, "Use an http(s) URL");
+
 const circuitFields = {
   description: z.string().max(CIRCUIT_DESCRIPTION_MAX_LENGTH).nullish(),
   name: z.string().trim().min(1).max(CIRCUIT_NAME_MAX_LENGTH),
@@ -19,11 +21,7 @@ const circuitFields = {
   region: z.string().trim().max(CIRCUIT_REGION_MAX_LENGTH).nullish(),
   season: z.number().int().min(MIN_CIRCUIT_SEASON).max(MAX_CIRCUIT_SEASON),
   slug: z.string().trim().min(1).max(120).optional(),
-  sourceUrl: z
-    .string()
-    .trim()
-    .max(2048)
-    .pipe(z.url().regex(/^https?:\/\//u, "Use an http(s) URL")),
+  sourceUrl: z.string().trim().max(2048).pipe(httpUrl),
 };
 
 export const CreateCircuitDto = z.strictObject(circuitFields);
@@ -51,10 +49,7 @@ export const SetCircuitStageDto = z.strictObject({
       }),
     )
     .max(MAX_CIRCUIT_SCALE_TIERS),
-  sourceUrl: z
-    .string()
-    .trim()
-    .pipe(z.url().regex(/^https?:\/\//u, "Use an http(s) URL")),
+  sourceUrl: z.string().trim().pipe(httpUrl),
   worldwide: z.boolean().optional(),
 });
 

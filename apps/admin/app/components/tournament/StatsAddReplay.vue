@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { TournamentMatchListItem, TournamentStatsGame } from "@sarpbc/types";
-import { getApiErrorMessage, participantName } from "@sarpbc/utils";
+import { participantName } from "@sarpbc/utils";
 
 const target = defineModel<TournamentStatsGame | null>("target", { required: true });
 
@@ -14,6 +14,7 @@ const emit = defineEmits<{ added: [] }>();
 
 const { t } = useI18n();
 const toast = useToast();
+const reportError = useReportError();
 
 const replay = ref("");
 const blueParticipantId = ref<string | undefined>();
@@ -74,11 +75,7 @@ const save = async () => {
     emit("added");
     target.value = null;
   } catch (error) {
-    toast.add({
-      color: "danger",
-      description: getApiErrorMessage(error) ?? undefined,
-      title: t("page.tournaments.statsAttach.saveError"),
-    });
+    reportError(error, t("page.tournaments.statsAttach.saveError"));
   } finally {
     saving.value = false;
   }

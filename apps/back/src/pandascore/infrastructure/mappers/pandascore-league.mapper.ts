@@ -2,8 +2,7 @@ import { LeagueDto } from "../dto/tournament.dto";
 
 export const toUpsertLeagueCommand = (dto: LeagueDto) => ({
   imageUrl: dto.image_url,
-  modifiedAt:
-    dto.modified_at !== undefined && dto.modified_at !== "" ? new Date(dto.modified_at) : undefined,
+  modifiedAt: dto.modified_at === undefined ? undefined : new Date(dto.modified_at),
   name: dto.name,
   pandascoreId: dto.id,
   slug: dto.slug,

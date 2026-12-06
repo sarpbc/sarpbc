@@ -4,9 +4,13 @@ import { mapSequentially } from "../../common/application/sequentially";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { sanitizePlainText } from "../../common/domain/html";
-import { REPLY_TARGETS, replyTarget, sameReplyTarget } from "../domain/reply";
-import { replyAlreadyReported } from "../domain/reply-errors";
-import { REPLY_CREATION_COOLDOWN_MS } from "../domain/reply-limits";
+import {
+  REPLY_CREATION_COOLDOWN_MS,
+  REPLY_TARGETS,
+  replyAlreadyReported,
+  replyTarget,
+  sameReplyTarget,
+} from "../domain/reply";
 import type { ReplyRecord, CreateReplyInput } from "./models";
 import type { ReplyQueries, ReplyTransaction, ReplyWriteScope, ReplyReportRecord } from "./ports";
 
@@ -28,12 +32,10 @@ const toThreadedDtos = (replies: ReplyRecord[]) => {
   const roots: Reply[] = [];
 
   for (const { reply, dto } of dtos) {
-    const parentId = reply.replyTo?.id;
-
-    if (parentId === undefined || parentId === "") {
-      roots.push(dto);
+    if (reply.replyTo) {
+      byId.get(reply.replyTo.id)?.replies.push(dto);
     } else {
-      byId.get(parentId)?.replies.push(dto);
+      roots.push(dto);
     }
   }
 
@@ -54,23 +56,19 @@ export class ReplyService {
     page: number,
     limit: number,
   ) {
-    const offset = page * limit;
-
     const [total, roots] = await Promise.all([
       this.replyRepository.countRootsByTarget(targetType, targetId),
       this.replyRepository.findByTarget(targetType, targetId, {
         limit,
-        offset,
+        offset: page * limit,
         rootsOnly: true,
       }),
     ]);
 
-    const rootIds = roots.map((reply) => reply.id);
-
     const descendants = await this.replyRepository.findDescendantsForRoots(
       targetType,
       targetId,
-      rootIds,
+      roots.map((reply) => reply.id),
     );
 
     return {
@@ -122,31 +120,25 @@ export class ReplyService {
         );
       }
 
-      let replyTo: ReplyRecord | null = null;
+      const parentId = createReplyDto.replyToId ?? "";
+      const replyTo = parentId === "" ? null : await scope.replies.findById(parentId);
 
-      if (createReplyDto.replyToId !== undefined && createReplyDto.replyToId !== "") {
-        replyTo = await scope.replies.findById(createReplyDto.replyToId);
-
-        if (!replyTo || replyTo.hiddenAt) {
-          throw new NotFoundError("Parent comment not found. Refresh and try again.");
-        }
-
-        if (!sameReplyTarget(targetFields, replyTo)) {
-          throw new InvalidInputError(
-            "Parent comment belongs to a different page. Refresh and try again.",
-          );
-        }
+      if (parentId !== "" && (!replyTo || replyTo.hiddenAt)) {
+        throw new NotFoundError("Parent comment not found. Refresh and try again.");
       }
 
-      const id = this.id();
-      const createdAt = this.now();
+      if (replyTo && !sameReplyTarget(targetFields, replyTo)) {
+        throw new InvalidInputError(
+          "Parent comment belongs to a different page. Refresh and try again.",
+        );
+      }
 
       const newReply: ReplyRecord = {
         author: user,
         content,
-        createdAt,
+        createdAt: this.now(),
         hiddenAt: null,
-        id,
+        id: this.id(),
         ...targetFields,
         replyTo,
       };
@@ -186,7 +178,7 @@ export class ReplyService {
         throw new NotFoundError("Comment not found. It may already be removed.");
       }
 
-      await this.deleteWithChildren(scope, id);
+      await this.deleteWithChildren(scope, reply);
     });
   }
 
@@ -202,9 +194,7 @@ export class ReplyService {
         throw new InvalidInputError("You cannot report your own comment.");
       }
 
-      const existing = await scope.reports.findByReplyAndReporter(replyId, userId);
-
-      if (existing) {
+      if (await scope.reports.findByReplyAndReporter(replyId, userId)) {
         throw replyAlreadyReported();
       }
 
@@ -238,25 +228,19 @@ export class ReplyService {
         includeHidden: true,
       });
 
-      const rootReplies = replies.filter((reply) => !reply.replyTo);
-
-      await mapSequentially(rootReplies, async (reply) => {
-        await this.deleteWithChildren(scope, reply.id);
-      });
+      await mapSequentially(
+        replies.filter((reply) => !reply.replyTo),
+        async (reply) => {
+          await this.deleteWithChildren(scope, reply);
+        },
+      );
     });
   }
 
-  private async deleteWithChildren(scope: ReplyWriteScope, replyId: string) {
-    const children = await scope.replies.findChildren(replyId);
-
-    await mapSequentially(children, async (child) => {
-      await this.deleteWithChildren(scope, child.id);
+  private async deleteWithChildren(scope: ReplyWriteScope, reply: ReplyRecord) {
+    await mapSequentially(await scope.replies.findChildren(reply.id), async (child) => {
+      await this.deleteWithChildren(scope, child);
     });
-
-    const reply = await scope.replies.findById(replyId);
-
-    if (reply) {
-      await scope.replies.delete(reply);
-    }
+    await scope.replies.delete(reply);
   }
 }

@@ -3,13 +3,6 @@ import { isNonEmptyString } from "./text";
 
 export type NewsEntityTagKind = "player" | "team";
 
-export interface NewsEntityTag {
-  kind: NewsEntityTagKind;
-  slug: string;
-  label: string;
-  raw: string;
-}
-
 interface NewsEntityTagAttrs {
   slug?: string;
   label?: string;

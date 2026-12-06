@@ -11,7 +11,6 @@ import { Match, matchPublicSlug } from "../../domain/match";
 import { Tournament } from "../../domain/tournament";
 import { TournamentParticipant } from "../../domain/tournament-participant";
 import { TournamentEvent, toEventRef } from "../../domain/tournament-event";
-import { MATCH_TOURNAMENT_POPULATE } from "./match-populate";
 import { teamNameAt, toPlayer, toTeam } from "../../../roster/infrastructure/roster-persistence";
 import { teamAt } from "../../../roster/domain/team-alias";
 
@@ -44,6 +43,16 @@ export const toTournamentEvent = (row: TournamentEventRow) =>
     updatedAt: row.updatedAt,
     viewership: row.viewership ?? null,
   });
+
+export const MATCH_TOURNAMENT_POPULATE = ["tournament.league", "tournament.event"] as const;
+
+export const WON_POPULATE = ["league", "event", "winner.team", "winner.players"] as const;
+
+export const TOURNAMENT_POPULATE = [
+  ...WON_POPULATE,
+  "participants.team",
+  "participants.players",
+] as const;
 
 export const MATCH_WRITE_POPULATE = [
   ...MATCH_TOURNAMENT_POPULATE,

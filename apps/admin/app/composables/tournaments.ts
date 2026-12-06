@@ -26,33 +26,24 @@ import type {
 
 export const getAllTournaments = async (query: { limit: number; offset: number }) => {
   const res = await apiFetch<{ tournaments: TournamentListItem[]; count: number }>("/tournaments", {
-    method: "GET",
     query: { limit: query.limit, offset: query.offset },
   });
 
-  return { total: res.count, tournaments: res.tournaments };
+  return { items: res.tournaments, total: res.count };
 };
 
-export const getTournamentById = async (id: string) => {
-  const res = await apiFetch<{ tournament: TournamentDetail }>(`/tournaments/${id}`, {
-    method: "GET",
-  });
-
-  return res.tournament;
-};
+export const getTournamentById = async (id: string) =>
+  await unwrap(apiFetch<{ tournament: TournamentDetail }>(`/tournaments/${id}`), "tournament");
 
 export const syncTournament = async (tournamentId: string) => {
   await apiFetch(`/tournaments/${tournamentId}/sync`, { method: "POST" });
 };
 
-export const getTournamentMatches = async (tournamentId: string) => {
-  const res = await apiFetch<{ matches: TournamentMatchListItem[] }>(
-    `/tournaments/${tournamentId}/matches`,
-    { method: "GET" },
+export const getTournamentMatches = async (tournamentId: string) =>
+  await unwrap(
+    apiFetch<{ matches: TournamentMatchListItem[] }>(`/tournaments/${tournamentId}/matches`),
+    "matches",
   );
-
-  return res.matches;
-};
 
 export const enableTournamentPickems = async (tournamentId: string) => {
   await apiFetch(`/tournaments/${tournamentId}/enable-pickems`, {
@@ -65,14 +56,11 @@ export const syncTournamentAdditions = async () => {
   await apiFetch("/tournaments/sync/additions", { method: "POST" });
 };
 
-export const getTournamentsWithoutMatches = async () => {
-  const res = await apiFetch<{ tournaments: { id: string; name: string }[] }>(
-    "/tournaments/without-matches",
-    { method: "GET" },
+export const getTournamentsWithoutMatches = async () =>
+  await unwrap(
+    apiFetch<{ tournaments: { id: string; name: string }[] }>("/tournaments/without-matches"),
+    "tournaments",
   );
-
-  return res.tournaments;
-};
 
 export const setMatchWinner = async (matchId: string, winnerId: string) => {
   await apiFetch(`/tournaments/matches/${matchId}/winner`, {
@@ -103,9 +91,7 @@ export const setTournamentAwardSource = async (awardId: string, sourceUrl: strin
 };
 
 export const getMatchLineups = async (matchId: string) =>
-  await apiFetch<MatchLineupsResponse>(`/tournaments/matches/${matchId}/lineups`, {
-    method: "GET",
-  });
+  await apiFetch<MatchLineupsResponse>(`/tournaments/matches/${matchId}/lineups`);
 
 export const setMatchLineups = async (matchId: string, lineups: MatchLineupInput[]) =>
   await apiFetch<MatchLineupsResponse>(`/tournaments/matches/${matchId}/lineups`, {
@@ -136,31 +122,26 @@ export interface ManualTournamentInput {
   hasBracket?: boolean;
 }
 
-export const getTournamentLeagues = async () => {
-  const res = await apiFetch<{ leagues: League[] }>("/tournaments/leagues", {
-    method: "GET",
-  });
+export const getTournamentLeagues = async () =>
+  await unwrap(apiFetch<{ leagues: League[] }>("/tournaments/leagues"), "leagues");
 
-  return res.leagues;
-};
+export const createLeague = async (body: LeagueInput) =>
+  await unwrap(
+    apiFetch<{ league: League }>("/tournaments/leagues", {
+      body,
+      method: "POST",
+    }),
+    "league",
+  );
 
-export const createLeague = async (body: LeagueInput) => {
-  const res = await apiFetch<{ league: League }>("/tournaments/leagues", {
-    body,
-    method: "POST",
-  });
-
-  return res.league;
-};
-
-export const updateLeague = async (id: string, body: LeagueInput) => {
-  const res = await apiFetch<{ league: League }>(`/tournaments/leagues/${id}`, {
-    body,
-    method: "PATCH",
-  });
-
-  return res.league;
-};
+export const updateLeague = async (id: string, body: LeagueInput) =>
+  await unwrap(
+    apiFetch<{ league: League }>(`/tournaments/leagues/${id}`, {
+      body,
+      method: "PATCH",
+    }),
+    "league",
+  );
 
 export const setLeagueSource = async (leagueId: string, sourceUrl: string | null) => {
   await apiFetch(`/tournaments/leagues/${leagueId}/source`, {
@@ -169,38 +150,29 @@ export const setLeagueSource = async (leagueId: string, sourceUrl: string | null
   });
 };
 
-export const getManualEvents = async () => {
-  const res = await apiFetch<{ events: ManualEvent[] }>("/events/manual", { method: "GET" });
+export const getManualEvents = async () =>
+  await unwrap(apiFetch<{ events: ManualEvent[] }>("/events/manual"), "events");
 
-  return res.events;
-};
+export const getManualEvent = async (id: string) =>
+  await unwrap(apiFetch<{ event: ManualEvent }>(`/events/manual/${id}`), "event");
 
-export const getManualEvent = async (id: string) => {
-  const res = await apiFetch<{ event: ManualEvent }>(`/events/manual/${id}`, { method: "GET" });
+export const createEvent = async (body: EventInput) =>
+  await unwrap(apiFetch<{ event: ManualEvent }>("/events", { body, method: "POST" }), "event");
 
-  return res.event;
-};
+export const updateEvent = async (id: string, body: EventInput) =>
+  await unwrap(
+    apiFetch<{ event: ManualEvent }>(`/events/${id}`, { body, method: "PATCH" }),
+    "event",
+  );
 
-export const createEvent = async (body: EventInput) => {
-  const res = await apiFetch<{ event: ManualEvent }>("/events", { body, method: "POST" });
-
-  return res.event;
-};
-
-export const updateEvent = async (id: string, body: EventInput) => {
-  const res = await apiFetch<{ event: ManualEvent }>(`/events/${id}`, { body, method: "PATCH" });
-
-  return res.event;
-};
-
-export const setEventSource = async (id: string, sourceUrl: string | null) => {
-  const res = await apiFetch<{ event: ManualEvent }>(`/events/${id}/source`, {
-    body: { sourceUrl },
-    method: "PUT",
-  });
-
-  return res.event;
-};
+export const setEventSource = async (id: string, sourceUrl: string | null) =>
+  await unwrap(
+    apiFetch<{ event: ManualEvent }>(`/events/${id}/source`, {
+      body: { sourceUrl },
+      method: "PUT",
+    }),
+    "event",
+  );
 
 export const deleteEvent = async (id: string) => {
   await apiFetch(`/events/${id}`, { method: "DELETE" });
@@ -211,22 +183,16 @@ export const deleteTournament = async (id: string) => {
 };
 
 export const getEventDeletionSummary = async (id: string) =>
-  await apiFetch<CompetitionDeletionPreview>(`/events/${id}/deletion-summary`, {
-    method: "GET",
-  });
+  await apiFetch<CompetitionDeletionPreview>(`/events/${id}/deletion-summary`);
 
 export const getTournamentDeletionSummary = async (id: string) =>
-  await apiFetch<CompetitionDeletionPreview>(`/tournaments/${id}/deletion-summary`, {
-    method: "GET",
-  });
+  await apiFetch<CompetitionDeletionPreview>(`/tournaments/${id}/deletion-summary`);
 
-export const getPandascoreExclusions = async () => {
-  const res = await apiFetch<{ exclusions: PandascoreExclusion[] }>("/pandascore-exclusions", {
-    method: "GET",
-  });
-
-  return res.exclusions;
-};
+export const getPandascoreExclusions = async () =>
+  await unwrap(
+    apiFetch<{ exclusions: PandascoreExclusion[] }>("/pandascore-exclusions"),
+    "exclusions",
+  );
 
 export const liftPandascoreExclusion = async (
   kind: PandascoreExclusionKind,
@@ -235,35 +201,32 @@ export const liftPandascoreExclusion = async (
   await apiFetch(`/pandascore-exclusions/${kind}/${pandascoreId}`, { method: "DELETE" });
 };
 
-export const createTournament = async (body: ManualTournamentInput) => {
-  const res = await apiFetch<{ tournament: TournamentDetail }>("/tournaments", {
-    body,
-    method: "POST",
-  });
-
-  return res.tournament;
-};
+export const createTournament = async (body: ManualTournamentInput) =>
+  await unwrap(
+    apiFetch<{ tournament: TournamentDetail }>("/tournaments", {
+      body,
+      method: "POST",
+    }),
+    "tournament",
+  );
 
 export const updateTournament = async (
   id: string,
   body: Partial<ManualTournamentInput> & { sourceUrl?: string },
-) => {
-  const res = await apiFetch<{ tournament: TournamentDetail }>(`/tournaments/${id}`, {
-    body,
-    method: "PATCH",
-  });
-
-  return res.tournament;
-};
-
-export const getTournamentAwards = async (tournamentId: string) => {
-  const res = await apiFetch<{ awards: TournamentAwardListItem[] }>(
-    `/tournaments/${tournamentId}/awards`,
-    { method: "GET" },
+) =>
+  await unwrap(
+    apiFetch<{ tournament: TournamentDetail }>(`/tournaments/${id}`, {
+      body,
+      method: "PATCH",
+    }),
+    "tournament",
   );
 
-  return res.awards;
-};
+export const getTournamentAwards = async (tournamentId: string) =>
+  await unwrap(
+    apiFetch<{ awards: TournamentAwardListItem[] }>(`/tournaments/${tournamentId}/awards`),
+    "awards",
+  );
 
 export const createTournamentAward = async (
   tournamentId: string,
@@ -273,14 +236,14 @@ export const createTournamentAward = async (
     awardType: PlayerAwardType;
     sourceUrl: string | null;
   },
-) => {
-  const res = await apiFetch<{ award: TournamentAwardListItem }>(
-    `/tournaments/${tournamentId}/awards`,
-    { body: payload, method: "POST" },
+) =>
+  await unwrap(
+    apiFetch<{ award: TournamentAwardListItem }>(`/tournaments/${tournamentId}/awards`, {
+      body: payload,
+      method: "POST",
+    }),
+    "award",
   );
-
-  return res.award;
-};
 
 export const deleteTournamentAward = async (tournamentId: string, awardId: string) => {
   await apiFetch(`/tournaments/${tournamentId}/awards/${awardId}`, { method: "DELETE" });
@@ -296,7 +259,7 @@ export interface TournamentPrizeInput {
 }
 
 export const getTournamentPrizes = async (tournamentId: string) =>
-  await apiFetch<TournamentPrizes>(`/tournaments/${tournamentId}/prizes`, { method: "GET" });
+  await apiFetch<TournamentPrizes>(`/tournaments/${tournamentId}/prizes`);
 
 export const setTournamentPrizes = async (tournamentId: string, prizes: TournamentPrizeInput[]) =>
   await apiFetch<TournamentPrizes>(`/tournaments/${tournamentId}/prizes`, {
@@ -304,14 +267,11 @@ export const setTournamentPrizes = async (tournamentId: string, prizes: Tourname
     method: "PUT",
   });
 
-export const getStatsImports = async (tournamentId: string) => {
-  const res = await apiFetch<{ imports: StatsImport[] }>(
-    `/tournaments/${tournamentId}/stats-imports`,
-    { method: "GET" },
+export const getStatsImports = async (tournamentId: string) =>
+  await unwrap(
+    apiFetch<{ imports: StatsImport[] }>(`/tournaments/${tournamentId}/stats-imports`),
+    "imports",
   );
-
-  return res.imports;
-};
 
 export const requestStatsImport = async (tournamentId: string, group: string) =>
   await apiFetch<StatsImport>(`/tournaments/${tournamentId}/stats-imports`, {
@@ -320,18 +280,13 @@ export const requestStatsImport = async (tournamentId: string, group: string) =>
   });
 
 export const getStatsPlayerAccounts = async (tournamentId: string) =>
-  await apiFetch<StatsPlayerAccounts>(`/tournaments/${tournamentId}/stats-players`, {
-    method: "GET",
-  });
+  await apiFetch<StatsPlayerAccounts>(`/tournaments/${tournamentId}/stats-players`);
 
-export const getTournamentStatsGames = async (tournamentId: string) => {
-  const res = await apiFetch<{ games: TournamentStatsGame[] }>(
-    `/tournaments/${tournamentId}/stats-games`,
-    { method: "GET" },
+export const getTournamentStatsGames = async (tournamentId: string) =>
+  await unwrap(
+    apiFetch<{ games: TournamentStatsGame[] }>(`/tournaments/${tournamentId}/stats-games`),
+    "games",
   );
-
-  return res.games;
-};
 
 export const attachStatsReplay = async (tournamentId: string, body: AttachReplayInput) =>
   await apiFetch<TournamentStatsGame>(`/tournaments/${tournamentId}/stats-games`, {

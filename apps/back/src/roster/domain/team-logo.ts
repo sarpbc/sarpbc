@@ -25,23 +25,12 @@ const UNSAFE_SVG_PATTERNS: [RegExp, string][] = [
   [/@import/iu, "a stylesheet import"],
 ];
 
-export const teamLogoField = (variant: TeamLogoVariant) => {
-  switch (variant) {
-    case "light": {
-      return "logoLightUrl";
-    }
+const TEAM_LOGO_FIELDS = {
+  dark: "logoDarkUrl",
+  light: "logoLightUrl",
+} as const satisfies Record<TeamLogoVariant, string>;
 
-    case "dark": {
-      return "logoDarkUrl";
-    }
-
-    default: {
-      const exhaustive: never = variant;
-
-      return exhaustive;
-    }
-  }
-};
+export const teamLogoField = (variant: TeamLogoVariant) => TEAM_LOGO_FIELDS[variant];
 
 const PENDING_TEAM_LOGO_PREFIX = "pending/";
 

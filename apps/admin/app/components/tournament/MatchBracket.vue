@@ -54,15 +54,7 @@ const reset = () => {
   correctionSource.value = "";
 };
 
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) {
-      reset();
-    }
-  },
-  { immediate: true },
-);
+watch(open, (isOpen) => isOpen && reset(), { immediate: true });
 
 const participantItems = computed(() => [
   { label: t("page.tournaments.bracket.tbd"), value: NONE },

@@ -8,17 +8,11 @@ import { Placeholder } from "@tiptap/extension-placeholder";
 import { Markdown } from "@tiptap/markdown";
 import { StarterKit } from "@tiptap/starter-kit";
 import { EditorContent, useEditor } from "@tiptap/vue-3";
-import { entityTagEditorExtensions } from "~/utils/editor/entity-tag-node";
-import { TweetTagNode } from "~/utils/editor/tweet-tag-node";
-import { MatchBlockNode } from "~/utils/editor/match-block-node";
-import { tableEditorExtensions } from "~/utils/editor/table-extensions";
+import type { MatchBlockSelector } from "@sarpbc/types";
+import type { NewsEntityTagKind } from "@sarpbc/utils";
 import { DEFAULT_EDITOR_HANDLERS } from "~/utils/editor/handlers";
+import { newsEditorExtensions } from "~/utils/editor/nodes";
 import { createSlashCommands } from "~/utils/editor/slash-commands";
-import { useEntityTagEditor } from "~/composables/use-entity-tag-editor";
-import { useTweetTagEditor } from "~/composables/use-tweet-tag-editor";
-import { useMatchBlockEditor } from "~/composables/use-match-block-editor";
-import { useTableEditor } from "~/composables/use-table-editor";
-import { newsSurfaceClass } from "~/utils/news-editor-layout";
 import SlashMenu from "~/components/news/SlashMenu.vue";
 import {
   ReviewNotes,
@@ -26,10 +20,10 @@ import {
   selectionQuote,
   showReviewNotes,
 } from "~/utils/editor/review-notes";
-import type { EditorHandlers, EditorToolbarItem, HeadingLevel } from "~/utils/editor/handlers";
-import type { SlashGroup, SlashItem } from "~/utils/editor/slash-commands";
+import type { EditorHandlers, HeadingLevel } from "~/utils/editor/handlers";
+import type { SlashItem } from "~/utils/editor/slash-commands";
 import type { ReviewNoteAnchor } from "~/utils/editor/review-notes";
-import type { Editor } from "@tiptap/core";
+import type { ChainedCommands, Content, Editor } from "@tiptap/core";
 
 const content = defineModel<string>({ required: true });
 
@@ -51,23 +45,110 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { pickerOpen, pickerKind, entityTagHandlers, insertEntityTag } = useEntityTagEditor();
-const { tweetPickerOpen, tweetTagHandlers, insertTweetTag } = useTweetTagEditor();
 
-const { matchPickerOpen, matchPickerBlock, matchBlockHandlers, applyMatchBlock } =
-  useMatchBlockEditor();
+const entityPickerOpen = ref(false);
+const entityKind = ref<NewsEntityTagKind>("player");
+const tweetPickerOpen = ref(false);
+const matchPickerOpen = ref(false);
+const matchPickerBlock = ref<MatchBlockSelector | null>(null);
+let pickerEditor: Editor | null = null;
+let applyBlock: ((block: MatchBlockSelector) => void) | null = null;
 
-const { tableHandlers, tableToolbarItems, shouldShowTableToolbar } = useTableEditor();
+const insertFromPicker = (open: Ref<boolean>, inserted: Content) => {
+  try {
+    pickerEditor?.chain().focus().insertContent(inserted).run();
+  } finally {
+    open.value = false;
+    pickerEditor = null;
+  }
+};
+
+const insertEntityTag = ({ slug, label }: { slug: string; label: string }) => {
+  insertFromPicker(entityPickerOpen, [
+    { attrs: { label, slug }, type: `${entityKind.value}Tag` },
+    { text: " ", type: "text" },
+  ]);
+};
+
+const insertTweetTag = (url: string) => {
+  insertFromPicker(tweetPickerOpen, [{ attrs: { url }, type: "tweetTag" }, { type: "paragraph" }]);
+};
+
+const openMatchBlockPicker = (
+  block: MatchBlockSelector | null,
+  onApply: (block: MatchBlockSelector) => void,
+) => {
+  matchPickerBlock.value = block;
+  applyBlock = onApply;
+  matchPickerOpen.value = true;
+};
+
+provideEditMatchBlock(openMatchBlockPicker);
+
+const applyMatchBlock = (block: MatchBlockSelector) => {
+  try {
+    applyBlock?.(block);
+  } finally {
+    matchPickerOpen.value = false;
+    applyBlock = null;
+  }
+};
+
+const pickerHandler = (open: (editor: Editor) => void) => ({
+  canExecute: () => true,
+  execute: (editor: Editor) => {
+    open(editor);
+
+    return editor.chain();
+  },
+  isActive: () => false,
+});
+
+const openEntityPicker = (kind: NewsEntityTagKind) =>
+  pickerHandler((editor) => {
+    entityKind.value = kind;
+    pickerEditor = editor;
+    entityPickerOpen.value = true;
+  });
+
+const DEFAULT_TABLE = { cols: 3, rows: 3, withHeaderRow: true } as const;
 
 const handlers: EditorHandlers = {
   ...DEFAULT_EDITOR_HANDLERS,
-  ...entityTagHandlers,
-  ...tweetTagHandlers,
-  ...matchBlockHandlers,
-  ...tableHandlers,
+  matchBlock: pickerHandler((editor) => {
+    openMatchBlockPicker(null, (block) => {
+      editor
+        .chain()
+        .focus()
+        .insertContent([
+          { attrs: matchBlockNodeAttrs(block), type: "matchBlock" },
+          { type: "paragraph" },
+        ])
+        .run();
+    });
+  }),
+  playerTag: openEntityPicker("player"),
+  table: {
+    canExecute: (editor) => editor.can().insertTable(DEFAULT_TABLE),
+    execute: (editor) => editor.chain().focus().insertTable(DEFAULT_TABLE),
+    isActive: (editor) => editor.isActive("table"),
+  },
+  teamTag: openEntityPicker("team"),
+  tweetTag: pickerHandler((editor) => {
+    pickerEditor = editor;
+    tweetPickerOpen.value = true;
+  }),
 };
 
 const HEADING_LEVELS: readonly HeadingLevel[] = [1, 2, 3, 4];
+
+const MARKS = [
+  ["bold", "i-lucide-bold"],
+  ["italic", "i-lucide-italic"],
+  ["underline", "i-lucide-underline"],
+  ["strike", "i-lucide-strikethrough"],
+  ["code", "i-lucide-code"],
+] as const;
 
 const toolbarItems = computed(() => [
   HEADING_LEVELS.map((level) => ({
@@ -75,33 +156,11 @@ const toolbarItems = computed(() => [
     icon: `i-lucide-heading-${level}`,
     label: t("page.news.editor.heading", { level }),
   })),
-  [
-    {
-      command: { kind: "mark", mark: "bold" },
-      icon: "i-lucide-bold",
-      label: t("page.news.editor.bold"),
-    },
-    {
-      command: { kind: "mark", mark: "italic" },
-      icon: "i-lucide-italic",
-      label: t("page.news.editor.italic"),
-    },
-    {
-      command: { kind: "mark", mark: "underline" },
-      icon: "i-lucide-underline",
-      label: t("page.news.editor.underline"),
-    },
-    {
-      command: { kind: "mark", mark: "strike" },
-      icon: "i-lucide-strikethrough",
-      label: t("page.news.editor.strike"),
-    },
-    {
-      command: { kind: "mark", mark: "code" },
-      icon: "i-lucide-code",
-      label: t("page.news.editor.code"),
-    },
-  ],
+  MARKS.map(([mark, icon]) => ({
+    command: { kind: "mark", mark },
+    icon,
+    label: t(`page.news.editor.${mark}`),
+  })),
   ...(commentable
     ? [
         [
@@ -114,6 +173,59 @@ const toolbarItems = computed(() => [
       ]
     : []),
 ]);
+
+const tableToolbarItems = (editor: Editor) => {
+  const item = (
+    icon: string,
+    label: string,
+    command: (chain: ChainedCommands) => ChainedCommands,
+  ) => ({
+    icon,
+    label: t(label),
+    onClick: () => {
+      command(editor.chain().focus()).run();
+    },
+  });
+
+  return [
+    [
+      item("i-lucide-arrow-up-to-line", "page.news.editor.tableAddRowBefore", (chain) =>
+        chain.addRowBefore(),
+      ),
+      item("i-lucide-arrow-down-to-line", "page.news.editor.tableAddRowAfter", (chain) =>
+        chain.addRowAfter(),
+      ),
+      item("i-lucide-trash-2", "page.news.editor.tableDeleteRow", (chain) => chain.deleteRow()),
+    ],
+    [
+      item("i-lucide-arrow-left-to-line", "page.news.editor.tableAddColumnBefore", (chain) =>
+        chain.addColumnBefore(),
+      ),
+      item("i-lucide-arrow-right-to-line", "page.news.editor.tableAddColumnAfter", (chain) =>
+        chain.addColumnAfter(),
+      ),
+      item("i-lucide-trash-2", "page.news.editor.tableDeleteColumn", (chain) =>
+        chain.deleteColumn(),
+      ),
+    ],
+    [
+      {
+        ...item("i-lucide-table-2", "page.news.editor.tableDeleteTable", (chain) =>
+          chain.deleteTable(),
+        ),
+        danger: true,
+      },
+    ],
+  ];
+};
+
+const shouldShowTableToolbar = ({
+  editor: current,
+  view,
+}: {
+  editor: Editor;
+  view: { hasFocus: () => boolean };
+}) => current.isActive("table") && view.hasFocus();
 
 const slashGroups = () => [
   {
@@ -210,10 +322,7 @@ const editor = useEditor({
       showOnlyWhenEditable: false,
     }),
     createSlashCommands({ groups: slashGroups, menu: SlashMenu, run: runSlashItem }),
-    ...tableEditorExtensions,
-    ...entityTagEditorExtensions,
-    TweetTagNode,
-    MatchBlockNode,
+    ...newsEditorExtensions,
     ReviewNotes.configure({ onSelect: (id) => emit("selectNote", id) }),
   ],
   onSelectionUpdate: ({ editor: current }) => {
@@ -282,7 +391,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div :class="[newsSurfaceClass, 'article-editor h-full flex-1']">
+  <div class="article-editor mx-auto h-full w-full max-w-news flex-1">
     <template v-if="editor">
       <NewsEditorToolbar :editor="editor" :handlers="handlers" :items="toolbarItems" />
       <NewsEditorToolbar
@@ -303,7 +412,11 @@ onBeforeUnmount(() => {
     </template>
   </div>
 
-  <NewsEntityTagPicker v-model:open="pickerOpen" :kind="pickerKind" @select="insertEntityTag" />
+  <NewsEntityTagPicker
+    v-model:open="entityPickerOpen"
+    :kind="entityKind"
+    @select="insertEntityTag"
+  />
   <NewsTweetTagPicker v-model:open="tweetPickerOpen" @select="insertTweetTag" />
   <NewsMatchBlockPicker
     v-model:open="matchPickerOpen"

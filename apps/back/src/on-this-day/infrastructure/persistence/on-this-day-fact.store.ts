@@ -1,5 +1,9 @@
 import { EntityManager } from "@mikro-orm/postgresql";
-import type { DataSource, OnThisDayFactLinkInput } from "@sarpbc/types";
+import type {
+  DataSource,
+  OnThisDayFactLinkInput,
+  OnThisDayFact as OnThisDayFactView,
+} from "@sarpbc/types";
 import { participantName } from "@sarpbc/utils";
 import { isRedistributable } from "../../../common/domain/data-source";
 import { Player, Team } from "../../../roster/infrastructure/roster-persistence";
@@ -8,7 +12,7 @@ import {
   Tournament,
   toMatchSlug,
 } from "../../../tournament/infrastructure/competition-persistence";
-import type { OnThisDayFactStore, StaffFact } from "../../application/ports";
+import type { OnThisDayFactStore } from "../../application/ports";
 import type { OnThisDayFactFields } from "../../domain/on-this-day-fact";
 import { OnThisDayFact } from "./on-this-day-fact.entities";
 
@@ -66,7 +70,7 @@ const toLink = (({ player, team, tournament, match }: OnThisDayFact) => {
   }
 
   return null;
-}) satisfies (row: OnThisDayFact) => StaffFact["link"];
+}) satisfies (row: OnThisDayFact) => OnThisDayFactView["link"];
 
 const toFact = (row: OnThisDayFact) => ({
   day: row.day,
@@ -139,21 +143,13 @@ export class OnThisDayFactPersistence implements OnThisDayFactStore {
 
   async save(id: string, { link, ...fields }: OnThisDayFactFields) {
     const row = (await this.em.findOne(OnThisDayFact, { id })) ?? new OnThisDayFact();
-    const linked = (kind: OnThisDayFactLinkInput["kind"]) => (link?.kind === kind ? link.id : null);
-    const playerId = linked("player");
-    const teamId = linked("team");
-    const tournamentId = linked("tournament");
-    const matchId = linked("match");
     Object.assign(row, {
       id,
       ...fields,
-      match: matchId !== null && matchId !== "" ? this.em.getReference(Match, matchId) : null,
-      player: playerId !== null && playerId !== "" ? this.em.getReference(Player, playerId) : null,
-      team: teamId !== null && teamId !== "" ? this.em.getReference(Team, teamId) : null,
-      tournament:
-        tournamentId !== null && tournamentId !== ""
-          ? this.em.getReference(Tournament, tournamentId)
-          : null,
+      match: link?.kind === "match" ? this.em.getReference(Match, link.id) : null,
+      player: link?.kind === "player" ? this.em.getReference(Player, link.id) : null,
+      team: link?.kind === "team" ? this.em.getReference(Team, link.id) : null,
+      tournament: link?.kind === "tournament" ? this.em.getReference(Tournament, link.id) : null,
     });
     await this.em.persist(row).flush();
   }

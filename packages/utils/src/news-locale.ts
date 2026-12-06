@@ -1,20 +1,15 @@
 import type { SupportedLocale } from "@sarpbc/types";
 import { isNonEmptyString } from "./text";
 
-export interface NewsTranslationFields {
+interface NewsTranslationFields {
   titleFr: string | null;
   contentFr: string | null;
 }
 
-export type NewsLocalizableFields = {
+type NewsLocalizableFields = {
   title: string;
   content: string;
 } & NewsTranslationFields;
-
-export interface LocalizedNewsFields {
-  title: string;
-  content: string;
-}
 
 export const hasFrenchTranslation = (
   article: NewsTranslationFields,

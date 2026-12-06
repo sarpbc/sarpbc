@@ -2,13 +2,7 @@ import { mapSequentially } from "../../../common/application/sequentially";
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../../common/domain/errors/not-found-error";
 import { assertPickAllowed, derivePickWinner, scorePick } from "../domain/pickem";
-import type {
-  PickemMatches,
-  PickemReads,
-  PickemTransaction,
-  PickemRuntime,
-  LeaderboardEntryDto,
-} from "./ports";
+import type { PickemMatches, PickemReads, PickemTransaction, PickemRuntime } from "./ports";
 
 export class PickemService {
   constructor(
@@ -45,11 +39,9 @@ export class PickemService {
       }
 
       assertPickAllowed(match, participantId, this.runtime.now(), existing?.scored ?? false);
-      const id = this.runtime.id();
-      const createdAt = this.runtime.now();
       await scope.savePick({
-        createdAt,
-        id,
+        createdAt: this.runtime.now(),
+        id: this.runtime.id(),
         match: { id: matchId },
         points: null,
         scored: false,
@@ -68,24 +60,21 @@ export class PickemService {
 
     const winner = derivePickWinner(match);
 
-    if (winner === null || winner === "") {
+    if (winner === null) {
       throw new InvalidInputError(
         "Match has no winner set yet. Wait for the series result and try again.",
       );
     }
 
-    if (match.winnerId === null || match.winnerId === "") {
+    if (match.winnerId === null) {
       await this.matches.decide(matchId, winner);
     }
 
     return await this.transaction.run(async (scope) => {
       const picks = await scope.unscored(matchId);
 
-      for (const pick of picks) {
-        scorePick(pick, winner);
-      }
-
       await mapSequentially(picks, async (pick) => {
+        scorePick(pick, winner);
         await scope.savePick(pick);
       });
 
@@ -102,11 +91,9 @@ export class PickemService {
     }
   }
   async leaderboard(tournamentId: string) {
-    const entries = new Map<string, LeaderboardEntryDto>();
+    const entries = new Map<string, { userId: string; userName: string; points: number }>();
 
-    const scoredPicks = await this.reads.list(tournamentId, { scoredOnly: true });
-
-    for (const pick of scoredPicks) {
+    for (const pick of await this.reads.list(tournamentId, { scoredOnly: true })) {
       const entry = entries.get(pick.user.id) ?? {
         points: 0,
         userId: pick.user.id,

@@ -3,7 +3,6 @@ export {
   getApiErrorBody,
   getApiErrorMessage,
   getApiErrorCode,
-  type ApiErrorBody,
 } from "./api-error";
 
 export {
@@ -87,7 +86,6 @@ export {
   STREAM_CHANNEL_MAX_LENGTH,
   orderStreams,
   parseStreamUrl,
-  type ParsedStreamUrl,
   type StreamUrlError,
 } from "./stream";
 
@@ -97,7 +95,6 @@ export {
   VIEWERSHIP_SOURCE_URL_MAX_LENGTH,
   isForbiddenViewershipSource,
   parseViewership,
-  type ParsedViewership,
   type ViewershipError,
 } from "./viewership";
 
@@ -107,8 +104,6 @@ export {
   parseTeamAlias,
   teamAliasInForce,
   teamAliasesOverlap,
-  type DatedTeamName,
-  type ParsedTeamAlias,
   type TeamAliasError,
 } from "./team-alias";
 
@@ -173,7 +168,7 @@ export {
   type UiLocale,
 } from "./locale";
 
-export { hasFrenchTranslation, localizedNewsFields, type LocalizedNewsFields } from "./news-locale";
+export { hasFrenchTranslation, localizedNewsFields } from "./news-locale";
 
 export {
   IMAGE_CONTENT_TYPES,
@@ -193,7 +188,6 @@ export {
   isMatchLive,
   winnerFromResults,
   type MatchLifecycle,
-  type MatchResultScore,
 } from "./match-lifecycle";
 
 export { distinctStageName, tournamentStageLabel } from "./tournament-label";
@@ -205,7 +199,6 @@ export {
   participantLogo,
   participantName,
   type NamedParticipant,
-  type PicturedParticipant,
 } from "./tournament-format";
 
 export {
@@ -229,7 +222,6 @@ export {
   MAX_CIRCUIT_SEASON,
   MAX_CIRCUIT_STAGE_TEAMS,
   MIN_CIRCUIT_SEASON,
-  WORLDWIDE_CIRCUIT_REGION,
   isWorldwideCircuitRegion,
 } from "./circuit";
 
@@ -247,13 +239,7 @@ export {
   SEASON_PATH_RESULT_MAX_LENGTH,
 } from "./season";
 
-export {
-  gameWinner,
-  parseStreamScoreProposal,
-  winsNeeded,
-  type ParsedStreamScoreProposal,
-  type StreamScoreProposalError,
-} from "./stream-score";
+export { gameWinner, parseStreamScoreProposal, winsNeeded } from "./stream-score";
 
 export {
   isForbiddenStreamScoreSource,
@@ -261,9 +247,6 @@ export {
   streamScoreConfirmBlockers,
   streamScoreGameNeedsCheck,
   streamScoreSeriesResults,
-  type StreamScoreConfirmBlocker,
-  type StreamScoreReview,
-  type StreamScoreSeriesResult,
 } from "./stream-score-review";
 
 export { countryCode } from "./country-code";

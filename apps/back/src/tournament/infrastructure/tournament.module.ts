@@ -51,13 +51,18 @@ import { RedisModule } from "../../infrastructure/redis/redis.module";
 import { PandascoreModule } from "../../pandascore/infrastructure/pandascore.module";
 import { PandascoreCompetitionFeed } from "../../pandascore/infrastructure/pandascore-competition-feed";
 import { RedisSyncCursor } from "./redis-sync-cursor";
-import type { CompetitionFeed } from "../application/feed";
-import type { SyncCursor } from "../application/ports";
 import { ReplyModule } from "../../reply/infrastructure/reply.module";
 import { MatchStatsModule } from "../../match-stats/infrastructure/match-stats.module";
 import { CachedTournamentRead } from "./cache/cached-tournament.read";
 import { CachedTournamentPrizesRead } from "./cache/cached-tournament-prizes.read";
 import { RedisService } from "../../infrastructure/redis/redis.service";
+import { construct } from "../../common/infrastructure/construct";
+
+const DIAGNOSTICS = Symbol("CompetitionDiagnostics");
+
+const tx = MikroOrmCompetitionTransaction;
+const after = CompetitionAfterCommit;
+const feed = PandascoreCompetitionFeed;
 
 @Module({
   controllers: [
@@ -102,200 +107,55 @@ import { RedisService } from "../../infrastructure/redis/redis.service";
     MatchStatsModule,
   ],
   providers: [
-    {
-      inject: [EntityManager],
-      provide: EVENT_QUERIES,
-      useFactory: (em: EntityManager) => new CompetitionEventQueries(em),
-    },
-    {
-      inject: [CompetitionQueries, RedisService],
-      provide: CachedTournamentRead,
-      useFactory: (reads: CompetitionQueries, redis: RedisService) =>
-        new CachedTournamentRead(reads, redis),
-    },
+    { provide: DIAGNOSTICS, useValue: competitionDiagnostics },
     CompetitionCacheAdapter,
     CompetitionEventsAdapter,
     TournamentSyncRunner,
     TournamentCron,
-    {
-      inject: [EntityManager],
-      provide: CompetitionQueries,
-      useFactory: (em: EntityManager) => new CompetitionQueries(em),
-    },
+    construct(CompetitionQueries, [EntityManager]),
     { provide: TOURNAMENT_QUERIES, useExisting: CompetitionQueries },
-    {
-      inject: [EntityManager],
-      provide: MikroOrmCompetitionTransaction,
-      useFactory: (em: EntityManager) => new MikroOrmCompetitionTransaction(em),
-    },
-    {
-      inject: [EntityManager],
-      provide: CompetitionAwardQueries,
-      useFactory: (em: EntityManager) => new CompetitionAwardQueries(em),
-    },
-    {
-      inject: [CompetitionCacheAdapter, CompetitionEventsAdapter],
-      provide: CompetitionAfterCommit,
-      useFactory: (cache: CompetitionCacheAdapter, events: CompetitionEventsAdapter) =>
-        new CompetitionAfterCommit(cache, events, competitionDiagnostics),
-    },
-    {
-      inject: [MikroOrmCompetitionTransaction, CompetitionAfterCommit],
-      provide: CompetitionSyncService,
-      useFactory: (tx: MikroOrmCompetitionTransaction, afterCommit: CompetitionAfterCommit) =>
-        new CompetitionSyncService(tx, afterCommit, competitionDiagnostics),
-    },
-    {
-      inject: [EntityManager],
-      provide: PandascoreExclusionStore,
-      useFactory: (em: EntityManager) => new PandascoreExclusionStore(em),
-    },
-    {
-      inject: [PandascoreExclusionStore, MikroOrmCompetitionTransaction],
-      provide: PandascoreExclusionService,
-      useFactory: (reads: PandascoreExclusionStore, tx: MikroOrmCompetitionTransaction) =>
-        new PandascoreExclusionService(reads, tx),
-    },
-    {
-      inject: [EntityManager, MikroOrmCompetitionTransaction, CompetitionAfterCommit],
-      provide: CompetitionDeletionService,
-      useFactory: (
-        em: EntityManager,
-        tx: MikroOrmCompetitionTransaction,
-        afterCommit: CompetitionAfterCommit,
-      ) => new CompetitionDeletionService(new CompetitionDeletionStore(em), tx, afterCommit),
-    },
-    {
-      inject: [RedisService],
-      provide: RedisSyncCursor,
-      useFactory: (redis: RedisService) => new RedisSyncCursor(redis),
-    },
-    {
-      inject: [
-        PandascoreCompetitionFeed,
-        CompetitionQueries,
-        CompetitionSyncService,
-        PandascoreExclusionStore,
-      ],
-      provide: SyncAllTournamentsUseCase,
-      useFactory: (
-        feed: CompetitionFeed,
-        reads: CompetitionQueries,
-        sync: CompetitionSyncService,
-        exclusions: PandascoreExclusionStore,
-      ) => new SyncAllTournamentsUseCase(feed, reads, sync, exclusions),
-    },
-    {
-      inject: [PandascoreCompetitionFeed, CompetitionQueries, CompetitionSyncService],
-      provide: SyncPandascoreTournamentUseCase,
-      useFactory: (
-        feed: CompetitionFeed,
-        reads: CompetitionQueries,
-        sync: CompetitionSyncService,
-      ) => new SyncPandascoreTournamentUseCase(feed, reads, sync),
-    },
-    {
-      inject: [
-        PandascoreCompetitionFeed,
-        RedisSyncCursor,
-        CompetitionQueries,
-        CompetitionSyncService,
-      ],
-      provide: SyncPandascoreIncidentsUseCase,
-      useFactory: (
-        feed: CompetitionFeed,
-        cursor: SyncCursor,
-        reads: CompetitionQueries,
-        sync: CompetitionSyncService,
-      ) => new SyncPandascoreIncidentsUseCase(feed, cursor, reads, sync, competitionDiagnostics),
-    },
-    {
-      inject: [
-        SyncAllTournamentsUseCase,
-        SyncPandascoreTournamentUseCase,
-        SyncPandascoreIncidentsUseCase,
-      ],
-      provide: SyncNewTournamentsUseCase,
-      useFactory: (
-        all: SyncAllTournamentsUseCase,
-        details: SyncPandascoreTournamentUseCase,
-        incidents: SyncPandascoreIncidentsUseCase,
-      ) => new SyncNewTournamentsUseCase(all, details, incidents, competitionDiagnostics),
-    },
-    {
-      inject: [CompetitionQueries, MikroOrmCompetitionTransaction, CompetitionAfterCommit],
-      provide: ManualTournamentService,
-      useFactory: (
-        reads: CompetitionQueries,
-        tx: MikroOrmCompetitionTransaction,
-        afterCommit: CompetitionAfterCommit,
-      ) => new ManualTournamentService(reads, tx, afterCommit),
-    },
-    {
-      inject: [
-        CompetitionQueries,
-        EVENT_QUERIES,
-        MikroOrmCompetitionTransaction,
-        CompetitionAfterCommit,
-      ],
-      provide: ManualCatalogService,
-      useFactory: (
-        reads: CompetitionQueries,
-        events: CompetitionEventQueries,
-        tx: MikroOrmCompetitionTransaction,
-        afterCommit: CompetitionAfterCommit,
-      ) => new ManualCatalogService(reads, events, tx, afterCommit),
-    },
-    {
-      inject: [CompetitionQueries, MikroOrmCompetitionTransaction, CompetitionAfterCommit],
-      provide: MatchService,
-      useFactory: (
-        reads: CompetitionQueries,
-        tx: MikroOrmCompetitionTransaction,
-        afterCommit: CompetitionAfterCommit,
-      ) => new MatchService(reads, tx, afterCommit),
-    },
-    {
-      inject: [EntityManager, CompetitionQueries, MikroOrmCompetitionTransaction],
-      provide: MatchLineupService,
-      useFactory: (
-        em: EntityManager,
-        reads: CompetitionQueries,
-        tx: MikroOrmCompetitionTransaction,
-      ) => new MatchLineupService(new CompetitionLineupQueries(em), reads, tx),
-    },
-    {
-      inject: [MikroOrmCompetitionTransaction, CompetitionAfterCommit],
-      provide: StreamService,
-      useFactory: (tx: MikroOrmCompetitionTransaction, afterCommit: CompetitionAfterCommit) =>
-        new StreamService(tx, afterCommit),
-    },
-    {
-      inject: [MikroOrmCompetitionTransaction],
-      provide: ViewershipService,
-      useFactory: (tx: MikroOrmCompetitionTransaction) => new ViewershipService(tx),
-    },
-    {
-      inject: [CompetitionAwardQueries, MikroOrmCompetitionTransaction],
-      provide: PlayerAwardService,
-      useFactory: (reads: CompetitionAwardQueries, tx: MikroOrmCompetitionTransaction) =>
-        new PlayerAwardService(reads, tx),
-    },
-    {
-      inject: [EntityManager, MikroOrmCompetitionTransaction, CompetitionAfterCommit],
-      provide: TournamentPrizeService,
-      useFactory: (
-        em: EntityManager,
-        tx: MikroOrmCompetitionTransaction,
-        afterCommit: CompetitionAfterCommit,
-      ) => new TournamentPrizeService(new CompetitionPrizeQueries(em), tx, afterCommit),
-    },
-    {
-      inject: [TournamentPrizeService, RedisService],
-      provide: CachedTournamentPrizesRead,
-      useFactory: (prizes: TournamentPrizeService, redis: RedisService) =>
-        new CachedTournamentPrizesRead(prizes, redis),
-    },
+    { ...construct(CompetitionEventQueries, [EntityManager]), provide: EVENT_QUERIES },
+    construct(CachedTournamentRead, [CompetitionQueries, RedisService]),
+    construct(tx, [EntityManager]),
+    construct(CompetitionAwardQueries, [EntityManager]),
+    construct(CompetitionPrizeQueries, [EntityManager]),
+    construct(CompetitionLineupQueries, [EntityManager]),
+    construct(CompetitionDeletionStore, [EntityManager]),
+    construct(PandascoreExclusionStore, [EntityManager]),
+    construct(RedisSyncCursor, [RedisService]),
+    construct(after, [CompetitionCacheAdapter, CompetitionEventsAdapter, DIAGNOSTICS]),
+    construct(CompetitionSyncService, [tx, after, DIAGNOSTICS]),
+    construct(PandascoreExclusionService, [PandascoreExclusionStore, tx]),
+    construct(CompetitionDeletionService, [CompetitionDeletionStore, tx, after]),
+    construct(SyncAllTournamentsUseCase, [
+      feed,
+      CompetitionQueries,
+      CompetitionSyncService,
+      PandascoreExclusionStore,
+    ]),
+    construct(SyncPandascoreTournamentUseCase, [feed, CompetitionQueries, CompetitionSyncService]),
+    construct(SyncPandascoreIncidentsUseCase, [
+      feed,
+      RedisSyncCursor,
+      CompetitionQueries,
+      CompetitionSyncService,
+      DIAGNOSTICS,
+    ]),
+    construct(SyncNewTournamentsUseCase, [
+      SyncAllTournamentsUseCase,
+      SyncPandascoreTournamentUseCase,
+      SyncPandascoreIncidentsUseCase,
+      DIAGNOSTICS,
+    ]),
+    construct(ManualTournamentService, [CompetitionQueries, tx, after]),
+    construct(ManualCatalogService, [CompetitionQueries, EVENT_QUERIES, tx, after]),
+    construct(MatchService, [CompetitionQueries, tx, after]),
+    construct(MatchLineupService, [CompetitionLineupQueries, CompetitionQueries, tx]),
+    construct(StreamService, [tx, after]),
+    construct(ViewershipService, [tx]),
+    construct(PlayerAwardService, [CompetitionAwardQueries, tx]),
+    construct(TournamentPrizeService, [CompetitionPrizeQueries, tx, after]),
+    construct(CachedTournamentPrizesRead, [TournamentPrizeService, RedisService]),
   ],
 })
 export class TournamentModule implements OnModuleInit {

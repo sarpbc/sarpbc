@@ -6,6 +6,7 @@ const route = useRoute();
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
 const countryName = useCountryName();
+const localePath = useLocalePath();
 
 const code = computed(() => String(route.params.code));
 const offset = computed(() => parseRouteOffset(route.query.offset));
@@ -24,15 +25,11 @@ if (!country.value) {
 }
 
 const name = computed(() => (country.value ? countryName(country.value.code) : ""));
-const currentPage = computed(() => Math.floor(offset.value / MATCH_LIST_PAGE_SIZE) + 1);
 
-const totalPages = computed(() =>
-  Math.max(1, Math.ceil((country.value?.matchTotal ?? 0) / MATCH_LIST_PAGE_SIZE)),
-);
-
-const hasNext = computed(
-  () => offset.value + MATCH_LIST_PAGE_SIZE < (country.value?.matchTotal ?? 0),
-);
+const pageTo = (pageOffset: number) => ({
+  path: localePath(countryPath(country.value?.code ?? code.value)),
+  query: offsetPageQuery(pageOffset),
+});
 
 watch(
   name,
@@ -127,18 +124,10 @@ watch(
           <MatchListGroup :matches="country.matches" variant="result" />
           <HubPagination
             v-if="country.matchTotal > MATCH_LIST_PAGE_SIZE"
-            :current-page="currentPage"
-            :total-pages="totalPages"
-            :has-previous="offset > 0"
-            :has-next="hasNext"
-            :previous-to="{
-              path: $localePath(countryPath(country.code)),
-              query: offsetPageQuery(offset - MATCH_LIST_PAGE_SIZE),
-            }"
-            :next-to="{
-              path: $localePath(countryPath(country.code)),
-              query: offsetPageQuery(offset + MATCH_LIST_PAGE_SIZE),
-            }"
+            :offset="offset"
+            :page-size="MATCH_LIST_PAGE_SIZE"
+            :total="country.matchTotal"
+            :to="pageTo"
             class="mt-row"
           />
         </template>

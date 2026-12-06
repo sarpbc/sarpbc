@@ -1,8 +1,5 @@
 <script lang="ts" setup>
-import { watchDebounced } from "@vueuse/core";
 import { tournamentStageLabel } from "@sarpbc/utils";
-
-const SEARCH_DEBOUNCE_MS = 300;
 
 export interface PickedStage {
   id: string;
@@ -17,50 +14,21 @@ const { title = null, description = null } = defineProps<{
 const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ select: [stage: PickedStage] }>();
 
-const reportError = useReportError();
+const { query, results, searching, searched } = useDebouncedSearch(async (value) => {
+  const tournaments = await searchTournaments(value);
 
-const query = ref("");
-const results = ref<PickedStage[]>([]);
-const searching = ref(false);
-const searched = ref(false);
-
-const runSearch = async (value: string) => {
-  const trimmed = value.trim();
-
-  if (!trimmed) {
-    results.value = [];
-    searched.value = false;
-
-    return;
-  }
-
-  searching.value = true;
-
-  try {
-    const tournaments = await searchTournaments(trimmed);
-    results.value = tournaments.map((tournament) => ({
-      id: tournament.id,
-      label: tournamentStageLabel(tournament),
-    }));
-    searched.value = true;
-  } catch (error) {
-    results.value = [];
-    reportError(error);
-  } finally {
-    searching.value = false;
-  }
-};
-
-watchDebounced(query, runSearch, { debounce: SEARCH_DEBOUNCE_MS });
+  return tournaments.map((tournament): PickedStage => ({
+    id: tournament.id,
+    label: tournamentStageLabel(tournament),
+  }));
+});
 
 watch(open, (isOpen) => {
-  if (isOpen) {
-    return;
+  if (!isOpen) {
+    query.value = "";
+    results.value = [];
+    searched.value = false;
   }
-
-  query.value = "";
-  results.value = [];
-  searched.value = false;
 });
 
 const choose = (stage: PickedStage) => {

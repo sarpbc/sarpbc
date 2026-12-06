@@ -50,23 +50,8 @@ const orangeId = computed(() =>
     : undefined,
 );
 
-const sideId = (side: StreamScoreSide) => {
-  switch (side) {
-    case "blue": {
-      return blueId.value;
-    }
-
-    case "orange": {
-      return blueId.value === undefined ? undefined : orangeId.value;
-    }
-
-    default: {
-      const exhaustive: never = side;
-
-      return exhaustive;
-    }
-  }
-};
+const sideId = (side: StreamScoreSide) =>
+  side === "blue" || blueId.value === undefined ? blueId.value : orangeId.value;
 
 const sideName = (side: StreamScoreSide) => {
   const id = sideId(side);
@@ -129,13 +114,11 @@ watch(proposal, () => {
 });
 
 watch(open, (isOpen) => {
-  if (!isOpen) {
-    return;
+  if (isOpen) {
+    text.value = "";
+    blueId.value = undefined;
+    correctionSource.value = "";
   }
-
-  text.value = "";
-  blueId.value = undefined;
-  correctionSource.value = "";
 });
 
 const confirm = async () => {

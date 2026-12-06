@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
-import { replySortOrder, replyTarget, resolveReplyTargetLink, sameReplyTarget } from "./reply";
+import { REPLY_TARGETS, replyTarget, resolveReplyTargetLink, sameReplyTarget } from "./reply";
 import type { ReplyTargetFields } from "./reply";
 
 const makeReply = (partial: Partial<ReplyTargetFields>) => ({
@@ -89,10 +89,10 @@ describe(sameReplyTarget, () => {
   });
 });
 
-describe(replySortOrder, () => {
+describe("reply sort order", () => {
   it("lists forum discussions oldest first and the other targets newest first", () => {
-    expect(replySortOrder("forumPost")).toBe("asc");
-    expect(replySortOrder("newsArticle")).toBe("desc");
-    expect(replySortOrder("match")).toBe("desc");
+    expect(REPLY_TARGETS.forumPost.sortOrder).toBe("asc");
+    expect(REPLY_TARGETS.newsArticle.sortOrder).toBe("desc");
+    expect(REPLY_TARGETS.match.sortOrder).toBe("desc");
   });
 });

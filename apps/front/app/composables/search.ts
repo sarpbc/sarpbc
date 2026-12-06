@@ -12,13 +12,7 @@ export interface SearchResult {
 
 export const searchSite = async ({ query }: { query?: string }) => {
   try {
-    return await apiFetch<SearchResult>(`/search`, {
-      method: "GET",
-      query: {
-        q: query,
-        type: "all",
-      },
-    });
+    return await apiFetch<SearchResult>(`/search`, { query: { q: query, type: "all" } });
   } catch {
     return { events: [], players: [], teams: [] } satisfies SearchResult;
   }

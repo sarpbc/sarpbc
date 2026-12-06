@@ -25,7 +25,7 @@ export type MatchVodUrlError =
   | "unsupported-host"
   | "invalid-timestamp";
 
-export type ParsedMatchVodUrl =
+type ParsedMatchVodUrl =
   | { ok: true; url: string; source: MatchVodSource }
   | { ok: false; error: MatchVodUrlError };
 

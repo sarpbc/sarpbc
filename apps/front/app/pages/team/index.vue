@@ -9,12 +9,7 @@ const offset = computed(() => parseRouteOffset(route.query.offset));
 
 const start = computed(() => routeQueryString(route.query.start).toUpperCase());
 
-const {
-  data: teamsResponse,
-  pending,
-  error,
-  refresh,
-} = await useLazyAsyncData(
+const { data, pending, error, refresh } = await useLazyAsyncData(
   `teams-${offset.value}-${start.value}`,
   () =>
     getAllTeams({
@@ -27,75 +22,24 @@ const {
   },
 );
 
-const teams = computed(() => teamsResponse.value?.teams || []);
-const totalTeams = computed(() => teamsResponse.value?.total || 0);
+const teams = computed(() => data.value?.teams || []);
+const totalTeams = computed(() => data.value?.total || 0);
 
-const currentPage = computed(() => Math.floor(offset.value / TEAMS_PER_PAGE) + 1);
-const totalPages = computed(() => Math.ceil(totalTeams.value / TEAMS_PER_PAGE));
-
-const hasPrevious = computed(() => offset.value > 0);
-const hasNext = computed(() => offset.value + TEAMS_PER_PAGE < totalTeams.value);
-
-interface HubListQuery {
-  offset: string;
-  start?: string;
-  [key: string]: string | undefined;
-}
-
-const previousPageQuery = computed(() => {
-  const query: HubListQuery = {
-    offset: Math.max(0, offset.value - TEAMS_PER_PAGE).toString(),
-  };
-
-  if (start.value) {
-    query.start = start.value;
-  }
-
-  return query;
+const listQuery = (pageOffset: number, letter = start.value) => ({
+  offset: String(pageOffset),
+  start: letter || undefined,
 });
 
-const nextPageQuery = computed(() => {
-  const query: HubListQuery = {
-    offset: (offset.value + TEAMS_PER_PAGE).toString(),
-  };
-
-  if (start.value) {
-    query.start = start.value;
-  }
-
-  return query;
-});
-
-const getLetterQuery = (letter: string) => {
-  const query: HubListQuery = {
-    offset: "0",
-  };
-
-  if (letter && letter !== "ALL") {
-    query.start = letter;
-  }
-
-  return query;
-};
-
-const pageTitle = computed(() => {
-  if (start.value) {
-    return t("page.teams.letter.pageTitle", { letter: start.value });
-  }
-
-  return t("page.teams.index.pageTitle", { count: totalTeams.value });
-});
-
-const description = computed(() => {
-  if (start.value) {
-    return t("page.teams.letter.description", { letter: start.value });
-  }
-
-  return t("page.teams.index.description", { count: totalTeams.value });
-});
+const pageTitle = computed(() =>
+  start.value
+    ? t("page.teams.letter.pageTitle", { letter: start.value })
+    : t("page.teams.index.pageTitle", { count: totalTeams.value }),
+);
 
 setPageSeo({
-  description: description.value,
+  description: start.value
+    ? t("page.teams.letter.description", { letter: start.value })
+    : t("page.teams.index.description", { count: totalTeams.value }),
   title: start.value
     ? t("page.teams.letter.title", { letter: start.value })
     : t("page.teams.index.title"),
@@ -114,7 +58,7 @@ setPageSeo({
     <div>
       <HubLetterFilter
         :active="start"
-        :to="(letter) => ({ path: $localePath('/team'), query: getLetterQuery(letter) })"
+        :to="(letter) => ({ path: $localePath('/team'), query: listQuery(0, letter) })"
       />
 
       <HubCard v-if="pending" aria-live="polite">
@@ -142,13 +86,11 @@ setPageSeo({
       </HubCard>
 
       <HubPagination
-        v-if="totalPages > 1"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        :has-previous="hasPrevious"
-        :has-next="hasNext"
-        :previous-to="{ path: $localePath('/team'), query: previousPageQuery }"
-        :next-to="{ path: $localePath('/team'), query: nextPageQuery }"
+        v-if="totalTeams > TEAMS_PER_PAGE"
+        :offset="offset"
+        :page-size="TEAMS_PER_PAGE"
+        :total="totalTeams"
+        :to="(pageOffset) => ({ path: $localePath('/team'), query: listQuery(pageOffset) })"
         class="mt-row"
       />
     </div>

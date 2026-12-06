@@ -20,39 +20,16 @@ const {
     | null;
 }>();
 
-const isActive = (item: EditorToolbarItem) => {
-  if (item.command === undefined) {
-    return false;
-  }
+const isActive = (item: EditorToolbarItem) =>
+  "command" in item && (handlers[item.command.kind]?.isActive(editor, item.command) ?? false);
 
-  return handlers[item.command.kind]?.isActive(editor, item.command) ?? false;
-};
-
-const isDisabled = (item: EditorToolbarItem) => {
-  if (item.command === undefined) {
-    return false;
-  }
-
-  const handler = handlers[item.command.kind];
-
-  if (handler === undefined) {
-    return true;
-  }
-
-  return (
-    (handler.isDisabled?.(editor, item.command) ?? false) ||
-    !handler.canExecute(editor, item.command)
-  );
-};
+const isDisabled = (item: EditorToolbarItem) =>
+  "command" in item && !(handlers[item.command.kind]?.canExecute(editor, item.command) ?? false);
 
 const run = (item: EditorToolbarItem) => {
-  if (item.onClick !== undefined) {
+  if ("onClick" in item) {
     item.onClick();
-
-    return;
-  }
-
-  if (item.command !== undefined) {
+  } else {
     handlers[item.command.kind]?.execute(editor, item.command).run();
   }
 };
@@ -77,7 +54,7 @@ const appendToBody = () => document.body;
           :icon="item.icon"
           :danger="item.danger === true"
           :aria-label="item.label"
-          :aria-pressed="item.command === undefined ? undefined : isActive(item)"
+          :aria-pressed="'command' in item ? isActive(item) : undefined"
           :disabled="isDisabled(item)"
           :class="{ 'editor-toolbar__button--active': isActive(item) }"
           @mousedown.prevent

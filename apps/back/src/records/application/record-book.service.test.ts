@@ -27,9 +27,9 @@ const title = (overrides: Partial<EventTitle>) =>
   ({
     endAt: new Date("2023-08-13T18:00:00Z"),
     format: "3v3",
-    nationalTeam: false,
+    national: false,
     players: [vatira, atow],
-    source: "pandascore",
+    sources: ["pandascore"],
     stage: {
       event: { name: "RLCS Worlds", slug: "rlcs-worlds" },
       name: "Playoffs",
@@ -45,10 +45,9 @@ const series = (at: string, order: number, winnerTeamId: string, loserTeamId: st
     endAt: new Date(at),
     format: "3v3",
     loserTeamId,
-    nationalTeams: false,
+    national: false,
     order,
-    source: "pandascore",
-    stageSource: "pandascore",
+    sources: ["pandascore", "pandascore"],
     venue: "lan",
     winnerTeamId,
   }) satisfies AlmanacSeries;
@@ -103,11 +102,11 @@ describe(RecordBookService, () => {
   it("leaves start.gg, other formats and national teams out of every record", async () => {
     const book = await new RecordBookService(
       sources(
-        [title({ source: "startgg" }), title({ format: "2v2" }), title({ nationalTeam: true })],
+        [title({ sources: ["startgg"] }), title({ format: "2v2" }), title({ national: true })],
         [
           series("2024-01-01T00:00:00Z", 1, "t1", "t2"),
-          { ...series("2024-01-01T12:00:00Z", 2, "t1", "t2"), nationalTeams: true },
-          { ...series("2024-01-02T00:00:00Z", 2, "t2", "t1"), stageSource: "startgg" },
+          { ...series("2024-01-01T12:00:00Z", 2, "t1", "t2"), national: true },
+          { ...series("2024-01-02T00:00:00Z", 2, "t2", "t1"), sources: ["pandascore", "startgg"] },
           { ...series("2024-01-03T00:00:00Z", 3, "t2", "t1"), format: "1v1" },
         ],
       ),

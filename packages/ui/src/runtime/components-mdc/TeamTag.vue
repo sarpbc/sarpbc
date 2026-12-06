@@ -5,7 +5,7 @@ import {
   selectActiveRosterPlayers,
   resolveThemedLogoUrl,
 } from "@sarpbc/utils";
-import { fetchTeamTagWithCache } from "../composables/entity-tag-cache";
+import { teamTagCache, useEntityTag } from "../composables/use-entity-tag";
 import { useEntityTagLink } from "../composables/use-entity-tag-link";
 
 const { slug } = defineProps<{
@@ -16,10 +16,15 @@ const { slug } = defineProps<{
 const { t } = useI18n();
 const { teamHref, playerHref, linkAttrs } = useEntityTagLink();
 
-const open = ref(false);
-const pending = ref(false);
-const error = ref(false);
-const team = ref<Team | null>(null);
+const {
+  data: team,
+  open,
+  state,
+} = useEntityTag(teamTagCache, slug, async () => {
+  const response = await apiFetch<{ team: Team | null }>(`/team/slug/${encodeURIComponent(slug)}`);
+
+  return response.team;
+});
 
 const href = computed(() => teamHref(slug));
 
@@ -27,34 +32,6 @@ const roster = computed(() => selectActiveRosterPlayers(team.value?.players ?? [
 
 const colorMode = useColorMode();
 const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value));
-
-const loadTeam = async () => {
-  if (team.value || pending.value) {
-    return;
-  }
-
-  pending.value = true;
-  error.value = false;
-
-  try {
-    const response = await fetchTeamTagWithCache(slug, () =>
-      apiFetch<{ team: Team | null }>(`/team/slug/${encodeURIComponent(slug)}`),
-    );
-
-    team.value = response.team;
-    error.value = response.team === null;
-  } catch {
-    error.value = true;
-  } finally {
-    pending.value = false;
-  }
-};
-
-watch(open, (isOpen) => {
-  if (isOpen) {
-    void loadTeam();
-  }
-});
 </script>
 
 <template>
@@ -64,7 +41,7 @@ watch(open, (isOpen) => {
     </SLink>
 
     <template #content>
-      <div v-if="pending" class="flex w-72 flex-col" aria-busy="true">
+      <div v-if="state.status === 'pending'" class="flex w-72 flex-col" aria-busy="true">
         <div class="flex items-center gap-3 px-3 py-2">
           <SSkeleton class="size-10 shrink-0 rounded-none" />
           <SSkeleton class="h-4 w-32" />
@@ -81,7 +58,7 @@ watch(open, (isOpen) => {
         </div>
       </div>
 
-      <div v-else-if="error" class="w-72 p-3 text-sm text-muted">
+      <div v-else-if="state.status === 'error'" class="w-72 p-3 text-sm text-muted">
         {{ t("newsTag.error") }}
       </div>
 

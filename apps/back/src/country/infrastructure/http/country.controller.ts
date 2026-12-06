@@ -2,8 +2,9 @@ import type { CountryDetail, CountrySummary } from "@sarpbc/types";
 import { Controller, Get, Header, Param, Query } from "@nestjs/common";
 import { OffsetPaginationQueryDto } from "../../../common/infrastructure/http/dto/offset-pagination-query.dto";
 import type { OffsetPaginationQueryInput } from "../../../common/infrastructure/http/dto/offset-pagination-query.dto";
+import { mapPlayer, mapTeamSummary } from "../../../roster/infrastructure/http/player.mapper";
+import { mapMatchListItem } from "../../../tournament/infrastructure/http/match-list.mapper";
 import { CountryService } from "../../application/country.service";
-import { mapCountry, mapCountrySummary } from "./country.mapper";
 
 @Controller("countries")
 export class CountryController {
@@ -14,9 +15,9 @@ export class CountryController {
   async list() {
     const countries = await this.countries.list();
 
-    return { countries: countries.map((country) => mapCountrySummary(country)) } satisfies {
-      countries: CountrySummary[];
-    };
+    return {
+      countries: countries.map(({ code, players }) => ({ code, playerCount: players })),
+    } satisfies { countries: CountrySummary[] };
   }
 
   @Get(":code")
@@ -27,6 +28,14 @@ export class CountryController {
   ) {
     const country = await this.countries.detail(code, page);
 
-    return { country: mapCountry(country) } satisfies { country: CountryDetail };
+    return {
+      country: {
+        code: country.code,
+        matchTotal: country.matchTotal,
+        matches: country.matches.map(mapMatchListItem),
+        players: country.players.map((player) => mapPlayer(player)),
+        teams: country.teams.map(mapTeamSummary),
+      },
+    } satisfies { country: CountryDetail };
   }
 }

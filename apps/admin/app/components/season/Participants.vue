@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { watchDebounced } from "@vueuse/core";
 import type { SeasonParticipant, Team } from "@sarpbc/types";
 
 const { participants, seasonId } = defineProps<{
@@ -14,37 +13,12 @@ const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
 
-const query = ref("");
-const results = ref<Team[]>([]);
-const searching = ref(false);
+const { query, results, searching } = useDebouncedSearch(searchTeams);
 const adding = ref(false);
 const participantToRemove = ref<SeasonParticipant | null>(null);
 
 const takenTeamIds = computed(() => new Set(participants.map(({ team }) => team.id)));
 const candidates = computed(() => results.value.filter((team) => !takenTeamIds.value.has(team.id)));
-
-const runSearch = async (value: string) => {
-  const trimmed = value.trim();
-
-  if (!trimmed) {
-    results.value = [];
-
-    return;
-  }
-
-  searching.value = true;
-
-  try {
-    results.value = await searchTeams(trimmed);
-  } catch (searchError) {
-    results.value = [];
-    reportError(searchError);
-  } finally {
-    searching.value = false;
-  }
-};
-
-watchDebounced(query, runSearch, { debounce: SEARCH_DEBOUNCE_MS });
 
 const add = async (team: Team) => {
   adding.value = true;

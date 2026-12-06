@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import type { SelectGroup } from "@sarpbc/design";
-import type { StatsPlayerAccount, StatsRoster } from "@sarpbc/types";
-import { getApiErrorMessage } from "@sarpbc/utils";
+import type { StatsPlayerAccount } from "@sarpbc/types";
 
 const { tournamentId, refreshKey } = defineProps<{
   tournamentId: string;
@@ -10,6 +8,7 @@ const { tournamentId, refreshKey } = defineProps<{
 
 const { t } = useI18n();
 const toast = useToast();
+const reportError = useReportError();
 
 const {
   data: accounts,
@@ -31,18 +30,20 @@ const savingKey = ref<string | null>(null);
 
 const keyOf = (player: StatsPlayerAccount) => `${player.platform}:${player.platformId}`;
 
-const rosterGroup = (roster: StatsRoster) => ({
-  label: roster.teamName,
-  options: roster.players.map((member) => ({ label: member.name, value: member.id })),
-});
-
 const rosterOptions = (player: StatsPlayerAccount) => {
   const rosters = accounts.value?.rosters ?? [];
   const own = rosters.filter((roster) => roster.participantId === player.team.participantId);
   const others = rosters.filter((roster) => roster.participantId !== player.team.participantId);
 
   return [...own, ...others].flatMap((roster) =>
-    roster.players.length > 0 ? [rosterGroup(roster)] : [],
+    roster.players.length > 0
+      ? [
+          {
+            label: roster.teamName,
+            options: roster.players.map((member) => ({ label: member.name, value: member.id })),
+          },
+        ]
+      : [],
   );
 };
 
@@ -82,11 +83,7 @@ const save = async (player: StatsPlayerAccount) => {
     editing.value = null;
     await refresh();
   } catch (saveError) {
-    toast.add({
-      color: "danger",
-      description: getApiErrorMessage(saveError) ?? undefined,
-      title: t("page.tournaments.statsLinks.saveError"),
-    });
+    reportError(saveError, t("page.tournaments.statsLinks.saveError"));
   } finally {
     savingKey.value = null;
   }

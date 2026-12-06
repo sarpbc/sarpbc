@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import { useDesignAdapters } from "../adapters.ts";
 
-import type { TabLink, TabVariant } from "../types.ts";
+import type { TabLink } from "../types.ts";
 
-const {
-  ariaLabel,
-  items,
-  variant = "primary",
-} = defineProps<{
+const { ariaLabel, items } = defineProps<{
   ariaLabel: string;
   items: readonly TabLink[];
-  variant?: TabVariant;
 }>();
 
 const adapters = useDesignAdapters();
@@ -18,7 +13,7 @@ const adapters = useDesignAdapters();
 
 <template>
   <nav :aria-label="ariaLabel" class="sb-tabs-root">
-    <ul class="sb-tabs" :data-variant="variant">
+    <ul class="sb-tabs" data-variant="primary">
       <li v-for="item in items" :key="item.label" class="sb-tabs__item">
         <component
           :is="adapters.link"

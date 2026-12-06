@@ -12,7 +12,6 @@ export interface AdminSearchResult {
 
 export const searchAdminEntities = async (query: string) =>
   await apiFetch<AdminSearchResult>("/search", {
-    method: "GET",
     query: { limit: 15, q: query, type: "all" },
   });
 

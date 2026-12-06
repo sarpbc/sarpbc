@@ -1,22 +1,13 @@
 import { countryCode } from "@sarpbc/utils";
 import type { PlayerService } from "../../roster/application/player.service";
 import type { Player } from "../../roster/domain/player";
-import type { Team } from "../../roster/domain/team";
+
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import type { MatchService } from "../../tournament/application/match/match.service";
-import type { Match } from "../../tournament/domain/match";
 
 export interface CountrySources {
   players: Pick<PlayerService, "nationalities" | "findByNationality">;
   matches: Pick<MatchService, "list">;
-}
-
-export interface CountryPage {
-  code: string;
-  players: Player[];
-  teams: Team[];
-  matches: Match[];
-  matchTotal: number;
 }
 
 export interface CountryMatchPage {
@@ -24,17 +15,10 @@ export interface CountryMatchPage {
   offset: number;
 }
 
-const currentTeams = (players: Player[]) => {
-  const teams = new Map<string, Team>();
-
-  for (const { team } of players) {
-    if (team) {
-      teams.set(team.id, team);
-    }
-  }
-
-  return [...teams.values()].toSorted((a, b) => a.name.localeCompare(b.name, "en"));
-};
+const currentTeams = (players: Player[]) =>
+  [
+    ...new Map(players.flatMap(({ team }) => (team ? [[team.id, team] as const] : []))).values(),
+  ].toSorted((a, b) => a.name.localeCompare(b.name, "en"));
 
 export class CountryService {
   constructor(private readonly sources: CountrySources) {}
@@ -47,9 +31,9 @@ export class CountryService {
     const code = countryCode(rawCode);
 
     const players =
-      code !== null && code !== "" ? await this.sources.players.findByNationality(code) : [];
+      code === null || code === "" ? [] : await this.sources.players.findByNationality(code);
 
-    if (code === null || code === "" || players.length === 0) {
+    if (code === null || players.length === 0) {
       throw new NotFoundError(`No player has the nationality "${rawCode}"`);
     }
 

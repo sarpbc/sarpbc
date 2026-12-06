@@ -12,39 +12,12 @@ const isSaving = ref(false);
 const isUploading = ref(false);
 
 const breadcrumbItems = computed(() => [
-  {
-    label: t("page.tournaments.title"),
-    to: localePath("/tournaments"),
-  },
-  {
-    label: t("page.tournaments.create.title"),
-  },
+  { label: t("page.tournaments.title"), to: localePath("/tournaments") },
+  { label: t("page.tournaments.create.title") },
 ]);
 
-const [
-  { data: leagues, error: leaguesError, refresh: refreshLeagues },
-  { data: events, status: eventsStatus, error: eventsError, refresh: refreshEvents },
-  { data: teams, status: teamsStatus, error: teamsError, refresh: refreshTeams },
-] = await Promise.all([
-  useLazyAsyncData("admin-tournament-leagues", () => getTournamentLeagues(), {
-    default: () => [],
-    server: false,
-  }),
-  useLazyAsyncData("admin-manual-events", () => getManualEvents(), {
-    default: () => [],
-    server: false,
-  }),
-  useLazyAsyncData("admin-tournament-teams", () => getEveryTeam(), {
-    default: () => [],
-    server: false,
-  }),
-]);
-
-const optionsError = computed(() => leaguesError.value ?? eventsError.value ?? teamsError.value);
-
-const refreshOptions = async () => {
-  await Promise.all([refreshLeagues(), refreshEvents(), refreshTeams()]);
-};
+const { leagues, events, teams, eventsPending, teamsPending, error, refresh } =
+  await useTournamentFormOptions();
 
 const handleSubmit = async () => {
   if (isSaving.value || isUploading.value) {
@@ -54,10 +27,7 @@ const handleSubmit = async () => {
   const validationError = validateManualTournamentForm(formState.value);
 
   if (validationError) {
-    toast.add({
-      color: "danger",
-      title: t(`page.tournaments.form.errors.${validationError}`),
-    });
+    toast.add({ color: "danger", title: t(`page.tournaments.form.errors.${validationError}`) });
 
     return;
   }
@@ -68,8 +38,8 @@ const handleSubmit = async () => {
     const created = await createTournament(buildManualTournamentPayload(formState.value, null));
     toast.add({ color: "success", title: t("page.tournaments.create.saved") });
     await navigateTo(localePath(`/tournaments/${created.id}/edit`));
-  } catch (error) {
-    reportError(error, t("page.tournaments.form.saveFailed"));
+  } catch (saveError) {
+    reportError(saveError, t("page.tournaments.form.saveFailed"));
   } finally {
     isSaving.value = false;
   }
@@ -104,9 +74,9 @@ const handleSubmit = async () => {
         </div>
 
         <SErrorState
-          v-if="optionsError"
-          :message="getApiErrorMessage(optionsError) ?? $t('common.loadFailed')"
-          @retry="refreshOptions()"
+          v-if="error"
+          :message="getApiErrorMessage(error) ?? $t('common.loadFailed')"
+          @retry="refresh()"
         />
 
         <TournamentManualForm
@@ -114,11 +84,11 @@ const handleSubmit = async () => {
           v-model="formState"
           v-model:slug-auto="slugAuto"
           :original="null"
-          :events="events ?? []"
-          :events-pending="eventsStatus === 'pending'"
-          :leagues="leagues ?? []"
+          :events="events"
+          :events-pending="eventsPending"
+          :leagues="leagues"
           :teams="teams"
-          :teams-pending="teamsStatus === 'pending'"
+          :teams-pending="teamsPending"
           :image-disabled="isSaving"
           @update:uploading="isUploading = $event"
         />

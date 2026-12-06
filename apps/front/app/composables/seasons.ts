@@ -1,24 +1,10 @@
 import type { SeasonArchive, SeasonArchiveSummary } from "@sarpbc/types";
-import { getApiErrorStatus } from "@sarpbc/utils";
 
 export const getSeasonArchives = async () => {
-  const res = await apiFetch<{ seasons: SeasonArchiveSummary[] }>("/season-archives", {
-    method: "GET",
-  });
+  const { seasons } = await apiFetch<{ seasons: SeasonArchiveSummary[] }>("/season-archives");
 
-  return res.seasons;
+  return seasons;
 };
 
-export const getSeasonArchive = async (slug: string) => {
-  try {
-    return await apiFetch<SeasonArchive>(`/season-archives/${encodeURIComponent(slug)}`, {
-      method: "GET",
-    });
-  } catch (error) {
-    if (getApiErrorStatus(error) === 404) {
-      return null;
-    }
-
-    throw error;
-  }
-};
+export const getSeasonArchive = async (slug: string) =>
+  await nullOnNotFound(apiFetch<SeasonArchive>(`/season-archives/${encodeURIComponent(slug)}`));

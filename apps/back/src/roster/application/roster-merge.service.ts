@@ -1,8 +1,8 @@
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import { Player } from "../domain/player";
-import { Team } from "../domain/team";
+import type { Player } from "../domain/player";
+import type { Team } from "../domain/team";
 import type { RosterMergeTransaction } from "./ports";
 
 export interface RosterMerge<T> {
@@ -10,32 +10,60 @@ export interface RosterMerge<T> {
   merged: T;
 }
 
-type Mergeable = Pick<Player | Team, "id" | "name" | "pandascoreId" | "mergedIntoId">;
+const isLinked = (pandascoreId: number | null): pandascoreId is number =>
+  pandascoreId !== null && pandascoreId !== 0;
 
-const assertMergeable = (kind: "player" | "team", kept: Mergeable, merged: Mergeable) => {
-  if (kept.mergedIntoId !== null && kept.mergedIntoId !== "") {
+const requirePair = async <T extends Player | Team>(
+  kind: "player" | "team",
+  find: (id: string) => Promise<T | null>,
+  keptId: string,
+  duplicateId: string,
+) => {
+  const load = async (id: string) => {
+    const found = await find(id);
+
+    if (!found) {
+      throw new NotFoundError(`${kind === "player" ? "Player" : "Team"} with id "${id}" not found`);
+    }
+
+    return found;
+  };
+
+  const kept = await load(keptId);
+  const merged = await load(duplicateId);
+
+  if (kept.mergedIntoId !== null) {
     throw new InvalidInputError(
       `${kept.name} was already merged into ${kind} "${kept.mergedIntoId}"; keep that ${kind} instead`,
     );
   }
 
-  if (merged.mergedIntoId !== null && merged.mergedIntoId !== "") {
+  if (merged.mergedIntoId !== null) {
     throw new ConflictError(
       `${merged.name} was already merged into ${kind} "${merged.mergedIntoId}"`,
     );
   }
 
   if (
-    kept.pandascoreId !== null &&
-    kept.pandascoreId !== 0 &&
-    merged.pandascoreId !== null &&
-    merged.pandascoreId !== 0 &&
+    isLinked(kept.pandascoreId) &&
+    isLinked(merged.pandascoreId) &&
     kept.pandascoreId !== merged.pandascoreId
   ) {
     throw new ConflictError(
       `${kept.name} and ${merged.name} are distinct PandaScore ${kind}s (${kept.pandascoreId}, ${merged.pandascoreId})`,
     );
   }
+
+  return { kept, merged } satisfies RosterMerge<T>;
+};
+
+const redirect = <T extends Player | Team>({ kept, merged }: RosterMerge<T>) => {
+  if (!isLinked(kept.pandascoreId) && isLinked(merged.pandascoreId)) {
+    kept.linkPandascore(merged.pandascoreId);
+  }
+
+  merged.pandascoreId = null;
+  merged.mergedIntoId = kept.id;
 };
 
 export class RosterMergeService {
@@ -47,19 +75,12 @@ export class RosterMergeService {
     }
 
     return await this.transaction.run(async ({ players, references }) => {
-      const kept = await players.findById(keptId);
-
-      if (!kept) {
-        throw new NotFoundError(`Player with id "${keptId}" not found`);
-      }
-
-      const merged = await players.findById(duplicateId);
-
-      if (!merged) {
-        throw new NotFoundError(`Player with id "${duplicateId}" not found`);
-      }
-
-      assertMergeable("player", kept, merged);
+      const { kept, merged } = await requirePair(
+        "player",
+        async (id) => await players.findById(id),
+        keptId,
+        duplicateId,
+      );
 
       if (kept.team && merged.team && kept.team.id !== merged.team.id) {
         throw new InvalidInputError(
@@ -68,14 +89,7 @@ export class RosterMergeService {
       }
 
       await references.movePlayer(merged.id, kept.id);
-
-      if (
-        (kept.pandascoreId === null || kept.pandascoreId === 0) &&
-        merged.pandascoreId !== null &&
-        merged.pandascoreId !== 0
-      ) {
-        kept.linkPandascore(merged.pandascoreId);
-      }
+      redirect({ kept, merged });
 
       if (!kept.team && merged.team) {
         kept.team = merged.team;
@@ -87,10 +101,7 @@ export class RosterMergeService {
       kept.lastName ??= merged.lastName;
       kept.birthday ??= merged.birthday;
       kept.imageUrl ??= merged.imageUrl;
-
       merged.team = null;
-      merged.pandascoreId = null;
-      merged.mergedIntoId = kept.id;
       await players.save(merged);
       await players.save(kept);
 
@@ -104,19 +115,13 @@ export class RosterMergeService {
     }
 
     return await this.transaction.run(async ({ teams, references }) => {
-      const kept = await teams.findById(keptId);
+      const { kept, merged } = await requirePair(
+        "team",
+        async (id) => await teams.findById(id),
+        keptId,
+        duplicateId,
+      );
 
-      if (!kept) {
-        throw new NotFoundError(`Team with id "${keptId}" not found`);
-      }
-
-      const merged = await teams.findById(duplicateId);
-
-      if (!merged) {
-        throw new NotFoundError(`Team with id "${duplicateId}" not found`);
-      }
-
-      assertMergeable("team", kept, merged);
       const shared = await references.sharedTournamentIds(kept.id, merged.id);
 
       if (shared.length > 0) {
@@ -126,15 +131,7 @@ export class RosterMergeService {
       }
 
       await references.moveTeam(merged.id, kept.id);
-
-      if (
-        (kept.pandascoreId === null || kept.pandascoreId === 0) &&
-        merged.pandascoreId !== null &&
-        merged.pandascoreId !== 0
-      ) {
-        kept.linkPandascore(merged.pandascoreId);
-      }
-
+      redirect({ kept, merged });
       kept.location ??= merged.location;
       kept.imageUrl ??= merged.imageUrl;
       kept.darkModeImageUrl ??= merged.darkModeImageUrl;
@@ -142,10 +139,7 @@ export class RosterMergeService {
       kept.logoDarkUrl ??= merged.logoDarkUrl;
       kept.active ||= merged.active;
       kept.national ||= merged.national;
-
       merged.active = false;
-      merged.pandascoreId = null;
-      merged.mergedIntoId = kept.id;
       await teams.save(merged);
       await teams.save(kept);
 

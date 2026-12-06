@@ -25,17 +25,11 @@ watch(isUploading, (value) => emit("update:uploading", value));
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
-const displayError = computed(() => {
-  if (error.value === null || isUploading.value) {
-    return null;
-  }
-
-  return error.value || t("imageUpload.uploadServerError");
-});
-
-const openFilePicker = () => {
-  fileInput.value?.click();
-};
+const displayError = computed(() =>
+  error.value === null || isUploading.value
+    ? null
+    : error.value || t("imageUpload.uploadServerError"),
+);
 
 const onFileChange = async (event: Event) => {
   const input = event.target;
@@ -52,11 +46,7 @@ const onFileChange = async (event: Event) => {
   }
 
   try {
-    imageUrl.value = await uploadFile(file, {
-      articleSlug,
-      articleTitle,
-      target,
-    });
+    imageUrl.value = await uploadFile(file, { articleSlug, articleTitle, target });
   } catch (error_) {
     const message = error_ instanceof Error ? error_.message : "";
     toast.add({
@@ -65,10 +55,6 @@ const onFileChange = async (event: Event) => {
       title: t("imageUpload.uploadFailed"),
     });
   }
-};
-
-const clearCover = () => {
-  imageUrl.value = null;
 };
 </script>
 
@@ -94,7 +80,7 @@ const clearCover = () => {
           variant="secondary"
           size="sm"
           :disabled="disabled || isUploading"
-          @click="openFilePicker"
+          @click="fileInput?.click()"
         >
           {{ t("imageUpload.replace") }}
         </SButton>
@@ -102,7 +88,7 @@ const clearCover = () => {
           variant="tertiary"
           size="sm"
           :disabled="disabled || isUploading"
-          @click="clearCover"
+          @click="imageUrl = null"
         >
           {{ t("imageUpload.remove") }}
         </SButton>
@@ -115,7 +101,7 @@ const clearCover = () => {
       icon="i-lucide-image"
       :loading="isUploading"
       :disabled="disabled || isUploading"
-      @click="openFilePicker"
+      @click="fileInput?.click()"
     >
       {{ t("imageUpload.upload") }}
     </SButton>

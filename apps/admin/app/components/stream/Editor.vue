@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { StreamKind, StreamPlatform, StreamsResponse } from "@sarpbc/types";
+import type { StreamKind, StreamsResponse } from "@sarpbc/types";
 import { STREAM_KINDS } from "@sarpbc/types";
 import {
   isIso6391Code,
@@ -17,11 +17,6 @@ interface StreamRow {
   kind: StreamKind;
 }
 
-interface FieldFeedback {
-  help?: string;
-  error?: string;
-}
-
 const { path, title } = defineProps<{
   path: string;
   title: string;
@@ -35,8 +30,6 @@ const reportError = useReportError();
 
 const rows = ref<StreamRow[]>([]);
 const inheritedCount = ref(0);
-const loading = ref(false);
-const loadFailed = ref(false);
 const saving = ref(false);
 let nextKey = 0;
 
@@ -58,32 +51,6 @@ const languageFeedback = (language: string) => {
     : { error: t("page.tournaments.streams.errors.invalid-language") };
 };
 
-const platformLabel = (platform: StreamPlatform) => {
-  switch (platform) {
-    case "twitch": {
-      return t("page.tournaments.streams.platforms.twitch");
-    }
-
-    case "youtube": {
-      return t("page.tournaments.streams.platforms.youtube");
-    }
-
-    case "kick": {
-      return t("page.tournaments.streams.platforms.kick");
-    }
-
-    case "other": {
-      return t("page.tournaments.streams.platforms.other");
-    }
-
-    default: {
-      const exhaustive: never = platform;
-
-      return exhaustive;
-    }
-  }
-};
-
 const urlFeedback = (url: string) => {
   if (!url.trim()) {
     return {};
@@ -94,7 +61,7 @@ const urlFeedback = (url: string) => {
   return parsed.ok
     ? {
         help: t("page.tournaments.streams.detectedPlatform", {
-          platform: platformLabel(parsed.platform),
+          platform: t(`page.tournaments.streams.platforms.${parsed.platform}`),
         }),
       }
     : { error: t(`page.tournaments.streams.errors.${parsed.error}`) };
@@ -106,20 +73,19 @@ const derivedChannel = (url: string) => {
   return parsed.ok ? parsed.channel : null;
 };
 
-const channelFeedback = (row: StreamRow) => {
-  if (row.channel.trim() || derivedChannel(row.url) || !row.url.trim()) {
-    return {};
-  }
+const channelFeedback = (row: StreamRow) =>
+  row.channel.trim() || derivedChannel(row.url) || !row.url.trim()
+    ? {}
+    : { error: t("page.tournaments.streams.errors.channel-required") };
 
-  return { error: t("page.tournaments.streams.errors.channel-required") };
-};
-
-const isRowValid = (row: StreamRow) =>
-  parseStreamUrl(row.url).ok &&
-  isIso6391Code(normalizeLanguage(row.language)) &&
-  Boolean(row.channel.trim() || derivedChannel(row.url));
-
-const canSave = computed(() => rows.value.every(isRowValid));
+const canSave = computed(() =>
+  rows.value.every(
+    (row) =>
+      parseStreamUrl(row.url).ok &&
+      isIso6391Code(normalizeLanguage(row.language)) &&
+      Boolean(row.channel.trim() || derivedChannel(row.url)),
+  ),
+);
 
 const apply = (response: StreamsResponse) => {
   rows.value = response.streams.map(({ url, channel, language, kind }) => ({
@@ -132,29 +98,6 @@ const apply = (response: StreamsResponse) => {
   inheritedCount.value = response.inherited.length;
 };
 
-const load = async () => {
-  loading.value = true;
-  loadFailed.value = false;
-
-  try {
-    apply(await getStreams(path));
-  } catch {
-    loadFailed.value = true;
-  } finally {
-    loading.value = false;
-  }
-};
-
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) {
-      void load();
-    }
-  },
-  { immediate: true },
-);
-
 const addRow = () => {
   const last = rows.value.at(-1);
   rows.value.push({
@@ -164,10 +107,6 @@ const addRow = () => {
     language: last?.language ?? "en",
     url: "",
   });
-};
-
-const removeRow = (key: number) => {
-  rows.value = rows.value.filter((row) => row.key !== key);
 };
 
 const save = async () => {
@@ -196,116 +135,94 @@ const save = async () => {
 </script>
 
 <template>
-  <SModal
+  <DashboardLoadedModal
     v-model:open="open"
     :title="title"
-    :description="t('page.tournaments.streams.description')"
     size="xl"
+    prefix="page.tournaments.streams"
+    :load="async () => apply(await getStreams(path))"
   >
-    <template #body>
-      <p v-if="loading" class="text-sm text-muted" aria-live="polite">
-        {{ t("page.tournaments.streams.loading") }}
+    <div class="flex flex-col gap-3">
+      <p v-if="rows.length === 0" class="text-sm text-muted">
+        {{ t("page.tournaments.streams.empty", { count: inheritedCount }, inheritedCount) }}
       </p>
 
-      <div v-else-if="loadFailed" class="flex flex-col items-start gap-2">
-        <p class="text-sm text-error">{{ t("page.tournaments.streams.loadError") }}</p>
-        <SButton
-          variant="secondary"
-          size="sm"
-          :label="t('page.tournaments.streams.retry')"
-          @click="load"
-        />
-      </div>
-
-      <div v-else class="flex flex-col gap-3">
-        <p v-if="rows.length === 0" class="text-sm text-muted">
-          {{ t("page.tournaments.streams.empty", { count: inheritedCount }, inheritedCount) }}
-        </p>
-
-        <div
-          v-for="row in rows"
-          :key="row.key"
-          class="grid grid-cols-1 gap-2 border border-default p-3 sm:grid-cols-[minmax(0,1fr)_7rem_10rem_auto] sm:items-start"
+      <div
+        v-for="row in rows"
+        :key="row.key"
+        class="grid grid-cols-1 gap-2 border border-default p-3 sm:grid-cols-[minmax(0,1fr)_7rem_10rem_auto] sm:items-start"
+      >
+        <SFormField
+          class="sm:col-span-3"
+          :label="t('page.tournaments.streams.url')"
+          v-bind="urlFeedback(row.url)"
         >
-          <SFormField
-            class="sm:col-span-3"
-            :label="t('page.tournaments.streams.url')"
-            v-bind="urlFeedback(row.url)"
-          >
-            <SInput
-              v-model="row.url"
-              type="url"
-              inputmode="url"
-              class="w-full"
-              :placeholder="t('page.tournaments.streams.urlPlaceholder')"
-            />
-          </SFormField>
-
-          <SButton
-            class="sm:mt-6"
-            variant="tertiary"
-            danger
-            icon="i-fluent-delete-24-regular"
-            :aria-label="t('page.tournaments.streams.remove')"
-            @click="removeRow(row.key)"
+          <SInput
+            v-model="row.url"
+            type="url"
+            inputmode="url"
+            class="w-full"
+            :placeholder="t('page.tournaments.streams.urlPlaceholder')"
           />
+        </SFormField>
 
-          <SFormField :label="t('page.tournaments.streams.channel')" v-bind="channelFeedback(row)">
-            <SInput
-              v-model="row.channel"
-              :maxlength="STREAM_CHANNEL_MAX_LENGTH"
-              autocomplete="off"
-              spellcheck="false"
-              class="w-full"
-              :placeholder="
-                derivedChannel(row.url) ?? t('page.tournaments.streams.channelPlaceholder')
-              "
-            />
-          </SFormField>
-
-          <SFormField
-            :label="t('page.tournaments.streams.language')"
-            v-bind="languageFeedback(row.language)"
-          >
-            <SInput
-              v-model="row.language"
-              :maxlength="LANGUAGE_CODE_LENGTH"
-              autocomplete="off"
-              spellcheck="false"
-              class="w-full"
-            />
-          </SFormField>
-
-          <SFormField :label="t('page.tournaments.streams.kind')">
-            <SSelect v-model="row.kind" :items="kindOptions" class="w-full" />
-          </SFormField>
-        </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex w-full flex-row flex-wrap justify-between gap-2">
         <SButton
-          variant="secondary"
-          icon="i-fluent-add-24-regular"
-          :label="t('page.tournaments.streams.add')"
-          :disabled="loading || loadFailed || rows.length >= MAX_STREAMS"
-          @click="addRow"
+          class="sm:mt-6"
+          variant="tertiary"
+          danger
+          icon="i-fluent-delete-24-regular"
+          :aria-label="t('page.tournaments.streams.remove')"
+          @click="rows = rows.filter(({ key }) => key !== row.key)"
         />
-        <div class="flex flex-row gap-2">
-          <SButton
-            variant="tertiary"
-            :label="t('page.tournaments.streams.cancel')"
-            @click="open = false"
+
+        <SFormField :label="t('page.tournaments.streams.channel')" v-bind="channelFeedback(row)">
+          <SInput
+            v-model="row.channel"
+            :maxlength="STREAM_CHANNEL_MAX_LENGTH"
+            autocomplete="off"
+            spellcheck="false"
+            class="w-full"
+            :placeholder="
+              derivedChannel(row.url) ?? t('page.tournaments.streams.channelPlaceholder')
+            "
           />
-          <SButton
-            :label="t('page.tournaments.streams.save')"
-            :loading="saving"
-            :disabled="loading || loadFailed || !canSave"
-            @click="save"
+        </SFormField>
+
+        <SFormField
+          :label="t('page.tournaments.streams.language')"
+          v-bind="languageFeedback(row.language)"
+        >
+          <SInput
+            v-model="row.language"
+            :maxlength="LANGUAGE_CODE_LENGTH"
+            autocomplete="off"
+            spellcheck="false"
+            class="w-full"
           />
-        </div>
+        </SFormField>
+
+        <SFormField :label="t('page.tournaments.streams.kind')">
+          <SSelect v-model="row.kind" :items="kindOptions" class="w-full" />
+        </SFormField>
       </div>
+    </div>
+
+    <template #secondary="{ blocked }">
+      <SButton
+        variant="secondary"
+        icon="i-fluent-add-24-regular"
+        :label="t('page.tournaments.streams.add')"
+        :disabled="blocked || rows.length >= MAX_STREAMS"
+        @click="addRow"
+      />
     </template>
-  </SModal>
+    <template #save="{ blocked }">
+      <SButton
+        :label="t('page.tournaments.streams.save')"
+        :loading="saving"
+        :disabled="blocked || !canSave"
+        @click="save"
+      />
+    </template>
+  </DashboardLoadedModal>
 </template>

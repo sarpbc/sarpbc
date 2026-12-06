@@ -10,3 +10,9 @@ export const CreateContractDto = z.strictObject({
 });
 
 export type CreateContractInput = z.infer<typeof CreateContractDto>;
+
+export const CreateTeamContractDto = CreateContractDto.omit({ teamId: true }).extend({
+  playerId: z.uuid(),
+});
+
+export type CreateTeamContractInput = z.infer<typeof CreateTeamContractDto>;

@@ -7,12 +7,19 @@ import type {
 } from "@sarpbc/types";
 import { getApiErrorMessage, participantName } from "@sarpbc/utils";
 
-interface SourceTarget {
-  key: string;
-  name: string;
-  sourceUrl: string | null;
-  save: (sourceUrl: string | null) => Promise<void>;
-}
+type Dialog =
+  | { kind: "vods" | "forfeit" | "lineups" | "streamScore"; match: TournamentMatchListItem }
+  | { kind: "bracket"; match: TournamentDetailMatch; label: string }
+  | { kind: "matchForm"; match: TournamentDetailMatch | null }
+  | { kind: "streams" | "viewership"; path: string; title: string }
+  | {
+      kind: "source";
+      key: string;
+      name: string;
+      sourceUrl: string | null;
+      save: (sourceUrl: string | null) => Promise<void>;
+    }
+  | { kind: "emptyBracket" };
 
 const route = useRoute();
 const { t } = useI18n();
@@ -22,25 +29,8 @@ const reportError = useReportError();
 
 const tournamentId = computed(() => String(route.params.id));
 const settingWinnerMatchId = ref<string | null>(null);
-const vodsMatch = ref<TournamentMatchListItem | null>(null);
-const vodsOpen = ref(false);
-const lineupsMatch = ref<TournamentMatchListItem | null>(null);
-const lineupsOpen = ref(false);
-const streamScoreMatch = ref<TournamentMatchListItem | null>(null);
-const streamScoreOpen = ref(false);
-const streamsTarget = ref<{ path: string; title: string } | null>(null);
-const streamsOpen = ref(false);
-const viewershipTarget = ref<{ path: string; title: string } | null>(null);
-const viewershipOpen = ref(false);
-const bracketMatch = ref<{ match: TournamentDetailMatch; label: string } | null>(null);
-const bracketOpen = ref(false);
-const sourceTarget = ref<SourceTarget | null>(null);
-const sourceOpen = ref(false);
-const forfeitMatch = ref<TournamentMatchListItem | null>(null);
-const forfeitOpen = ref(false);
-const emptyBracketOpen = ref(false);
-const matchFormMatch = ref<TournamentDetailMatch | null>(null);
-const matchFormOpen = ref(false);
+const dialog = ref<Dialog | null>(null);
+const dialogOpen = ref(false);
 const matchToDelete = ref<TournamentMatchListItem | null>(null);
 const stageToDelete = ref<{ kind: "tournament"; id: string } | null>(null);
 const awardsPanel = ref<{ refreshAwards: () => Promise<void> } | null>(null);
@@ -80,13 +70,8 @@ const reload = async () => {
 };
 
 const breadcrumbItems = computed(() => [
-  {
-    label: t("page.tournaments.title"),
-    to: localePath("/tournaments"),
-  },
-  {
-    label: tournament.value?.name ?? tournamentId.value,
-  },
+  { label: t("page.tournaments.title"), to: localePath("/tournaments") },
+  { label: tournament.value?.name ?? tournamentId.value },
 ]);
 
 const displayMatches = computed(() => matches.value ?? []);
@@ -103,6 +88,11 @@ const canGenerateBracket = computed(
     matches.value?.length === 0,
 );
 
+const openDialog = (next: Dialog) => {
+  dialog.value = next;
+  dialogOpen.value = true;
+};
+
 const matchLabel = (match: TournamentMatchListItem) => {
   const [teamA, teamB] = match.participants;
   const sides = `${teamA ? participantName(teamA) : "TBD"} vs ${teamB ? participantName(teamB) : "TBD"}`;
@@ -111,104 +101,118 @@ const matchLabel = (match: TournamentMatchListItem) => {
   return name ? `${name} · ${sides}` : sides;
 };
 
-const openBracket = (match: TournamentMatchListItem) => {
-  const detailed = detailMatches.value.get(match.id);
-
-  if (!detailed) {
-    return;
-  }
-
-  bracketMatch.value = { label: matchLabel(match), match: detailed };
-  bracketOpen.value = true;
-};
-
 const matchSourceUrl = (match: TournamentMatchListItem) =>
   detailMatches.value.get(match.id)?.sourceUrl ?? null;
 
-const openMatchForm = (match: TournamentMatchListItem | null) => {
-  matchFormMatch.value = match ? (detailMatches.value.get(match.id) ?? null) : null;
-  matchFormOpen.value = true;
-};
-
-const openMatchSource = (match: TournamentMatchListItem) => {
-  sourceTarget.value = {
-    key: match.id,
-    name: matchLabel(match),
-    save: (sourceUrl) => setMatchSource(match.id, sourceUrl),
-    sourceUrl: matchSourceUrl(match),
-  };
-  sourceOpen.value = true;
-};
-
 const openStageSource = (stage: TournamentDetail) => {
-  sourceTarget.value = {
+  openDialog({
     key: stage.id,
+    kind: "source",
     name: stage.name,
     save: (sourceUrl) => setTournamentSource(stage.id, sourceUrl),
     sourceUrl: stage.sourceUrl,
-  };
-  sourceOpen.value = true;
-};
-
-const openForfeit = (match: TournamentMatchListItem) => {
-  forfeitMatch.value = match;
-  forfeitOpen.value = true;
-};
-
-const matchScore = (match: TournamentMatchListItem) => {
-  if (!match.participants?.length) {
-    return "-";
-  }
-
-  return match.participants
-    .map((participant) => {
-      const result = match.results?.find((r) => r.participant === participant.id);
-      const score = `${participantName(participant)}: ${result?.score ?? "-"}`;
-
-      return participant.id === match.forfeitedBy
-        ? `${score} (${t("page.tournaments.matchForfeit.forfeit")})`
-        : score;
-    })
-    .join(" · ");
-};
-
-const handleRefresh = async () => {
-  try {
-    await runTournamentSync(tournamentId.value, async () => {
-      await Promise.all([
-        refreshTournament(),
-        refreshMatches(),
-        awardsPanel.value?.refreshAwards() ?? Promise.resolve(),
-      ]);
-    });
-  } catch (syncError) {
-    reportError(syncError);
-  }
-};
-
-const openVods = (match: TournamentMatchListItem) => {
-  vodsMatch.value = match;
-  vodsOpen.value = true;
-};
-
-const openStreamScore = (match: TournamentMatchListItem) => {
-  streamScoreMatch.value = match;
-  streamScoreOpen.value = true;
-};
-
-const openLineups = (match: TournamentMatchListItem) => {
-  lineupsMatch.value = match;
-  lineupsOpen.value = true;
+  });
 };
 
 const openStreams = (path: string, name: string) => {
-  streamsTarget.value = { path, title: t("page.tournaments.streams.title", { name }) };
-  streamsOpen.value = true;
+  openDialog({ kind: "streams", path, title: t("page.tournaments.streams.title", { name }) });
 };
 
 const openViewership = (path: string, name: string) => {
-  viewershipTarget.value = { path, title: t("page.tournaments.viewership.title", { name }) };
-  viewershipOpen.value = true;
+  openDialog({ kind: "viewership", path, title: t("page.tournaments.viewership.title", { name }) });
+};
+
+const matchActions = (match: TournamentMatchListItem) => {
+  const detailed = detailMatches.value.get(match.id);
+  const label = matchLabel(match);
+  const synced = tournament.value?.source === "pandascore";
+
+  return [
+    ...(detailed
+      ? [
+          {
+            icon: "i-fluent-edit-24-regular",
+            label: t("page.tournaments.matchForm.editAction"),
+            run: () => openDialog({ kind: "matchForm", match: detailed }),
+          },
+        ]
+      : []),
+    {
+      icon: "i-fluent-video-clip-24-regular",
+      label: t("page.tournaments.vods.action"),
+      run: () => openDialog({ kind: "vods", match }),
+    },
+    {
+      icon: "i-fluent-link-24-regular",
+      label: t("source.action"),
+      run: () =>
+        openDialog({
+          key: match.id,
+          kind: "source",
+          name: label,
+          save: (sourceUrl) => setMatchSource(match.id, sourceUrl),
+          sourceUrl: matchSourceUrl(match),
+        }),
+    },
+    {
+      icon: "i-fluent-flag-24-regular",
+      label: t("page.tournaments.matchForfeit.action"),
+      run: () => openDialog({ kind: "forfeit", match }),
+    },
+    {
+      icon: "i-fluent-live-24-regular",
+      label: t("page.tournaments.streams.matchAction"),
+      run: () => openStreams(`/tournaments/matches/${match.id}/streams`, label),
+    },
+    {
+      icon: "i-fluent-people-team-24-regular",
+      label: t("page.tournaments.lineups.action"),
+      run: () => openDialog({ kind: "lineups", match }),
+    },
+    {
+      icon: "i-fluent-people-audience-24-regular",
+      label: t("page.tournaments.viewership.matchAction"),
+      run: () => openViewership(`/tournaments/matches/${match.id}/viewership`, label),
+    },
+    ...(synced || tournament.value?.source === "manual"
+      ? [
+          {
+            icon: "i-fluent-scan-text-24-regular",
+            label: t("page.tournaments.streamScore.action"),
+            run: () => openDialog({ kind: "streamScore", match }),
+          },
+        ]
+      : []),
+    {
+      icon: "i-fluent-organization-horizontal-24-regular",
+      label: t("page.tournaments.bracket.action"),
+      run: () => {
+        if (detailed) {
+          openDialog({ kind: "bracket", label, match: detailed });
+        }
+      },
+    },
+  ];
+};
+
+const matchScore = (match: TournamentMatchListItem) =>
+  match.participants.length === 0
+    ? "-"
+    : match.participants
+        .map((participant) => {
+          const result = match.results.find((r) => r.participant === participant.id);
+          const score = `${participantName(participant)}: ${result?.score ?? "-"}`;
+
+          return participant.id === match.forfeitedBy
+            ? `${score} (${t("page.tournaments.matchForfeit.forfeit")})`
+            : score;
+        })
+        .join(" · ");
+
+const handleRefresh = async () => {
+  await runTournamentSync(tournamentId.value, async () => {
+    await Promise.all([reload(), awardsPanel.value?.refreshAwards()]);
+  });
 };
 
 const handleSetWinner = async (match: TournamentMatchListItem, participantId: string) => {
@@ -233,56 +237,52 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
     </template>
     <template #action>
       <div class="flex flex-row gap-2">
-        <SButton
-          v-if="tournament"
-          variant="secondary"
-          icon="i-fluent-edit-24-regular"
-          :label="$t('page.tournaments.edit.action')"
-          :to="localePath(`/tournaments/${tournamentId}/edit`)"
-        />
-        <SButton
-          v-if="tournament"
-          variant="secondary"
-          icon="i-fluent-link-24-regular"
-          :label="$t('source.action')"
-          @click="openStageSource(tournament)"
-        />
-        <SButton
-          v-if="tournament"
-          variant="secondary"
-          icon="i-fluent-live-24-regular"
-          :label="$t('page.tournaments.streams.tournamentAction')"
-          @click="openStreams(`/tournaments/${tournamentId}/streams`, tournament.name)"
-        />
-        <SButton
-          v-if="tournament"
-          variant="secondary"
-          icon="i-fluent-live-24-regular"
-          :label="$t('page.tournaments.streams.eventAction')"
-          @click="openStreams(`/events/${tournament.event.id}/streams`, tournament.event.name)"
-        />
-        <SButton
-          v-if="tournament"
-          variant="secondary"
-          icon="i-fluent-people-audience-24-regular"
-          :label="$t('page.tournaments.viewership.eventAction')"
-          @click="
-            openViewership(`/events/${tournament.event.id}/viewership`, tournament.event.name)
-          "
-        />
-        <SButton
-          v-if="tournament"
-          variant="secondary"
-          icon="i-fluent-add-24-regular"
-          :label="$t('page.tournaments.matchForm.createAction')"
-          @click="openMatchForm(null)"
-        />
+        <template v-if="tournament">
+          <SButton
+            variant="secondary"
+            icon="i-fluent-edit-24-regular"
+            :label="$t('page.tournaments.edit.action')"
+            :to="localePath(`/tournaments/${tournamentId}/edit`)"
+          />
+          <SButton
+            variant="secondary"
+            icon="i-fluent-link-24-regular"
+            :label="$t('source.action')"
+            @click="openStageSource(tournament)"
+          />
+          <SButton
+            variant="secondary"
+            icon="i-fluent-live-24-regular"
+            :label="$t('page.tournaments.streams.tournamentAction')"
+            @click="openStreams(`/tournaments/${tournamentId}/streams`, tournament.name)"
+          />
+          <SButton
+            variant="secondary"
+            icon="i-fluent-live-24-regular"
+            :label="$t('page.tournaments.streams.eventAction')"
+            @click="openStreams(`/events/${tournament.event.id}/streams`, tournament.event.name)"
+          />
+          <SButton
+            variant="secondary"
+            icon="i-fluent-people-audience-24-regular"
+            :label="$t('page.tournaments.viewership.eventAction')"
+            @click="
+              openViewership(`/events/${tournament.event.id}/viewership`, tournament.event.name)
+            "
+          />
+          <SButton
+            variant="secondary"
+            icon="i-fluent-add-24-regular"
+            :label="$t('page.tournaments.matchForm.createAction')"
+            @click="openDialog({ kind: 'matchForm', match: null })"
+          />
+        </template>
         <SButton
           v-if="canGenerateBracket"
           variant="secondary"
           icon="i-fluent-organization-horizontal-24-regular"
           :label="$t('page.tournaments.emptyBracket.action')"
-          @click="emptyBracketOpen = true"
+          @click="openDialog({ kind: 'emptyBracket' })"
         />
         <SButton
           v-if="tournament?.source === 'pandascore'"
@@ -310,47 +310,39 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
         @retry="reload()"
       />
       <div v-else class="flex flex-col gap-4">
-        <div v-if="tournament" class="flex flex-col gap-1">
-          <h1 class="text-2xl font-semibold">{{ tournament.name }}</h1>
-          <p v-if="tournament.beginAt" class="text-sm text-muted">
-            {{ new Date(tournament.beginAt).toLocaleDateString() }}
-          </p>
-          <SourceLink :url="tournament.sourceUrl" />
-        </div>
+        <template v-if="tournament">
+          <div class="flex flex-col gap-1">
+            <h1 class="text-2xl font-semibold">{{ tournament.name }}</h1>
+            <p v-if="tournament.beginAt" class="text-sm text-muted">
+              {{ new Date(tournament.beginAt).toLocaleDateString() }}
+            </p>
+            <SourceLink :url="tournament.sourceUrl" />
+          </div>
 
-        <TournamentAwardsPanel
-          v-if="tournament"
-          ref="awardsPanel"
-          :tournament-id="tournamentId"
-          :participants="tournament.participants ?? []"
-        />
+          <TournamentAwardsPanel
+            ref="awardsPanel"
+            :tournament-id="tournamentId"
+            :participants="tournament.participants"
+          />
 
-        <TournamentPrizesPanel
-          v-if="tournament"
-          :tournament-id="tournamentId"
-          :prizepool="tournament.prizepool"
-          :participants="tournament.participants ?? []"
-        />
+          <TournamentPrizesPanel
+            :tournament-id="tournamentId"
+            :prizepool="tournament.prizepool"
+            :participants="tournament.participants"
+          />
 
-        <TournamentRosterSources
-          v-if="tournament?.source === 'manual'"
-          :tournament-id="tournamentId"
-          :participants="tournament.participants ?? []"
-          @saved="refreshTournament()"
-        />
+          <TournamentRosterSources
+            v-if="tournament.source === 'manual'"
+            :tournament-id="tournamentId"
+            :participants="tournament.participants"
+            @saved="refreshTournament()"
+          />
 
-        <TournamentStatsImportPanel
-          v-if="tournament"
-          :tournament-id="tournamentId"
-          :matches="matches ?? []"
-        />
+          <TournamentStatsImportPanel :tournament-id="tournamentId" :matches="displayMatches" />
+        </template>
 
         <p class="text-sm text-muted">
-          {{
-            $t("page.tournaments.matchesCount", {
-              count: displayMatches.length,
-            })
-          }}
+          {{ $t("page.tournaments.matchesCount", { count: displayMatches.length }) }}
         </p>
 
         <div
@@ -374,71 +366,13 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
 
             <div class="flex shrink-0 flex-row flex-wrap gap-1">
               <SButton
-                v-if="detailMatches.has(match.id)"
+                v-for="action in matchActions(match)"
+                :key="action.icon + action.label"
                 variant="secondary"
                 size="sm"
-                icon="i-fluent-edit-24-regular"
-                :label="$t('page.tournaments.matchForm.editAction')"
-                @click="openMatchForm(match)"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-video-clip-24-regular"
-                :label="$t('page.tournaments.vods.action')"
-                @click="openVods(match)"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-link-24-regular"
-                :label="$t('source.action')"
-                @click="openMatchSource(match)"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-flag-24-regular"
-                :label="$t('page.tournaments.matchForfeit.action')"
-                @click="openForfeit(match)"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-live-24-regular"
-                :label="$t('page.tournaments.streams.matchAction')"
-                @click="openStreams(`/tournaments/matches/${match.id}/streams`, matchLabel(match))"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-people-team-24-regular"
-                :label="$t('page.tournaments.lineups.action')"
-                @click="openLineups(match)"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-people-audience-24-regular"
-                :label="$t('page.tournaments.viewership.matchAction')"
-                @click="
-                  openViewership(`/tournaments/matches/${match.id}/viewership`, matchLabel(match))
-                "
-              />
-              <SButton
-                v-if="tournament?.source === 'manual' || tournament?.source === 'pandascore'"
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-scan-text-24-regular"
-                :label="$t('page.tournaments.streamScore.action')"
-                @click="openStreamScore(match)"
-              />
-              <SButton
-                variant="secondary"
-                size="sm"
-                icon="i-fluent-organization-horizontal-24-regular"
-                :label="$t('page.tournaments.bracket.action')"
-                @click="openBracket(match)"
+                :icon="action.icon"
+                :label="action.label"
+                @click="action.run"
               />
               <SButton
                 v-for="participant in match.participants"
@@ -485,95 +419,95 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
     <TournamentDeletionModal v-model:target="stageToDelete" @deleted="leaveDeletedStage" />
 
     <TournamentMatchVods
-      v-if="vodsMatch"
-      v-model:open="vodsOpen"
-      :match="vodsMatch"
-      :label="matchLabel(vodsMatch)"
+      v-if="dialog?.kind === 'vods'"
+      v-model:open="dialogOpen"
+      :match="dialog.match"
+      :label="matchLabel(dialog.match)"
     />
 
     <SourceDialog
-      v-if="sourceTarget"
-      :key="sourceTarget.key"
-      v-model:open="sourceOpen"
-      :name="sourceTarget.name"
-      :source-url="sourceTarget.sourceUrl"
-      :save="sourceTarget.save"
+      v-if="dialog?.kind === 'source'"
+      :key="dialog.key"
+      v-model:open="dialogOpen"
+      :name="dialog.name"
+      :source-url="dialog.sourceUrl"
+      :save="dialog.save"
       @saved="refreshTournament()"
     />
 
     <TournamentMatchForfeit
-      v-if="forfeitMatch"
-      :key="forfeitMatch.id"
-      v-model:open="forfeitOpen"
-      :match="forfeitMatch"
-      :label="matchLabel(forfeitMatch)"
+      v-if="dialog?.kind === 'forfeit'"
+      :key="dialog.match.id"
+      v-model:open="dialogOpen"
+      :match="dialog.match"
+      :label="matchLabel(dialog.match)"
       @saved="reload()"
     />
 
     <TournamentMatchLineups
-      v-if="lineupsMatch && tournament"
-      :key="lineupsMatch.id"
-      v-model:open="lineupsOpen"
-      :match="lineupsMatch"
-      :label="matchLabel(lineupsMatch)"
-      :participants="tournament.participants ?? []"
+      v-if="dialog?.kind === 'lineups' && tournament"
+      :key="dialog.match.id"
+      v-model:open="dialogOpen"
+      :match="dialog.match"
+      :label="matchLabel(dialog.match)"
+      :participants="tournament.participants"
     />
 
     <TournamentMatchStreamScore
-      v-if="streamScoreMatch"
-      :key="streamScoreMatch.id"
-      v-model:open="streamScoreOpen"
-      :match="streamScoreMatch"
-      :label="matchLabel(streamScoreMatch)"
+      v-if="dialog?.kind === 'streamScore'"
+      :key="dialog.match.id"
+      v-model:open="dialogOpen"
+      :match="dialog.match"
+      :label="matchLabel(dialog.match)"
       :synced="tournament?.source === 'pandascore'"
-      :source-url="matchSourceUrl(streamScoreMatch)"
+      :source-url="matchSourceUrl(dialog.match)"
       @confirmed="reload()"
     />
 
     <TournamentMatchBracket
-      v-if="bracketMatch && tournament"
-      :key="bracketMatch.match.id"
-      v-model:open="bracketOpen"
-      :match="bracketMatch.match"
-      :label="bracketMatch.label"
-      :participants="tournament.participants ?? []"
+      v-if="dialog?.kind === 'bracket' && tournament"
+      :key="dialog.match.id"
+      v-model:open="dialogOpen"
+      :match="dialog.match"
+      :label="dialog.label"
+      :participants="tournament.participants"
       :stage-matches="tournament.matches"
       :synced="tournament.source === 'pandascore'"
       @saved="reload()"
     />
 
     <TournamentMatchForm
-      v-if="tournament"
-      :key="matchFormMatch?.id ?? 'new'"
-      v-model:open="matchFormOpen"
+      v-if="dialog?.kind === 'matchForm' && tournament"
+      :key="dialog.match?.id ?? 'new'"
+      v-model:open="dialogOpen"
       :tournament-id="tournamentId"
-      :participants="tournament.participants ?? []"
-      :match="matchFormMatch"
+      :participants="tournament.participants"
+      :match="dialog.match"
       :synced="tournament.source === 'pandascore'"
       @saved="reload()"
     />
 
     <TournamentEmptyBracket
-      v-if="canGenerateBracket"
-      v-model:open="emptyBracketOpen"
+      v-if="dialog?.kind === 'emptyBracket'"
+      v-model:open="dialogOpen"
       :tournament-id="tournamentId"
       @created="reload()"
     />
 
     <StreamEditor
-      v-if="streamsTarget"
-      :key="streamsTarget.path"
-      v-model:open="streamsOpen"
-      :path="streamsTarget.path"
-      :title="streamsTarget.title"
+      v-if="dialog?.kind === 'streams'"
+      :key="dialog.path"
+      v-model:open="dialogOpen"
+      :path="dialog.path"
+      :title="dialog.title"
     />
 
     <ViewershipEditor
-      v-if="viewershipTarget"
-      :key="viewershipTarget.path"
-      v-model:open="viewershipOpen"
-      :path="viewershipTarget.path"
-      :title="viewershipTarget.title"
+      v-if="dialog?.kind === 'viewership'"
+      :key="dialog.path"
+      v-model:open="dialogOpen"
+      :path="dialog.path"
+      :title="dialog.title"
     />
   </NuxtLayout>
 </template>

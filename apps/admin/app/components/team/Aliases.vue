@@ -1,27 +1,12 @@
 <script lang="ts" setup>
 import type { TableColumn } from "@sarpbc/design";
-import type { TeamAlias, TeamAliasInput } from "@sarpbc/types";
+import type { TeamAlias } from "@sarpbc/types";
 import {
   parseTeamAlias,
   TEAM_ALIAS_NAME_MAX_LENGTH,
   TEAM_ALIAS_URL_MAX_LENGTH,
 } from "@sarpbc/utils";
 import type { TeamAliasError } from "@sarpbc/utils";
-
-type AliasField = "name" | "from" | "to" | "sourceUrl" | "logoUrl" | "pandascoreId";
-
-interface FieldFeedback {
-  error?: string;
-}
-
-interface AliasForm {
-  name: string;
-  from: string;
-  to: string;
-  sourceUrl: string;
-  logoUrl: string;
-  pandascoreId: string;
-}
 
 const { teamId, aliases } = defineProps<{
   teamId: string;
@@ -46,16 +31,7 @@ const saving = ref(false);
 const editing = ref<TeamAlias | null>(null);
 const aliasToDelete = ref<TeamAlias | null>(null);
 
-const emptyForm = () => ({
-  from: "",
-  logoUrl: "",
-  name: "",
-  pandascoreId: "",
-  sourceUrl: "",
-  to: "",
-});
-
-const form = ref<AliasForm>(emptyForm());
+const form = ref({ from: "", logoUrl: "", name: "", pandascoreId: "", sourceUrl: "", to: "" });
 
 const formatDay = (day: string) => dateFormatter.value.format(new Date(`${day}T00:00:00Z`));
 
@@ -71,19 +47,6 @@ const columns: TableColumn<TeamAlias>[] = [
   { accessorKey: "sourceUrl", header: t("page.teams.aliases.columns.source") },
   { header: "", id: "actions" },
 ];
-
-const toInput = (values: AliasForm) => {
-  const pandascoreId = values.pandascoreId.trim();
-
-  return {
-    from: values.from,
-    logoUrl: values.logoUrl.trim() || null,
-    name: values.name,
-    pandascoreId: pandascoreId === "" ? null : Number(pandascoreId),
-    sourceUrl: values.sourceUrl,
-    to: values.to || null,
-  };
-};
 
 const fieldOf = (error: TeamAliasError) => {
   switch (error) {
@@ -123,33 +86,37 @@ const fieldOf = (error: TeamAliasError) => {
   }
 };
 
-const parsed = computed(() => parseTeamAlias(toInput(form.value)));
+const parsed = computed(() => {
+  const values = form.value;
+  const pandascoreId = values.pandascoreId.trim();
 
-const feedback = (field: AliasField) => {
+  return parseTeamAlias({
+    from: values.from,
+    logoUrl: values.logoUrl.trim() || null,
+    name: values.name,
+    pandascoreId: pandascoreId === "" ? null : Number(pandascoreId),
+    sourceUrl: values.sourceUrl,
+    to: values.to || null,
+  });
+});
+
+const feedback = (field: ReturnType<typeof fieldOf>) => {
   const result = parsed.value;
 
-  if (result.ok || fieldOf(result.error) !== field) {
-    return {};
-  }
-
-  return { error: t(`page.teams.aliases.errors.${result.error}`) };
+  return result.ok || fieldOf(result.error) !== field
+    ? {}
+    : { error: t(`page.teams.aliases.errors.${result.error}`) };
 };
 
-const openCreate = () => {
-  editing.value = null;
-  form.value = emptyForm();
-  isOpen.value = true;
-};
-
-const openEdit = (alias: TeamAlias) => {
+const openForm = (alias: TeamAlias | null) => {
   editing.value = alias;
   form.value = {
-    from: alias.from,
-    logoUrl: alias.logoUrl ?? "",
-    name: alias.name,
-    pandascoreId: alias.pandascoreId === null ? "" : String(alias.pandascoreId),
-    sourceUrl: alias.sourceUrl,
-    to: alias.to ?? "",
+    from: alias?.from ?? "",
+    logoUrl: alias?.logoUrl ?? "",
+    name: alias?.name ?? "",
+    pandascoreId: alias?.pandascoreId?.toString() ?? "",
+    sourceUrl: alias?.sourceUrl ?? "",
+    to: alias?.to ?? "",
   };
   isOpen.value = true;
 };
@@ -187,7 +154,7 @@ const submit = async () => {
         icon="i-fluent-add-24-regular"
         size="sm"
         :label="t('page.teams.aliases.add')"
-        @click="openCreate"
+        @click="openForm(null)"
       />
     </div>
     <p class="mb-3 text-sm text-muted">{{ t("page.teams.aliases.description") }}</p>
@@ -212,7 +179,7 @@ const submit = async () => {
             variant="tertiary"
             size="sm"
             :aria-label="t('page.teams.aliases.edit')"
-            @click="openEdit(row.original)"
+            @click="openForm(row.original)"
           />
           <SButton
             icon="i-fluent-delete-24-regular"

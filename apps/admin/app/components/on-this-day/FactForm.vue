@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { watchDebounced } from "@vueuse/core";
 import { ON_THIS_DAY_LINK_KINDS } from "@sarpbc/types";
 import type { OnThisDayFact, OnThisDayFactInput, OnThisDayLinkKind } from "@sarpbc/types";
 import {
@@ -30,9 +29,6 @@ const { t, locale } = useI18n();
 const { sourceUrlError: checkSourceUrl } = useSourceUrl();
 const reportError = useReportError();
 
-const linkLabel = (link: NonNullable<OnThisDayFact["link"]>) =>
-  link.kind === "tournament" ? tournamentStageLabel(link) : link.name;
-
 const month = ref(fact?.month ?? 1);
 const day = ref(fact?.day ?? 1);
 const year = ref(fact?.year ? String(fact.year) : "");
@@ -42,13 +38,15 @@ const sourceUrl = ref(fact?.sourceUrl ?? "");
 const linkKind = ref<OnThisDayLinkKind | typeof NO_LINK>(fact?.link?.kind ?? NO_LINK);
 
 const linked = ref<Candidate | null>(
-  fact?.link ? { id: fact.link.id, label: linkLabel(fact.link) } : null,
+  fact?.link
+    ? {
+        id: fact.link.id,
+        label: fact.link.kind === "tournament" ? tournamentStageLabel(fact.link) : fact.link.name,
+      }
+    : null,
 );
 
 const matchStage = ref<Candidate | null>(null);
-const query = ref("");
-const results = ref<Candidate[]>([]);
-const searching = ref(false);
 
 const monthOptions = computed(() => {
   const format = new Intl.DateTimeFormat(locale.value, { month: "long", timeZone: "UTC" });
@@ -79,13 +77,6 @@ watch(month, () => {
   }
 });
 
-watch(linkKind, () => {
-  linked.value = null;
-  matchStage.value = null;
-  query.value = "";
-  results.value = [];
-});
-
 const parsedYear = computed(() => (year.value.trim() ? Number(year.value.trim()) : null));
 
 const yearError = computed(() =>
@@ -106,18 +97,13 @@ const isValid = computed(
     (linkKind.value === NO_LINK || linked.value !== null),
 );
 
-const search = async (kind: OnThisDayLinkKind, value: string) => {
+const search = async (kind: OnThisDayLinkKind, value: string): Promise<Candidate[]> => {
   switch (kind) {
-    case "player": {
-      const players = await searchPlayers(value);
-
-      return players.map(({ id, name }) => ({ id, label: name }));
-    }
-
+    case "player":
     case "team": {
-      const teams = await searchTeams(value);
+      const found = await (kind === "player" ? searchPlayers(value) : searchTeams(value));
 
-      return teams.map(({ id, name }) => ({ id, label: name }));
+      return found.map(({ id, name }) => ({ id, label: name }));
     }
 
     case "tournament":
@@ -135,29 +121,22 @@ const search = async (kind: OnThisDayLinkKind, value: string) => {
   }
 };
 
-const runSearch = async (value: string) => {
-  const trimmed = value.trim();
-  const kind = linkKind.value;
+const { query, results, searching } = useDebouncedSearch(async (value) =>
+  linkKind.value === NO_LINK ? [] : await search(linkKind.value, value),
+);
 
-  if (!trimmed || kind === NO_LINK) {
-    results.value = [];
+watch(linkKind, () => {
+  linked.value = null;
+  matchStage.value = null;
+  query.value = "";
+  results.value = [];
+});
 
-    return;
-  }
-
-  searching.value = true;
-
-  try {
-    results.value = await search(kind, trimmed);
-  } catch (searchError) {
-    results.value = [];
-    reportError(searchError);
-  } finally {
-    searching.value = false;
-  }
-};
-
-watchDebounced(query, runSearch, { debounce: SEARCH_DEBOUNCE_MS });
+const searchLabel = computed(() =>
+  t(
+    `page.onThisDay.form.link.search.${linkKind.value === "match" ? "tournament" : linkKind.value}`,
+  ),
+);
 
 const stageMatches = ref<Candidate[]>([]);
 const loadingMatches = ref(false);
@@ -315,16 +294,8 @@ const submit = () => {
             <SInput
               v-model="query"
               :loading="searching"
-              :placeholder="
-                $t(
-                  `page.onThisDay.form.link.search.${linkKind === 'match' ? 'tournament' : linkKind}`,
-                )
-              "
-              :aria-label="
-                $t(
-                  `page.onThisDay.form.link.search.${linkKind === 'match' ? 'tournament' : linkKind}`,
-                )
-              "
+              :placeholder="searchLabel"
+              :aria-label="searchLabel"
               icon="i-fluent-search-24-regular"
               autocomplete="off"
               class="w-full"

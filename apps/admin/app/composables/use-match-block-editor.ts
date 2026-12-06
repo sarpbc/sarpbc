@@ -1,7 +1,20 @@
 import type { InjectionKey } from "vue";
-import type { Editor } from "@tiptap/core";
 import type { MatchBlockSelector } from "@sarpbc/types";
-import { matchBlockNodeAttrs } from "~/utils/editor/match-block-attrs";
+import { newsMatchBlockToAttrs } from "@sarpbc/utils";
+import type { NewsMatchBlockAttrs } from "@sarpbc/utils";
+
+export const EMPTY_MATCH_BLOCK_ATTRS: Required<NewsMatchBlockAttrs> = {
+  ids: null,
+  limit: null,
+  match: null,
+  team: null,
+  tournament: null,
+};
+
+export const matchBlockNodeAttrs = (block: MatchBlockSelector) => ({
+  ...EMPTY_MATCH_BLOCK_ATTRS,
+  ...newsMatchBlockToAttrs(block),
+});
 
 type EditMatchBlock = (
   block: MatchBlockSelector | null,
@@ -10,68 +23,16 @@ type EditMatchBlock = (
 
 const editMatchBlockKey: InjectionKey<EditMatchBlock> = Symbol("editMatchBlock");
 
+export const provideEditMatchBlock = (edit: EditMatchBlock) => {
+  provide(editMatchBlockKey, edit);
+};
+
 export const useEditMatchBlock = () => {
   const edit = inject(editMatchBlockKey);
 
   if (!edit) {
-    throw new Error("useEditMatchBlock needs an ancestor that calls useMatchBlockEditor");
+    throw new Error("useEditMatchBlock needs an ancestor that calls provideEditMatchBlock");
   }
 
   return edit;
-};
-
-export const useMatchBlockEditor = () => {
-  const pickerOpen = ref(false);
-  const pickerBlock = ref<MatchBlockSelector | null>(null);
-  let applyBlock: ((block: MatchBlockSelector) => void) | null = null;
-
-  const openMatchBlockPicker: EditMatchBlock = (block, onApply) => {
-    pickerBlock.value = block;
-    applyBlock = onApply;
-    pickerOpen.value = true;
-  };
-
-  provide(editMatchBlockKey, openMatchBlockPicker);
-
-  const applyMatchBlock = (block: MatchBlockSelector) => {
-    try {
-      applyBlock?.(block);
-    } finally {
-      pickerOpen.value = false;
-      applyBlock = null;
-    }
-  };
-
-  const insertMatchBlock = (editor: Editor) => {
-    openMatchBlockPicker(null, (block) => {
-      editor
-        .chain()
-        .focus()
-        .insertContent([
-          { attrs: matchBlockNodeAttrs(block), type: "matchBlock" },
-          { type: "paragraph" },
-        ])
-        .run();
-    });
-  };
-
-  const matchBlockHandlers = {
-    matchBlock: {
-      canExecute: () => true,
-      execute: (editor: Editor) => {
-        insertMatchBlock(editor);
-
-        return editor.chain();
-      },
-      isActive: () => false,
-      isDisabled: () => false,
-    },
-  };
-
-  return {
-    applyMatchBlock,
-    matchBlockHandlers,
-    matchPickerBlock: pickerBlock,
-    matchPickerOpen: pickerOpen,
-  };
 };

@@ -2,7 +2,6 @@ import type {
   CircuitEventStatus,
   CircuitScaleTier,
   CircuitStandingCell,
-  CircuitStandingRow,
   CircuitStandingTeam,
   CircuitStandingsEvent,
   TournamentEventRef,
@@ -25,12 +24,6 @@ export interface CircuitStageResult {
   regionTeamIds: readonly string[];
   placements: readonly StagePlacement[];
   finishes: readonly StagePlacement[];
-}
-
-export interface ComputedStandings {
-  sourceUrls: string[];
-  events: CircuitStandingsEvent[];
-  rows: CircuitStandingRow[];
 }
 
 interface TeamTally {
@@ -84,30 +77,22 @@ const creditedPlacements = (stage: CircuitStageResult, regional: boolean) => {
   return placements.filter(({ team }) => region.has(team.id));
 };
 
-const bound = (dates: readonly (Date | null)[], pick: "earliest" | "latest") => {
+const bound = (dates: readonly (Date | null)[], pick: (...times: number[]) => number) => {
   const times = dates.flatMap((date) => (date ? [date.getTime()] : []));
 
-  if (!times.length) {
-    return null;
-  }
-
-  return new Date(pick === "earliest" ? Math.min(...times) : Math.max(...times)).toISOString();
+  return times.length ? new Date(pick(...times)).toISOString() : null;
 };
 
 const compareEvents = (a: CircuitStandingsEvent, b: CircuitStandingsEvent) => {
-  if (a.beginAt !== b.beginAt) {
-    if (a.beginAt === null) {
-      return 1;
-    }
-
-    if (b.beginAt === null) {
-      return -1;
-    }
-
-    return a.beginAt.localeCompare(b.beginAt);
+  if (a.beginAt === b.beginAt) {
+    return a.event.name.localeCompare(b.event.name);
   }
 
-  return a.event.name.localeCompare(b.event.name);
+  if (a.beginAt === null || b.beginAt === null) {
+    return a.beginAt === null ? 1 : -1;
+  }
+
+  return a.beginAt.localeCompare(b.beginAt);
 };
 
 export const computeCircuitStandings = (
@@ -128,11 +113,11 @@ export const computeCircuitStandings = (
     .map(({ event, stages: eventStages }) => ({
       beginAt: bound(
         eventStages.map((stage) => stage.beginAt),
-        "earliest",
+        Math.min,
       ),
       endAt: bound(
         eventStages.map((stage) => stage.endAt),
-        "latest",
+        Math.max,
       ),
       event,
       status: eventStatus(eventStages, now),

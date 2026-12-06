@@ -13,7 +13,7 @@ const requireTeamForAlias = async ({ teams }: TeamAliasWriteScope, id: string) =
     throw new NotFoundError(`Team with id "${id}" not found`);
   }
 
-  if (team.mergedIntoId !== null && team.mergedIntoId !== "") {
+  if (team.mergedIntoId !== null) {
     throw new InvalidInputError(
       `${team.name} was merged into team "${team.mergedIntoId}"; edit that team instead`,
     );
@@ -43,14 +43,15 @@ const prepareAlias = async (
   const alias = Object.assign(new TeamAlias(), requireTeamAliasInput(input), { id });
   assertTeamAliasFits(alias, team);
 
-  if (alias.pandascoreId !== null) {
-    const owner = await scope.aliases.pandascoreOwner(alias.pandascoreId, id);
+  const owner =
+    alias.pandascoreId === null
+      ? null
+      : await scope.aliases.pandascoreOwner(alias.pandascoreId, id);
 
-    if (owner !== null && owner !== "") {
-      throw new ConflictError(
-        `PandaScore team ${alias.pandascoreId} already belongs to ${owner}; an alias cannot claim it.`,
-      );
-    }
+  if (owner !== null) {
+    throw new ConflictError(
+      `PandaScore team ${alias.pandascoreId} already belongs to ${owner}; an alias cannot claim it.`,
+    );
   }
 
   return alias;
@@ -64,27 +65,26 @@ export class TeamAliasService {
   }
 
   async add(teamId: string, input: TeamAliasInput) {
-    return await this.transaction.run(async (scope) => {
-      const alias = await prepareAlias(scope, teamId, input);
-      await scope.aliases.save(teamId, alias);
-
-      return alias;
-    });
+    return await this.save(teamId, input);
   }
 
   async update(teamId: string, aliasId: string, input: TeamAliasInput) {
-    return await this.transaction.run(async (scope) => {
-      const alias = await prepareAlias(scope, teamId, input, aliasId);
-      await scope.aliases.save(teamId, alias);
-
-      return alias;
-    });
+    return await this.save(teamId, input, aliasId);
   }
 
   async delete(teamId: string, aliasId: string) {
     await this.transaction.run(async (scope) => {
       const team = await requireTeamForAlias(scope, teamId);
       await scope.aliases.delete(requireTeamAlias(team, aliasId));
+    });
+  }
+
+  private async save(teamId: string, input: TeamAliasInput, aliasId?: string) {
+    return await this.transaction.run(async (scope) => {
+      const alias = await prepareAlias(scope, teamId, input, aliasId);
+      await scope.aliases.save(teamId, alias);
+
+      return alias;
     });
   }
 }

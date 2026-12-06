@@ -6,12 +6,7 @@ import { useDesignAdapters } from "../adapters.ts";
 
 const model = defineModel<boolean | "indeterminate">({ default: false });
 
-const {
-  ariaLabel = null,
-  disabled = false,
-  label = null,
-} = defineProps<{
-  ariaLabel?: string | null;
+const { disabled = false, label = null } = defineProps<{
   disabled?: boolean;
   label?: string | null;
 }>();
@@ -22,13 +17,7 @@ const id = useId();
 
 <template>
   <span class="sb-checkbox">
-    <CheckboxRoot
-      :id="id"
-      v-model="model"
-      :disabled="disabled"
-      :aria-label="ariaLabel ?? undefined"
-      class="sb-checkbox__box"
-    >
+    <CheckboxRoot :id="id" v-model="model" :disabled="disabled" class="sb-checkbox__box">
       <CheckboxIndicator class="sb-checkbox__indicator">
         <component
           :is="adapters.icon"

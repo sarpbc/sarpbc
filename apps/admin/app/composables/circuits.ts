@@ -6,14 +6,11 @@ import type {
   CircuitSummary,
 } from "@sarpbc/types";
 
-export const getCircuits = async () => {
-  const res = await apiFetch<{ circuits: CircuitSummary[] }>("/circuits", { method: "GET" });
-
-  return res.circuits;
-};
+export const getCircuits = async () =>
+  await unwrap(apiFetch<{ circuits: CircuitSummary[] }>("/circuits"), "circuits");
 
 export const getCircuit = async (idOrSlug: string) =>
-  await apiFetch<CircuitDetail>(`/circuits/${idOrSlug}`, { method: "GET" });
+  await apiFetch<CircuitDetail>(`/circuits/${idOrSlug}`);
 
 export const createCircuit = async (input: CircuitInput) =>
   await apiFetch<CircuitSummary>("/circuits", { body: input, method: "POST" });
@@ -39,11 +36,8 @@ export const removeCircuitStage = async (circuitId: string, tournamentId: string
   await apiFetch(`/circuits/${circuitId}/stages/${tournamentId}`, { method: "DELETE" });
 };
 
-export const getCircuitStageTeams = async (circuitId: string, tournamentId: string) => {
-  const res = await apiFetch<{ teams: CircuitEventTeam[] }>(
-    `/circuits/${circuitId}/stages/${tournamentId}/teams`,
-    { method: "GET" },
+export const getCircuitStageTeams = async (circuitId: string, tournamentId: string) =>
+  await unwrap(
+    apiFetch<{ teams: CircuitEventTeam[] }>(`/circuits/${circuitId}/stages/${tournamentId}/teams`),
+    "teams",
   );
-
-  return res.teams;
-};

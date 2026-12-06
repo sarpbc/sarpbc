@@ -35,7 +35,7 @@ const {
   refresh: refreshNews,
 } = await useAsyncData(
   () => `homepage-news-${locale.value}`,
-  () => getNewsArticles(0, newsLimit.value, locale.value),
+  () => getNewsArticles(newsLimit.value, locale.value),
   { watch: [locale, newsLimit] },
 );
 
@@ -62,11 +62,7 @@ const loadMoreNews = () => {
 
 const { data: activePickemTournament } = await useLazyAsyncData(
   "active-pickem-tournament",
-  async () => {
-    const tournaments = await getActivePickemTournaments(1);
-
-    return tournaments[0] ?? null;
-  },
+  async () => await getActivePickemTournament(),
 );
 </script>
 

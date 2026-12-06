@@ -18,17 +18,7 @@ export const resolveApiBase = (
   serverBase: string | undefined,
   onServer: boolean,
 ) => {
-  const fallback = trimSlash(publicBase.trim());
+  const server = onServer ? serverBase?.trim() : undefined;
 
-  if (!onServer) {
-    return fallback;
-  }
-
-  const server = serverBase?.trim();
-
-  if (!isNonEmptyString(server)) {
-    return fallback;
-  }
-
-  return trimSlash(server);
+  return trimSlash(isNonEmptyString(server) ? server : publicBase.trim());
 };

@@ -1,30 +1,20 @@
 import { Injectable } from "@nestjs/common";
 import { EntityManager } from "@mikro-orm/postgresql";
 import { HealthIndicatorService } from "@nestjs/terminus";
-import { HEALTH_PING_TIMEOUT_MS, withTimeout } from "./with-timeout";
+import { pingCheck } from "./ping-check";
 
 @Injectable()
 export class PostgresHealthIndicator {
   constructor(
     private readonly em: EntityManager,
-    private readonly healthIndicatorService: HealthIndicatorService,
+    private readonly indicators: HealthIndicatorService,
   ) {}
 
   async pingCheck(key: string) {
-    const indicator = this.healthIndicatorService.check(key);
+    return await pingCheck(this.indicators, key, "Postgres ping timed out", async () => {
+      await this.em.getConnection().execute("SELECT 1");
 
-    try {
-      await withTimeout(
-        this.em.getConnection().execute("SELECT 1"),
-        HEALTH_PING_TIMEOUT_MS,
-        "Postgres ping timed out",
-      );
-
-      return indicator.up();
-    } catch (error) {
-      return indicator.down({
-        message: error instanceof Error ? error.message : String(error),
-      });
-    }
+      return null;
+    });
   }
 }

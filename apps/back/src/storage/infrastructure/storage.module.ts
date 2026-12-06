@@ -4,6 +4,7 @@ import { createLogger } from "evlog";
 import { R2Service } from "./r2.service";
 import { StorageController } from "./http/storage.controller";
 import { StorageService } from "../application/storage.service";
+import { construct } from "../../common/infrastructure/construct";
 
 @Module({
   controllers: [StorageController],
@@ -15,11 +16,7 @@ import { StorageService } from "../application/storage.service";
       provide: R2Service,
       useFactory: (config: ConfigService) => new R2Service(config, createLogger),
     },
-    {
-      inject: [R2Service],
-      provide: StorageService,
-      useFactory: (storage: R2Service) => new StorageService(storage),
-    },
+    construct(StorageService, [R2Service]),
   ],
 })
 export class StorageModule {}

@@ -24,11 +24,10 @@ interface TeamContractDto {
 
 export const getAllTeams = async (query: { limit: number; offset: number }) => {
   const res = await apiFetch<{ teams: Team[]; count: number }>("/team", {
-    method: "GET",
     query: { limit: query.limit, offset: query.offset },
   });
 
-  return { teams: res.teams, total: res.count };
+  return { items: res.teams, total: res.count };
 };
 
 export const getEveryTeam = async () => {
@@ -43,11 +42,11 @@ export const getEveryTeam = async () => {
     ),
   );
 
-  return [first, ...rest].flatMap(({ teams }) => teams);
+  return [first, ...rest].flatMap(({ items }) => items);
 };
 
 export const getTeamById = async (id: string) => {
-  const res = await apiFetch<{ team: Team | null }>(`/team/${id}`, { method: "GET" });
+  const res = await apiFetch<{ team: Team | null }>(`/team/${id}`);
 
   if (!res.team) {
     throw createError({ message: "Team not found", statusCode: 404 });
@@ -56,17 +55,11 @@ export const getTeamById = async (id: string) => {
   return res.team;
 };
 
-export const createTeam = async (body: CreateTeamDto) => {
-  const res = await apiFetch<{ team: Team }>("/team", { body, method: "POST" });
+export const createTeam = async (body: CreateTeamDto) =>
+  await unwrap(apiFetch<{ team: Team }>("/team", { body, method: "POST" }), "team");
 
-  return res.team;
-};
-
-export const updateTeam = async (id: string, body: UpdateTeamDto) => {
-  const res = await apiFetch<{ team: Team }>(`/team/${id}`, { body, method: "PATCH" });
-
-  return res.team;
-};
+export const updateTeam = async (id: string, body: UpdateTeamDto) =>
+  await unwrap(apiFetch<{ team: Team }>(`/team/${id}`, { body, method: "PATCH" }), "team");
 
 export const deleteTeam = async (id: string) => {
   await apiFetch(`/team/${id}`, { method: "DELETE" });
@@ -76,57 +69,52 @@ export const syncTeamFromPandascore = async () => {
   await apiFetch("/team/sync", { method: "POST" });
 };
 
-export const getTeamContracts = async (teamId: string) => {
-  const res = await apiFetch<{ contracts: TeamContract[] }>(`/team/${teamId}/contract`, {
-    method: "GET",
-  });
+export const getTeamContracts = async (teamId: string) =>
+  await unwrap(apiFetch<{ contracts: TeamContract[] }>(`/team/${teamId}/contract`), "contracts");
 
-  return res.contracts;
-};
-
-export const createTeamContract = async (teamId: string, body: TeamContractDto) => {
-  const res = await apiFetch<{ contract: TeamContract }>(`/team/${teamId}/contract`, {
-    body,
-    method: "POST",
-  });
-
-  return res.contract;
-};
+export const createTeamContract = async (teamId: string, body: TeamContractDto) =>
+  await unwrap(
+    apiFetch<{ contract: TeamContract }>(`/team/${teamId}/contract`, {
+      body,
+      method: "POST",
+    }),
+    "contract",
+  );
 
 export const updateTeamContract = async (
   teamId: string,
   contractId: string,
   body: Partial<TeamContractDto>,
-) => {
-  const res = await apiFetch<{ contract: TeamContract }>(`/team/${teamId}/contract/${contractId}`, {
-    body,
-    method: "PATCH",
-  });
-
-  return res.contract;
-};
+) =>
+  await unwrap(
+    apiFetch<{ contract: TeamContract }>(`/team/${teamId}/contract/${contractId}`, {
+      body,
+      method: "PATCH",
+    }),
+    "contract",
+  );
 
 export const deleteTeamContract = async (teamId: string, contractId: string) => {
   await apiFetch(`/team/${teamId}/contract/${contractId}`, { method: "DELETE" });
 };
 
-export const addTeamAlias = async (teamId: string, body: TeamAliasInput) => {
-  const res = await apiFetch<{ alias: TeamAlias }>(`/team/${teamId}/aliases`, {
-    body,
-    method: "POST",
-  });
+export const addTeamAlias = async (teamId: string, body: TeamAliasInput) =>
+  await unwrap(
+    apiFetch<{ alias: TeamAlias }>(`/team/${teamId}/aliases`, {
+      body,
+      method: "POST",
+    }),
+    "alias",
+  );
 
-  return res.alias;
-};
-
-export const updateTeamAlias = async (teamId: string, aliasId: string, body: TeamAliasInput) => {
-  const res = await apiFetch<{ alias: TeamAlias }>(`/team/${teamId}/aliases/${aliasId}`, {
-    body,
-    method: "PUT",
-  });
-
-  return res.alias;
-};
+export const updateTeamAlias = async (teamId: string, aliasId: string, body: TeamAliasInput) =>
+  await unwrap(
+    apiFetch<{ alias: TeamAlias }>(`/team/${teamId}/aliases/${aliasId}`, {
+      body,
+      method: "PUT",
+    }),
+    "alias",
+  );
 
 export const deleteTeamAlias = async (teamId: string, aliasId: string) => {
   await apiFetch(`/team/${teamId}/aliases/${aliasId}`, { method: "DELETE" });

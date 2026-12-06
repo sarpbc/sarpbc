@@ -1,30 +1,25 @@
 import type { NewsNote, NewsNoteInput } from "@sarpbc/types";
 
-export const listNewsNotes = async (slug: string) => {
-  const { notes } = await apiFetch<{ notes: NewsNote[] }>(`/news/admin/${slug}/notes`, {
-    method: "GET",
-  });
+export const listNewsNotes = async (slug: string) =>
+  await unwrap(apiFetch<{ notes: NewsNote[] }>(`/news/admin/${slug}/notes`), "notes");
 
-  return notes;
-};
+export const createNewsNote = async (slug: string, body: NewsNoteInput) =>
+  await unwrap(
+    apiFetch<{ note: NewsNote }>(`/news/admin/${slug}/notes`, {
+      body,
+      method: "POST",
+    }),
+    "note",
+  );
 
-export const createNewsNote = async (slug: string, body: NewsNoteInput) => {
-  const { note } = await apiFetch<{ note: NewsNote }>(`/news/admin/${slug}/notes`, {
-    body,
-    method: "POST",
-  });
-
-  return note;
-};
-
-export const setNewsNoteResolved = async (id: string, resolved: boolean) => {
-  const { note } = await apiFetch<{ note: NewsNote }>(`/news/admin/notes/${id}`, {
-    body: { resolved },
-    method: "PATCH",
-  });
-
-  return note;
-};
+export const setNewsNoteResolved = async (id: string, resolved: boolean) =>
+  await unwrap(
+    apiFetch<{ note: NewsNote }>(`/news/admin/notes/${id}`, {
+      body: { resolved },
+      method: "PATCH",
+    }),
+    "note",
+  );
 
 export const deleteNewsNote = async (id: string) => {
   await apiFetch(`/news/admin/notes/${id}`, { method: "DELETE" });

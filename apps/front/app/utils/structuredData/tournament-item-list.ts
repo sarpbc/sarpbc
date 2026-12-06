@@ -1,7 +1,7 @@
 import type { TournamentEvent, TournamentListItem } from "@sarpbc/types";
 import { tournamentEventPath } from "@sarpbc/utils";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
-import { compactJsonLd, SCHEMA_ORG } from "./json-ld";
+import { SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
 
 interface ListItemLd extends JsonLdNode {
@@ -11,7 +11,7 @@ interface ListItemLd extends JsonLdNode {
   url: string;
 }
 
-export interface ItemListLd extends JsonLdNode {
+interface ItemListLd extends JsonLdNode {
   "@type": "ItemList";
   name: string;
   url: string;
@@ -19,30 +19,21 @@ export interface ItemListLd extends JsonLdNode {
   itemListElement: ListItemLd[];
 }
 
-export interface BuildTournamentItemListOptions {
+export const buildTournamentItemList = (options: {
   events: TournamentEvent<TournamentListItem>[];
   total: number;
-  positionOffset?: number;
-  name?: string;
-}
-
-export const buildTournamentItemList = (options: BuildTournamentItemListOptions) => {
-  const url = `${SITE_ORIGIN}/tournaments`;
-  const positionOffset = options.positionOffset ?? 0;
-
-  return compactJsonLd({
+  positionOffset: number;
+}) =>
+  ({
     "@context": SCHEMA_ORG,
     "@type": "ItemList",
-    itemListElement: options.events.map((event, index) =>
-      compactJsonLd({
-        "@type": "ListItem",
-        name: event.name,
-        position: positionOffset + index + 1,
-        url: `${SITE_ORIGIN}${tournamentEventPath(event.slug)}`,
-      }),
-    ),
-    name: options.name ?? "Rocket League tournaments",
+    itemListElement: options.events.map((event, index) => ({
+      "@type": "ListItem",
+      name: event.name,
+      position: options.positionOffset + index + 1,
+      url: `${SITE_ORIGIN}${tournamentEventPath(event.slug)}`,
+    })),
+    name: "Rocket League tournaments",
     numberOfItems: options.total,
-    url,
-  });
-};
+    url: `${SITE_ORIGIN}/tournaments`,
+  }) satisfies ItemListLd;

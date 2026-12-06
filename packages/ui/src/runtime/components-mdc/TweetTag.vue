@@ -8,7 +8,7 @@ const { url } = defineProps<{
 
 const { t, locale } = useI18n();
 const config = useRuntimeConfig();
-const parsed = computed(() => parseTweetUrl(url ?? ""));
+const parsed = computed(() => parseTweetUrl(url));
 
 const { data, status, error } = useAsyncData(
   computed(() => `tweet-embed-${parsed.value?.id ?? "invalid"}`),

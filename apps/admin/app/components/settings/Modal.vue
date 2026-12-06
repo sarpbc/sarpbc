@@ -18,12 +18,10 @@ const themeItems = computed(() => [
 const changeLanguage = async (code: string | null) => {
   const next = locales.value.find((option) => option.code === code);
 
-  if (!next) {
-    return;
-  }
-
   try {
-    await setLocale(next.code);
+    if (next) {
+      await setLocale(next.code);
+    }
   } catch (error_) {
     reportError(error_, t("settings.languageFailed"));
   }

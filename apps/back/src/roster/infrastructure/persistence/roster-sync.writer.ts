@@ -32,7 +32,7 @@ export class RosterSyncWriter {
 
     const aliasedTeamId = this.aliasedTeams.get(key);
 
-    if (aliasedTeamId !== null && aliasedTeamId !== undefined && aliasedTeamId !== "") {
+    if (aliasedTeamId !== null && aliasedTeamId !== undefined) {
       return { id: aliasedTeamId };
     }
 

@@ -112,14 +112,8 @@ export const visibleAdminSections = (user: User | null | undefined) =>
 export const canAccessSection = (user: User | null | undefined, path: AdminSectionPath) =>
   visibleAdminSections(user).some((section) => section.path === path);
 
-const adminSectionForRoute = (baseName: string | undefined) => {
-  const root = baseName?.split("-")[0];
-
-  return ADMIN_SECTIONS.find((section) => section.path === `/${root}`);
-};
-
 export const canAccessRoute = (user: User | null | undefined, baseName: string | undefined) => {
-  const section = adminSectionForRoute(baseName);
+  const section = ADMIN_SECTIONS.find(({ path }) => path === `/${baseName?.split("-")[0]}`);
 
   return !section || meetsSection(user, section);
 };

@@ -11,34 +11,15 @@ export interface Transfer {
   sourceUrl: string | null;
 }
 
-const joinType = (role: ContractRole) => {
-  switch (role) {
-    case "active": {
-      return "arrival" satisfies TransferType;
-    }
-
-    case "benched": {
-      return "benched" satisfies TransferType;
-    }
-
-    case "loaned": {
-      return "loan" satisfies TransferType;
-    }
-
-    case "coach":
-    case "assistant_coach":
-    case "analyst":
-    case "manager": {
-      return "staff" satisfies TransferType;
-    }
-
-    default: {
-      const unreachable: never = role;
-
-      return unreachable satisfies TransferType;
-    }
-  }
-};
+const JOIN_TYPES = {
+  active: "arrival",
+  analyst: "staff",
+  assistant_coach: "staff",
+  benched: "benched",
+  coach: "staff",
+  loaned: "loan",
+  manager: "staff",
+} as const satisfies Record<ContractRole, TransferType>;
 
 const handover = (contract: Contract, day: Date) => `${contract.player.id}:${day.getTime()}`;
 
@@ -65,7 +46,7 @@ export const deriveTransfers = (contracts: Contract[], until: Date) => {
       id: `${contract.id}:join`,
       previous: previous && previous.id !== contract.id ? previous : null,
       sourceUrl: contract.joinSourceUrl,
-      type: joinType(contract.role),
+      type: JOIN_TYPES[contract.role],
     });
 
     if (contract.endDate && !starts.has(handover(contract, contract.endDate))) {
