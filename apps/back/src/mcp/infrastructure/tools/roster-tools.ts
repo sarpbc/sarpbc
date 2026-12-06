@@ -540,7 +540,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose merging a duplicate player or team into the one to keep; the duplicate stays as a redirect to it instead of being deleted. Players: contracts, photos, awards and tournament rosters move to the kept player; fails when both are distinct PandaScore players or play for different current teams. Teams: contracts, current players and tournament participations move to the kept team, and the duplicate becomes inactive; fails when both teams played in the same tournament or are distinct PandaScore teams. Merging players requires players.manage, merging teams teams.manage.",
+        "Propose merging a duplicate player or team into the one to keep; the duplicate stays as a redirect to it instead of being deleted. Players: contracts, photos, awards and tournament rosters move to the kept player; fails when both are distinct PandaScore players or play for different current teams. Teams: contracts, current players, tournament participations, matches, games, lineups and stats move to the kept team, and the duplicate becomes inactive. On a stage both teams played, the kept participation stays and takes the duplicate's placement, prize, awards and stage roster where it has none (the kept team wins a conflict); the approved proposal records what moved. Fails when the two teams played each other or are distinct PandaScore teams. Merging players requires players.manage, merging teams teams.manage.",
       handler: async ({ entity, keptId, duplicateId, sourceUrl }, user) => {
         const change = {
           duplicateId,

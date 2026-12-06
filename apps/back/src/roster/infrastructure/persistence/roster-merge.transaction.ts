@@ -9,11 +9,11 @@ import type {
   RosterMergeTransaction,
   RosterMergeWriteScope,
   RosterReferenceMover,
-  SharedTournaments,
+  TeamParticipationMerge,
 } from "../../application/ports";
 import { writeScope } from "./roster.transaction";
 
-export interface RosterMergeParticipants extends SharedTournaments {
+export interface RosterMergeParticipants extends TeamParticipationMerge {
   movers: readonly RosterReferenceMover[];
 }
 
@@ -54,6 +54,8 @@ const rosterReferences = (em: EntityManager, others: RosterMergeParticipants) =>
   };
 
   return {
+    foldSharedStages: async (from, to) => await others.foldSharedStages(from, to),
+    matchesBetween: async (teamId, otherTeamId) => await others.matchesBetween(teamId, otherTeamId),
     movePlayer: async (from, to) => {
       // WARNING: free the unique PandaScore id before the kept player takes it in the same flush.
       await em.nativeUpdate(PlayerRow, { id: from }, { pandascoreId: null });
@@ -77,9 +79,7 @@ const rosterReferences = (em: EntityManager, others: RosterMergeParticipants) =>
         await mover.moveTeam(from, to);
       });
     },
-    sharedTournamentIds: async (teamId, otherTeamId) =>
-      await others.sharedTournamentIds(teamId, otherTeamId),
-  } satisfies RosterReferenceMover & SharedTournaments;
+  } satisfies RosterReferenceMover & TeamParticipationMerge;
 };
 
 export class MikroRosterMergeTransaction implements RosterMergeTransaction {
