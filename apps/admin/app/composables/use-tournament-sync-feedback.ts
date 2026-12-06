@@ -1,56 +1,39 @@
-export type SyncState = "idle" | "success" | "error";
-
-export const syncIcon = (state: SyncState) => {
-  switch (state) {
-    case "success": {
-      return "i-fluent-checkmark-24-regular";
-    }
-
-    case "error": {
-      return "i-fluent-dismiss-circle-24-regular";
-    }
-
-    case "idle": {
-      return "i-fluent-arrow-sync-24-regular";
-    }
-
-    default: {
-      const _exhaustive: never = state;
-
-      return _exhaustive;
-    }
-  }
+const SYNC_ICONS = {
+  error: "i-fluent-dismiss-circle-24-regular",
+  idle: "i-fluent-arrow-sync-24-regular",
+  success: "i-fluent-checkmark-24-regular",
 };
 
+type SyncState = keyof typeof SYNC_ICONS;
+
+export const syncIcon = (state: SyncState) => SYNC_ICONS[state];
+
 export const useTournamentSyncFeedback = () => {
+  const reportError = useReportError();
   const syncingId = ref<string | null>(null);
   const states = ref(new Map<string, SyncState>());
 
-  const stateOf = (id: string) => states.value.get(id) ?? "idle";
-
-  const setState = (id: string, state: SyncState) => {
-    states.value = new Map(states.value).set(id, state);
-  };
-
-  const run = async (id: string, afterSuccess?: () => Promise<void>) => {
+  const run = async (id: string, afterSuccess: () => Promise<void>) => {
     syncingId.value = id;
 
     try {
       await syncTournament(id);
+      states.value = new Map(states.value).set(id, "success");
     } catch (error) {
-      setState(id, "error");
-      throw error;
+      states.value = new Map(states.value).set(id, "error");
+      reportError(error);
+
+      return;
     } finally {
       syncingId.value = null;
     }
 
-    setState(id, "success");
-    await afterSuccess?.();
+    await afterSuccess().catch(reportError);
   };
 
   return {
-    failedFor: (id: string) => stateOf(id) === "error",
-    iconFor: (id: string) => syncIcon(stateOf(id)),
+    failedFor: (id: string) => states.value.get(id) === "error",
+    iconFor: (id: string) => syncIcon(states.value.get(id) ?? "idle"),
     run,
     syncingId,
   };

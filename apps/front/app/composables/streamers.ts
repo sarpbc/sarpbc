@@ -1,18 +1,14 @@
 import type { LiveStreamer } from "@sarpbc/types";
 
-const getLiveStreamers = async () => {
-  const res = await apiFetch<{ streamers?: LiveStreamer[] }>("/streamers/live", {
-    method: "GET",
-  });
-
-  return res.streamers ?? [];
-};
-
 /** Live tracked channels, most watched first. Client-only: the list changes every minute. */
 export const useLiveStreamers = () => {
   const { data, error, pending, refresh } = useLazyAsyncData(
     "live-streamers",
-    async () => await getLiveStreamers(),
+    async () => {
+      const { streamers } = await apiFetch<{ streamers: LiveStreamer[] }>("/streamers/live");
+
+      return streamers;
+    },
     {
       default: () => [],
       getCachedData: (key, nuxtApp, { cause }) =>

@@ -2,12 +2,12 @@ import type { AppNotification } from "@sarpbc/types";
 
 export const getNotifications = async (limit = 30) => {
   try {
-    const res = await apiFetch<{ notifications: AppNotification[] }>("/notifications", {
-      method: "GET",
-      query: { limit },
-    });
+    const { notifications } = await apiFetch<{ notifications: AppNotification[] }>(
+      "/notifications",
+      { query: { limit } },
+    );
 
-    return res.notifications;
+    return notifications;
   } catch (error) {
     console.error("Error fetching notifications:", error);
 
@@ -17,11 +17,9 @@ export const getNotifications = async (limit = 30) => {
 
 const getUnreadNotificationCount = async () => {
   try {
-    const res = await apiFetch<{ count: number }>("/notifications/unread-count", {
-      method: "GET",
-    });
+    const { count } = await apiFetch<{ count: number }>("/notifications/unread-count");
 
-    return res.count;
+    return count;
   } catch (error) {
     console.error("Error fetching unread notification count:", error);
 

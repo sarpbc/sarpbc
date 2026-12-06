@@ -1,4 +1,3 @@
-import { isNonEmptyString } from "@sarpbc/utils";
 import type { Tournament } from "~/types/tournament";
 import type {
   Player,
@@ -13,39 +12,25 @@ import type {
 } from "@sarpbc/types";
 
 export const getPlayerFromSlug = async (slug: string) => {
-  const res = await apiFetch<{ player?: Player }>(`/player/slug/${slug}`, { method: "GET" });
+  const { player } = await apiFetch<{ player?: Player }>(`/player/slug/${slug}`);
 
-  return res.player ?? null;
+  return player ?? null;
 };
 
-interface PlayerListParams {
+/** `start` filters by first letter, `search` by name. */
+export const getAllPlayers = async ({
+  limit,
+  offset = 0,
+  start,
+  search,
+}: {
   limit: number;
   offset?: number;
   start?: string;
-  name?: string;
-}
-
-export const getAllPlayers = async (query?: {
-  limit?: number;
   search?: string;
-  offset?: number;
-  start?: string;
 }) => {
-  const params: PlayerListParams = { limit: query?.limit ?? 50 };
-
-  if (query?.offset !== undefined && query.offset > 0) {
-    params.offset = query.offset;
-  }
-
-  if (isNonEmptyString(query?.start)) {
-    params.start = query.start;
-  } else if (isNonEmptyString(query?.search)) {
-    params.name = query.search;
-  }
-
   const res = await apiFetch<{ players?: Player[]; count?: number }>("/player", {
-    method: "GET",
-    query: params,
+    query: { limit, name: search, offset: offset > 0 ? offset : undefined, start },
   });
 
   const players = res.players ?? [];
@@ -54,44 +39,41 @@ export const getAllPlayers = async (query?: {
 };
 
 export const getPlayerOldTeams = async (playerId: string) => {
-  const res = await apiFetch<{ contracts?: PlayerContract[] }>(`/player/${playerId}/old-teams`, {
-    method: "GET",
-  });
+  const { contracts } = await apiFetch<{ contracts?: PlayerContract[] }>(
+    `/player/${playerId}/old-teams`,
+  );
 
-  return res.contracts ?? [];
+  return contracts ?? [];
 };
 
 export const getPlayerContracts = async (playerId: string) => {
-  const res = await apiFetch<{ contracts?: PlayerContract[] }>(`/player/${playerId}/contract`, {
-    method: "GET",
-  });
+  const { contracts } = await apiFetch<{ contracts?: PlayerContract[] }>(
+    `/player/${playerId}/contract`,
+  );
 
-  return res.contracts ?? [];
+  return contracts ?? [];
 };
 
 export const getPlayerStaffTournaments = async (playerId: string) => {
-  const res = await apiFetch<{ tournaments?: Tournament[] }>(
+  const { tournaments } = await apiFetch<{ tournaments?: Tournament[] }>(
     `/player/${playerId}/staff-tournaments`,
-    { method: "GET" },
   );
 
-  return res.tournaments ?? [];
+  return tournaments ?? [];
 };
 
 export const getPlayerMatches = async (playerId: string) => {
-  const res = await apiFetch<{ matches?: ProfileMatchListItem[] }>(`/player/${playerId}/matches`, {
-    method: "GET",
-  });
+  const { matches } = await apiFetch<{ matches?: ProfileMatchListItem[] }>(
+    `/player/${playerId}/matches`,
+  );
 
-  return res.matches ?? [];
+  return matches ?? [];
 };
 
 export const getPlayerTrophies = async (playerId: string) => {
-  const res = await apiFetch<{ trophies?: Tournament[] }>(`/player/${playerId}/trophies`, {
-    method: "GET",
-  });
+  const { trophies } = await apiFetch<{ trophies?: Tournament[] }>(`/player/${playerId}/trophies`);
 
-  return res.trophies ?? [];
+  return trophies ?? [];
 };
 
 export interface PlayerAwards {
@@ -100,42 +82,39 @@ export interface PlayerAwards {
 }
 
 export const getPlayerAwards = async (playerId: string) => {
-  const res = await apiFetch<Partial<PlayerAwards>>(`/player/${playerId}/awards`, {
-    method: "GET",
-  });
+  const res = await apiFetch<Partial<PlayerAwards>>(`/player/${playerId}/awards`);
 
   return { awards: res.awards ?? [], seasonAwards: res.seasonAwards ?? [] };
 };
 
 export const getPlayerStandIns = async (playerId: string) => {
-  const res = await apiFetch<{ standIns: PlayerStandIn[] }>(`/player/${playerId}/stand-ins`, {
-    method: "GET",
-  });
+  const { standIns } = await apiFetch<{ standIns: PlayerStandIn[] }>(
+    `/player/${playerId}/stand-ins`,
+  );
 
-  return res.standIns;
+  return standIns;
 };
 
 export const getPlayerEarnings = async (playerId: string) => {
-  const res = await apiFetch<{ earnings: ProfileEarnings }>(`/player/${playerId}/earnings`, {
-    method: "GET",
-  });
+  const { earnings } = await apiFetch<{ earnings: ProfileEarnings }>(
+    `/player/${playerId}/earnings`,
+  );
 
-  return res.earnings;
+  return earnings;
 };
 
 export const getPlayerTournaments = async (playerId: string) => {
-  const res = await apiFetch<{ tournaments?: Tournament[] }>(`/player/${playerId}/tournaments`, {
-    method: "GET",
-  });
+  const { tournaments } = await apiFetch<{ tournaments?: Tournament[] }>(
+    `/player/${playerId}/tournaments`,
+  );
 
-  return res.tournaments ?? [];
+  return tournaments ?? [];
 };
 
 export const getPlayerComparison = async (a: string, b: string, era: StatsEra | null) => {
-  const res = await apiFetch<{ comparison: PlayerComparison }>("/player/compare", {
-    method: "GET",
+  const { comparison } = await apiFetch<{ comparison: PlayerComparison }>("/player/compare", {
     query: { a, b, era: era ?? undefined },
   });
 
-  return res.comparison;
+  return comparison;
 };

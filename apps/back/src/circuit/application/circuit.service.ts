@@ -25,72 +25,66 @@ import { assertCircuitSourceUrl, parseCircuitStageSettings } from "../domain/cir
 import { computeCircuitStandings } from "../domain/circuit-standings";
 import type { CircuitStore } from "./ports";
 
-const cleanName = (name: string) => {
-  const trimmed = name.trim();
+const optionalText = (value: string | null | undefined, max: number, field: string) => {
+  const trimmed = value?.trim() ?? "";
 
-  if (!trimmed || trimmed.length > CIRCUIT_NAME_MAX_LENGTH) {
-    throw new InvalidInputError(
-      `A circuit name has between 1 and ${CIRCUIT_NAME_MAX_LENGTH} characters.`,
-    );
-  }
-
-  return trimmed;
-};
-
-const cleanDescription = (description: string | null | undefined) => {
-  const trimmed = description?.trim() ?? "";
-
-  if (trimmed.length > CIRCUIT_DESCRIPTION_MAX_LENGTH) {
-    throw new InvalidInputError(
-      `A circuit description has at most ${CIRCUIT_DESCRIPTION_MAX_LENGTH} characters.`,
-    );
+  if (trimmed.length > max) {
+    throw new InvalidInputError(`A circuit ${field} has at most ${max} characters.`);
   }
 
   return trimmed || null;
 };
 
-const cleanSpots = (spots: number | null | undefined) => {
-  if (spots === null || spots === undefined) {
-    return null;
+const wholeNumber = (value: number, min: number, max: number, message: string) => {
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new InvalidInputError(message);
   }
 
-  if (!Number.isInteger(spots) || spots < 1 || spots > MAX_CIRCUIT_QUALIFICATION_SPOTS) {
-    throw new InvalidInputError(
-      `Qualification spots must be a whole number from 1 to ${MAX_CIRCUIT_QUALIFICATION_SPOTS}.`,
-    );
-  }
-
-  return spots;
+  return value;
 };
 
-const cleanSeason = (season: number) => {
-  if (!Number.isInteger(season) || season < MIN_CIRCUIT_SEASON || season > MAX_CIRCUIT_SEASON) {
-    throw new InvalidInputError(
+const clean = {
+  description: (description: string | null | undefined) =>
+    optionalText(description, CIRCUIT_DESCRIPTION_MAX_LENGTH, "description"),
+  name: (name: string) => {
+    const trimmed = name.trim();
+
+    if (!trimmed || trimmed.length > CIRCUIT_NAME_MAX_LENGTH) {
+      throw new InvalidInputError(
+        `A circuit name has between 1 and ${CIRCUIT_NAME_MAX_LENGTH} characters.`,
+      );
+    }
+
+    return trimmed;
+  },
+  qualificationSpots: (spots: number | null | undefined) =>
+    spots === null || spots === undefined
+      ? null
+      : wholeNumber(
+          spots,
+          1,
+          MAX_CIRCUIT_QUALIFICATION_SPOTS,
+          `Qualification spots must be a whole number from 1 to ${MAX_CIRCUIT_QUALIFICATION_SPOTS}.`,
+        ),
+  region: (region: string | null | undefined) =>
+    optionalText(region, CIRCUIT_REGION_MAX_LENGTH, "region"),
+  season: (season: number) =>
+    wholeNumber(
+      season,
+      MIN_CIRCUIT_SEASON,
+      MAX_CIRCUIT_SEASON,
       `A circuit season is a year from ${MIN_CIRCUIT_SEASON} to ${MAX_CIRCUIT_SEASON}.`,
-    );
-  }
+    ),
+  sourceUrl: (sourceUrl: string) => {
+    const trimmed = sourceUrl.trim();
+    assertCircuitSourceUrl(trimmed);
 
-  return season;
+    return trimmed;
+  },
 };
 
-const cleanRegion = (region: string | null | undefined) => {
-  const trimmed = region?.trim() ?? "";
-
-  if (trimmed.length > CIRCUIT_REGION_MAX_LENGTH) {
-    throw new InvalidInputError(
-      `A circuit region has at most ${CIRCUIT_REGION_MAX_LENGTH} characters.`,
-    );
-  }
-
-  return trimmed || null;
-};
-
-const cleanSourceUrl = (sourceUrl: string) => {
-  const trimmed = sourceUrl.trim();
-  assertCircuitSourceUrl(trimmed);
-
-  return trimmed;
-};
+const keep = <T, R>(value: T | undefined, current: R, parse: (value: T) => R) =>
+  value === undefined ? current : parse(value);
 
 const key = (value: string | null) => value?.toLocaleLowerCase("en-US") ?? null;
 
@@ -124,21 +118,19 @@ export class CircuitService {
 
   async create(input: CircuitInput) {
     const circuit: CircuitSummary = {
-      description: cleanDescription(input.description),
+      description: clean.description(input.description),
       id: v4(),
-      name: cleanName(input.name),
-      qualificationSpots: cleanSpots(input.qualificationSpots),
-      region: cleanRegion(input.region),
-      season: cleanSeason(input.season),
+      name: clean.name(input.name),
+      qualificationSpots: clean.qualificationSpots(input.qualificationSpots),
+      region: clean.region(input.region),
+      season: clean.season(input.season),
       slug: "",
-      sourceUrl: cleanSourceUrl(input.sourceUrl),
+      sourceUrl: clean.sourceUrl(input.sourceUrl),
     };
 
     circuit.slug = await this.freeSlug(input.slug ?? circuit.name, circuit.id);
-    await this.assertUnique(circuit);
-    await this.store.save(circuit);
 
-    return circuit satisfies CircuitSummary;
+    return await this.save(circuit);
   }
 
   async update(idOrSlug: string, input: Partial<CircuitInput>) {
@@ -146,27 +138,23 @@ export class CircuitService {
 
     const circuit: CircuitSummary = {
       ...current,
-      description:
-        input.description === undefined ? current.description : cleanDescription(input.description),
-      name: input.name === undefined ? current.name : cleanName(input.name),
-      qualificationSpots:
-        input.qualificationSpots === undefined
-          ? current.qualificationSpots
-          : cleanSpots(input.qualificationSpots),
-      region: input.region === undefined ? current.region : cleanRegion(input.region),
-      season: input.season === undefined ? current.season : cleanSeason(input.season),
-      sourceUrl:
-        input.sourceUrl === undefined ? current.sourceUrl : cleanSourceUrl(input.sourceUrl),
+      description: keep(input.description, current.description, clean.description),
+      name: keep(input.name, current.name, clean.name),
+      qualificationSpots: keep(
+        input.qualificationSpots,
+        current.qualificationSpots,
+        clean.qualificationSpots,
+      ),
+      region: keep(input.region, current.region, clean.region),
+      season: keep(input.season, current.season, clean.season),
+      sourceUrl: keep(input.sourceUrl, current.sourceUrl, clean.sourceUrl),
     };
 
     if (input.slug !== undefined) {
       circuit.slug = await this.freeSlug(input.slug, circuit.id);
     }
 
-    await this.assertUnique(circuit);
-    await this.store.save(circuit);
-
-    return circuit satisfies CircuitSummary;
+    return await this.save(circuit);
   }
 
   async remove(id: string) {
@@ -223,7 +211,8 @@ export class CircuitService {
     return circuit satisfies CircuitSummary;
   }
 
-  private async assertUnique({ id, name, season, region }: CircuitSummary) {
+  private async save(circuit: CircuitSummary) {
+    const { id, name, season, region } = circuit;
     const twins = await this.store.withSeason(season);
 
     if (
@@ -236,6 +225,10 @@ export class CircuitService {
         `A circuit named "${name}" already exists for this season and region.`,
       );
     }
+
+    await this.store.save(circuit);
+
+    return circuit satisfies CircuitSummary;
   }
 
   private async freeSlug(raw: string, id: string) {

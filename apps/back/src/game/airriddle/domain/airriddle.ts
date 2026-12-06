@@ -1,4 +1,8 @@
-import { AirRiddleResultEnum } from "./airriddle-result.enum";
+export enum AirRiddleResultEnum {
+  CORRECT = "correct",
+  MISPLACED = "misplaced",
+  INCORRECT = "incorrect",
+}
 
 export interface DailyRiddle {
   id: string;

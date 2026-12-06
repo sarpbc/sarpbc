@@ -4,8 +4,8 @@ import type { StreamerFailureReporter } from "../../application/streamer.service
 import { TOKEN_REQUEST_TIMEOUT_MS } from "../twitch/twitch-app-token";
 import { STREAMS_REQUEST_TIMEOUT_MS } from "../twitch/twitch-helix-source";
 import { MemoryRedis } from "../../../infrastructure/redis/memory-redis.test-utils";
-import { MemoryLiveStreamSource } from "../../application/ports/live-stream-source.test-utils";
-import { MemoryTrackedStreamerStore } from "../../application/ports/tracked-streamer-store.test-utils";
+import { MemoryLiveStreamSource } from "../../application/live-stream-source.test-utils";
+import { MemoryTrackedStreamerStore } from "../../application/tracked-streamer-store.test-utils";
 import {
   LIVE_STREAMS_KEY,
   LIVE_STREAMS_LOCK_KEY,

@@ -97,12 +97,11 @@ const resolvePublicAddresses = async (
 ) => {
   try {
     const resolved = await lookup(hostname, { all: true, family });
+    const [first] = resolved;
 
-    if (resolved.some(({ address }) => !isPublicAddress(address))) {
-      return privateAddressError();
-    }
-
-    return resolved;
+    return first !== undefined && resolved.every(({ address }) => isPublicAddress(address))
+      ? { first, resolved }
+      : privateAddressError();
   } catch (error) {
     return error instanceof Error ? error : new Error(String(error));
   }
@@ -111,29 +110,15 @@ const resolvePublicAddresses = async (
 const createPublicOnlyLookup = (lookup: PublicHttpsTransport["lookup"]) =>
   ((hostname, options, respond) => {
     const answer = async () => {
-      const resolved = await resolvePublicAddresses(lookup, hostname, options.family);
+      const addresses = await resolvePublicAddresses(lookup, hostname, options.family);
 
-      if (resolved instanceof Error) {
-        respond(resolved, "", 0);
-
-        return;
+      if (addresses instanceof Error) {
+        respond(addresses, "", 0);
+      } else if (options.all === true) {
+        respond(null, addresses.resolved);
+      } else {
+        respond(null, addresses.first.address, addresses.first.family);
       }
-
-      const first: (typeof resolved)[number] | undefined = resolved[0];
-
-      if (first === undefined) {
-        respond(privateAddressError(), "", 0);
-
-        return;
-      }
-
-      if (options.all === true) {
-        respond(null, resolved);
-
-        return;
-      }
-
-      respond(null, first.address, first.family);
     };
 
     void answer();

@@ -2,9 +2,7 @@ import type { User } from "@sarpbc/types";
 
 export const getProfile = async () => {
   try {
-    const res = await apiFetch<{ user?: User }>("/user/profile", {
-      method: "GET",
-    });
+    const res = await apiFetch<{ user?: User }>("/user/profile");
 
     return res.user ?? null;
   } catch {
@@ -30,9 +28,7 @@ export const useLogout = () => {
       let confirmed = false;
 
       try {
-        const res = await apiFetch<{ success?: boolean }>("/auth/sign-out", {
-          method: "POST",
-        });
+        const res = await apiFetch<{ success?: boolean }>("/auth/sign-out", { method: "POST" });
 
         confirmed = res.success === true;
       } catch (error) {

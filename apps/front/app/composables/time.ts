@@ -1,5 +1,5 @@
 import { formatTimeAgo } from "@vueuse/core";
-import type { UseTimeAgoMessages, UseTimeAgoUnit } from "@vueuse/core";
+import type { UseTimeAgoMessages, UseTimeAgoUnit, UseTimeAgoUnitNamesDefault } from "@vueuse/core";
 
 const RELATIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -13,8 +13,6 @@ const TIME_AGO_UNITS: UseTimeAgoUnit[] = [
   { max: 28_512_000_000, name: "month", value: 2_592_000_000 },
   { max: Number.POSITIVE_INFINITY, name: "year", value: 31_536_000_000 },
 ];
-
-const pf = (past: boolean) => (past ? ".past" : ".future");
 
 export const formatLocaleTimeAgo = (date: Date) => {
   const { t, locale } = useI18n();
@@ -31,42 +29,25 @@ export const formatLocaleTimeAgo = (date: Date) => {
     return new Intl.DateTimeFormat(locale.value, options).format(date);
   }
 
-  const messages: UseTimeAgoMessages = {
-    day: (n, past) => {
-      if (n !== 1) {
-        return `${n} ${t(`timeAgo.day${pf(past)}`, n)}`;
-      }
+  const unit =
+    (name: UseTimeAgoUnitNamesDefault, single?: { past: string; future: string }) =>
+    (n: number, past: boolean) =>
+      n === 1 && single
+        ? t(past ? single.past : single.future)
+        : `${n} ${t(`timeAgo.${name}${past ? ".past" : ".future"}`, n)}`;
 
-      return past ? t("timeAgo.yesterday") : t("timeAgo.tomorrow");
-    },
+  const messages: UseTimeAgoMessages = {
+    day: unit("day", { future: "timeAgo.tomorrow", past: "timeAgo.yesterday" }),
     future: (n) => (/\d/u.test(n) ? t("timeAgo.in", [n]) : n),
-    hour: (n, past) => `${n} ${t(`timeAgo.hour${pf(past)}`, n)}`,
+    hour: unit("hour"),
     invalid: "",
     justNow: t("timeAgo.just-now"),
-    minute: (n, past) => `${n} ${t(`timeAgo.minute${pf(past)}`, n)}`,
-    month: (n, past) => {
-      if (n !== 1) {
-        return `${n} ${t(`timeAgo.month${pf(past)}`, n)}`;
-      }
-
-      return past ? t("timeAgo.last-month") : t("timeAgo.next-month");
-    },
+    minute: unit("minute"),
+    month: unit("month", { future: "timeAgo.next-month", past: "timeAgo.last-month" }),
     past: (n) => (/\d/u.test(n) ? t("timeAgo.ago", [n]) : n),
-    second: (n, past) => `${n} ${t(`timeAgo.second${pf(past)}`, n)}`,
-    week: (n, past) => {
-      if (n !== 1) {
-        return `${n} ${t(`timeAgo.week${pf(past)}`, n)}`;
-      }
-
-      return past ? t("timeAgo.last-week") : t("timeAgo.next-week");
-    },
-    year: (n, past) => {
-      if (n !== 1) {
-        return `${n} ${t(`timeAgo.year${pf(past)}`, n)}`;
-      }
-
-      return past ? t("timeAgo.last-year") : t("timeAgo.next-year");
-    },
+    second: unit("second"),
+    week: unit("week", { future: "timeAgo.next-week", past: "timeAgo.last-week" }),
+    year: unit("year", { future: "timeAgo.next-year", past: "timeAgo.last-year" }),
   };
 
   return formatTimeAgo(date, {

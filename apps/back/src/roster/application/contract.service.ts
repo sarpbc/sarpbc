@@ -12,90 +12,38 @@ import { Contract } from "../domain/contract";
 import type { ContractQueries, RosterTransaction, RosterWriteScope, TeamQueries } from "./ports";
 import { requireTeam } from "./require-team";
 
-const removeContract = async (
-  { contracts }: RosterWriteScope,
-  playerId: string,
-  contractId: string,
-) => {
+type Owns = (contract: Contract) => boolean;
+
+const ofPlayer =
+  (playerId: string): Owns =>
+  (contract) =>
+    contract.player.id === playerId;
+
+const ofTeam =
+  (teamId: string): Owns =>
+  (contract) =>
+    contract.team.id === teamId;
+
+const dateOrNull = (value: string | null | undefined) =>
+  value === undefined || value === null || value === "" ? null : new Date(value);
+
+const requireContract = async ({ contracts }: RosterWriteScope, owns: Owns, contractId: string) => {
   const contract = await contracts.findById(contractId);
 
-  if (!contract || contract.player.id !== playerId) {
+  if (!contract || !owns(contract)) {
     throw new NotFoundError(`Contract with id "${contractId}" not found`);
-  }
-
-  await contracts.delete(contract);
-};
-
-const buildContract = async (
-  { players, teams }: RosterWriteScope,
-  playerId: string,
-  dto: CreateContractInput,
-) => {
-  const player = await players.findById(playerId);
-
-  if (!player) {
-    throw new NotFoundError(`Player with id "${playerId}" not found`);
-  }
-
-  const contract = new Contract();
-  contract.player = player;
-  contract.team = await requireTeam(teams, dto.teamId);
-  contract.startDate = new Date(dto.startDate);
-  contract.endDate = dto.endDate !== undefined && dto.endDate !== "" ? new Date(dto.endDate) : null;
-  contract.role = dto.role ?? "active";
-
-  return contract;
-};
-
-const editContract = async (
-  { contracts, teams }: RosterWriteScope,
-  playerId: string,
-  contractId: string,
-  dto: UpdateContractInput,
-) => {
-  const contract = await contracts.findById(contractId);
-
-  if (!contract || contract.player.id !== playerId) {
-    throw new NotFoundError(`Contract with id "${contractId}" not found`);
-  }
-
-  if (dto.teamId !== undefined && dto.teamId !== "") {
-    contract.team = await requireTeam(teams, dto.teamId);
-  }
-
-  if (dto.startDate !== undefined) {
-    contract.startDate = new Date(dto.startDate);
-  }
-
-  if (dto.endDate !== undefined) {
-    contract.endDate = dto.endDate !== null && dto.endDate !== "" ? new Date(dto.endDate) : null;
-  }
-
-  if (dto.role !== undefined) {
-    contract.role = dto.role;
   }
 
   return contract;
 };
 
-const saveContractInCareer = async (
-  { players, contracts }: RosterWriteScope,
-  contract: Contract,
-) => {
+const saveInCareer = async ({ players, contracts }: RosterWriteScope, contract: Contract) => {
   const player = await players.findById(contract.player.id);
-  const career = await contracts.findByPlayer(contract.player.id);
-  contract.assertFitsCareer(career, player?.team?.id ?? null);
+  contract.assertFitsCareer(
+    await contracts.findByPlayer(contract.player.id),
+    player?.team?.id ?? null,
+  );
   await contracts.save(contract);
-};
-
-const applyContractUpdate = async (
-  scope: RosterWriteScope,
-  playerId: string,
-  contractId: string,
-  dto: UpdateContractInput,
-) => {
-  const contract = await editContract(scope, playerId, contractId, dto);
-  await saveContractInCareer(scope, contract);
 
   return contract;
 };
@@ -126,89 +74,35 @@ export class ContractService {
   }
 
   async getContractsByTeam(teamId: string) {
-    const team = await this.teams.findById(teamId);
-
-    if (!team) {
+    if (!(await this.teams.findById(teamId))) {
       throw new NotFoundError(`Team with id "${teamId}" not found`);
     }
 
     return await this.contracts.findByTeam(teamId);
   }
 
-  async createForTeam(teamId: string, dto: CreateTeamContractInput) {
-    return await this.create(dto.playerId, {
-      endDate: dto.endDate,
-      role: dto.role,
-      startDate: dto.startDate,
-      teamId,
-    });
-  }
-
-  async updateForTeam(teamId: string, contractId: string, dto: UpdateTeamContractInput) {
-    return await this.transaction.run(async (scope) => {
-      const contract = await scope.contracts.findById(contractId);
-
-      if (!contract || contract.team.id !== teamId) {
-        throw new NotFoundError(`Contract with id "${contractId}" not found`);
-      }
-
-      const updateDto: UpdateContractInput = {};
-
-      if (dto.startDate !== undefined) {
-        updateDto.startDate = dto.startDate;
-      }
-
-      if (dto.endDate !== undefined) {
-        updateDto.endDate = dto.endDate ?? undefined;
-      }
-
-      if (dto.role !== undefined) {
-        updateDto.role = dto.role;
-      }
-
-      return await applyContractUpdate(scope, contract.player.id, contractId, updateDto);
-    });
-  }
-
-  async deleteForTeam(teamId: string, contractId: string) {
-    await this.transaction.run(async (scope) => {
-      const contract = await scope.contracts.findById(contractId);
-
-      if (!contract || contract.team.id !== teamId) {
-        throw new NotFoundError(`Contract with id "${contractId}" not found`);
-      }
-
-      await removeContract(scope, contract.player.id, contractId);
-    });
-  }
-
   async create(playerId: string, dto: CreateContractInput) {
-    return await this.transaction.run(async (scope) => {
-      const contract = await buildContract(scope, playerId, dto);
-      await saveContractInCareer(scope, contract);
+    return await this.add(playerId, dto, null);
+  }
 
-      return contract;
-    });
+  async createForTeam(teamId: string, { playerId, ...dto }: CreateTeamContractInput) {
+    return await this.add(playerId, { ...dto, teamId }, null);
   }
 
   async recordPeriod(playerId: string, { sourceUrl, ...dto }: SourcedContractInput) {
-    return await this.transaction.run(async (scope) => {
-      const contract = await buildContract(scope, playerId, dto);
-      contract.joinSourceUrl = sourceUrl;
-
-      if (contract.endDate) {
-        contract.leaveSourceUrl = sourceUrl;
-      }
-
-      await saveContractInCareer(scope, contract);
-
-      return contract;
-    });
+    return await this.add(playerId, dto, sourceUrl);
   }
 
   async update(playerId: string, contractId: string, dto: UpdateContractInput) {
-    return await this.transaction.run(
-      async (scope) => await applyContractUpdate(scope, playerId, contractId, dto),
+    return await this.edit(ofPlayer(playerId), contractId, dto, null);
+  }
+
+  async updateForTeam(teamId: string, contractId: string, dto: UpdateTeamContractInput) {
+    return await this.edit(
+      ofTeam(teamId),
+      contractId,
+      { endDate: dto.endDate ?? undefined, role: dto.role, startDate: dto.startDate },
+      null,
     );
   }
 
@@ -217,26 +111,82 @@ export class ContractService {
     contractId: string,
     { sourceUrl, ...dto }: SourcedContractUpdate,
   ) {
-    return await this.transaction.run(async (scope) => {
-      const contract = await editContract(scope, playerId, contractId, dto);
-
-      if (dto.teamId !== undefined || dto.startDate !== undefined) {
-        contract.joinSourceUrl = sourceUrl;
-      }
-
-      if (dto.endDate !== undefined) {
-        contract.leaveSourceUrl = dto.endDate !== null && dto.endDate !== "" ? sourceUrl : null;
-      }
-
-      await saveContractInCareer(scope, contract);
-
-      return contract;
-    });
+    return await this.edit(ofPlayer(playerId), contractId, dto, sourceUrl);
   }
 
   async delete(playerId: string, contractId: string) {
+    await this.remove(ofPlayer(playerId), contractId);
+  }
+
+  async deleteForTeam(teamId: string, contractId: string) {
+    await this.remove(ofTeam(teamId), contractId);
+  }
+
+  private async add(playerId: string, dto: CreateContractInput, sourceUrl: string | null) {
+    return await this.transaction.run(async (scope) => {
+      const player = await scope.players.findById(playerId);
+
+      if (!player) {
+        throw new NotFoundError(`Player with id "${playerId}" not found`);
+      }
+
+      const endDate = dateOrNull(dto.endDate);
+
+      return await saveInCareer(
+        scope,
+        Object.assign(new Contract(), {
+          endDate,
+          joinSourceUrl: sourceUrl,
+          leaveSourceUrl: endDate ? sourceUrl : null,
+          player,
+          role: dto.role ?? "active",
+          startDate: new Date(dto.startDate),
+          team: await requireTeam(scope.teams, dto.teamId),
+        }),
+      );
+    });
+  }
+
+  private async edit(
+    owns: Owns,
+    contractId: string,
+    dto: UpdateContractInput,
+    sourceUrl: string | null,
+  ) {
+    return await this.transaction.run(async (scope) => {
+      const contract = await requireContract(scope, owns, contractId);
+
+      if (dto.teamId !== undefined && dto.teamId !== "") {
+        contract.team = await requireTeam(scope.teams, dto.teamId);
+      }
+
+      if (dto.startDate !== undefined) {
+        contract.startDate = new Date(dto.startDate);
+      }
+
+      if (dto.endDate !== undefined) {
+        contract.endDate = dateOrNull(dto.endDate);
+      }
+
+      if (dto.role !== undefined) {
+        contract.role = dto.role;
+      }
+
+      if (sourceUrl !== null && (dto.teamId !== undefined || dto.startDate !== undefined)) {
+        contract.joinSourceUrl = sourceUrl;
+      }
+
+      if (sourceUrl !== null && dto.endDate !== undefined) {
+        contract.leaveSourceUrl = contract.endDate ? sourceUrl : null;
+      }
+
+      return await saveInCareer(scope, contract);
+    });
+  }
+
+  private async remove(owns: Owns, contractId: string) {
     await this.transaction.run(async (scope) => {
-      await removeContract(scope, playerId, contractId);
+      await scope.contracts.delete(await requireContract(scope, owns, contractId));
     });
   }
 }

@@ -32,8 +32,8 @@ export interface SeasonStore {
   published: () => Promise<SeasonArchiveSummary[]>;
   find: (id: string) => Promise<SeasonRecord | null>;
   findBySlug: (slug: string) => Promise<SeasonRecord | null>;
-  nameTaken: (name: string, exceptId: string | null) => Promise<boolean>;
-  slugTaken: (slug: string, exceptId: string | null) => Promise<boolean>;
+  nameTaken: (name: string, exceptId: string) => Promise<boolean>;
+  slugTaken: (slug: string, exceptId: string) => Promise<boolean>;
   save: (season: SeasonRecord) => Promise<void>;
   remove: (id: string) => Promise<boolean>;
   awards: (seasonId: string) => Promise<SeasonAward[]>;

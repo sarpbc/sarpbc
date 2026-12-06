@@ -1,28 +1,16 @@
 import type { UserList } from "@sarpbc/types";
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query } from "@nestjs/common";
 import { UserService } from "../../application/user.service";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
 import { CurrentUserId } from "./decorator/current-user.decorator";
-import { RequirePermissions } from "./decorator/require-permissions.decorator";
 import { ChangeUserRoleDto } from "./dto/change-user-role.dto";
 import type { ChangeUserRoleInput } from "./dto/change-user-role.dto";
 import { ListUsersQueryDto } from "./dto/list-users-query.dto";
 import type { ListUsersQueryInput } from "./dto/list-users-query.dto";
-import { PermissionGuard } from "./user.guard";
 import { toUserListItem } from "./user.mapper";
+import { StaffOnly } from "./decorator/staff-only.decorator";
 
 @Controller("users")
-@RequirePermissions("users.manage")
-@UseGuards(AuthGuard, PermissionGuard)
+@StaffOnly("users.manage")
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 

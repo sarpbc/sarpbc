@@ -10,38 +10,23 @@ import { createHttpAdapter } from "./infrastructure/http/fastify-adapter";
 
 const { NODE_ENV, production } = loadEnv();
 
-const loggerEnv = {
-  environment: NODE_ENV,
-  service: "sarpbc-back",
-};
-
-if (production) {
-  initLogger({
-    env: loggerEnv,
-    sampling: {
-      keep: [{ duration: 1000 }, { status: 400 }],
-      rates: {
-        debug: 0,
-        error: 100,
-        info: 5,
-        warn: 50,
-      },
-    },
-  });
-} else {
-  initLogger({
-    env: loggerEnv,
-  });
-}
+initLogger({
+  env: { environment: NODE_ENV, service: "sarpbc-back" },
+  sampling: production
+    ? {
+        keep: [{ duration: 1000 }, { status: 400 }],
+        rates: { debug: 0, error: 100, info: 5, warn: 50 },
+      }
+    : undefined,
+});
 
 const bootstrap = async () => {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, createHttpAdapter());
 
-  const configService = app.get(ConfigService);
-  await configureApp(app, configService.getOrThrow<string[]>("corsOrigins"));
+  const config = app.get(ConfigService);
+  await configureApp(app, config.getOrThrow<string[]>("corsOrigins"));
   await registerAuthRoutes(app);
-
-  await app.listen(configService.getOrThrow<number>("port"), "0.0.0.0");
+  await app.listen(config.getOrThrow<number>("port"), "0.0.0.0");
 };
 
 void bootstrap();

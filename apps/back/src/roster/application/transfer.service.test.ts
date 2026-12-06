@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Contract } from "../domain/contract";
 import { Player } from "../domain/player";
 import { Team } from "../domain/team";
-import type { ContractQueries } from "./ports";
-import type { ContractMovementFilter } from "./search-props";
+import type { ContractMovementFilter, ContractQueries } from "./ports";
 import { TransferService } from "./transfer.service";
 
 describe(TransferService, () => {

@@ -29,6 +29,7 @@ import { MikroOrmPlayerLinkStore } from "./persistence/player-link.store";
 import { MikroOrmStatsCandidates } from "./persistence/stats-candidates.store";
 import { MikroOrmStatsImportStore } from "./persistence/stats-import.store";
 import { StatsImportRunner } from "./stats-import.runner";
+import { construct } from "../../common/infrastructure/construct";
 
 const BALLCHASING_SOURCE = Symbol("BallchasingSource");
 const STATS_CANDIDATES = Symbol("StatsCandidates");
@@ -68,42 +69,17 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
         return apiKey !== undefined && apiKey !== "" ? new BallchasingClient(apiKey) : null;
       },
     },
-    {
-      inject: [EntityManager],
-      provide: STATS_CANDIDATES,
-      useFactory: (em: EntityManager) => new MikroOrmStatsCandidates(em),
-    },
-    {
-      inject: [EntityManager],
-      provide: GAME_STATS_STORE,
-      useFactory: (em: EntityManager) => new MikroOrmGameStatsStore(em),
-    },
-    {
-      inject: [GAME_STATS_STORE],
-      provide: TournamentPlayerStatsService,
-      useFactory: (games: GameStatsStore) => new TournamentPlayerStatsService(games),
-    },
-    {
-      inject: [TournamentPlayerStatsService, RedisService],
-      provide: CachedOverallPlayerStatsRead,
-      useFactory: (stats: TournamentPlayerStatsService, redis: RedisService) =>
-        new CachedOverallPlayerStatsRead(stats, redis),
-    },
+    { ...construct(MikroOrmStatsCandidates, [EntityManager]), provide: STATS_CANDIDATES },
+    { ...construct(MikroOrmGameStatsStore, [EntityManager]), provide: GAME_STATS_STORE },
+    construct(TournamentPlayerStatsService, [GAME_STATS_STORE]),
+    construct(CachedOverallPlayerStatsRead, [TournamentPlayerStatsService, RedisService]),
     {
       inject: [EntityManager, STATS_CANDIDATES],
       provide: StatsPlayerLinkService,
       useFactory: (em: EntityManager, candidates: StatsCandidates) =>
         new StatsPlayerLinkService(candidates, new MikroOrmPlayerLinkStore(em)),
     },
-    {
-      inject: [BALLCHASING_SOURCE, STATS_CANDIDATES, GAME_STATS_STORE],
-      provide: ManualGameService,
-      useFactory: (
-        source: BallchasingClient | null,
-        candidates: StatsCandidates,
-        games: GameStatsStore,
-      ) => new ManualGameService(source, candidates, games),
-    },
+    construct(ManualGameService, [BALLCHASING_SOURCE, STATS_CANDIDATES, GAME_STATS_STORE]),
     {
       inject: [
         EntityManager,

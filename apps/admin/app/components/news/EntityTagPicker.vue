@@ -22,18 +22,6 @@ const query = ref("");
 const pending = ref(false);
 const results = ref<(Player | Team)[]>([]);
 
-const title = computed(() =>
-  kind === "player"
-    ? t("page.news.editor.picker.titlePlayer")
-    : t("page.news.editor.picker.titleTeam"),
-);
-
-const placeholder = computed(() =>
-  kind === "player"
-    ? t("page.news.editor.picker.placeholderPlayer")
-    : t("page.news.editor.picker.placeholderTeam"),
-);
-
 const runSearch = async (searchQuery: string) => {
   const trimmed = searchQuery.trim();
 
@@ -72,23 +60,18 @@ const onSelect = (item: Player | Team) => {
   emit("select", { label: item.name, slug: item.slug });
 };
 
-const close = () => {
-  emit("update:open", false);
-};
-
-const itemLogoSrc = (item: Player | Team) => {
-  if (kind === "team") {
-    return resolveThemedLogoUrl(item, colorMode.value);
-  }
-
-  return item.imageUrl ?? undefined;
-};
+const itemLogoSrc = (item: Player | Team) =>
+  kind === "team" ? resolveThemedLogoUrl(item, colorMode.value) : (item.imageUrl ?? undefined);
 </script>
 
 <template>
   <SModal
     :open="open"
-    :title="title"
+    :title="
+      kind === 'player'
+        ? t('page.news.editor.picker.titlePlayer')
+        : t('page.news.editor.picker.titleTeam')
+    "
     :dismissible="!pending"
     @update:open="emit('update:open', $event)"
   >
@@ -96,7 +79,11 @@ const itemLogoSrc = (item: Player | Team) => {
       <div class="flex flex-col gap-4">
         <SInput
           v-model="query"
-          :placeholder="placeholder"
+          :placeholder="
+            kind === 'player'
+              ? t('page.news.editor.picker.placeholderPlayer')
+              : t('page.news.editor.picker.placeholderTeam')
+          "
           autofocus
           icon="i-lucide-search"
           :loading="pending"
@@ -133,7 +120,11 @@ const itemLogoSrc = (item: Player | Team) => {
     </template>
 
     <template #footer>
-      <SButton variant="secondary" :label="t('common.cancel')" @click="close" />
+      <SButton
+        variant="secondary"
+        :label="t('common.cancel')"
+        @click="emit('update:open', false)"
+      />
     </template>
   </SModal>
 </template>

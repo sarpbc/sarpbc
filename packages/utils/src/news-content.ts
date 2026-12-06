@@ -2,7 +2,7 @@ import { replaceNewsEntityTagsWithLabels } from "./news-entity-tag";
 import { stripNewsMatchTags } from "./news-match-block";
 import { stripNewsTweetTags } from "./news-tweet-tag";
 
-export const NEWS_EXCERPT_MAX_LENGTH = 120;
+const NEWS_EXCERPT_MAX_LENGTH = 120;
 export const NEWS_SEO_DESCRIPTION_MAX_LENGTH = 160;
 
 export const newsContentToPlainText = (content: string) => {

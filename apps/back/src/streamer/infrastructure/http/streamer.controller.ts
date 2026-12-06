@@ -10,15 +10,12 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
-  UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import type { TrackedStreamer as TrackedStreamerRecord } from "../../domain/tracked-streamer";
 import { StreamerService } from "../../application/streamer.service";
 import { CreateStreamerDto } from "./dto/create-streamer.dto";
 import type { CreateStreamerInput } from "./dto/create-streamer.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 const mapTrackedStreamer = (streamer: TrackedStreamerRecord) =>
   ({
@@ -40,8 +37,7 @@ export class StreamerController {
     return { streamers };
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("streamers.manage")
+  @StaffOnly("streamers.manage")
   @Get()
   async list() {
     const streamers = await this.streamerService.list();
@@ -51,8 +47,7 @@ export class StreamerController {
     };
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("streamers.manage")
+  @StaffOnly("streamers.manage")
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body({ schema: CreateStreamerDto }) dto: CreateStreamerInput) {
@@ -61,8 +56,7 @@ export class StreamerController {
     ) satisfies TrackedStreamer;
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("streamers.manage")
+  @StaffOnly("streamers.manage")
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param("id", ParseUUIDPipe) id: string) {

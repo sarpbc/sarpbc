@@ -7,7 +7,7 @@ import {
 } from "@sarpbc/utils";
 import type { ContentLocale } from "@sarpbc/utils";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
-import { compactJsonLd, SCHEMA_ORG } from "./json-ld";
+import { SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
 import { ORGANIZATION_ID } from "./organization";
 
@@ -42,7 +42,7 @@ export const buildNewsArticleJsonLd = (article: BuildNewsArticleJsonLdInput) => 
   const trimmedImage = article.imageUrl?.trim();
   const image = isNonEmptyString(trimmedImage) ? trimmedImage : undefined;
 
-  return compactJsonLd<NewsArticleLd>({
+  return {
     "@context": SCHEMA_ORG,
     "@type": "NewsArticle",
     author: isNonEmptyString(authorName)
@@ -59,5 +59,5 @@ export const buildNewsArticleJsonLd = (article: BuildNewsArticleJsonLdInput) => 
       "@id": ORGANIZATION_ID,
     },
     url,
-  });
+  } satisfies NewsArticleLd;
 };

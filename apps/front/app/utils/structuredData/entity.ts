@@ -1,7 +1,7 @@
 import { isNonEmptyString } from "@sarpbc/utils";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
 import { resolveSiteUrl } from "~/utils/site-url";
-import { compactJsonLd, SCHEMA_ORG } from "./json-ld";
+import { SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
 
 const ROCKET_LEAGUE_SPORT = "Rocket League";
@@ -59,22 +59,23 @@ const optional = (value: string | null | undefined) => {
 };
 
 const member = (type: MemberLd["@type"], entity: LinkedEntity) =>
-  compactJsonLd<MemberLd>({ "@type": type, name: entity.name, url: siteUrl(entity.path) });
+  ({ "@type": type, name: entity.name, url: siteUrl(entity.path) }) satisfies MemberLd;
 
 /** Breadcrumb trail from the home page to the current page, each item a localized site path. */
 export const buildBreadcrumbList = (items: readonly LinkedEntity[]) =>
-  compactJsonLd<BreadcrumbListLd>({
+  ({
     "@context": SCHEMA_ORG,
     "@type": "BreadcrumbList",
-    itemListElement: items.map((entry, index) =>
-      compactJsonLd<ListItemLd>({
-        "@type": "ListItem",
-        item: siteUrl(entry.path),
-        name: entry.name,
-        position: index + 1,
-      }),
+    itemListElement: items.map(
+      (entry, index) =>
+        ({
+          "@type": "ListItem",
+          item: siteUrl(entry.path),
+          name: entry.name,
+          position: index + 1,
+        }) satisfies ListItemLd,
     ),
-  });
+  }) satisfies BreadcrumbListLd;
 
 export interface BuildPersonInput extends LinkedEntity {
   realName?: string;
@@ -86,7 +87,7 @@ export interface BuildPersonInput extends LinkedEntity {
 
 /** A player or staff member, with their current team when they have one. */
 export const buildPerson = (person: BuildPersonInput) =>
-  compactJsonLd<PersonLd>({
+  ({
     "@context": SCHEMA_ORG,
     "@type": "Person",
     affiliation: person.team ? member("SportsTeam", person.team) : undefined,
@@ -98,7 +99,7 @@ export const buildPerson = (person: BuildPersonInput) =>
       ? { "@type": "Country", name: person.nationality }
       : undefined,
     url: siteUrl(person.path),
-  });
+  }) satisfies PersonLd;
 
 export interface BuildSportsTeamInput extends LinkedEntity {
   logoUrl?: string | null;
@@ -107,7 +108,7 @@ export interface BuildSportsTeamInput extends LinkedEntity {
 
 /** A team with its active roster. */
 export const buildSportsTeam = (team: BuildSportsTeamInput) =>
-  compactJsonLd<SportsTeamLd>({
+  ({
     "@context": SCHEMA_ORG,
     "@type": "SportsTeam",
     athlete:
@@ -116,4 +117,4 @@ export const buildSportsTeam = (team: BuildSportsTeamInput) =>
     name: team.name,
     sport: ROCKET_LEAGUE_SPORT,
     url: siteUrl(team.path),
-  });
+  }) satisfies SportsTeamLd;

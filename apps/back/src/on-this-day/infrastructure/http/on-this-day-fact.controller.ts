@@ -10,18 +10,14 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import { OnThisDayFactService } from "../../application/on-this-day-fact.service";
 import { OnThisDayFactDto } from "./dto/on-this-day.dto";
 import type { OnThisDayFactInput } from "./dto/on-this-day.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("on-this-day-facts")
-@UseGuards(AuthGuard, PermissionGuard)
-@RequirePermissions("tournaments.manage")
+@StaffOnly("tournaments.manage")
 export class OnThisDayFactController {
   constructor(private readonly facts: OnThisDayFactService) {}
 

@@ -9,12 +9,10 @@ const model = defineModel<string>({ default: "" });
 
 const {
   autoresize = false,
-  id = null,
   maxrows = null,
   rows = 3,
 } = defineProps<{
   autoresize?: boolean;
-  id?: string | null;
   maxrows?: number | null;
   rows?: number;
 }>();
@@ -67,7 +65,7 @@ watch(model, fitContent);
   <div class="sb-textarea" :class="attrs.class">
     <textarea
       v-bind="textareaAttrs"
-      :id="id ?? field?.id"
+      :id="field?.id"
       ref="textarea"
       v-model="model"
       class="sb-textarea__field"

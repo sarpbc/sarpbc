@@ -6,24 +6,21 @@ import type {
   UpcomingMatchesResponse,
 } from "@sarpbc/types";
 
-export const getUpcomingMatches = async (limit: number) => {
-  const res = await apiFetch<UpcomingMatchesResponse>("/matches/upcoming", {
-    method: "GET",
-    query: { limit },
-  });
-
-  return res.upcoming;
-};
+export const getUpcomingMatches = async (limit: number) =>
+  await unwrap(
+    apiFetch<UpcomingMatchesResponse>("/matches/upcoming", {
+      query: { limit },
+    }),
+    "upcoming",
+  );
 
 export const getMatchBlocks = async (blockKey: string) =>
   await apiFetch<MatchBlocksResponse>("/matches/blocks", { query: { block: blockKey } });
 
 export const getMatchVods = async (matchId: string) => {
-  const res = await apiFetch<{ match: { vods?: MatchVod[] } }>(`/matches/${matchId}`, {
-    method: "GET",
-  });
+  const { match } = await apiFetch<{ match: { vods?: MatchVod[] } }>(`/matches/${matchId}`);
 
-  return res.match.vods ?? [];
+  return match.vods ?? [];
 };
 
 export const deleteMatch = async (matchId: string) => {
@@ -31,12 +28,12 @@ export const deleteMatch = async (matchId: string) => {
 };
 
 export const setMatchVods = async (matchId: string, vods: Omit<MatchVod, "source">[]) => {
-  const res = await apiFetch<{ match: { vods: MatchVod[] } }>(
+  const { match } = await apiFetch<{ match: { vods: MatchVod[] } }>(
     `/tournaments/matches/${matchId}/vods`,
     { body: { vods }, method: "PUT" },
   );
 
-  return res.match.vods;
+  return match.vods;
 };
 
 export const setMatchForfeit = async (matchId: string, participantId: string | null) => {

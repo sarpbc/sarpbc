@@ -1,8 +1,7 @@
 import type { ContractRole, TransferType } from "@sarpbc/types";
 import { deriveTransfers } from "../domain/transfer";
 import type { Transfer } from "../domain/transfer";
-import type { ContractQueries } from "./ports";
-import type { ContractMovementFilter } from "./search-props";
+import type { ContractMovementFilter, ContractQueries } from "./ports";
 
 export interface TransferSearchProps extends ContractMovementFilter {
   type?: TransferType;

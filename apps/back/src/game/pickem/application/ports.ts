@@ -31,22 +31,3 @@ export interface PickemRuntime {
   id: () => string;
   warn: (message: string) => void;
 }
-
-export interface UserPickDto {
-  match: string;
-  pickedParticipant: string;
-  points: number | null;
-  scored: boolean;
-}
-
-export interface LeaderboardEntryDto {
-  userId: string;
-  userName: string;
-  points: number;
-}
-
-export interface PersonalRankingDto {
-  rank: number | null;
-  total: number;
-  points: number;
-}

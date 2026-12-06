@@ -1,4 +1,4 @@
-import { SCHEMA_ORG, compactJsonLd } from "./json-ld";
+import { SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
 
 export interface FaqPageItem {
@@ -6,7 +6,7 @@ export interface FaqPageItem {
   answer: string;
 }
 
-export interface FaqPageLd extends JsonLdNode {
+interface FaqPageLd extends JsonLdNode {
   "@type": "FAQPage";
   mainEntity: {
     "@type": "Question";
@@ -19,7 +19,7 @@ export interface FaqPageLd extends JsonLdNode {
 }
 
 export const buildFaqPage = (items: FaqPageItem[]) =>
-  compactJsonLd({
+  ({
     "@context": SCHEMA_ORG,
     "@type": "FAQPage",
     mainEntity: items.map((item) => ({
@@ -30,4 +30,4 @@ export const buildFaqPage = (items: FaqPageItem[]) =>
       },
       name: item.question,
     })),
-  });
+  }) satisfies FaqPageLd;

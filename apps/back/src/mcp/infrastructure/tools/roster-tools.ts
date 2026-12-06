@@ -140,36 +140,28 @@ const circuitFinishesSchema = z
 const STREAMS_NOTE =
   "An event list is inherited by its tournaments that have no list of their own, and a tournament list by its matches that have none; a list set lower down replaces the inherited one entirely. PandaScore entities are accepted. start.gg tournaments and matches are refused. A start.gg sourceUrl marks the streams as start.gg data: the site shows them with credit and they stay out of the MCP.";
 
-const streamsChange = (
-  target: "event" | "tournament" | "match",
-  id: string,
-  streams: StreamInput[],
-) => {
-  switch (target) {
-    case "event": {
-      return { eventId: id, kind: "set_event_streams", streams } satisfies RosterChange;
-    }
-
-    case "tournament": {
-      return { kind: "set_tournament_streams", streams, tournamentId: id } satisfies RosterChange;
-    }
-
-    case "match": {
-      return { kind: "set_match_streams", matchId: id, streams } satisfies RosterChange;
-    }
-
-    default: {
-      const unreachable: never = target;
-
-      return unreachable;
-    }
-  }
-};
+const STREAMS_CHANGES = {
+  event: (eventId: string, streams: StreamInput[]) => ({
+    eventId,
+    kind: "set_event_streams",
+    streams,
+  }),
+  match: (matchId: string, streams: StreamInput[]) => ({
+    kind: "set_match_streams",
+    matchId,
+    streams,
+  }),
+  tournament: (tournamentId: string, streams: StreamInput[]) => ({
+    kind: "set_tournament_streams",
+    streams,
+    tournamentId,
+  }),
+} satisfies Record<string, (id: string, streams: StreamInput[]) => RosterChange>;
 
 const MERGE_KINDS = {
   player: "merge_players",
   team: "merge_teams",
-} as const satisfies Record<string, RosterChange["kind"]>;
+} satisfies Record<string, RosterChange["kind"]>;
 
 const viewershipSourceUrlSchema = sourceUrlSchema
   .regex(/^https:\/\//u, "Use an https URL")
@@ -277,54 +269,44 @@ export interface RosterToolServices {
   rosterProposalService: Pick<RosterProposalService, "propose" | "proposeTeamLogo" | "list">;
 }
 
-const DELETABLE_ENTITIES = ["match", "team", "tournament", "event"] as const;
-
-const deletionChange = (
-  entity: (typeof DELETABLE_ENTITIES)[number],
-  id: string,
-  reason: string,
-  mergeIntoTeamId: string | undefined,
-) => {
-  switch (entity) {
-    case "match": {
-      return { kind: "delete_match", matchId: id, reason } satisfies ProposedChange;
-    }
-
-    case "team": {
-      return { kind: "delete_team", mergeIntoTeamId, reason, teamId: id } satisfies ProposedChange;
-    }
-
-    case "tournament": {
-      return { kind: "delete_tournament", reason, tournamentId: id } satisfies ProposedChange;
-    }
-
-    case "event": {
-      return { eventId: id, kind: "delete_event", reason } satisfies ProposedChange;
-    }
-
-    default: {
-      const exhaustive: never = entity;
-
-      throw new Error(`Unhandled entity: ${String(exhaustive)}`);
-    }
-  }
-};
+const DELETION_CHANGES = {
+  event: (eventId: string, reason: string) => ({ eventId, kind: "delete_event", reason }),
+  match: (matchId: string, reason: string) => ({ kind: "delete_match", matchId, reason }),
+  team: (teamId: string, reason: string, mergeIntoTeamId?: string) => ({
+    kind: "delete_team",
+    mergeIntoTeamId,
+    reason,
+    teamId,
+  }),
+  tournament: (tournamentId: string, reason: string) => ({
+    kind: "delete_tournament",
+    reason,
+    tournamentId,
+  }),
+} satisfies Record<
+  string,
+  (id: string, reason: string, mergeIntoTeamId?: string) => ProposedChange
+>;
 
 const PANDASCORE_SYNC_AUTHOR = "PandaScore sync";
 
-const redistributableChange = (change: RosterChange, sourceUrl: string) => {
-  if (
-    change.kind === "set_event_streams" ||
-    change.kind === "set_tournament_streams" ||
-    change.kind === "set_match_streams"
-  ) {
-    return isRedistributable(sourceFromUrl(sourceUrl))
-      ? change
-      : ({ ...change, streams: [] } satisfies RosterChange);
-  }
+const redistributableChange = (change: RosterChange, sourceUrl: string) =>
+  "streams" in change && !isRedistributable(sourceFromUrl(sourceUrl))
+    ? ({ ...change, streams: [] } satisfies RosterChange)
+    : change;
 
-  return change satisfies RosterChange;
-};
+const aliasOf = ({
+  to,
+  logoUrl,
+  pandascoreId,
+  ...alias
+}: {
+  from: string;
+  name: string;
+  to?: string;
+  logoUrl?: string;
+  pandascoreId?: number;
+}) => ({ ...alias, logoUrl: logoUrl ?? null, pandascoreId: pandascoreId ?? null, to: to ?? null });
 
 export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
   const propose = proposer(rosterProposalService);
@@ -527,18 +509,9 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description: `Propose a dated former name of a team. Nothing changes until a staff member approves it in the admin app; periods of one team must not overlap. Read list_team_aliases and list_roster_proposals first. ${ALIAS_NOTE}`,
-      handler: async ({ teamId, to, logoUrl, pandascoreId, sourceUrl, ...alias }, user) =>
+      handler: async ({ teamId, sourceUrl, ...alias }, user) =>
         await propose(
-          {
-            alias: {
-              ...alias,
-              logoUrl: logoUrl ?? null,
-              pandascoreId: pandascoreId ?? null,
-              to: to ?? null,
-            },
-            kind: "add_team_alias",
-            teamId,
-          },
+          { alias: aliasOf(alias), kind: "add_team_alias", teamId },
           sourceUrl,
           user.id,
         ),
@@ -550,19 +523,9 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description: `Propose correcting a team's former name. Take aliasId from list_team_aliases. Once approved, it replaces every field of the alias, so pass the ones to keep too; the sourceUrl becomes its source. ${ALIAS_NOTE}`,
-      handler: async ({ teamId, aliasId, to, logoUrl, pandascoreId, sourceUrl, ...alias }, user) =>
+      handler: async ({ teamId, aliasId, sourceUrl, ...alias }, user) =>
         await propose(
-          {
-            alias: {
-              ...alias,
-              logoUrl: logoUrl ?? null,
-              pandascoreId: pandascoreId ?? null,
-              to: to ?? null,
-            },
-            aliasId,
-            kind: "update_team_alias",
-            teamId,
-          },
+          { alias: aliasOf(alias), aliasId, kind: "update_team_alias", teamId },
           sourceUrl,
           user.id,
         ),
@@ -604,7 +567,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
       description:
         "Propose recording a dated contract in a player's career, such as a past stint with a former team. Run list_contracts and list_roster_proposals first. Only record periods the source states. A contract without endDate must be with the player's current team; use add_player_to_team for a new move. Once approved, it fails if it overlaps another contract with the same team.",
       handler: async ({ playerId, teamId, startDate, endDate, role, sourceUrl }, user) => {
-        if (endDate !== undefined && endDate !== "" && endDate < startDate) {
+        if (endDate !== undefined && endDate < startDate) {
           throw new InvalidInputError("endDate must not precede startDate.");
         }
 
@@ -739,7 +702,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
     defineTool({
       description: `Propose the live streams of a tournament event, a tournament stage, or one match broadcast on another channel than its tournament (a B stream, a regional channel). Nothing changes until a staff member approves it in the admin app. Read get_event or get_tournament first. ${STREAMS_NOTE}`,
       handler: async ({ target, id, streams, sourceUrl }, user) =>
-        await propose(streamsChange(target, id, streams), sourceUrl, user.id),
+        await propose(STREAMS_CHANGES[target](id, streams), sourceUrl, user.id),
       input: {
         id: z.uuid().describe("UUID of the event, tournament stage or match."),
         sourceUrl: sourceUrlSchema,
@@ -851,16 +814,13 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
           throw new InvalidInputError("mergeIntoTeamId only applies to a team");
         }
 
-        const change = deletionChange(entity, id, reason, mergeIntoTeamId);
+        const change = DELETION_CHANGES[entity](id, reason, mergeIntoTeamId);
         requireChangePermission(user, change);
 
-        return proposed(
-          await rosterProposalService.propose(change, sourceUrl ?? "", user.id),
-          sourceUrl,
-        );
+        return await propose(change, sourceUrl, user.id);
       },
       input: {
-        entity: z.enum(DELETABLE_ENTITIES).describe("What to delete."),
+        entity: z.enum(["match", "team", "tournament", "event"]).describe("What to delete."),
         id: z.uuid().describe("UUID of the match, team, tournament stage or event to delete."),
         mergeIntoTeamId: z
           .uuid()

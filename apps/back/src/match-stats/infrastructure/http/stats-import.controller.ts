@@ -1,21 +1,10 @@
 import type { StatsImport as StatsImportResponse } from "@sarpbc/types";
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { StatsImportService } from "../../application/stats-import.service";
 import type { StatsImport } from "../../domain/stats-import";
 import { RequestStatsImportDto } from "./dto/request-stats-import.dto";
 import type { RequestStatsImportInput } from "./dto/request-stats-import.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 const present = (statsImport: StatsImport) =>
   ({
@@ -26,8 +15,7 @@ const present = (statsImport: StatsImport) =>
   }) satisfies StatsImportResponse;
 
 @Controller("tournaments/:id/stats-imports")
-@UseGuards(AuthGuard, PermissionGuard)
-@RequirePermissions("tournaments.manage")
+@StaffOnly("tournaments.manage")
 export class StatsImportController {
   constructor(private readonly service: StatsImportService) {}
 

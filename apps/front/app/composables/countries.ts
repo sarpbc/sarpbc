@@ -1,27 +1,17 @@
 import type { CountryDetail, CountrySummary } from "@sarpbc/types";
-import { getApiErrorStatus } from "@sarpbc/utils";
 
 export const getCountries = async () => {
-  const res = await apiFetch<{ countries: CountrySummary[] }>("/countries", { method: "GET" });
+  const { countries } = await apiFetch<{ countries: CountrySummary[] }>("/countries");
 
-  return res.countries;
+  return countries;
 };
 
 export const getCountry = async (code: string, query: { limit: number; offset: number }) => {
-  try {
-    const res = await apiFetch<{ country: CountryDetail }>(
-      `/countries/${encodeURIComponent(code)}`,
-      { method: "GET", query },
-    );
+  const res = await nullOnNotFound(
+    apiFetch<{ country: CountryDetail }>(`/countries/${encodeURIComponent(code)}`, { query }),
+  );
 
-    return res.country;
-  } catch (error) {
-    if (getApiErrorStatus(error) === 404) {
-      return null;
-    }
-
-    throw error;
-  }
+  return res?.country ?? null;
 };
 
 export const useCountryName = () => {

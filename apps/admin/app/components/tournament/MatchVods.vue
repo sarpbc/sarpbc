@@ -1,23 +1,12 @@
 <script lang="ts" setup>
-import type { MatchVod, MatchVodSource, TournamentMatchListItem } from "@sarpbc/types";
-import {
-  getApiErrorMessage,
-  isIso6391Code,
-  LANGUAGE_CODE_LENGTH,
-  maxVodGame,
-  parseMatchVodUrl,
-} from "@sarpbc/utils";
+import type { MatchVod, TournamentMatchListItem } from "@sarpbc/types";
+import { isIso6391Code, LANGUAGE_CODE_LENGTH, maxVodGame, parseMatchVodUrl } from "@sarpbc/utils";
 
 interface VodRow {
   key: number;
   game: number;
   url: string;
   language: string;
-}
-
-interface FieldFeedback {
-  help?: string;
-  error?: string;
 }
 
 const { match, label } = defineProps<{
@@ -58,24 +47,6 @@ const languageFeedback = (language: string) => {
     : { error: t("page.tournaments.vods.errors.invalid-language") };
 };
 
-const sourceLabel = (source: MatchVodSource) => {
-  switch (source) {
-    case "twitch": {
-      return t("page.tournaments.vods.sources.twitch");
-    }
-
-    case "youtube": {
-      return t("page.tournaments.vods.sources.youtube");
-    }
-
-    default: {
-      const exhaustive: never = source;
-
-      return exhaustive;
-    }
-  }
-};
-
 const urlFeedback = (url: string) => {
   if (!url.trim()) {
     return {};
@@ -84,7 +55,11 @@ const urlFeedback = (url: string) => {
   const parsed = parseMatchVodUrl(url);
 
   return parsed.ok
-    ? { help: t("page.tournaments.vods.detectedSource", { source: sourceLabel(parsed.source) }) }
+    ? {
+        help: t("page.tournaments.vods.detectedSource", {
+          source: t(`page.tournaments.vods.sources.${parsed.source}`),
+        }),
+      }
     : { error: t(`page.tournaments.vods.errors.${parsed.error}`) };
 };
 
@@ -110,15 +85,7 @@ const load = async () => {
   }
 };
 
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) {
-      void load();
-    }
-  },
-  { immediate: true },
-);
+watch(open, (isOpen) => isOpen && load(), { immediate: true });
 
 const addRow = () => {
   const last = rows.value.at(-1);

@@ -14,7 +14,7 @@ import { formatPrizepool } from "~/utils/currency-formatter";
 import { resolveSiteUrl } from "~/utils/site-url";
 import { getTournamentStatus } from "~/utils/tournament-status";
 import type { TournamentStatus } from "~/utils/tournament-status";
-import { compactJsonLd, SCHEMA_ORG } from "./json-ld";
+import { SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
 
 const ROCKET_LEAGUE_SPORT = "Rocket League";
@@ -73,7 +73,7 @@ interface PropertyValueLd extends JsonLdNode {
 
 type SportsEventLocationLd = VirtualLocationLd | PlaceLd | (VirtualLocationLd | PlaceLd)[];
 
-export interface SportsEventLd extends JsonLdNode {
+interface SportsEventLd extends JsonLdNode {
   "@type": "SportsEvent";
   url: string;
   name: string;
@@ -92,11 +92,6 @@ export interface SportsEventLd extends JsonLdNode {
   additionalProperty?: PropertyValueLd[];
 }
 
-export interface BuildTournamentSportsEventOptions {
-  includeContext?: boolean;
-  now?: number;
-}
-
 const isTournamentFormat = (value: string): value is TournamentFormat =>
   TOURNAMENT_FORMATS.some((format) => format === value);
 
@@ -106,21 +101,7 @@ const toIsoDate = (value: Date | string | undefined | null) => {
   return date === undefined || Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 };
 
-const sportsEventStatusUrl = (status: TournamentStatus) => {
-  switch (status) {
-    case "upcoming":
-    case "live":
-    case "finished": {
-      return `${SCHEMA_ORG}/EventScheduled`;
-    }
-
-    default: {
-      const _exhaustive: never = status;
-
-      return _exhaustive;
-    }
-  }
-};
+const EVENT_SCHEDULED = `${SCHEMA_ORG}/EventScheduled`;
 
 const formatLabel = (type: string | null) =>
   isNonEmptyString(type) && isTournamentFormat(type) ? FORMAT_LABEL[type] : undefined;
@@ -202,14 +183,11 @@ const competitorFromTournament = (tournament: Pick<TournamentDetail, "participan
 
     if (!team) {
       for (const player of participant.players) {
-        competitors.set(
-          player.id,
-          compactJsonLd<PersonLd>({
-            "@type": "Person",
-            name: player.name,
-            url: `${SITE_ORIGIN}${playerPath(player.slug)}`,
-          }),
-        );
+        competitors.set(player.id, {
+          "@type": "Person",
+          name: player.name,
+          url: `${SITE_ORIGIN}${playerPath(player.slug)}`,
+        } satisfies PersonLd);
       }
 
       continue;
@@ -221,14 +199,11 @@ const competitorFromTournament = (tournament: Pick<TournamentDetail, "participan
       continue;
     }
 
-    competitors.set(
-      team.id,
-      compactJsonLd<SportsTeamLd>({
-        "@type": "SportsTeam",
-        name,
-        url: team.slug ? `${SITE_ORIGIN}${teamPath(team.slug)}` : undefined,
-      }),
-    );
+    competitors.set(team.id, {
+      "@type": "SportsTeam",
+      name,
+      url: team.slug ? `${SITE_ORIGIN}${teamPath(team.slug)}` : undefined,
+    } satisfies SportsTeamLd);
   }
 
   return competitors.size === 0
@@ -294,20 +269,17 @@ const organizerFor = (league: { name: string; url?: string | null } | null | und
   const name = league?.name?.trim();
 
   return isNonEmptyString(name)
-    ? compactJsonLd<SportsOrganizationLd>({
+    ? ({
         "@type": "SportsOrganization",
         name,
         url: resolveSiteUrl(league?.url),
-      })
+      } satisfies SportsOrganizationLd)
     : undefined;
 };
 
-export const buildTournamentSportsEvent = (
-  tournament: TournamentDetail,
-  options: BuildTournamentSportsEventOptions = {},
-) => {
+export const buildTournamentSportsEvent = (tournament: TournamentDetail) => {
   const url = `${SITE_ORIGIN}${tournamentStagePath(tournament.event.slug, tournament.slug)}`;
-  const status = getTournamentStatus(tournament, options.now);
+  const status = getTournamentStatus(tournament);
   const prizepool = formatPrizepool(tournament.prizepool) || undefined;
   const format = formatLabel(tournament.type);
   const champion = getTournamentChampion(tournament);
@@ -316,7 +288,8 @@ export const buildTournamentSportsEvent = (
   const competitors = competitorFromTournament(tournament);
   const venue = eventVenue(tournament.type, tournament.country, url);
 
-  const event = compactJsonLd<SportsEventLd>({
+  return {
+    "@context": SCHEMA_ORG,
     "@id": url,
     "@type": "SportsEvent",
     additionalProperty: additionalProperties(prizepool, format),
@@ -331,7 +304,7 @@ export const buildTournamentSportsEvent = (
     }),
     endDate: toIsoDate(tournament.endAt),
     eventAttendanceMode: venue.eventAttendanceMode,
-    eventStatus: status === null ? undefined : sportsEventStatusUrl(status),
+    eventStatus: status === null ? undefined : EVENT_SCHEDULED,
     image,
     location: venue.location,
     name: tournamentStageLabel(tournament),
@@ -340,26 +313,20 @@ export const buildTournamentSportsEvent = (
     sport: ROCKET_LEAGUE_SPORT,
     startDate: toIsoDate(tournament.beginAt),
     url,
-  });
-
-  if (options.includeContext === true) {
-    event["@context"] = SCHEMA_ORG;
-  }
-
-  return event;
+  } satisfies SportsEventLd;
 };
 
 /** The SportsEvent of a multi-stage event. */
-export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number) => {
+export const buildEventSportsEvent = (event: TournamentEventDetail) => {
   const url = `${SITE_ORIGIN}${tournamentEventPath(event.slug)}`;
-  const status = getTournamentStatus(event, now);
+  const status = getTournamentStatus(event);
   const prizepool = formatPrizepool(event.prizepool) || undefined;
   const format = formatLabel(event.type);
   const country = event.stages.find((stage) => isNonEmptyString(stage.country))?.country;
   const venue = eventVenue(event.type, country, url);
   const organizer = organizerFor(event.league);
 
-  return compactJsonLd<SportsEventLd>({
+  return {
     "@context": SCHEMA_ORG,
     "@id": url,
     "@type": "SportsEvent",
@@ -367,7 +334,7 @@ export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number
     description: buildDescription({ format, leagueName: organizer?.name, prizepool, status }),
     endDate: toIsoDate(event.endAt),
     eventAttendanceMode: venue.eventAttendanceMode,
-    eventStatus: status === null ? undefined : sportsEventStatusUrl(status),
+    eventStatus: status === null ? undefined : EVENT_SCHEDULED,
     image: resolveSiteUrl(event.logoUrl) ?? resolveSiteUrl(event.league?.imageUrl),
     location: venue.location,
     name: event.name,
@@ -375,15 +342,14 @@ export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number
     sport: ROCKET_LEAGUE_SPORT,
     startDate: toIsoDate(event.beginAt),
     url,
-  });
+  } satisfies SportsEventLd;
 };
 
-export interface MatchSportsEventInput {
+interface MatchSportsEventInput {
   url: string;
   name: string;
   beginAt?: Date | string | null;
   endAt?: Date | string | null;
-  status: TournamentStatus;
   stage: {
     type?: string | null;
     country?: string | null;
@@ -396,27 +362,28 @@ export interface MatchSportsEventInput {
 export const buildMatchSportsEvent = (match: MatchSportsEventInput) => {
   const venue = eventVenue(match.stage.type ?? null, match.stage.country, match.url);
 
-  const competitors = match.teams.map((team) =>
-    compactJsonLd<SportsTeamLd>({
-      "@type": "SportsTeam",
-      name: team.name,
-      url: isNonEmptyString(team.slug) ? `${SITE_ORIGIN}${teamPath(team.slug)}` : undefined,
-    }),
+  const competitors = match.teams.map(
+    (team) =>
+      ({
+        "@type": "SportsTeam",
+        name: team.name,
+        url: isNonEmptyString(team.slug) ? `${SITE_ORIGIN}${teamPath(team.slug)}` : undefined,
+      }) satisfies SportsTeamLd,
   );
 
-  return compactJsonLd<SportsEventLd>({
+  return {
     "@context": SCHEMA_ORG,
     "@id": match.url,
     "@type": "SportsEvent",
     competitor: competitors.length > 0 ? competitors : undefined,
     endDate: toIsoDate(match.endAt),
     eventAttendanceMode: venue.eventAttendanceMode,
-    eventStatus: sportsEventStatusUrl(match.status),
+    eventStatus: EVENT_SCHEDULED,
     location: venue.location,
     name: match.name,
     organizer: organizerFor(match.stage.league ?? null),
     sport: ROCKET_LEAGUE_SPORT,
     startDate: toIsoDate(match.beginAt),
     url: match.url,
-  });
+  } satisfies SportsEventLd;
 };

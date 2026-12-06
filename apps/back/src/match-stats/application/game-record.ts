@@ -56,23 +56,7 @@ export const platformAccounts = (stats: ReplayStats) =>
     platformId !== null && platformId !== "" ? [{ platform, platformId }] : [],
   );
 
-const opposite = (side: Side) => {
-  switch (side) {
-    case "blue": {
-      return "orange" satisfies Side;
-    }
-
-    case "orange": {
-      return "blue" satisfies Side;
-    }
-
-    default: {
-      const exhaustive: never = side;
-
-      return exhaustive;
-    }
-  }
-};
+const OPPOSITE = { blue: "orange", orange: "blue" } as const satisfies Record<Side, Side>;
 
 export const buildReplayRecord = (
   { target: { sides, ...target }, stats }: ReplaySegment,
@@ -84,7 +68,7 @@ export const buildReplayRecord = (
   const learnedLinks: PlayerLink[] = [];
 
   const players = stats.players.map((player) => {
-    const side = swapped ? opposite(player.side) : player.side;
+    const side = swapped ? OPPOSITE[player.side] : player.side;
     const { platform, platformId } = player;
 
     const linked = links.find(

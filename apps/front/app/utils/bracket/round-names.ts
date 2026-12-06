@@ -1,5 +1,3 @@
-export type BracketSection = "upper" | "lower" | "finals";
-
 const UPPER = /\b(?:upper|winners?)\b/u;
 const LOWER = /\b(?:lower|losers?)\b/u;
 const FINALS = /\b(?:grand finals?|semi-?finals?)\b/u;

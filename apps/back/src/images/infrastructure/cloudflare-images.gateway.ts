@@ -14,14 +14,7 @@ export class CloudflareImagesGateway implements ImageHost {
     const apiToken = this.configService.get<string>("cloudflare_api_token");
     const accountHash = this.configService.get<string>("cloudflare_account_hash");
 
-    if (
-      accountId === undefined ||
-      accountId === "" ||
-      apiToken === undefined ||
-      apiToken === "" ||
-      accountHash === undefined ||
-      accountHash === ""
-    ) {
+    if (accountId === undefined || apiToken === undefined || accountHash === undefined) {
       throw new InternalServerErrorException("Cloudflare credentials are not configured");
     }
 
@@ -41,28 +34,18 @@ export class CloudflareImagesGateway implements ImageHost {
       const form = new FormData();
       form.append("requireSignedURLs", "false");
 
-      const response = await axios.post<{
-        result: { uploadURL: string; id: string };
-      }>(
+      const { data } = await axios.post<{ result: { uploadURL: string; id: string } }>(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v2/direct_upload`,
         form,
-        {
-          headers: {
-            Authorization: `Bearer ${apiToken}`,
-          },
-        },
+        { headers: { Authorization: `Bearer ${apiToken}` } },
       );
 
-      log.set({ imageId: response.data.result.id });
+      log.set({ imageId: data.result.id });
 
-      return {
-        imageId: response.data.result.id,
-        uploadURL: response.data.result.uploadURL,
-      };
+      return { imageId: data.result.id, uploadURL: data.result.uploadURL };
     } catch (error) {
-      const axiosError = error instanceof AxiosError ? error : undefined;
       log.set({
-        cloudflareStatus: axiosError?.response?.status,
+        cloudflareStatus: error instanceof AxiosError ? error.response?.status : undefined,
       });
       log.error(error instanceof Error ? error : new Error(String(error)));
       throw new InternalServerErrorException(

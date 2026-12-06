@@ -1,4 +1,4 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from "@nestjs/common";
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { log } from "evlog";
 import { requestLogContext } from "../../logging/request-log-context";
@@ -15,75 +15,62 @@ const failureResponses = {
   unprocessable: { error: "Unprocessable Entity", status: 422 },
 } satisfies Record<FailureKind, { status: number; error: string }>;
 
+const failureOf = (exception: Error) => {
+  if (exception instanceof ApplicationError) {
+    const { status, error } = failureResponses[exception.kind];
+    const coded = exception.detail.code !== undefined && exception.detail.code !== "";
+
+    return {
+      body: coded ? exception.detail : { error, statusCode: status, ...exception.detail },
+      logMessage: undefined,
+      status,
+    };
+  }
+
+  if (exception instanceof HttpException) {
+    const status = exception.getStatus();
+    const response = exception.getResponse();
+
+    return {
+      body: response instanceof Object ? response : { message: response, statusCode: status },
+      logMessage: "HTTP 5xx response",
+      status,
+    };
+  }
+
+  return {
+    body: {
+      message:
+        "The server hit an unexpected error. Try again, or report this if it keeps happening.",
+      statusCode: 500,
+    },
+    logMessage: "Unhandled exception",
+    status: 500,
+  };
+};
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter<Error | HttpException> {
   catch(exception: Error | HttpException, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<FastifyReply>();
-    const request = ctx.getRequest<FastifyRequest>();
 
     if (response.sent) {
       return;
     }
 
-    if (exception instanceof ApplicationError) {
-      const { status, error } = failureResponses[exception.kind];
+    const { body, logMessage, status } = failureOf(exception);
 
-      if (status >= 500) {
-        log.error({
-          component: AllExceptionsFilter.name,
-          ...requestLogContext(request),
-          error: exception,
-          status,
-        });
-      }
-
-      const body =
-        exception.detail.code !== undefined && exception.detail.code !== ""
-          ? exception.detail
-          : { error, statusCode: status, ...exception.detail };
-
-      void response.status(status).send(body);
-
-      return;
+    if (status >= 500) {
+      log.error({
+        component: AllExceptionsFilter.name,
+        message: logMessage,
+        ...requestLogContext(ctx.getRequest<FastifyRequest>()),
+        error: exception instanceof Error ? exception : new Error(String(exception)),
+        status,
+      });
     }
 
-    if (exception instanceof HttpException) {
-      const status = exception.getStatus();
-
-      if (status >= 500) {
-        log.error({
-          component: AllExceptionsFilter.name,
-          message: "HTTP 5xx response",
-          ...requestLogContext(request),
-          error: exception,
-          status,
-        });
-      }
-
-      const exceptionResponse = exception.getResponse();
-
-      const body =
-        exceptionResponse instanceof Object
-          ? exceptionResponse
-          : { message: exceptionResponse, statusCode: status };
-
-      void response.status(status).send(body);
-
-      return;
-    }
-
-    log.error({
-      component: AllExceptionsFilter.name,
-      message: "Unhandled exception",
-      ...requestLogContext(request),
-      error: exception instanceof Error ? exception : new Error(String(exception)),
-    });
-
-    void response.status(HttpStatus.INTERNAL_SERVER_ERROR).send({
-      message:
-        "The server hit an unexpected error. Try again, or report this if it keeps happening.",
-      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-    });
+    void response.status(status).send(body);
   }
 }

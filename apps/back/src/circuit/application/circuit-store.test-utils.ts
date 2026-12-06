@@ -44,7 +44,7 @@ export class MemoryCircuitStore implements CircuitStore {
     await Promise.resolve();
   }
 
-  async slugTaken(slug: string, exceptId: string | null) {
+  async slugTaken(slug: string, exceptId: string) {
     return await Promise.resolve(
       [...this.circuits.values()].some((c) => c.slug === slug && c.id !== exceptId),
     );

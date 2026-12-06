@@ -20,7 +20,7 @@ export interface SeasonPathEntryFields {
 
 export const EMPTY_SEASON_FORMAT: SeasonFormat = { phases: [], summary: null };
 
-const optionalText = (value: string | null | undefined, max: number, field: string) => {
+export const optionalText = (value: string | null | undefined, max: number, field: string) => {
   const trimmed = value?.trim() ?? "";
 
   if (trimmed.length > max) {

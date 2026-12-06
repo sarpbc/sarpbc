@@ -3,11 +3,9 @@ import type { AirRiddleResultEnum } from "~/enums/airriddle-result.enum";
 
 export const getTodayAirRiddleLength = async () => {
   try {
-    const res = await apiFetch<{ length?: number }>(`/air-riddle/today`, {
-      method: "GET",
-    });
+    const { length } = await apiFetch<{ length?: number }>(`/air-riddle/today`);
 
-    return res.length ?? 0;
+    return length ?? 0;
   } catch (error) {
     console.error("Error fetching air riddle length:", error);
 
@@ -26,11 +24,7 @@ export const guessAirRiddle = async (guess: string, last?: boolean) => {
       method: "POST",
     });
 
-    return {
-      answer: res.answer,
-      error: res.error,
-      result: res.results,
-    };
+    return { answer: res.answer, error: res.error, result: res.results };
   } catch (error) {
     console.error("Error fetching air riddle guess:", error);
 

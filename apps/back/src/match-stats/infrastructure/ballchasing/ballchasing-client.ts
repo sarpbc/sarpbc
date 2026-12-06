@@ -10,11 +10,7 @@ export const BALLCHASING_API_URL = `https://${BALLCHASING_HOST}/api`;
 
 type Endpoint = "list" | "group" | "replay";
 
-const DEFAULT_INTERVALS_MS = { group: 500, list: 500, replay: 500 } satisfies Record<
-  Endpoint,
-  number
->;
-
+const INTERVAL_MS = 500;
 const TIMEOUT_MS = 30_000;
 const PAGE_SIZE = 200;
 const MAX_RATE_LIMIT_RETRIES = 5;
@@ -119,33 +115,25 @@ const toPlayers = (side: Side, detail: z.infer<typeof detailSide>) =>
     side,
   }));
 
-export interface BallchasingClientOptions {
-  fetch?: typeof fetch;
-  sleep?: (ms: number) => Promise<void>;
-  now?: () => number;
-  intervalsMs?: Record<Endpoint, number>;
+interface Clock {
+  sleep: (ms: number) => Promise<void>;
+  now: () => number;
 }
 
+const SYSTEM_CLOCK: Clock = {
+  now: Date.now,
+  sleep: async (ms) => {
+    await delay(ms);
+  },
+};
+
 export class BallchasingClient implements BallchasingSource {
-  private readonly fetch: typeof fetch;
-  private readonly sleep: (ms: number) => Promise<void>;
-  private readonly now: () => number;
-  private readonly intervalsMs: Record<Endpoint, number>;
   private readonly nextSlot = new Map<Endpoint, number>();
 
   constructor(
     private readonly apiKey: string,
-    options: BallchasingClientOptions = {},
-  ) {
-    this.fetch = options.fetch ?? fetch;
-    this.sleep =
-      options.sleep ??
-      (async (ms) => {
-        await delay(ms);
-      });
-    this.now = options.now ?? Date.now;
-    this.intervalsMs = options.intervalsMs ?? DEFAULT_INTERVALS_MS;
-  }
+    private readonly clock = SYSTEM_CLOCK,
+  ) {}
 
   async groupReplays(groupId: string) {
     await this.request("group", `${BALLCHASING_API_URL}/groups/${encodeURIComponent(groupId)}`);
@@ -248,7 +236,7 @@ export class BallchasingClient implements BallchasingSource {
     let response: Response;
 
     try {
-      response = await this.fetch(url, {
+      response = await fetch(url, {
         headers: { Authorization: this.apiKey },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
@@ -259,7 +247,7 @@ export class BallchasingClient implements BallchasingSource {
     if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
       // WARNING: Ballchasing has answered 429 with `retry-after: 0`, so 0 cannot mean retry now.
       const retryAfter = Number(response.headers.get("retry-after"));
-      await this.sleep(
+      await this.clock.sleep(
         Number.isFinite(retryAfter) && retryAfter > 0
           ? retryAfter * 1000
           : Math.min(FIRST_BACKOFF_MS * 2 ** attempt, MAX_BACKOFF_MS),
@@ -278,12 +266,12 @@ export class BallchasingClient implements BallchasingSource {
   }
 
   private async waitForSlot(endpoint: Endpoint) {
-    const now = this.now();
+    const now = this.clock.now();
     const slot = Math.max(now, this.nextSlot.get(endpoint) ?? 0);
-    this.nextSlot.set(endpoint, slot + this.intervalsMs[endpoint]);
+    this.nextSlot.set(endpoint, slot + INTERVAL_MS);
 
     if (slot > now) {
-      await this.sleep(slot - now);
+      await this.clock.sleep(slot - now);
     }
   }
 

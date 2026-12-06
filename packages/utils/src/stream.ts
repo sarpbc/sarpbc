@@ -17,7 +17,7 @@ const STREAM_HOSTS: ReadonlyMap<string, StreamPlatform> = new Map([
 
 export type StreamUrlError = "invalid-url" | "not-https";
 
-export type ParsedStreamUrl =
+type ParsedStreamUrl =
   | { ok: true; url: string; platform: StreamPlatform; channel: string | null }
   | { ok: false; error: StreamUrlError };
 

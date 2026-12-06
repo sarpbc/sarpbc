@@ -51,15 +51,7 @@ const reset = () => {
   correctionSource.value = "";
 };
 
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) {
-      reset();
-    }
-  },
-  { immediate: true },
-);
+watch(open, (isOpen) => isOpen && reset(), { immediate: true });
 
 const participantItems = computed(() =>
   participants.map((participant) => ({

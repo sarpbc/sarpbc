@@ -24,11 +24,7 @@ const {
   status,
   error,
   refresh,
-} = useAdminList("admin-pickems-tournaments", async (range) => {
-  const response = await getAllTournaments(range);
-
-  return { items: response.tournaments, total: response.total };
-});
+} = useAdminList("admin-pickems-tournaments", getAllTournaments);
 
 const breadcrumbItems = computed(() => [
   {
@@ -38,14 +34,6 @@ const breadcrumbItems = computed(() => [
 
 const teamLogoSrc = (team: ThemedLogo | null | undefined) =>
   resolveThemedLogoUrl(team, colorMode.value);
-
-const handleSyncTournament = async (tournamentId: string) => {
-  try {
-    await runTournamentSync(tournamentId, refresh);
-  } catch (syncError) {
-    reportError(syncError);
-  }
-};
 
 const handleEnablePickems = async (tournamentId: string) => {
   enablingTournamentId.value = tournamentId;
@@ -125,7 +113,7 @@ const handleEnablePickems = async (tournamentId: string) => {
                 :title="$t('page.pickems.syncTournament')"
                 :aria-label="$t('page.pickems.syncTournament')"
                 :loading="syncingId === tournament.id"
-                @click="handleSyncTournament(tournament.id)"
+                @click="runTournamentSync(tournament.id, refresh)"
               />
               <SButton
                 variant="tertiary"

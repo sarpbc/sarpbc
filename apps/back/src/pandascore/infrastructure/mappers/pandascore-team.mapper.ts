@@ -1,7 +1,7 @@
 import { TeamDto } from "../dto/tournament.dto";
 
 export const toUpsertTeamCommand = (dto: TeamDto) => ({
-  darkModeImageUrl: dto.dark_mode_image_url ?? undefined,
+  darkModeImageUrl: dto.dark_mode_image_url,
   imageUrl: dto.image_url,
   location: dto.location,
   name: dto.name,

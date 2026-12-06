@@ -262,18 +262,11 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
     "Badge",
     {
       category: "Element",
-      controls: [choice("color", BADGE_COLORS, "neutral"), text("label", "Live"), icon("icon")],
+      controls: [choice("color", BADGE_COLORS, "neutral"), text("label", "Live")],
       description:
         "A status attached to an item, such as Live or Forfeit. The color states what the status means, never decoration.",
       render: (bindings) => h(Badge, bindings),
-      variants: {
-        columns: [
-          state("label"),
-          state("icon", { icon: true }),
-          state("icon only", { icon: true, label: "" }),
-        ],
-        rows: "color",
-      },
+      variants: { rows: "color" },
     },
   ],
   [
@@ -300,7 +293,6 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
         text("label", "Save"),
         flag("danger"),
         icon("icon"),
-        icon("trailingIcon"),
         flag("loading"),
         flag("disabled"),
         flag("block"),
@@ -502,16 +494,13 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
     "HoverCard",
     {
       category: "Overlay",
-      controls: [
-        choice("side", OVERLAY_SIDES, "bottom"),
-        choice("align", OVERLAY_ALIGNS, "center"),
-      ],
+      controls: [],
       description:
         "A preview that opens while the pointer rests on a link, such as a team card over its name. Its content is extra; the link must work without it.",
       models: { open: false },
       render: (bindings) =>
         h(HoverCard, bindings, {
-          content: () => card("Karmine Corp · EU · 4 titles"),
+          content: () => card("Karmine Corp, EU, 4 titles"),
           default: () => h(Link, { to: "#/HoverCard", variant: "primary" }, () => "Karmine Corp"),
         }),
     },
@@ -540,7 +529,6 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
         rows: [
           state("default"),
           state("icon", { icon: true }),
-          state("trailing icon", { trailingIcon: true }),
           state("loading", { icon: true, loading: true }),
           state("disabled", { disabled: true }),
         ],
@@ -759,16 +747,14 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
     "Separator",
     {
       category: "Element",
-      controls: [choice("orientation", ["horizontal", "vertical"], "horizontal"), text("label")],
+      controls: [text("label")],
       description:
         "Divides content. It can carry a centered label, such as “or” between two sign-in options.",
       render: (bindings) =>
         h(
           "div",
           {
-            style: `display:flex;align-items:center;justify-content:center;width:16rem;height:${
-              bindings.orientation === "vertical" ? "8rem" : "3rem"
-            }`,
+            style: "display:flex;align-items:center;justify-content:center;width:16rem;height:3rem",
           },
           [h(Separator, bindings)],
         ),
@@ -928,11 +914,7 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
     "TabLinks",
     {
       category: "Navigation",
-      controls: [
-        required(text("ariaLabel", "Team")),
-        choice("variant", TAB_VARIANTS, "primary"),
-        demo(number("tabs", 3, { max: 5, min: 2 })),
-      ],
+      controls: [required(text("ariaLabel", "Team")), demo(number("tabs", 3, { max: 5, min: 2 }))],
       description:
         "Tabs that are routes, such as a team page and its roster history. Same look as STabs; the current one carries aria-current.",
       render: (bindings, sample) =>
@@ -943,7 +925,6 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
           ),
           ...bindings,
         }),
-      variants: { rows: "variant" },
     },
   ],
   [

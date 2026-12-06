@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { REPLY_CONTENT_MAX_LENGTH } from "../../../domain/reply-limits";
+import { REPLY_CONTENT_MAX_LENGTH } from "../../../domain/reply";
 
 export const ReplyContentDto = z.strictObject({
   content: z

@@ -4,7 +4,7 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { UnprocessableError } from "../../common/domain/errors/unprocessable-error";
 import { parseBallchasingRef } from "../domain/ballchasing-ref";
-import type { CandidateMatch, GameLocation } from "../domain/replay-matching";
+import type { CandidateMatch, GameLocation, SideAssignment } from "../domain/replay-matching";
 import {
   buildGameRecord,
   buildReplayRecord,
@@ -13,6 +13,7 @@ import {
   requireBallchasing,
   requireTournament,
 } from "./game-record";
+import type { ReplaySegment } from "./game-record";
 import type { BallchasingSource, GameStatsStore, StatsCandidates } from "./ports";
 
 const gameNotFound = (number: number) =>
@@ -35,7 +36,7 @@ const sidesOf = (match: CandidateMatch, blueParticipantId: string) => {
   return { blue: blue.id, orange: orange.id };
 };
 
-const processedStats = async (source: BallchasingSource, replayId: string) => {
+const fetchSegment = async (source: BallchasingSource, replayId: string, sides: SideAssignment) => {
   const stats = await source.replayStats(replayId);
 
   if (!stats) {
@@ -52,7 +53,15 @@ const processedStats = async (source: BallchasingSource, replayId: string) => {
     });
   }
 
-  return stats;
+  return {
+    stats,
+    target: {
+      ballchasingId: replayId,
+      playedAt: stats.playedAt,
+      rocketLeagueId: stats.rocketLeagueId,
+      sides,
+    },
+  } satisfies ReplaySegment;
 };
 
 const rostersOf = (match: CandidateMatch) =>
@@ -106,23 +115,13 @@ export class ManualGameService {
       });
     }
 
-    const stats = await processedStats(source, replayId);
+    const segment = await fetchSegment(source, replayId, sides);
 
     const record = buildGameRecord(
       { matchId: match.id, number: gameNumber, sides },
-      [
-        {
-          stats,
-          target: {
-            ballchasingId: replayId,
-            playedAt: stats.playedAt,
-            rocketLeagueId: stats.rocketLeagueId,
-            sides,
-          },
-        },
-      ],
+      [segment],
       rostersOf(match),
-      await this.games.links(platformAccounts(stats)),
+      await this.games.links(platformAccounts(segment.stats)),
     );
 
     return (await this.games.save(record)) satisfies TournamentStatsGame;
@@ -142,21 +141,13 @@ export class ManualGameService {
     const match = await this.match(tournamentId, location.matchId);
     const sides = sidesOf(match, input.blueParticipantId);
     await this.refuseAttached(replayId);
-    const stats = await processedStats(source, replayId);
+    const segment = await fetchSegment(source, replayId, sides);
 
     const append = buildReplayRecord(
-      {
-        stats,
-        target: {
-          ballchasingId: replayId,
-          playedAt: stats.playedAt,
-          rocketLeagueId: stats.rocketLeagueId,
-          sides,
-        },
-      },
+      segment,
       { blue: game.blueParticipantId, orange: game.orangeParticipantId },
       rostersOf(match),
-      await this.games.links(platformAccounts(stats)),
+      await this.games.links(platformAccounts(segment.stats)),
     );
 
     const appended = await this.games.appendReplay(tournamentId, location, append);

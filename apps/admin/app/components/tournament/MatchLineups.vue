@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { watchDebounced } from "@vueuse/core";
-import type { SelectGroup } from "@sarpbc/design";
 import type {
   MatchLineupInput,
   MatchLineupsResponse,
@@ -90,41 +89,32 @@ const isFull = (participantId: string) => sideOf(participantId).length >= MAX_LI
 const isStandIn = (participantId: string, playerId: string) =>
   !rosterIds.value.get(participantId)?.has(playerId);
 
-const rosterOptions = (participantId: string) => {
-  const own = participants.filter((participant) => participant.id === participantId);
-  const others = participants.filter((participant) => participant.id !== participantId);
-
-  return [...own, ...others].flatMap((participant) => {
+const rosterOptions = (participantId: string) =>
+  [
+    ...participants.filter((participant) => participant.id === participantId),
+    ...participants.filter((participant) => participant.id !== participantId),
+  ].flatMap((participant) => {
     const players = participant.players.filter((player) => !taken.value.has(player.id));
 
-    if (players.length === 0) {
-      return [];
-    }
-
-    return [
-      {
-        label: participantName(participant),
-        options: players.map((player) => ({ label: player.name, value: player.id })),
-      },
-    ];
+    return players.length === 0
+      ? []
+      : [
+          {
+            label: participantName(participant),
+            options: players.map((player) => ({ label: player.name, value: player.id })),
+          },
+        ];
   });
-};
 
-const rememberNames = (picks: LineupPick[]) => {
-  const names = new Map(knownNames.value);
-
-  for (const pick of picks) {
-    names.set(pick.id, pick.name);
-  }
-
-  knownNames.value = names;
-};
+const namesOf = (picks: LineupPick[]) => picks.map(({ id, name }) => [id, name] as const);
 
 const apply = (response: MatchLineupsResponse) => {
-  const rosterPicks = participants.flatMap((participant) => participant.players);
-  const lineupPicks = response.lineups.flatMap((lineup) => lineup.players);
-  knownNames.value = new Map();
-  rememberNames([...rosterPicks, ...lineupPicks]);
+  knownNames.value = new Map(
+    namesOf([
+      ...participants.flatMap((participant) => participant.players),
+      ...response.lineups.flatMap((lineup) => lineup.players),
+    ]),
+  );
   lineups.value = Object.fromEntries(
     response.lineups.map((lineup) => [
       lineup.participantId,
@@ -148,15 +138,7 @@ const load = async () => {
   }
 };
 
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) {
-      void load();
-    }
-  },
-  { immediate: true },
-);
+watch(open, (isOpen) => isOpen && load(), { immediate: true });
 
 const runSearch = async (searchQuery: string) => {
   const trimmed = searchQuery.trim();
@@ -186,7 +168,7 @@ const add = (participantId: string, pick: LineupPick) => {
     return;
   }
 
-  rememberNames([pick]);
+  knownNames.value = new Map([...knownNames.value, ...namesOf([pick])]);
   lineups.value = { ...lineups.value, [participantId]: [...sideOf(participantId), pick] };
 };
 
@@ -200,10 +182,6 @@ const addFromRoster = (participantId: string) => {
 
   add(participantId, { id: playerId, name });
   selectedPick.value = { ...selectedPick.value, [participantId]: undefined };
-};
-
-const addFromSearch = (participantId: string, player: Player) => {
-  add(participantId, { id: player.id, name: player.name });
 };
 
 const remove = (participantId: string, playerId: string) => {
@@ -400,7 +378,7 @@ const save = async () => {
                     icon="i-fluent-add-24-regular"
                     :label="t('page.tournaments.lineups.addTo', { name: side.name })"
                     :disabled="isFull(side.id)"
-                    @click="addFromSearch(side.id, player)"
+                    @click="add(side.id, { id: player.id, name: player.name })"
                   />
                 </div>
               </li>

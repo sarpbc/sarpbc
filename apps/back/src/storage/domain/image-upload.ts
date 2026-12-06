@@ -1,5 +1,11 @@
 import { canonicalImageContentType, IMAGE_CONTENT_TYPES } from "@sarpbc/utils";
+import type { ImageUploadTarget } from "@sarpbc/utils";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
+
+export const IMAGE_PREFIXES = {
+  news: "news/covers",
+  tournament: "tournaments/images",
+} as const satisfies Record<ImageUploadTarget, string>;
 
 export const imageContentType = (value: string) => {
   const canonical = canonicalImageContentType(value);

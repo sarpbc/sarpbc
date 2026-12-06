@@ -8,22 +8,17 @@ import { isLiquipediaSourceHost } from "./source-host";
 
 const LOW_CONFIDENCE = 0.9;
 
-export type StreamScoreConfirmBlocker =
+type StreamScoreConfirmBlocker =
   | "no-winner"
   | "unread-game"
   | "unchecked-game"
   | "best-of-mismatch"
   | "forbidden-source";
 
-export interface StreamScoreReview {
+interface StreamScoreReview {
   numberOfGames: number | null;
   checkedGames: ReadonlySet<number>;
   bestOfAcknowledged: boolean;
-}
-
-export interface StreamScoreSeriesResult {
-  participantId: string;
-  score: number;
 }
 
 export const streamScoreGameNeedsCheck = (game: StreamScoreGame) =>

@@ -1,11 +1,9 @@
 import type { OnThisDay } from "@sarpbc/types";
 
-const getOnThisDay = async () => await apiFetch<OnThisDay>("/on-this-day", { method: "GET" });
-
 export const useOnThisDay = () => {
   const { data, pending, error, refresh } = useLazyAsyncData(
     "on-this-day",
-    async () => await getOnThisDay(),
+    async () => await apiFetch<OnThisDay>("/on-this-day"),
   );
 
   const events = computed(() => data.value?.events ?? []);

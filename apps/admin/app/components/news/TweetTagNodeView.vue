@@ -3,8 +3,6 @@ import { NodeViewWrapper } from "@tiptap/vue-3";
 import type { NodeViewProps } from "@tiptap/vue-3";
 
 const { node, selected } = defineProps<NodeViewProps>();
-
-const url = computed(() => String(node.attrs.url ?? ""));
 </script>
 
 <template>
@@ -15,6 +13,6 @@ const url = computed(() => String(node.attrs.url ?? ""));
     contenteditable="false"
     data-drag-handle
   >
-    <SarpTweetTag :url="url" />
+    <SarpTweetTag :url="String(node.attrs.url ?? '')" />
   </NodeViewWrapper>
 </template>

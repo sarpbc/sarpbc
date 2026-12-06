@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import { MemoryLiveStreamCache } from "./ports/live-stream-cache.test-utils";
-import { MemoryLiveStreamSource } from "./ports/live-stream-source.test-utils";
-import { MemoryTrackedStreamerStore } from "./ports/tracked-streamer-store.test-utils";
+import { MemoryLiveStreamCache } from "./live-stream-cache.test-utils";
+import { MemoryLiveStreamSource } from "./live-stream-source.test-utils";
+import { MemoryTrackedStreamerStore } from "./tracked-streamer-store.test-utils";
 import { LIVE_STREAMS_FRESH_MS, StreamerService } from "./streamer.service";
 import type { StreamerFailureReporter } from "./streamer.service";
 

@@ -2,16 +2,21 @@
 import * as z from "zod";
 import type { RouteLocationRaw } from "vue-router";
 
-const { currentPage, totalPages, hasPrevious, hasNext, previousTo, nextTo } = defineProps<{
-  currentPage: number;
-  totalPages: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  previousTo: RouteLocationRaw;
-  nextTo: RouteLocationRaw;
+const { offset, pageSize, total, to } = defineProps<{
+  offset: number;
+  pageSize: number;
+  total: number;
+  to: (offset: number) => RouteLocationRaw;
 }>();
 
 const { t } = useI18n();
+
+const currentPage = computed(() => Math.floor(offset / pageSize) + 1);
+const totalPages = computed(() => Math.ceil(total / pageSize));
+const hasPrevious = computed(() => offset > 0);
+const hasNext = computed(() => offset + pageSize < total);
+const previousTo = computed(() => to(Math.max(0, offset - pageSize)));
+const nextTo = computed(() => to(offset + pageSize));
 
 useAgentTool(
   defineAgentTool({
@@ -23,13 +28,13 @@ useAgentTool(
   }),
   {
     execute: async ({ direction }) => {
-      const available = direction === "next" ? hasNext : hasPrevious;
+      const available = direction === "next" ? hasNext.value : hasPrevious.value;
 
       if (!available) {
         throw new Error(`There is no ${direction} page.`);
       }
 
-      await navigateTo(direction === "next" ? nextTo : previousTo);
+      await navigateTo(direction === "next" ? nextTo.value : previousTo.value);
     },
   },
 );

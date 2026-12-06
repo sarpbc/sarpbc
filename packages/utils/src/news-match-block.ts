@@ -15,11 +15,6 @@ export interface NewsMatchBlockAttrs {
   limit?: string | number | null;
 }
 
-export interface NewsMatchTag {
-  block: MatchBlockSelector;
-  raw: string;
-}
-
 const MATCH_TAG_SOURCE = String.raw`::matches\{([^{}]*)\}[ \t]*\r?\n::|::?matches\{([^{}]*)\}`;
 const MATCH_TAG_PATTERN = new RegExp(`^(?:${MATCH_TAG_SOURCE})`, "u");
 const MATCH_TAG_GLOBAL_PATTERN = new RegExp(MATCH_TAG_SOURCE, "gu");

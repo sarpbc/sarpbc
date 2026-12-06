@@ -1,13 +1,25 @@
 import { describe, expect, it } from "vitest";
-import type { MatchSitemapRow } from "./ports";
+import type { MatchSitemapRow, SitemapQueries } from "./ports";
 import { SitemapService } from "./sitemap.service";
-import { MemorySitemapQueries } from "./sitemap-queries.test-utils";
-import type { SitemapRows } from "./sitemap-queries.test-utils";
+
+type SitemapRows = { [K in keyof SitemapQueries]: Awaited<ReturnType<SitemapQueries[K]>> };
 
 const team = (name: string) => ({ team: { name } });
 
 const serviceOver = (rows: Partial<SitemapRows>) =>
-  new SitemapService(new MemorySitemapQueries(rows));
+  new SitemapService({
+    circuits: async () => rows.circuits ?? [],
+    countryCodes: async () => rows.countryCodes ?? [],
+    forumPosts: async () => rows.forumPosts ?? [],
+    matches: async () => rows.matches ?? [],
+    news: async () => rows.news ?? [],
+    playerSlugs: async () => rows.playerSlugs ?? [],
+    seasons: async () => rows.seasons ?? [],
+    staffSlugs: async () => rows.staffSlugs ?? [],
+    stages: async () => rows.stages ?? [],
+    teams: async () => rows.teams ?? [],
+    weeklyDigests: async () => rows.weeklyDigests ?? [],
+  });
 
 describe(SitemapService, () => {
   const older = new Date("2026-02-01T00:00:00.000Z");

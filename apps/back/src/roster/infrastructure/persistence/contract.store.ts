@@ -6,8 +6,11 @@ import { Contract as ContractRow } from "./contract.entity";
 import type { FilterQuery } from "@mikro-orm/core";
 import { toContract } from "./roster.mapper";
 import type { Contract } from "../../domain/contract";
-import type { ContractQueries, ContractWriter } from "../../application/ports";
-import type { ContractMovementFilter } from "../../application/search-props";
+import type {
+  ContractMovementFilter,
+  ContractQueries,
+  ContractWriter,
+} from "../../application/ports";
 
 const contractOptions = { populate: ["player", "player.team", "team"] as const };
 

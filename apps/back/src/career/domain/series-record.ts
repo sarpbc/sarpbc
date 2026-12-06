@@ -8,23 +8,15 @@ const sideOf = (match: Match, playerId: string) =>
 const wonBy = (match: Match, side: TournamentParticipant) => match.winner?.id === side.id;
 
 export const seriesRecord = (matches: Match[], playerId: string) => {
-  const record: SeriesRecord = { losses: 0, wins: 0 };
-
-  for (const match of matches) {
+  const results = matches.flatMap((match) => {
     const side = sideOf(match, playerId);
 
-    if (!side || !match.isDecided()) {
-      continue;
-    }
+    return side && match.isDecided() ? [wonBy(match, side)] : [];
+  });
 
-    if (wonBy(match, side)) {
-      record.wins += 1;
-    } else {
-      record.losses += 1;
-    }
-  }
+  const wins = results.filter(Boolean).length;
 
-  return record satisfies SeriesRecord;
+  return { losses: results.length - wins, wins } satisfies SeriesRecord;
 };
 
 export const headToHead = (matches: Match[], playerId: string, opponentId: string) => {

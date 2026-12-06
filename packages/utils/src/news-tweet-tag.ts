@@ -7,12 +7,6 @@ export interface ParsedTweetUrl {
   url: string;
 }
 
-export interface NewsTweetTag {
-  url: string;
-  parsed: ParsedTweetUrl;
-  raw: string;
-}
-
 export interface TweetEmbed {
   id: string;
   url: string;

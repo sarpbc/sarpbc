@@ -1,6 +1,5 @@
 import { getAllTournaments } from "~/composables/tournaments";
 import { isPickemTournamentActive } from "~/utils/pickems";
-import { getApiErrorMessage, isNonEmptyString } from "@sarpbc/utils";
 
 export interface UserPickemPick {
   match: string;
@@ -21,62 +20,34 @@ export interface PickemPersonalRanking {
   points: number;
 }
 
-export const getActivePickemTournaments = async (limit = 1) => {
-  const { tournaments } = await getAllTournaments({
-    activeOnly: true,
-    limit: Math.max(limit, 1),
-    pickems: true,
-  });
+export const getActivePickemTournament = async () => {
+  const { tournaments } = await getAllTournaments({ activeOnly: true, limit: 1, pickems: true });
 
-  return tournaments.filter(isPickemTournamentActive).slice(0, limit);
+  return tournaments.find(isPickemTournamentActive) ?? null;
 };
 
 export const getUserPickemsForTournament = async (tournamentId: string) => {
-  const res = await apiFetch<{
-    picks?: UserPickemPick[];
-  }>(`/pickem/tournament/${tournamentId}/user/picks`, {
-    method: "GET",
-  });
+  const { picks } = await apiFetch<{ picks: UserPickemPick[] }>(
+    `/pickem/tournament/${tournamentId}/user/picks`,
+  );
 
-  return (res.picks ?? []).map((pick) => ({
-    match: pick.match,
-    pickedParticipant: pick.pickedParticipant,
-    points: pick.points ?? null,
-    scored: pick.scored,
-  }));
+  return picks;
 };
 
 export const updatePickemForMatch = async (matchId: string, pickedParticipantId: string) => {
-  const res = await apiFetch<{ success?: boolean; error?: string }>(
-    `/pickem/match/${matchId}/pick`,
-    {
-      body: {
-        pickedParticipantId,
-      },
-      method: "POST",
-    },
-  );
-
-  if (res.success === false) {
-    throw new Error(isNonEmptyString(res.error) ? res.error : "Pick failed");
-  }
+  await apiFetch(`/pickem/match/${matchId}/pick`, {
+    body: { pickedParticipantId },
+    method: "POST",
+  });
 };
 
 export const getPickemLeaderboard = async (tournamentId: string) => {
-  const res = await apiFetch<{ leaderboard?: PickemLeaderboardEntry[] }>(
+  const { leaderboard } = await apiFetch<{ leaderboard: PickemLeaderboardEntry[] }>(
     `/pickem/tournament/${tournamentId}/leaderboard`,
-    {
-      method: "GET",
-    },
   );
 
-  return res.leaderboard ?? [];
+  return leaderboard;
 };
 
 export const getPickemPersonalRanking = async (tournamentId: string) =>
-  await apiFetch<PickemPersonalRanking>(`/pickem/tournament/${tournamentId}/me`, {
-    method: "GET",
-  });
-
-export const pickemApiErrorMessage = (cause: unknown, fallback: string) =>
-  getApiErrorMessage(cause) ?? fallback;
+  await apiFetch<PickemPersonalRanking>(`/pickem/tournament/${tournamentId}/me`);

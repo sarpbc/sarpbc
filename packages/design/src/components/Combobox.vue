@@ -29,7 +29,6 @@ const searchTerm = defineModel<string>("searchTerm", { default: "" });
 const {
   disabled = false,
   icon = null,
-  id = null,
   items,
   loading = false,
   multiple = null,
@@ -38,7 +37,6 @@ const {
 } = defineProps<{
   disabled?: boolean;
   icon?: string | null;
-  id?: string | null;
   items: readonly SelectOption<T>[];
   loading?: boolean;
   multiple?: M | null;
@@ -80,7 +78,7 @@ const leading = computed(() => icon !== null);
         class="sb-combobox__icon sb-combobox__icon--leading"
       />
       <ComboboxInput
-        :id="id ?? field?.id"
+        :id="field?.id"
         v-model="searchTerm"
         class="sb-combobox__input"
         :data-leading="leading || undefined"

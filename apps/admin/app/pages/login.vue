@@ -4,25 +4,14 @@ import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
 const toast = useToast();
 const { t } = useI18n();
 const route = useRoute();
+const user = useUser();
 
-interface LoginState {
-  email: string;
-  password: string;
-}
-
-const state = reactive<LoginState>({
-  email: "",
-  password: "",
-});
-
+const state = reactive({ email: "", password: "" });
 const pending = ref(false);
 
 onMounted(async () => {
-  const user = useUser();
-
   if (user.value === undefined) {
-    const profile = await getProfile();
-    user.value = profile;
+    user.value = await getProfile();
   }
 
   if (isStaffUser(user.value) && !isOAuthSignIn(route.query)) {
@@ -30,9 +19,7 @@ onMounted(async () => {
   }
 });
 
-const onSubmit = async (event: Event) => {
-  event.preventDefault();
-
+const onSubmit = async () => {
   if (pending.value) {
     return;
   }
@@ -54,7 +41,6 @@ const onSubmit = async (event: Event) => {
       return;
     }
 
-    const user = useUser();
     const profile = await getProfile();
     user.value = profile;
 
@@ -67,10 +53,7 @@ const onSubmit = async (event: Event) => {
     }
 
     user.value = null;
-    toast.add({
-      color: "danger",
-      title: t("page.authentication.errors.notAdmin"),
-    });
+    toast.add({ color: "danger", title: t("page.authentication.errors.notAdmin") });
   } catch (error) {
     toast.add({
       color: "danger",
@@ -119,7 +102,7 @@ const googleLogin = async () => {
 
         <SSeparator :label="$t('page.authentication.or')" class="my-6" />
 
-        <form class="h-fit w-80" method="post" @submit="onSubmit">
+        <form class="h-fit w-80" method="post" @submit.prevent="onSubmit">
           <SFormField :label="$t('page.authentication.email')" class="w-full pb-4">
             <SInput
               v-model="state.email"

@@ -49,25 +49,19 @@ const toPlayer = (player: Pick<Player, "name" | "slug">) =>
     slug: player.slug,
   }) satisfies OnThisDayPlayer;
 
-const toTournament = (tournament: Pick<TournamentSummary, "name" | "slug" | "event">) => {
-  const { name, slug, event } = tournament;
+const toTournament = ({ name, slug, event }: Pick<TournamentSummary, "name" | "slug" | "event">) =>
+  ({ event: { name: event.name, slug: event.slug }, name, slug }) satisfies OnThisDayTournament;
 
-  return {
-    event: { name: event.name, slug: event.slug },
-    name,
-    slug,
-  } satisfies OnThisDayTournament;
-};
+const toEntrant = ({ players, team }: Pick<TournamentParticipant, "players" | "team">) => ({
+  players: players.map(toPlayer),
+  team: team ? toTeam(team) : null,
+});
 
-const toSide = (participant: TournamentParticipant, match: Match) => {
-  const result = match.results.find((entry) => entry.participant.id === participant.id);
-
-  return {
-    players: participant.players.map(toPlayer),
-    score: result?.score ?? null,
-    team: participant.team ? toTeam(participant.team) : null,
-  } satisfies OnThisDaySide;
-};
+const toSide = (participant: TournamentParticipant, match: Match) =>
+  ({
+    ...toEntrant(participant),
+    score: match.results.find((entry) => entry.participant.id === participant.id)?.score ?? null,
+  }) satisfies OnThisDaySide;
 
 const dated = (at: Date) => {
   const day = calendarDayIn(at, SITE_TIME_ZONE);
@@ -87,10 +81,7 @@ const title = (tournament: Tournament) => {
       kind: "title",
       ...dated(endAt),
       tournament: toTournament(tournament),
-      winner: {
-        players: winner.players.map(toPlayer),
-        team: winner.team ? toTeam(winner.team) : null,
-      },
+      winner: toEntrant(winner),
     } satisfies EventOf<"title">,
   ];
 };
@@ -98,17 +89,16 @@ const title = (tournament: Tournament) => {
 const final = (match: Match) => {
   const { winner, endAt, tournament } = match;
 
-  if (!winner || !endAt) {
-    return [] satisfies OnThisDayEvent[];
-  }
+  const loser = match.participants.find((participant) => participant.id !== winner?.id);
 
-  if (!isRedistributable(match.source) || !isRedistributable(tournament.source)) {
-    return [] satisfies OnThisDayEvent[];
-  }
-
-  const loser = match.participants.find((participant) => participant.id !== winner.id);
-
-  if (match.participants.length !== 2 || !loser) {
+  if (
+    !winner ||
+    !endAt ||
+    !loser ||
+    match.participants.length !== 2 ||
+    !isRedistributable(match.source) ||
+    !isRedistributable(tournament.source)
+  ) {
     return [] satisfies OnThisDayEvent[];
   }
 
@@ -251,19 +241,16 @@ export class OnThisDayService {
       this.sources.players.bornOnDay(on.month, on.day),
     ]);
 
-    const finalEvents = finals.map((match) => ({
-      events: final(match),
-      stageId: match.tournament.id,
-    }));
-
-    const decidedInFinal = new Set(
-      finalEvents.filter(({ events }) => events.length > 0).map(({ stageId }) => stageId),
+    const finalEvents = finals.flatMap((match) =>
+      final(match).map((event) => ({ event, stageId: match.tournament.id })),
     );
+
+    const decidedInFinal = new Set(finalEvents.map(({ stageId }) => stageId));
 
     const events = [
       ...facts.filter((entry) => isFactShownOn(entry, on)).flatMap(fact),
       ...titles.filter(({ id }) => !decidedInFinal.has(id)).flatMap(title),
-      ...finalEvents.flatMap(({ events: stageEvents }) => stageEvents),
+      ...finalEvents.map(({ event }) => event),
       ...born.flatMap(birthday(on)),
       ...transfers.filter(({ date }) => date.getUTCFullYear() < on.year).map(transfer),
     ];

@@ -6,38 +6,23 @@ import type { Contract } from "./contract";
 import type { PlayerPhoto } from "./player-photo";
 import type { Team } from "./team";
 
-const roleFromPandascore = (role: string | null) => {
-  switch (
+const PANDASCORE_ROLES = new Map<string, ContractRole>([
+  ["coach", "coach"],
+  ["head_coach", "coach"],
+  ["assistant_coach", "assistant_coach"],
+  ["co_coach", "assistant_coach"],
+  ["analyst", "analyst"],
+  ["manager", "manager"],
+  ["staff", "manager"],
+]);
+
+const roleFromPandascore = (role: string | null) =>
+  PANDASCORE_ROLES.get(
     role
       ?.trim()
       .toLowerCase()
-      .replaceAll(/[\s-]+/gu, "_") ??
-    ""
-  ) {
-    case "coach":
-    case "head_coach": {
-      return "coach" satisfies ContractRole;
-    }
-
-    case "assistant_coach":
-    case "co_coach": {
-      return "assistant_coach" satisfies ContractRole;
-    }
-
-    case "analyst": {
-      return "analyst" satisfies ContractRole;
-    }
-
-    case "manager":
-    case "staff": {
-      return "manager" satisfies ContractRole;
-    }
-
-    default: {
-      return "active" satisfies ContractRole;
-    }
-  }
-};
+      .replaceAll(/[\s-]+/gu, "_") ?? "",
+  ) ?? "active";
 
 export type PlayerStaffField = "name" | "firstName" | "lastName" | "birthday" | "nationality";
 
@@ -100,11 +85,7 @@ export class Player {
     }
   }
   currentRole() {
-    if (!this.team) {
-      return null satisfies ContractRole | null;
-    }
-
-    return this.contractRole ?? (roleFromPandascore(this.role) satisfies ContractRole | null);
+    return this.team ? (this.contractRole ?? roleFromPandascore(this.role)) : null;
   }
   replaceProfilePhoto(url: string | null) {
     const archived =

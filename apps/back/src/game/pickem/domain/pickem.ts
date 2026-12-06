@@ -60,13 +60,13 @@ export const assertPickAllowed = (
 };
 
 export const derivePickWinner = (match: PickMatch) => {
-  if (match.winnerId !== null && match.winnerId !== "") {
+  if (match.winnerId !== null) {
     return match.winnerId;
   }
 
   const leader = winnerFromResults(match.results);
 
-  return leader !== null && leader !== "" && match.participantIds.includes(leader) ? leader : null;
+  return leader !== null && match.participantIds.includes(leader) ? leader : null;
 };
 
 export const scorePick = (pick: Pick, winnerId: string) => {

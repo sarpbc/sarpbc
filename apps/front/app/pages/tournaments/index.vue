@@ -56,20 +56,6 @@ const { data: nextEvent } = useLazyAsyncData(
 const events = computed(() => tournamentsResponse.value?.events ?? []);
 const totalEvents = computed(() => tournamentsResponse.value?.total ?? 0);
 
-const currentPage = computed(() => Math.floor(offset.value / EVENTS_PER_PAGE) + 1);
-const totalPages = computed(() => Math.max(1, Math.ceil(totalEvents.value / EVENTS_PER_PAGE)));
-
-const hasPrevious = computed(() => offset.value > 0);
-const hasNext = computed(() => offset.value + EVENTS_PER_PAGE < totalEvents.value);
-
-const previousPageQuery = computed(() => ({
-  offset: Math.max(0, offset.value - EVENTS_PER_PAGE).toString(),
-}));
-
-const nextPageQuery = computed(() => ({
-  offset: (offset.value + EVENTS_PER_PAGE).toString(),
-}));
-
 setPageSeo({
   description: t("page.tournaments.index.description", { count: totalEvents.value }),
   title: t("page.tournaments.index.seoTitle"),
@@ -121,13 +107,16 @@ setJsonLd("ld-json-tournaments-index", tournamentsJsonLd);
         <TournamentListGroup :events="events" />
 
         <HubPagination
-          v-if="totalPages > 1"
-          :current-page="currentPage"
-          :total-pages="totalPages"
-          :has-previous="hasPrevious"
-          :has-next="hasNext"
-          :previous-to="{ path: $localePath('/tournaments'), query: previousPageQuery }"
-          :next-to="{ path: $localePath('/tournaments'), query: nextPageQuery }"
+          v-if="totalEvents > EVENTS_PER_PAGE"
+          :offset="offset"
+          :page-size="EVENTS_PER_PAGE"
+          :total="totalEvents"
+          :to="
+            (pageOffset) => ({
+              path: $localePath('/tournaments'),
+              query: { offset: String(pageOffset) },
+            })
+          "
           class="mt-row"
         />
       </template>

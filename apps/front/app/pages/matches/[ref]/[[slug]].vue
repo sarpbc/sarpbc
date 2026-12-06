@@ -7,7 +7,6 @@ import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
 import { buildMatchSportsEvent } from "~/utils/structuredData/tournament-sports-event";
 import {
   distinctStageName,
-  getApiErrorStatus,
   matchPath,
   participantName,
   tournamentEventPath,
@@ -32,17 +31,7 @@ const {
   refresh,
 } = await useAsyncData<MatchDetailResponse | null>(
   () => `match-${matchRef.value}`,
-  async () => {
-    try {
-      return await matchDetailData.load(matchRef.value);
-    } catch (error_: unknown) {
-      if (getApiErrorStatus(error_) === 404) {
-        return null;
-      }
-
-      throw error_;
-    }
-  },
+  async () => await nullOnNotFound(matchDetailData.load(matchRef.value)),
   {
     default: () => null,
     watch: [matchRef],
@@ -346,7 +335,6 @@ setJsonLd(
         league: tournament.league,
         type: tournament.type,
       },
-      status: matchStatus.value,
       teams: participants.value.flatMap((participant) =>
         participant.team ? [{ name: participant.team.name, slug: participant.team.slug }] : [],
       ),

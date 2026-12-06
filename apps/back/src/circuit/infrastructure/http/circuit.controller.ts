@@ -17,11 +17,7 @@ import {
   Patch,
   Post,
   Put,
-  UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import { CircuitService } from "../../application/circuit.service";
 import { CreateCircuitDto, SetCircuitStageDto, UpdateCircuitDto } from "./dto/circuit.dto";
 import type {
@@ -29,6 +25,7 @@ import type {
   SetCircuitStageInput,
   UpdateCircuitInput,
 } from "./dto/circuit.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("circuits")
 export class CircuitController {
@@ -46,23 +43,20 @@ export class CircuitController {
     return (await this.circuits.standings(ref)) satisfies CircuitStandings;
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Get(":ref")
   async detail(@Param("ref") ref: string) {
     return (await this.circuits.detail(ref)) satisfies CircuitDetail;
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body({ schema: CreateCircuitDto }) dto: CreateCircuitInput) {
     return (await this.circuits.create(dto)) satisfies CircuitSummary;
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Patch(":id")
   async update(
     @Param("id", ParseUUIDPipe) id: string,
@@ -71,16 +65,14 @@ export class CircuitController {
     return (await this.circuits.update(id, dto)) satisfies CircuitSummary;
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param("id", ParseUUIDPipe) id: string) {
     await this.circuits.remove(id);
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Put(":id/stages/:tournamentId")
   async setStage(
     @Param("id", ParseUUIDPipe) id: string,
@@ -92,8 +84,7 @@ export class CircuitController {
     return (await this.circuits.detail(id)) satisfies CircuitDetail;
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Get(":id/stages/:tournamentId/teams")
   async stageTeams(
     @Param("id", ParseUUIDPipe) id: string,
@@ -104,8 +95,7 @@ export class CircuitController {
     };
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("tournaments.manage")
+  @StaffOnly("tournaments.manage")
   @Delete(":id/stages/:tournamentId")
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeStage(

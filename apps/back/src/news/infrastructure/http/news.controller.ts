@@ -36,11 +36,10 @@ import { TweetImageService } from "../../application/tweet-image.service";
 
 import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
 import { CurrentUserId } from "../../../user/infrastructure/http/decorator/current-user.decorator";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
 import { ReplyService } from "../../../reply/application/reply.service";
 import { ReplyContentDto } from "../../../reply/infrastructure/http/dto/create-reply.dto";
 import type { ReplyContentInput } from "../../../reply/infrastructure/http/dto/create-reply.dto";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("news")
 export class NewsController {
@@ -51,8 +50,7 @@ export class NewsController {
     private readonly tweetImageService: TweetImageService,
   ) {}
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(
@@ -95,8 +93,7 @@ export class NewsController {
     return await this.newsService.findPublishedShortsByWeek(week, parseLocale(locale));
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Get("admin")
   async findAllAdmin(
     @Query({ schema: NewsAdminListQueryDto })
@@ -117,15 +114,13 @@ export class NewsController {
     return await this.newsService.findOneBySlug(slug, parseLocale(locale));
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Get("admin/:slug")
   async findOneAdmin(@Param("slug") slug: string) {
     return await this.newsService.findOneAdminBySlug(slug);
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Patch(":slug")
   async update(
     @Param("slug") slug: string,
@@ -134,24 +129,21 @@ export class NewsController {
     return await this.newsService.update(slug, dto);
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Patch(":slug/publish")
   @HttpCode(HttpStatus.NO_CONTENT)
   async publish(@Param("slug") slug: string) {
     await this.newsService.setDraftStatus(slug, false);
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Patch(":slug/unpublish")
   @HttpCode(HttpStatus.NO_CONTENT)
   async unpublish(@Param("slug") slug: string) {
     await this.newsService.setDraftStatus(slug, true);
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("news.manage")
+  @StaffOnly("news.manage")
   @Delete(":slug")
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param("slug") slug: string) {

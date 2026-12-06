@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Player } from "@sarpbc/types";
 import { resolveThemedLogoUrl } from "@sarpbc/utils";
-import { fetchPlayerTagWithCache } from "../composables/entity-tag-cache";
+import { playerTagCache, useEntityTag } from "../composables/use-entity-tag";
 import { useEntityTagLink } from "../composables/use-entity-tag-link";
 
 const { slug } = defineProps<{
@@ -12,53 +12,26 @@ const { slug } = defineProps<{
 const { t } = useI18n();
 const { playerHref, teamHref, linkAttrs } = useEntityTagLink();
 
-const open = ref(false);
-const pending = ref(false);
-const error = ref(false);
-const player = ref<Player | null>(null);
+const {
+  data: player,
+  open,
+  state,
+} = useEntityTag(playerTagCache, slug, async () => {
+  const response = await apiFetch<{ player: Player | null }>(
+    `/player/slug/${encodeURIComponent(slug)}`,
+  );
+
+  return response.player;
+});
 
 const href = computed(() => playerHref(slug));
 
 const colorMode = useColorMode();
 const teamLogoSrc = computed(() => resolveThemedLogoUrl(player.value?.team, colorMode.value));
 
-const fullName = computed(() => {
-  if (!player.value) {
-    return null;
-  }
-
-  const parts = [player.value.firstName, player.value.lastName].filter(Boolean);
-
-  return parts.length > 0 ? parts.join(" ") : null;
-});
-
-const loadPlayer = async () => {
-  if (player.value || pending.value) {
-    return;
-  }
-
-  pending.value = true;
-  error.value = false;
-
-  try {
-    const response = await fetchPlayerTagWithCache(slug, () =>
-      apiFetch<{ player: Player | null }>(`/player/slug/${encodeURIComponent(slug)}`),
-    );
-
-    player.value = response.player;
-    error.value = response.player === null;
-  } catch {
-    error.value = true;
-  } finally {
-    pending.value = false;
-  }
-};
-
-watch(open, (isOpen) => {
-  if (isOpen) {
-    void loadPlayer();
-  }
-});
+const fullName = computed(() =>
+  [player.value?.firstName, player.value?.lastName].filter(Boolean).join(" "),
+);
 </script>
 
 <template>
@@ -68,7 +41,7 @@ watch(open, (isOpen) => {
     </SLink>
 
     <template #content>
-      <div v-if="pending" class="flex w-72 flex-col" aria-busy="true">
+      <div v-if="state.status === 'pending'" class="flex w-72 flex-col" aria-busy="true">
         <div class="flex items-center gap-3 p-3">
           <SSkeleton class="size-16 shrink-0 rounded-none" />
           <div class="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -85,7 +58,7 @@ watch(open, (isOpen) => {
         </div>
       </div>
 
-      <div v-else-if="error" class="w-72 p-3 text-sm text-muted">
+      <div v-else-if="state.status === 'error'" class="w-72 p-3 text-sm text-muted">
         {{ t("newsTag.error") }}
       </div>
 

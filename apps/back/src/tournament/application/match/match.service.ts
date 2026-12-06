@@ -26,92 +26,59 @@ import {
 
 const RECENT_FORM_LIMIT = 5;
 
-interface TeamFormRecord {
-  wins: number;
-  losses: number;
-}
-
-interface TeamFormOpponent {
-  id: string;
-  name: string;
-  slug?: string | null;
-  imageUrl?: string | null;
-}
-
-interface TeamFormMatchScore {
-  team: number | null;
-  opponent: number | null;
-}
-
 interface TeamFormMatchEntry {
   id: string;
   publicId: number;
   slug: string;
   beginAt?: Date | null;
   endAt?: Date | null;
-  opponent: TeamFormOpponent;
-  score: TeamFormMatchScore;
+  opponent: { id: string; name: string; slug?: string | null; imageUrl?: string | null };
+  score: { team: number | null; opponent: number | null };
   outcome: "win" | "loss" | null;
 }
 
-interface TeamForm {
-  recent: TeamFormMatchEntry[];
-  record: TeamFormRecord;
-}
+const formWinner = (match: Match, teamId: string, sideId: string, otherId: string) => {
+  const winnerTeamId = match.winner?.team?.id;
 
-export type TeamFormsMap = Record<string, TeamForm>;
-
-const teamMatchOutcome = (match: Match, teamId: string) => {
-  if (match.winner?.team?.id !== undefined && match.winner?.team?.id !== "") {
-    return match.winner.team.id === teamId ? "win" : "loss";
+  if (winnerTeamId !== undefined && winnerTeamId !== "") {
+    return winnerTeamId === teamId ? sideId : otherId;
   }
 
-  const { participants } = match;
-
-  if (participants.length !== 2) {
+  if (match.participants.length !== 2) {
     return null;
   }
 
-  const teamParticipant = participants.find((p) => p.team?.id === teamId);
-  const opponentParticipant = participants.find((p) => p.team?.id !== teamId);
-
-  if (!teamParticipant || !opponentParticipant) {
-    return null;
-  }
-
-  const winnerParticipantId = winnerFromResults(
+  return winnerFromResults(
     match.results
-      .filter(
-        (r) =>
-          r.participant.id === teamParticipant.id || r.participant.id === opponentParticipant.id,
-      )
+      .filter((r) => r.participant.id === sideId || r.participant.id === otherId)
       .map((r) => ({ participantId: r.participant.id, score: r.score })),
   );
+};
 
-  if (winnerParticipantId === null) {
+const outcomeOf = (winnerId: string | null, sideId: string) => {
+  if (winnerId === null) {
     return null;
   }
 
-  return winnerParticipantId === teamParticipant.id ? "win" : "loss";
+  return winnerId === sideId ? "win" : "loss";
 };
 
 const toTeamFormEntry = (match: Match, teamId: string) => {
-  const { participants } = match;
-  const teamParticipant = participants.find((p) => p.team?.id === teamId);
-  const opponentParticipant = participants.find((p) => p.team?.id !== teamId);
-  const opponent = opponentParticipant?.team;
+  const { participants, results } = match;
+  const side = participants.find((p) => p.team?.id === teamId);
+  const other = participants.find((p) => p.team?.id !== teamId);
+  const opponent = other?.team;
 
-  if (!teamParticipant || !opponentParticipant || !opponent) {
+  if (!side || !other || !opponent) {
     return null;
   }
 
-  const { results } = match;
-  const teamScore = results.find((r) => r.participant.id === teamParticipant.id)?.score ?? null;
+  const scoreOf = (participantId: string) =>
+    results.find((r) => r.participant.id === participantId)?.score ?? null;
 
-  const opponentScore =
-    results.find((r) => r.participant.id === opponentParticipant.id)?.score ?? null;
+  const winnerId = formWinner(match, teamId, side.id, other.id);
 
-  const entry: TeamFormMatchEntry = {
+  return {
     beginAt: match.beginAt,
     endAt: match.endAt,
     id: match.id,
@@ -121,13 +88,21 @@ const toTeamFormEntry = (match: Match, teamId: string) => {
       name: opponent.name,
       slug: opponent.slug,
     },
-    outcome: teamMatchOutcome(match, teamId),
+    outcome: outcomeOf(winnerId, side.id),
     publicId: match.publicId,
-    score: { opponent: opponentScore, team: teamScore },
+    score: { opponent: scoreOf(other.id), team: scoreOf(side.id) },
     slug: matchPublicSlug(match),
-  };
+  } satisfies TeamFormMatchEntry;
+};
 
-  return entry;
+const loadMatch = async (matches: MatchWriter, id: string) => {
+  const match = await matches.load(id);
+
+  if (!match) {
+    throw new NotFoundError("Match not found");
+  }
+
+  return match;
 };
 
 const assertDeletable = async (matches: MatchWriter, match: Match) => {
@@ -190,63 +165,54 @@ export class MatchService {
       return null;
     }
 
-    const teamAId = teamA.id;
-    const teamBId = teamB.id;
-
     const historicalMatches = await this.reads.betweenTeams({
       excludeMatchId: match.id,
       limit: 20,
-      teamAId,
-      teamBId,
+      teamAId: teamA.id,
+      teamBId: teamB.id,
     });
 
-    return buildHeadToHead(historicalMatches, teamAId, teamBId);
+    return buildHeadToHead(historicalMatches, teamA.id, teamB.id);
   }
 
   private async buildTeamForms(match: Match) {
-    const { participants } = match;
-    const teamForms: TeamFormsMap = {};
+    const forms = await Promise.all(
+      match.participants
+        .flatMap(({ team }) => (team ? [team.id] : []))
+        .map(async (teamId) => {
+          const recent = await this.reads.recentByTeam({
+            excludeMatchId: match.id,
+            limit: RECENT_FORM_LIMIT,
+            teamId,
+          });
 
-    await Promise.all(
-      participants.map(async ({ team }) => {
-        if (!team) {
-          return;
-        }
+          const entries = recent.flatMap(
+            (recentMatch) => toTeamFormEntry(recentMatch, teamId) ?? [],
+          );
 
-        const teamId = team.id;
+          const count = (outcome: "win" | "loss") =>
+            entries.filter((entry) => entry.outcome === outcome).length;
 
-        const recent = await this.reads.recentByTeam({
-          excludeMatchId: match.id,
-          limit: RECENT_FORM_LIMIT,
-          teamId,
-        });
-
-        const entries = recent
-          .map((recentMatch) => toTeamFormEntry(recentMatch, teamId))
-          .filter((entry): entry is TeamFormMatchEntry => entry !== null);
-
-        const record: TeamFormRecord = {
-          losses: entries.filter((entry) => entry.outcome === "loss").length,
-          wins: entries.filter((entry) => entry.outcome === "win").length,
-        };
-
-        teamForms[teamId] = { recent: entries, record };
-      }),
+          return [
+            teamId,
+            { recent: entries, record: { losses: count("loss"), wins: count("win") } },
+          ] as const;
+        }),
     );
 
-    return teamForms;
+    return Object.fromEntries(forms);
   }
 
   async createMatch(tournamentId: string, input: ManualMatchInput) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await createMatchInTransaction(matches, tournamentId, input),
+    return await this.settled(
+      await this.write(
+        async (matches) => await createMatchInTransaction(matches, tournamentId, input),
+      ),
     );
-
-    return await this.settled(written.id);
   }
   async createEmptyBracket(tournamentId: string, input: EmptyBracketInput) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await createEmptyBracketInTransaction(matches, tournamentId, input),
+    const written = await this.write(
+      async (matches) => await createEmptyBracketInTransaction(matches, tournamentId, input),
     );
 
     await this.afterCommit.settle({ tournamentIds: [tournamentId] });
@@ -254,59 +220,50 @@ export class MatchService {
     return await this.reads.byIds(written.map((match) => match.id));
   }
   async setMatchWinner(matchId: string, winnerId: string) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await setWinnerInTransaction(matches, matchId, winnerId),
+    return await this.settled(
+      await this.write(async (matches) => await setWinnerInTransaction(matches, matchId, winnerId)),
     );
-
-    return await this.settled(written.id);
   }
   async updateMatch(matchId: string, input: UpdateMatchInput) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await updateMatchInTransaction(matches, matchId, input),
+    return await this.settled(
+      await this.write(async (matches) => await updateMatchInTransaction(matches, matchId, input)),
     );
-
-    return await this.settled(written.id);
   }
   async setVods(matchId: string, vods: readonly MatchVodInput[]) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await setVodsInTransaction(matches, matchId, vods),
+    return await this.committed(
+      await this.write(async (matches) => await setVodsInTransaction(matches, matchId, vods)),
     );
-
-    return await this.committed(written.id);
   }
   async setSource(matchId: string, sourceUrl: string | null) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await setSourceInTransaction(matches, matchId, sourceUrl),
+    const match = await this.committed(
+      await this.write(
+        async (matches) => await setSourceInTransaction(matches, matchId, sourceUrl),
+      ),
     );
 
-    const match = await this.committed(written.id);
     await this.afterCommit.settle({ tournamentIds: [match.tournament.id] });
 
     return match;
   }
   /** A forfeit is staff data, so it applies to PandaScore matches too. */
   async setForfeit(matchId: string, forfeitedById: string | null, sourceUrl?: string | null) {
-    const written = await this.transaction.run(
-      async ({ matches }) =>
-        await setForfeitInTransaction(matches, matchId, forfeitedById, sourceUrl),
+    return await this.settled(
+      await this.write(
+        async (matches) =>
+          await setForfeitInTransaction(matches, matchId, forfeitedById, sourceUrl),
+      ),
     );
-
-    return await this.settled(written.id);
   }
   async setGameVods(matchId: string, game: number, links: readonly MatchVodLink[]) {
-    const written = await this.transaction.run(
-      async ({ matches }) => await setGameVodsInTransaction(matches, matchId, game, links),
+    return await this.committed(
+      await this.write(
+        async (matches) => await setGameVodsInTransaction(matches, matchId, game, links),
+      ),
     );
-
-    return await this.committed(written.id);
   }
   async requireProposableDeletion(id: string) {
-    await this.transaction.run(async ({ matches }) => {
-      const match = await matches.load(id);
-
-      if (!match) {
-        throw new NotFoundError("Match not found");
-      }
+    await this.write(async (matches) => {
+      const match = await loadMatch(matches, id);
 
       if (!isRedistributable(match.source) || !isRedistributable(match.tournament.source)) {
         throw new InvalidInputError("Deleting start.gg matches cannot be proposed");
@@ -316,13 +273,8 @@ export class MatchService {
     });
   }
   async deleteMatch(id: string) {
-    const tournamentId = await this.transaction.run(async ({ matches }) => {
-      const match = await matches.load(id);
-
-      if (!match) {
-        throw new NotFoundError("Match not found");
-      }
-
+    const tournamentId = await this.write(async (matches) => {
+      const match = await loadMatch(matches, id);
       await assertDeletable(matches, match);
       await matches.remove(id);
 
@@ -334,7 +286,10 @@ export class MatchService {
   async find(id: string) {
     return await this.reads.detail({ kind: "id", value: id });
   }
-  private async committed(id: string) {
+  private async write<T>(work: (matches: MatchWriter) => Promise<T>) {
+    return await this.transaction.run(async ({ matches }) => await work(matches));
+  }
+  private async committed({ id }: Match) {
     const match = await this.find(id);
 
     if (!match) {
@@ -343,8 +298,8 @@ export class MatchService {
 
     return match;
   }
-  private async settled(id: string) {
-    const match = await this.committed(id);
+  private async settled(written: Match) {
+    const match = await this.committed(written);
     await this.afterCommit.settle({
       decidedMatchIds: match.isDecided() ? [match.id] : [],
       tournamentIds: [match.tournament.id],

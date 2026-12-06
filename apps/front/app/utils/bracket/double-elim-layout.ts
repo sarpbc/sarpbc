@@ -5,11 +5,6 @@ import { getWinnerParentIds, getWinnerParentIdsFromLinks } from "./graph";
 import { getBracketSectionFromName } from "./round-names";
 import { MIN_ROW_GAP, assignMatchRows, sortMatchesByBeginAt } from "./rows";
 
-export interface DoubleEliminationSplit {
-  upper: TournamentDetailMatch[];
-  lower: TournamentDetailMatch[];
-}
-
 const propagateLowerFromWinnerParents = (
   matches: TournamentDetailMatch[],
   matchIds: Set<string>,

@@ -87,6 +87,9 @@ const byAwardOrder = (a: SeasonAward, b: SeasonAward) =>
   SEASON_AWARD_TYPES.indexOf(a.awardType) - SEASON_AWARD_TYPES.indexOf(b.awardType) ||
   (a.region ?? "").localeCompare(b.region ?? "");
 
+const toMergeable = (row: Player | Team | null) =>
+  row ? { id: row.id, mergedIntoId: row.mergedInto?.id ?? null, name: row.name } : null;
+
 const PARTICIPANT_POPULATE = ["team", "path.tournament.event"] as const;
 
 export class SeasonPersistence implements SeasonStore {
@@ -106,9 +109,7 @@ export class SeasonPersistence implements SeasonStore {
     );
 
     return rows.flatMap(({ slug, name, winnerTeam }) =>
-      slug !== null && slug !== ""
-        ? [{ name, slug, winner: winnerTeam ? toTeam(winnerTeam) : null }]
-        : [],
+      slug === null ? [] : [{ name, slug, winner: winnerTeam ? toTeam(winnerTeam) : null }],
     ) satisfies SeasonArchiveSummary[];
   }
 
@@ -124,18 +125,12 @@ export class SeasonPersistence implements SeasonStore {
     return row ? toRecord(row) : null;
   }
 
-  async nameTaken(name: string, exceptId: string | null) {
-    const filter =
-      exceptId !== null && exceptId !== "" ? { id: { $ne: exceptId }, name } : { name };
-
-    return (await this.em.count(Season, filter)) > 0;
+  async nameTaken(name: string, exceptId: string) {
+    return (await this.em.count(Season, { id: { $ne: exceptId }, name })) > 0;
   }
 
-  async slugTaken(slug: string, exceptId: string | null) {
-    const filter =
-      exceptId !== null && exceptId !== "" ? { id: { $ne: exceptId }, slug } : { slug };
-
-    return (await this.em.count(Season, filter)) > 0;
+  async slugTaken(slug: string, exceptId: string) {
+    return (await this.em.count(Season, { id: { $ne: exceptId }, slug })) > 0;
   }
 
   async save(season: SeasonRecord) {
@@ -147,24 +142,15 @@ export class SeasonPersistence implements SeasonStore {
       name: season.name,
       slug: season.slug,
       winnerTeam:
-        season.winnerTeamId !== null && season.winnerTeamId !== ""
-          ? this.em.getReference(Team, season.winnerTeamId)
-          : null,
+        season.winnerTeamId === null ? null : this.em.getReference(Team, season.winnerTeamId),
     });
 
-    try {
-      await this.em.persist(row).flush();
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictError(
-          `Another season already uses the name "${season.name}"${
-            season.slug !== null && season.slug !== "" ? ` or the slug "${season.slug}".` : "."
-          }`,
-        );
-      }
-
-      throw error;
-    }
+    await this.persistUnique(
+      row,
+      `Another season already uses the name "${season.name}"${
+        season.slug === null ? "." : ` or the slug "${season.slug}".`
+      }`,
+    );
   }
 
   async remove(id: string) {
@@ -203,9 +189,7 @@ export class SeasonPersistence implements SeasonStore {
   }
 
   async player(id: string) {
-    const row = await this.em.findOne(Player, { id }, { populate: ["mergedInto"] });
-
-    return row ? { id: row.id, mergedIntoId: row.mergedInto?.id ?? null, name: row.name } : null;
+    return toMergeable(await this.em.findOne(Player, { id }, { populate: ["mergedInto"] }));
   }
 
   async awardTaken(seasonId: string, award: Pick<SeasonAwardFields, "awardType" | "region">) {
@@ -223,17 +207,10 @@ export class SeasonPersistence implements SeasonStore {
     const player = await this.em.findOneOrFail(Player, { id: playerId });
     const row = Object.assign(new SeasonAward(), { ...award, player, season });
 
-    try {
-      await this.em.persist(row).flush();
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictError(
-          `${row.season.name} already has this award. Remove the current award before assigning another player.`,
-        );
-      }
-
-      throw error;
-    }
+    await this.persistUnique(
+      row,
+      `${season.name} already has this award. Remove the current award before assigning another player.`,
+    );
 
     return toAward(row);
   }
@@ -261,9 +238,7 @@ export class SeasonPersistence implements SeasonStore {
   }
 
   async team(id: string) {
-    const row = await this.em.findOne(Team, { id }, { populate: ["mergedInto"] });
-
-    return row ? { id: row.id, mergedIntoId: row.mergedInto?.id ?? null, name: row.name } : null;
+    return toMergeable(await this.em.findOne(Team, { id }, { populate: ["mergedInto"] }));
   }
 
   async tournamentExists(id: string) {
@@ -298,21 +273,15 @@ export class SeasonPersistence implements SeasonStore {
   }
 
   async saveParticipant(seasonId: string, teamId: string, pathNote: string | null) {
+    const team = await this.em.findOneOrFail(Team, { id: teamId });
+
     const row = Object.assign(new SeasonParticipant(), {
       pathNote,
       season: this.em.getReference(Season, seasonId),
-      team: await this.em.findOneOrFail(Team, { id: teamId }),
+      team,
     });
 
-    try {
-      await this.em.persist(row).flush();
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictError(`${row.team.name} already takes part in this season.`);
-      }
-
-      throw error;
-    }
+    await this.persistUnique(row, `${team.name} already takes part in this season.`);
 
     return toParticipant(row);
   }
@@ -357,5 +326,17 @@ export class SeasonPersistence implements SeasonStore {
     });
 
     return removed > 0;
+  }
+
+  private async persistUnique(row: Season | SeasonAward | SeasonParticipant, conflict: string) {
+    try {
+      await this.em.persist(row).flush();
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictError(conflict);
+      }
+
+      throw error;
+    }
   }
 }

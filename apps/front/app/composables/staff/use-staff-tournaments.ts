@@ -2,7 +2,7 @@ import type { MaybeRef } from "vue";
 import type { PlayerContract } from "@sarpbc/types";
 import { getPlayerStaffTournaments } from "~/composables/player/api";
 import type { Tournament } from "~/types/tournament";
-import { splitTournaments } from "~/composables/entity/use-entity-tournaments";
+import { splitTournaments } from "~/composables/entity/use-entity-lists";
 
 const coversTournament = (contract: PlayerContract, tournament: Tournament) => {
   if (!tournament.beginAt) {

@@ -3,7 +3,6 @@ import { onKeyStroke, watchDebounced } from "@vueuse/core";
 import type { CommandGroup, CommandItem } from "@sarpbc/design";
 import { resolveThemedLogoUrl, tournamentStageLabel } from "@sarpbc/utils";
 import { canAccessSection } from "~/utils/admin-sections";
-import type { Player, Team } from "@sarpbc/types";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -11,10 +10,12 @@ const user = useUser();
 const colorMode = useColorMode();
 const reportError = useReportError();
 
+const noResults = (): AdminSearchResult => ({ players: [], teams: [], tournaments: [] });
+
 const open = ref(false);
 const searchTerm = ref("");
 const pending = ref(false);
-const results = ref<AdminSearchResult>({ players: [], teams: [], tournaments: [] });
+const results = ref(noResults());
 const refreshState = ref<"idle" | "loading" | "success" | "error">("idle");
 
 const canPlayers = computed(() => canAccessSection(user.value, "/players"));
@@ -25,12 +26,10 @@ const canSearch = computed(() => canPlayers.value || canTeams.value || canTourna
 onKeyStroke(
   (event) => (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k",
   (event) => {
-    if (!canSearch.value) {
-      return;
+    if (canSearch.value) {
+      event.preventDefault();
+      open.value = !open.value;
     }
-
-    event.preventDefault();
-    open.value = !open.value;
   },
 );
 
@@ -38,7 +37,7 @@ const runSearch = async (query: string) => {
   const trimmed = query.trim();
 
   if (!trimmed) {
-    results.value = { players: [], teams: [], tournaments: [] };
+    results.value = noResults();
 
     return;
   }
@@ -48,7 +47,7 @@ const runSearch = async (query: string) => {
   try {
     results.value = await searchAdminEntities(trimmed);
   } catch (searchError) {
-    results.value = { players: [], teams: [], tournaments: [] };
+    results.value = noResults();
     reportError(searchError);
   } finally {
     pending.value = false;
@@ -60,13 +59,7 @@ watchDebounced(searchTerm, runSearch, { debounce: SEARCH_DEBOUNCE_MS });
 watch(open, (isOpen) => {
   if (!isOpen) {
     searchTerm.value = "";
-    results.value = { players: [], teams: [], tournaments: [] };
-
-    if (refreshState.value !== "loading") {
-      refreshState.value = "idle";
-    }
-
-    return;
+    results.value = noResults();
   }
 
   if (refreshState.value !== "loading") {
@@ -79,62 +72,8 @@ const closeAndGo = (path: string) => {
   void navigateTo(localePath(path));
 };
 
-const playerItems = () => {
-  if (!canPlayers.value) {
-    return [];
-  }
-
-  return results.value.players.map((player: Player) => ({
-    icon: "i-fluent-person-24-regular",
-    id: `player-${player.id}`,
-    image: player.imageUrl ?? undefined,
-    label: player.name,
-    onSelect() {
-      closeAndGo(`/players/${player.id}`);
-    },
-    suffix: player.team?.name,
-  }));
-};
-
-const teamItems = () => {
-  if (!canTeams.value) {
-    return [];
-  }
-
-  return results.value.teams.map((team: Team) => {
-    const src = resolveThemedLogoUrl(team, colorMode.value);
-
-    return {
-      icon: "i-fluent-people-team-24-regular",
-      id: `team-${team.id}`,
-      image: src ?? undefined,
-      label: team.name,
-      onSelect() {
-        closeAndGo(`/teams/${team.id}`);
-      },
-      suffix: team.location ?? undefined,
-    };
-  });
-};
-
-const tournamentItems = () => {
-  if (!canTournaments.value) {
-    return [];
-  }
-
-  return results.value.tournaments.map((tournament) => ({
-    icon: "i-fluent-trophy-24-regular",
-    id: `tournament-${tournament.id}`,
-    image: tournament.imageUrl ?? undefined,
-    label: tournamentStageLabel(tournament),
-    onSelect() {
-      closeAndGo(`/tournaments/${tournament.id}`);
-    },
-  }));
-};
-
 const refreshEmptyTournaments = async () => {
-  if (refreshState.value === "loading" || !canTournaments.value) {
+  if (refreshState.value === "loading") {
     return;
   }
 
@@ -152,56 +91,65 @@ const refreshEmptyTournaments = async () => {
   }
 };
 
-const groups = computed<CommandGroup[]>(() => {
-  const items: CommandGroup[] = [];
+const resultGroup = (allowed: boolean, id: string, items: CommandItem[]) =>
+  allowed && items.length > 0 ? [{ id, items, label: t(`page.search.${id}`), remote: true }] : [];
 
-  if (canTournaments.value) {
-    items.push({
-      id: "commands",
-      items: [
+const groups = computed<CommandGroup[]>(() => [
+  ...(canTournaments.value
+    ? [
         {
-          icon: syncIcon(refreshState.value === "loading" ? "idle" : refreshState.value),
-          id: "refresh-empty-tournaments",
-          label: t("page.search.refreshEmptyTournaments"),
-          loading: refreshState.value === "loading",
-          onSelect: () => {
-            void refreshEmptyTournaments();
-          },
+          id: "commands",
+          items: [
+            {
+              icon: syncIcon(refreshState.value === "loading" ? "idle" : refreshState.value),
+              id: "refresh-empty-tournaments",
+              label: t("page.search.refreshEmptyTournaments"),
+              loading: refreshState.value === "loading",
+              onSelect: () => {
+                void refreshEmptyTournaments();
+              },
+            },
+          ],
+          label: t("page.search.commands"),
         },
-      ],
-      label: t("page.search.commands"),
-    });
-  }
-
-  if (canPlayers.value && results.value.players.length > 0) {
-    items.push({
-      id: "players",
-      items: playerItems(),
-      label: t("page.search.players"),
-      remote: true,
-    });
-  }
-
-  if (canTeams.value && results.value.teams.length > 0) {
-    items.push({
-      id: "teams",
-      items: teamItems(),
-      label: t("page.search.teams"),
-      remote: true,
-    });
-  }
-
-  if (canTournaments.value && results.value.tournaments.length > 0) {
-    items.push({
-      id: "tournaments",
-      items: tournamentItems(),
-      label: t("page.search.tournaments"),
-      remote: true,
-    });
-  }
-
-  return items;
-});
+      ]
+    : []),
+  ...resultGroup(
+    canPlayers.value,
+    "players",
+    results.value.players.map((player) => ({
+      icon: "i-fluent-person-24-regular",
+      id: `player-${player.id}`,
+      image: player.imageUrl ?? undefined,
+      label: player.name,
+      onSelect: () => closeAndGo(`/players/${player.id}`),
+      suffix: player.team?.name,
+    })),
+  ),
+  ...resultGroup(
+    canTeams.value,
+    "teams",
+    results.value.teams.map((team) => ({
+      icon: "i-fluent-people-team-24-regular",
+      id: `team-${team.id}`,
+      image: resolveThemedLogoUrl(team, colorMode.value) ?? undefined,
+      label: team.name,
+      onSelect: () => closeAndGo(`/teams/${team.id}`),
+      suffix: team.location ?? undefined,
+    })),
+  ),
+  ...resultGroup(
+    canTournaments.value,
+    "tournaments",
+    results.value.tournaments.map((tournament) => ({
+      icon: "i-fluent-trophy-24-regular",
+      id: `tournament-${tournament.id}`,
+      image: tournament.imageUrl ?? undefined,
+      label: tournamentStageLabel(tournament),
+      onSelect: () => closeAndGo(`/tournaments/${tournament.id}`),
+    })),
+  ),
+]);
 </script>
 
 <template>

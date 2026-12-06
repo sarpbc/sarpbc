@@ -12,16 +12,12 @@ import {
   Post,
   Put,
   Query,
-  UseGuards,
 } from "@nestjs/common";
 import { TournamentPlayerStatsService } from "../../../match-stats/application/tournament-player-stats.service";
 import { NotFoundError } from "../../../common/domain/errors/not-found-error";
 import { isRedistributable } from "../../../common/domain/data-source";
 import { ListTournamentsQueryDto } from "./dto/list-tournaments-query.dto";
 import type { ListTournamentsQueryInput } from "./dto/list-tournaments-query.dto";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import type { EventQueries } from "../../application/ports";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { CompetitionDeletionService } from "../../application/competition-deletion.service";
@@ -41,6 +37,7 @@ import { CreateEventDto, UpdateEventDto } from "./dto/manual-catalog.dto";
 import type { CreateEventInput, UpdateEventInput } from "./dto/manual-catalog.dto";
 import { mapEvent, mapStaffEvent } from "./event.mapper";
 import { mapTournamentListItem } from "./tournament.mapper";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 const MISSING = "This tournament page does not exist. Check the address or browse all tournaments.";
 
@@ -73,8 +70,7 @@ export class EventController {
     };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get("manual")
   async listManual() {
     const listings = await this.catalogService.manualEvents();
@@ -82,43 +78,37 @@ export class EventController {
     return { events: listings.map(mapStaffEvent) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get("manual/:id")
   async findManual(@Param("id") id: string) {
     return { event: mapStaffEvent(await this.catalogService.findEvent(id)) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post()
   async create(@Body({ schema: CreateEventDto }) dto: CreateEventInput) {
     return { event: mapStaffEvent(await this.catalogService.createEvent(dto)) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Patch(":id")
   async update(@Param("id") id: string, @Body({ schema: UpdateEventDto }) dto: UpdateEventInput) {
     return { event: mapStaffEvent(await this.catalogService.updateEvent(id, dto)) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put(":id/source")
   async setSource(@Param("id") id: string, @Body({ schema: SetSourceDto }) body: SetSourceInput) {
     return { event: mapStaffEvent(await this.catalogService.setEventSource(id, body.sourceUrl)) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get(":id/streams")
   async getStreams(@Param("id") id: string) {
     return await this.streamService.find({ id, kind: "event" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put(":id/streams")
   async setStreams(
     @Param("id") id: string,
@@ -127,15 +117,13 @@ export class EventController {
     return await this.streamService.set({ id, kind: "event" }, body.streams, "manual");
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get(":id/viewership")
   async getViewership(@Param("id") id: string) {
     return await this.viewershipService.find({ id, kind: "event" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put(":id/viewership")
   async setViewership(
     @Param("id") id: string,
@@ -144,15 +132,13 @@ export class EventController {
     return await this.viewershipService.set({ id, kind: "event" }, body.viewership);
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get(":id/deletion-summary")
   async deletionSummary(@Param("id") id: string) {
     return await this.deletionService.preview({ id, kind: "event" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param("id") id: string, @CurrentUserId() userId: string) {

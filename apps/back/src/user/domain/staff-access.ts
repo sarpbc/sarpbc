@@ -13,7 +13,7 @@ export const isStaffRole = (value: string | null | undefined): value is StaffRol
 export const permissionsForRole = (role: StaffRole | null | undefined) => {
   const permissions: readonly StaffPermission[] = isStaffRole(role) ? ROLE_PERMISSIONS[role] : [];
 
-  return permissions satisfies readonly StaffPermission[];
+  return permissions;
 };
 
 export const roleHasPermission = (
@@ -24,8 +24,4 @@ export const roleHasPermission = (
 export const roleHasAnyPermission = (
   role: StaffRole | null | undefined,
   permissions: readonly StaffPermission[],
-) => {
-  const granted = permissionsForRole(role);
-
-  return permissions.some((permission) => granted.includes(permission));
-};
+) => permissions.some((permission) => roleHasPermission(role, permission));

@@ -35,12 +35,12 @@ export class MikroNewsStore implements NewsStore {
   async findBySlug(slug: string) {
     const row = await this.em.findOne(NewsArticle, { slug }, { populate: ["author"] });
 
-    return row ? newsSnapshot(row) : null;
+    return row && newsSnapshot(row);
   }
   async findById(id: string) {
     const row = await this.em.findOne(NewsArticle, { id }, { populate: ["author"] });
 
-    return row ? newsSnapshot(row) : null;
+    return row && newsSnapshot(row);
   }
   async listPublished(page: number, limit: number, type?: NewsType) {
     const [rows, total] = await this.em.findAndCount(
@@ -99,13 +99,9 @@ export class MikroNewsStore implements NewsStore {
     try {
       await this.em.flush();
     } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictError(
-          "An article with this slug already exists. Choose a different slug.",
-        );
-      }
-
-      throw error;
+      throw isUniqueViolation(error)
+        ? new ConflictError("An article with this slug already exists. Choose a different slug.")
+        : error;
     }
   }
   async delete(model: NewsArticleRecord) {

@@ -111,14 +111,19 @@ const decorators = (node: ts.Node, source: ts.SourceFile) =>
   (ts.canHaveDecorators(node) ? (ts.getDecorators(node) ?? []) : []).flatMap((decorator) => {
     const { expression } = decorator;
 
-    return ts.isCallExpression(expression) && ts.isIdentifier(expression.expression)
+    if (!ts.isCallExpression(expression) || !ts.isIdentifier(expression.expression)) {
+      return [];
+    }
+
+    const args = decoratorArguments(expression, source);
+    const name = expression.expression.text;
+
+    return name === "StaffOnly"
       ? [
-          {
-            args: decoratorArguments(expression, source),
-            name: expression.expression.text,
-          },
+          { args: ["AuthGuard", "PermissionGuard"], name: "UseGuards" },
+          { args, name: "RequirePermissions" },
         ]
-      : [];
+      : [{ args, name }];
   });
 
 const sortKey = (route: Route) =>

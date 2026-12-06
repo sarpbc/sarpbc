@@ -44,29 +44,18 @@ const availableAwardTypeOptions = computed(() =>
   })),
 );
 
-const rosterOptions = computed(() => {
-  const options: {
-    value: string;
-    label: string;
-    participantId: string;
-    playerId: string;
-    playerName: string;
-  }[] = [];
-
-  for (const participant of participants) {
-    for (const player of participant.players ?? []) {
-      options.push({
+const rosterOptions = computed(() =>
+  participants
+    .flatMap((participant) =>
+      (participant.players ?? []).map((player) => ({
         label: participant.team ? `${player.name} (${participant.team.name})` : player.name,
         participantId: participant.id,
-        playerId: player.id,
         playerName: player.name,
         value: player.id,
-      });
-    }
-  }
-
-  return options.toSorted((a, b) => a.label.localeCompare(b.label));
-});
+      })),
+    )
+    .toSorted((a, b) => a.label.localeCompare(b.label)),
+);
 
 const selectedEntry = computed(() =>
   rosterOptions.value.find((option) => option.value === selectedPlayerId.value),
@@ -75,16 +64,7 @@ const selectedEntry = computed(() =>
 watch(
   availableAwardTypeOptions,
   (options) => {
-    if (options.length === 0) {
-      selectedAwardType.value = undefined;
-
-      return;
-    }
-
-    if (
-      !selectedAwardType.value ||
-      !options.some((option) => option.value === selectedAwardType.value)
-    ) {
+    if (!options.some((option) => option.value === selectedAwardType.value)) {
       selectedAwardType.value = options[0]?.value;
     }
   },
@@ -105,7 +85,7 @@ const handleAssignAward = async () => {
     await createTournamentAward(tournamentId, {
       awardType,
       participantId: entry.participantId,
-      playerId: entry.playerId,
+      playerId: entry.value,
       sourceUrl: normalizeSourceUrl(newSourceUrl.value),
     });
     toast.add({

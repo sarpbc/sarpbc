@@ -150,19 +150,11 @@ export const readTools = ({
     description:
       "Get per-player stats aggregated over a tournament stage (tournamentId) or a whole event (event), from the Ballchasing games imported for it. Each row is a sarpbc.org player with the team they played for (a stand-in counts for the side they played on): games, totals and per-game averages of goals, assists, saves, shots and demolitions, shootingPercentage (goals per shot) and goalParticipation (goals and assists per goal of their side), both percentages or null. Game accounts not linked to a player are only counted in unlinkedAccounts; link them with link_game_player. games is 0 when no stats were imported. start.gg tournaments are not returned, and an event only counts its other stages.",
     handler: async ({ tournamentId, event }) => {
-      if (
-        tournamentId !== undefined &&
-        tournamentId !== "" &&
-        (event === undefined || event === "")
-      ) {
+      if (tournamentId !== undefined && event === undefined) {
         return await competition.tournamentPlayerStats(tournamentId);
       }
 
-      if (
-        event !== undefined &&
-        event !== "" &&
-        (tournamentId === undefined || tournamentId === "")
-      ) {
+      if (event !== undefined && tournamentId === undefined) {
         return await competition.eventPlayerStats(event);
       }
 

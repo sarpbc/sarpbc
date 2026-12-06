@@ -19,7 +19,6 @@ export const getNewsArticlesAdmin = async (query: {
   type?: NewsType | null;
 }) =>
   await apiFetch<PaginatedNewsArticles>("/news/admin", {
-    method: "GET",
     query: {
       limit: query.limit,
       page: Math.floor(query.offset / query.limit),
@@ -30,7 +29,7 @@ export const getNewsArticlesAdmin = async (query: {
   });
 
 export const getNewsArticleAdmin = async (slug: string) =>
-  await apiFetch<NewsArticleAdmin>(`/news/admin/${slug}`, { method: "GET" });
+  await apiFetch<NewsArticleAdmin>(`/news/admin/${slug}`);
 
 export const editNewsArticle = async (
   slug: string,

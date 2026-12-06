@@ -35,40 +35,17 @@ watch(
 );
 
 const breadcrumbItems = computed(() => [
-  {
-    label: t("page.tournaments.title"),
-    to: localePath("/tournaments"),
-  },
-  {
-    label: tournament.value?.name ?? tournamentId.value,
-  },
+  { label: t("page.tournaments.title"), to: localePath("/tournaments") },
+  { label: tournament.value?.name ?? tournamentId.value },
 ]);
 
-const [
-  { data: leagues, error: leaguesError, refresh: refreshLeagues },
-  { data: events, status: eventsStatus, error: eventsError, refresh: refreshEvents },
-  { data: teams, status: teamsStatus, error: teamsError, refresh: refreshTeams },
-] = await Promise.all([
-  useLazyAsyncData("admin-tournament-leagues", () => getTournamentLeagues(), {
-    default: () => [],
-    server: false,
-  }),
-  useLazyAsyncData("admin-manual-events", () => getManualEvents(), {
-    default: () => [],
-    server: false,
-  }),
-  useLazyAsyncData("admin-tournament-teams", () => getEveryTeam(), {
-    default: () => [],
-    server: false,
-  }),
-]);
+const { leagues, events, teams, eventsPending, teamsPending, ...options } =
+  await useTournamentFormOptions();
 
-const loadError = computed(
-  () => tournamentError.value ?? leaguesError.value ?? eventsError.value ?? teamsError.value,
-);
+const loadError = computed(() => tournamentError.value ?? options.error.value);
 
 const reload = async () => {
-  await Promise.all([refreshTournament(), refreshLeagues(), refreshEvents(), refreshTeams()]);
+  await Promise.all([refreshTournament(), options.refresh()]);
 };
 
 const isManual = computed(() => tournament.value?.source !== "pandascore");
@@ -88,10 +65,7 @@ const handleSubmit = async () => {
   const validationError = validateManualTournamentForm(formState.value);
 
   if (validationError) {
-    toast.add({
-      color: "danger",
-      title: t(`page.tournaments.form.errors.${validationError}`),
-    });
+    toast.add({ color: "danger", title: t(`page.tournaments.form.errors.${validationError}`) });
 
     return;
   }
@@ -111,7 +85,6 @@ const handleSubmit = async () => {
 
     toast.add({ color: "success", title: t("page.tournaments.edit.saved") });
     tournament.value = updated;
-    formState.value = tournamentToFormState(updated);
     correctionSource.value = "";
   } catch (error) {
     reportError(error, t("page.tournaments.form.saveFailed"));
@@ -183,11 +156,11 @@ const handleSubmit = async () => {
             v-model:slug-auto="slugAuto"
             :original="tournament"
             :synced="!isManual"
-            :events="events ?? []"
-            :events-pending="eventsStatus === 'pending'"
-            :leagues="leagues ?? []"
+            :events="events"
+            :events-pending="eventsPending"
+            :leagues="leagues"
             :teams="teams"
-            :teams-pending="teamsStatus === 'pending'"
+            :teams-pending="teamsPending"
             :image-disabled="isSaving"
             @update:uploading="isUploading = $event"
           >

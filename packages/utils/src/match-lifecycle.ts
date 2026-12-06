@@ -6,7 +6,7 @@ export interface MatchLifecycle {
   endAt?: Instant | null;
 }
 
-export interface MatchResultScore {
+interface MatchResultScore {
   participantId: string;
   score: number;
 }

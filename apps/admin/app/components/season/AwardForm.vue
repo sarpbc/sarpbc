@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { watchDebounced } from "@vueuse/core";
 import { SEASON_AWARD_TYPES } from "@sarpbc/types";
 import type { Player, SeasonAwardInput, SeasonAwardType } from "@sarpbc/types";
 import {
@@ -13,13 +12,10 @@ defineProps<{ loading: boolean }>();
 const emit = defineEmits<{ submit: [input: SeasonAwardInput] }>();
 
 const { t } = useI18n();
-const reportError = useReportError();
 
 const awardType = ref<SeasonAwardType>("season_mvp");
 const player = ref<Pick<Player, "id" | "name"> | null>(null);
-const query = ref("");
-const results = ref<Player[]>([]);
-const searching = ref(false);
+const { query, results, searching } = useDebouncedSearch(searchPlayers);
 const region = ref("");
 const presentedBy = ref("");
 const sourceUrl = ref("");
@@ -38,29 +34,6 @@ const isValid = computed(
     sourceUrl.value.trim().length > 0 &&
     (!requiresRegion.value || region.value.trim().length > 0),
 );
-
-const runSearch = async (value: string) => {
-  const trimmed = value.trim();
-
-  if (!trimmed) {
-    results.value = [];
-
-    return;
-  }
-
-  searching.value = true;
-
-  try {
-    results.value = await searchPlayers(trimmed);
-  } catch (searchError) {
-    results.value = [];
-    reportError(searchError);
-  } finally {
-    searching.value = false;
-  }
-};
-
-watchDebounced(query, runSearch, { debounce: SEARCH_DEBOUNCE_MS });
 
 const pick = (candidate: Player) => {
   player.value = { id: candidate.id, name: candidate.name };

@@ -77,23 +77,20 @@ export const defineRouteData = function defineRouteData<Args extends unknown[], 
 /** The news article page data, per content locale. */
 export const newsArticleData = defineRouteData(
   (slug: string, locale: string) => `news-${slug}-${locale}`,
-  async (slug: string, locale: string) => await getNewsArticle(slug, locale),
+  getNewsArticle,
 );
 
 /** The match page data. */
-export const matchDetailData = defineRouteData(
-  (ref: string) => `match-${ref}`,
-  async (ref: string) => await getMatchById(ref),
-);
+export const matchDetailData = defineRouteData((ref: string) => `match-${ref}`, getMatchById);
 
 /** The event or stage page data, keyed by its path segments. */
 export const tournamentPathData = defineRouteData(
   (segments: readonly string[]) => `tournament-path-${segments.join("/")}`,
-  async (segments: readonly string[]) => await resolveTournamentPath(segments),
+  resolveTournamentPath,
 );
 
 /** The stage Matches tab data. */
 export const tournamentMatchesData = defineRouteData(
   (tournamentId: string) => `tournament-matches-${tournamentId}`,
-  async (tournamentId: string) => await getTournamentMatches(tournamentId),
+  getTournamentMatches,
 );

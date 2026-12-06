@@ -121,19 +121,11 @@ const orient = (replay: ReplaySummary, match: CandidateMatch) => {
   const straight = fits(first, second);
   const swapped = fits(second, first);
 
-  if (straight && swapped) {
-    return "ambiguous";
+  if (straight === swapped) {
+    return straight ? "ambiguous" : null;
   }
 
-  if (straight) {
-    return { blue: first.id, orange: second.id };
-  }
-
-  if (swapped) {
-    return { blue: second.id, orange: first.id };
-  }
-
-  return null;
+  return straight ? { blue: first.id, orange: second.id } : { blue: second.id, orange: first.id };
 };
 
 const windowContains = (
@@ -413,17 +405,13 @@ export const assignReplays = (
     ),
   );
 
-  const seen = new Set<string>();
+  const unplaced = (replay: ReplaySummary, reason: UnmatchedReason) => {
+    assignments.push({ kind: "unmatched", matchId: null, reason, replay, sides: null });
+  };
 
   for (const replay of replays.toSorted(byPlayedAt)) {
     if (excluded.has(replay.id)) {
-      assignments.push({
-        kind: "unmatched",
-        matchId: null,
-        reason: "excluded_by_staff",
-        replay,
-        sides: null,
-      });
+      unplaced(replay, "excluded_by_staff");
       continue;
     }
 
@@ -437,31 +425,19 @@ export const assignReplays = (
         replay,
       });
     } else if (replay.rocketLeagueId !== null && replay.rocketLeagueId !== "") {
-      if (seen.has(replay.rocketLeagueId) || taken.has(replay.rocketLeagueId)) {
-        assignments.push({
-          kind: "unmatched",
-          matchId: null,
-          reason: "duplicate_replay",
-          replay,
-          sides: null,
-        });
+      if (taken.has(replay.rocketLeagueId)) {
+        unplaced(replay, "duplicate_replay");
         continue;
       }
 
-      seen.add(replay.rocketLeagueId);
+      taken.add(replay.rocketLeagueId);
     }
 
     const placement = place(replay, matches);
 
     if (placement.kind === "unmatched") {
       if (!location) {
-        assignments.push({
-          kind: "unmatched",
-          matchId: null,
-          reason: placement.reason,
-          replay,
-          sides: null,
-        });
+        unplaced(replay, placement.reason);
       }
 
       continue;

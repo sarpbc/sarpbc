@@ -2,9 +2,10 @@ import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { FastifyRequest } from "fastify";
 import { ForbiddenError } from "../../../common/domain/errors/forbidden-error";
-import { STAFF_PERMISSIONS_KEY } from "./decorator/require-permissions.decorator";
 import type { StaffPermission } from "@sarpbc/types";
 import { UserService } from "../../application/user.service";
+
+export const STAFF_PERMISSIONS_KEY = "staffPermissions";
 
 @Injectable()
 export class PermissionGuard implements CanActivate {

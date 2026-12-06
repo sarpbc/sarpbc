@@ -1,7 +1,6 @@
 import { defineEntity, p } from "@mikro-orm/core";
 import { Reply } from "../../../reply/infrastructure/reply-persistence";
 import { User } from "../../../user/infrastructure/user-persistence";
-import { ReplyNotificationRepository } from "./reply-notification.repository";
 
 export class ReplyNotification {
   id!: string;
@@ -24,5 +23,4 @@ export const ReplyNotificationSchema = defineEntity({
     recipient: p.manyToOne(User),
     reply: p.manyToOne(Reply).deleteRule("cascade"),
   },
-  repository: () => ReplyNotificationRepository,
 });

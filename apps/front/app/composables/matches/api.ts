@@ -1,81 +1,42 @@
-import { isNonEmptyString } from "@sarpbc/utils";
 import type { MatchResultsResponse, MatchVod, UpcomingMatchesResponse } from "@sarpbc/types";
 import type { MatchDetailWire } from "~/types/matches";
 import { matchDetailFromWire } from "~/utils/match-detail";
 import { createSharedServerLoad } from "~/utils/shared-server-load";
 
-export interface MatchesListQuery {
-  limit?: number;
+interface MatchesListQuery {
+  limit: number;
   offset?: number;
-  leagueId?: string;
-  tournamentId?: string;
 }
 
-const matchesPath = (path: string, query?: MatchesListQuery) => {
-  const params = new URLSearchParams();
+const listQuery = ({ limit, offset }: MatchesListQuery) => ({
+  limit,
+  offset: offset !== undefined && offset > 0 ? offset : undefined,
+});
 
-  if (query?.limit !== undefined) {
-    params.set("limit", String(query.limit));
-  }
+export const getUpcomingMatches = async (query: MatchesListQuery) =>
+  await apiFetch<UpcomingMatchesResponse>("/matches/upcoming", { query: listQuery(query) });
 
-  if (query?.offset !== undefined && query.offset > 0) {
-    params.set("offset", String(query.offset));
-  }
-
-  if (isNonEmptyString(query?.leagueId)) {
-    params.set("leagueId", query.leagueId);
-  }
-
-  if (isNonEmptyString(query?.tournamentId)) {
-    params.set("tournamentId", query.tournamentId);
-  }
-
-  const search = params.toString();
-
-  return search ? `${path}?${search}` : path;
-};
-
-export const getUpcomingMatches = async (query?: MatchesListQuery) =>
-  await apiFetch<UpcomingMatchesResponse>(matchesPath("/matches/upcoming", query), {
-    method: "GET",
-  });
-
-export const getMatchesResults = async (query?: MatchesListQuery) =>
-  await apiFetch<MatchResultsResponse>(matchesPath("/matches/results", query), {
-    method: "GET",
-  });
-
-const SIDEBAR_UPCOMING_QUERY = { limit: 10 } satisfies MatchesListQuery;
-const SIDEBAR_RESULTS_QUERY = { limit: 8 } satisfies MatchesListQuery;
+export const getMatchesResults = async (query: MatchesListQuery) =>
+  await apiFetch<MatchResultsResponse>("/matches/results", { query: listQuery(query) });
 
 const sharedUpcomingSidebar = createSharedServerLoad(
-  async () => await getUpcomingMatches(SIDEBAR_UPCOMING_QUERY),
+  async () => await getUpcomingMatches({ limit: 10 }),
 );
 
 const sharedResultsSidebar = createSharedServerLoad(
-  async () => await getMatchesResults(SIDEBAR_RESULTS_QUERY),
+  async () => await getMatchesResults({ limit: 8 }),
 );
 
 /** Rendered on every SSR page: the server shares one response across requests. */
-export const getSidebarUpcomingMatches = async function getSidebarUpcomingMatches() {
-  return import.meta.server
-    ? await sharedUpcomingSidebar()
-    : await getUpcomingMatches(SIDEBAR_UPCOMING_QUERY);
-};
+export const getSidebarUpcomingMatches = async () =>
+  import.meta.server ? await sharedUpcomingSidebar() : await getUpcomingMatches({ limit: 10 });
 
-export const getSidebarMatchesResults = async function getSidebarMatchesResults() {
-  return import.meta.server
-    ? await sharedResultsSidebar()
-    : await getMatchesResults(SIDEBAR_RESULTS_QUERY);
-};
+/** Rendered on every SSR page: the server shares one response across requests. */
+export const getSidebarMatchesResults = async () =>
+  import.meta.server ? await sharedResultsSidebar() : await getMatchesResults({ limit: 8 });
 
-export const getMatchById = async (id: string) => {
-  const response = await apiFetch<MatchDetailWire>(`/matches/${id}`, {
-    method: "GET",
-  });
-
-  return matchDetailFromWire(response);
-};
+export const getMatchById = async (id: string) =>
+  matchDetailFromWire(await apiFetch<MatchDetailWire>(`/matches/${id}`));
 
 export const setMatchVods = async (matchId: string, vods: Omit<MatchVod, "source">[]) => {
   const response = await apiFetch<{ match: { vods: MatchVod[] } }>(

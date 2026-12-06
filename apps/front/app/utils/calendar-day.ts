@@ -39,5 +39,5 @@ export const filterMatchesTodayOrTomorrow = <T extends MatchWithBeginAt>(
   matches.filter((match) => {
     const beginAt = parseMatchDate(match.beginAt);
 
-    return beginAt !== null && beginAt !== undefined && isTodayOrTomorrow(beginAt, now);
+    return beginAt !== null && isTodayOrTomorrow(beginAt, now);
   });

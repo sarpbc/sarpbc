@@ -1,24 +1,12 @@
 import type { TournamentStatsGame } from "@sarpbc/types";
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post } from "@nestjs/common";
 import { ManualGameService } from "../../application/manual-game.service";
 import { AppendReplayDto, AttachReplayDto } from "./dto/attach-replay.dto";
 import type { AppendReplayInput, AttachReplayInput } from "./dto/attach-replay.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("tournaments/:id/stats-games")
-@UseGuards(AuthGuard, PermissionGuard)
-@RequirePermissions("tournaments.manage")
+@StaffOnly("tournaments.manage")
 export class StatsGameController {
   constructor(private readonly service: ManualGameService) {}
 

@@ -28,38 +28,6 @@ import type {
 
 const NEWS_WEEK_SHORTS_LIMIT = 100;
 
-export interface NewsArticleListItemResponse {
-  id: string;
-  title: string;
-  slug: string;
-  createdAt: Date;
-  imageUrl: string | null;
-  excerpt: string;
-  commentCount: number;
-  type: NewsType;
-}
-
-export interface NewsArticleResponse {
-  id: string;
-  author: string;
-  title: string;
-  seoTitle: string | null;
-  seoDescription: string | null;
-  slug: string;
-  content: string;
-  createdAt: Date;
-  isDraft: boolean;
-  imageUrl: string | null;
-  type: NewsType;
-}
-
-export interface NewsWeekResponse {
-  week: string;
-  start: Date;
-  end: Date;
-  items: NewsArticleResponse[];
-}
-
 const optionalPlainText = (value: string | null | undefined) =>
   value === null || value === undefined ? null : sanitizePlainText(value).trim() || null;
 
@@ -67,6 +35,21 @@ const newsContent = (value: string) => {
   assertValidMatchBlocks(value);
 
   return sanitizeNewsHtml(value);
+};
+
+const nullable = (value: string | null | undefined, map: (value: string) => string) =>
+  value === null || value === undefined ? null : map(value);
+
+const validSlug = (input: string) => {
+  const slug = toSlug(input);
+
+  if (!slug) {
+    throw new ConflictError(
+      "Enter a valid slug using letters, numbers, and hyphens (e.g. my-article).",
+    );
+  }
+
+  return slug;
 };
 
 const firstFreeSlug: (
@@ -79,7 +62,11 @@ const firstFreeSlug: (
   return (await articles.findBySlug(slug)) ? await firstFreeSlug(base, articles, suffix + 1) : slug;
 };
 
-const mapListArticle = (article: NewsArticleRecord, locale: SupportedLocale, commentCount = 0) => {
+const mapListArticle = (
+  article: NewsArticleRecord,
+  locale: SupportedLocale,
+  commentCount: number,
+) => {
   const { title, content } = localizedNewsFields(article, locale);
 
   return {
@@ -142,11 +129,7 @@ const generateUniqueSlug = async (source: string, articles: NewsQueries) => {
   return await firstFreeSlug(base, articles);
 };
 
-const assertSlugAvailable = async (
-  articles: NewsQueries,
-  slug: string,
-  excludeArticleId?: string,
-) => {
+const availableSlug = async (articles: NewsQueries, slug: string, excludeArticleId?: string) => {
   const existing = await articles.findBySlug(slug);
 
   if (existing && existing.id !== excludeArticleId) {
@@ -154,6 +137,8 @@ const assertSlugAvailable = async (
       `An article with the slug "${slug}" already exists. Choose a different slug.`,
     );
   }
+
+  return slug;
 };
 
 export class NewsService {
@@ -173,33 +158,19 @@ export class NewsService {
       }
 
       const title = sanitizePlainText(dto.title);
-
-      const titleFr =
-        dto.titleFr === null || dto.titleFr === undefined ? null : sanitizePlainText(dto.titleFr);
+      const titleFr = nullable(dto.titleFr, sanitizePlainText);
 
       assertNewsHasTitle({ title, titleFr });
 
-      let slug: string;
-
-      if (dto.slug !== undefined && dto.slug !== "") {
-        slug = toSlug(dto.slug);
-
-        if (!slug) {
-          throw new ConflictError(
-            "Enter a valid slug using letters, numbers, and hyphens (e.g. my-article).",
-          );
-        }
-
-        await assertSlugAvailable(scope.articles, slug);
-      } else {
-        slug = await generateUniqueSlug(draftTitle({ title, titleFr }), scope.articles);
-      }
+      const slug =
+        dto.slug === undefined || dto.slug === ""
+          ? await generateUniqueSlug(draftTitle({ title, titleFr }), scope.articles)
+          : await availableSlug(scope.articles, validSlug(dto.slug));
 
       const article: NewsArticleRecord = {
         author,
         content: newsContent(dto.content),
-        contentFr:
-          dto.contentFr === null || dto.contentFr === undefined ? null : newsContent(dto.contentFr),
+        contentFr: nullable(dto.contentFr, newsContent),
         createdAt: new Date(),
         id: crypto.randomUUID(),
         imageUrl: dto.imageUrl ?? null,
@@ -270,7 +241,7 @@ export class NewsService {
     const [articles, total] = await this.newsRepository.listAdmin(page, limit, filters);
 
     return {
-      data: articles.map((a) => mapAdminArticle(a)),
+      data: articles.map(mapAdminArticle),
       limit,
       page,
       total,
@@ -278,11 +249,7 @@ export class NewsService {
   }
 
   async findOneBySlug(slug: string, locale: SupportedLocale = "en-US") {
-    const article = await this.newsRepository.findBySlug(slug);
-
-    if (!article) {
-      throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
-    }
+    const article = await this.requireBySlug(slug);
 
     if (article.isDraft) {
       throw new NotFoundError(`News article with slug "${slug}" not found`);
@@ -292,26 +259,16 @@ export class NewsService {
   }
 
   async findOneAdminBySlug(slug: string) {
-    const article = await this.newsRepository.findBySlug(slug);
-
-    if (!article) {
-      throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
-    }
-
-    return mapAdminArticle(article) satisfies NewsArticleAdmin;
+    return mapAdminArticle(await this.requireBySlug(slug)) satisfies NewsArticleAdmin;
   }
 
   async findOneAdminByIdOrSlug(idOrSlug: string) {
-    const bySlug = await this.newsRepository.findBySlug(idOrSlug);
+    const article =
+      (await this.newsRepository.findBySlug(idOrSlug)) ??
+      (await this.newsRepository.findById(idOrSlug));
 
-    if (bySlug) {
-      return mapAdminArticle(bySlug) satisfies NewsArticleAdmin;
-    }
-
-    const byId = await this.newsRepository.findById(idOrSlug);
-
-    if (byId) {
-      return mapAdminArticle(byId) satisfies NewsArticleAdmin;
+    if (article) {
+      return mapAdminArticle(article) satisfies NewsArticleAdmin;
     }
 
     throw new NotFoundError(
@@ -320,22 +277,14 @@ export class NewsService {
   }
 
   async findArticleIdBySlug(slug: string) {
-    const article = await this.newsRepository.findBySlug(slug);
-
-    if (!article) {
-      throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
-    }
+    const article = await this.requireBySlug(slug);
 
     return article.id;
   }
 
   async update(slug: string, dto: UpdateNewsArticleInput) {
     const result = await this.transaction.run(async (scope) => {
-      const article = await scope.articles.findBySlug(slug);
-
-      if (!article) {
-        throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
-      }
+      const article = await this.requireBySlug(slug, scope.articles);
 
       if (dto.title !== undefined) {
         article.title = sanitizePlainText(dto.title);
@@ -346,11 +295,11 @@ export class NewsService {
       }
 
       if (dto.titleFr !== undefined) {
-        article.titleFr = dto.titleFr === null ? null : sanitizePlainText(dto.titleFr);
+        article.titleFr = nullable(dto.titleFr, sanitizePlainText);
       }
 
       if (dto.contentFr !== undefined) {
-        article.contentFr = dto.contentFr === null ? null : newsContent(dto.contentFr);
+        article.contentFr = nullable(dto.contentFr, newsContent);
       }
 
       if (dto.seoTitle !== undefined) {
@@ -370,21 +319,14 @@ export class NewsService {
       }
 
       if (dto.imageUrl !== undefined) {
-        article.imageUrl = dto.imageUrl ?? null;
+        article.imageUrl = dto.imageUrl;
       }
 
       if (dto.slug !== undefined) {
-        const nextSlug = toSlug(dto.slug);
-
-        if (!nextSlug) {
-          throw new ConflictError(
-            "Enter a valid slug using letters, numbers, and hyphens (e.g. my-article).",
-          );
-        }
+        const nextSlug = validSlug(dto.slug);
 
         if (nextSlug !== article.slug) {
-          await assertSlugAvailable(scope.articles, nextSlug, article.id);
-          article.slug = nextSlug;
+          article.slug = await availableSlug(scope.articles, nextSlug, article.id);
         }
       }
 
@@ -412,11 +354,7 @@ export class NewsService {
 
   async setDraftStatus(slug: string, isDraft: boolean) {
     const changed = await this.transaction.run(async (scope) => {
-      const article = await scope.articles.findBySlug(slug);
-
-      if (!article) {
-        throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
-      }
+      const article = await this.requireBySlug(slug, scope.articles);
 
       if (!isDraft) {
         assertNewsPublishable(article);
@@ -441,11 +379,7 @@ export class NewsService {
 
   async delete(slug: string) {
     const wasPublished = await this.transaction.run(async (scope) => {
-      const article = await scope.articles.findBySlug(slug);
-
-      if (!article) {
-        throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
-      }
+      const article = await this.requireBySlug(slug, scope.articles);
 
       await scope.replies.deleteAllForTarget("newsArticle", article.id);
       await scope.articles.delete(article);
@@ -456,5 +390,15 @@ export class NewsService {
     if (wasPublished) {
       await this.indexing.submitNewsSlugs([slug]);
     }
+  }
+
+  private async requireBySlug(slug: string, articles: NewsQueries = this.newsRepository) {
+    const article = await articles.findBySlug(slug);
+
+    if (!article) {
+      throw new NotFoundError(`NewsArticle with slug "${slug}" not found`);
+    }
+
+    return article;
   }
 }

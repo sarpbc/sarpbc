@@ -17,20 +17,24 @@ const internalAnchor = (target: EventTarget | null) => {
   return anchor;
 };
 
-const prefetchStageMatches = async (segments: string[]) => {
-  const resolved = await tournamentPathData.prefetch(segments);
-
-  if (resolved?.kind === "stage") {
-    await tournamentMatchesData.prefetch(resolved.tournament.id);
-  }
-};
-
 const param = (route: RouteLocationResolved, name: string) => String(route.params[name]);
 
 const stageSegments = (route: RouteLocationResolved) => [
   param(route, "event"),
   param(route, "stage"),
 ];
+
+const prefetchStageMatches = async (route: RouteLocationResolved) => {
+  const resolved = await tournamentPathData.prefetch(stageSegments(route));
+
+  if (resolved?.kind === "stage") {
+    await tournamentMatchesData.prefetch(resolved.tournament.id);
+  }
+};
+
+const prefetchStage = async (route: RouteLocationResolved) => {
+  await tournamentPathData.prefetch(stageSegments(route));
+};
 
 const PREFETCHERS = new Map<
   string,
@@ -54,24 +58,9 @@ const PREFETCHERS = new Map<
       await tournamentPathData.prefetch([param(route, "event")]);
     },
   ],
-  [
-    "tournaments-event-stage",
-    async (route) => {
-      await tournamentPathData.prefetch(stageSegments(route));
-    },
-  ],
-  [
-    "tournaments-event-stage-stats",
-    async (route) => {
-      await tournamentPathData.prefetch(stageSegments(route));
-    },
-  ],
-  [
-    "tournaments-event-stage-matches",
-    async (route) => {
-      await prefetchStageMatches(stageSegments(route));
-    },
-  ],
+  ["tournaments-event-stage", prefetchStage],
+  ["tournaments-event-stage-stats", prefetchStage],
+  ["tournaments-event-stage-matches", prefetchStageMatches],
 ]);
 
 /** Prefetches article, match and tournament pages, data and code, as soon as a link is hovered, touched or focused. */

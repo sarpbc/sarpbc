@@ -2,7 +2,6 @@ import type {
   SeasonArchive,
   SeasonArchivePathEntry,
   SeasonArchiveSummary,
-  SeasonAward,
   SeasonParticipant,
   SeasonParticipantInput,
   SeasonPathEntry,
@@ -13,7 +12,7 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { parsePathEntry, parsePathNote } from "../domain/season-archive";
-import type { SeasonRecord, SeasonStore } from "./ports";
+import type { SeasonStore } from "./ports";
 
 const publicPath = (path: SeasonPathEntry[]) =>
   path.flatMap<SeasonArchivePathEntry>(({ label, result, tournament }) => {
@@ -21,41 +20,12 @@ const publicPath = (path: SeasonPathEntry[]) =>
       return [{ label, result, tournament: null }];
     }
 
-    if (!isRedistributable(tournament.source)) {
-      return [];
-    }
+    const { id, name, slug, event, source } = tournament;
 
-    const { id, name, slug, event } = tournament;
-
-    return [{ label, result, tournament: { event, id, name, slug } }];
-  }) satisfies SeasonArchivePathEntry[];
-
-const publicAward = ({ awardType, region, presentedBy, sourceUrl, player }: SeasonAward) => ({
-  awardType,
-  player: { name: player.name, slug: player.slug },
-  presentedBy,
-  region,
-  sourceUrl,
-});
-
-const toSeasonArchive = (
-  slug: string,
-  season: SeasonRecord,
-  participants: SeasonParticipant[],
-  awards: SeasonAward[],
-) =>
-  ({
-    awards: awards.map(publicAward),
-    format: season.format,
-    name: season.name,
-    participants: participants.map(({ team, pathNote, path }) => ({
-      path: publicPath(path),
-      pathNote,
-      team,
-    })),
-    slug,
-    winner: participants.find(({ team }) => team.id === season.winnerTeamId)?.team ?? null,
-  }) satisfies SeasonArchive;
+    return isRedistributable(source)
+      ? [{ label, result, tournament: { event, id, name, slug } }]
+      : [];
+  });
 
 export class SeasonArchiveService {
   constructor(private readonly store: SeasonStore) {}
@@ -67,14 +37,31 @@ export class SeasonArchiveService {
   async archive(slug: string) {
     const season = await this.store.findBySlug(slug);
 
-    if (season?.slug === null || season?.slug === undefined || season?.slug === "") {
+    if (season?.slug === null || season?.slug === undefined) {
       throw new NotFoundError("Season not found");
     }
 
     const participants = await this.store.participants(season.id);
     const awards = await this.store.awards(season.id);
 
-    return toSeasonArchive(season.slug, season, participants, awards) satisfies SeasonArchive;
+    return {
+      awards: awards.map(({ awardType, region, presentedBy, sourceUrl, player }) => ({
+        awardType,
+        player: { name: player.name, slug: player.slug },
+        presentedBy,
+        region,
+        sourceUrl,
+      })),
+      format: season.format,
+      name: season.name,
+      participants: participants.map(({ team, pathNote, path }) => ({
+        path: publicPath(path),
+        pathNote,
+        team,
+      })),
+      slug: season.slug,
+      winner: participants.find(({ team }) => team.id === season.winnerTeamId)?.team ?? null,
+    } satisfies SeasonArchive;
   }
 
   async addParticipant(seasonId: string, input: SeasonParticipantInput) {
@@ -85,7 +72,7 @@ export class SeasonArchiveService {
       throw new NotFoundError(`Team with id "${input.teamId}" not found`);
     }
 
-    if (team.mergedIntoId !== null && team.mergedIntoId !== "") {
+    if (team.mergedIntoId !== null) {
       throw new InvalidInputError(
         `Team "${team.id}" was merged into "${team.mergedIntoId}"; use that id`,
       );
@@ -165,9 +152,6 @@ export class SeasonArchiveService {
       );
     }
 
-    return { participant, season } satisfies {
-      season: SeasonRecord;
-      participant: SeasonParticipant;
-    };
+    return { participant, season };
   }
 }

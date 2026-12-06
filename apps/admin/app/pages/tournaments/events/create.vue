@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { getApiErrorMessage } from "@sarpbc/utils";
-
 const { t } = useI18n();
 const localePath = useLocalePath();
 const toast = useToast();
@@ -35,11 +33,7 @@ const handleSubmit = async () => {
   isSaving.value = true;
 
   try {
-    const created = await createEvent({
-      ...buildEventPayload(formState.value, null),
-      name: formState.value.name.trim(),
-    });
-
+    const created = await createEvent(buildEventPayload(formState.value, null));
     toast.add({ color: "success", title: t("page.tournaments.events.create.saved") });
     await navigateTo(localePath(`/tournaments/events/${created.id}`));
   } catch (error) {

@@ -1,5 +1,4 @@
-import { evaluateGuess } from "../domain/airriddle";
-import { AirRiddleResultEnum } from "../domain/airriddle-result.enum";
+import { AirRiddleResultEnum, evaluateGuess } from "../domain/airriddle";
 import type { DailyRiddles, RiddlePlayers, RiddleRuntime } from "./ports";
 
 export class AirRiddleService {

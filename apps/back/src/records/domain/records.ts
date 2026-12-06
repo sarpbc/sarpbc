@@ -25,11 +25,14 @@ export const rankTop = <T>(candidates: Candidate<T>[], order: "most" | "fewest",
     .toSorted((a, b) => sign * (a.value - b.value) || a.name.localeCompare(b.name, "en"))
     .slice(0, size);
 
-  return sorted.map(({ holder, value }, index) => {
-    const first = sorted.findIndex((entry) => entry.value === value);
-
-    return { holder, rank: first === -1 ? index + 1 : first + 1, value } satisfies Ranked<T>;
-  });
+  return sorted.map(
+    ({ holder, value }) =>
+      ({
+        holder,
+        rank: sorted.findIndex((entry) => entry.value === value) + 1,
+        value,
+      }) satisfies Ranked<T>,
+  );
 };
 
 export const countTitles = <H extends RecordHolder>(titles: H[][]) => {

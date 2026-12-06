@@ -35,7 +35,6 @@ import { OnThisDayRosterReferences } from "../../on-this-day/infrastructure/pers
 import { SeasonModule } from "../../season/infrastructure/season.module";
 import { PandascoreModule } from "../../pandascore/infrastructure/pandascore.module";
 import { PandascoreCurrentRosterSource } from "../../pandascore/infrastructure/pandascore-current-roster-source";
-import type { CurrentRosterSource } from "../application/ports";
 import { TeamLogoService } from "../application/team-logo.service";
 import { TeamAliasService } from "../application/team-alias.service";
 import { R2Service } from "../../storage/infrastructure/r2.service";
@@ -43,6 +42,7 @@ import { StorageModule } from "../../storage/infrastructure/storage.module";
 import { HttpsTeamLogoSource } from "./logo/https-team-logo-source";
 import { R2TeamLogoStorage } from "./logo/r2-team-logo-storage";
 import { SharpTeamLogoImages } from "./logo/sharp-team-logo-images";
+import { construct } from "../../common/infrastructure/construct";
 
 @Module({
   controllers: [PlayerController, TeamController, TransferController],
@@ -64,31 +64,11 @@ import { SharpTeamLogoImages } from "./logo/sharp-team-logo-images";
     ConfigModule,
   ],
   providers: [
-    {
-      inject: [EntityManager],
-      provide: MikroPlayerStore,
-      useFactory: (em: EntityManager) => new MikroPlayerStore(em),
-    },
-    {
-      inject: [EntityManager],
-      provide: MikroTeamStore,
-      useFactory: (em: EntityManager) => new MikroTeamStore(em),
-    },
-    {
-      inject: [EntityManager],
-      provide: MikroContractStore,
-      useFactory: (em: EntityManager) => new MikroContractStore(em),
-    },
-    {
-      inject: [EntityManager],
-      provide: MikroPhotoStore,
-      useFactory: (em: EntityManager) => new MikroPhotoStore(em),
-    },
-    {
-      inject: [EntityManager],
-      provide: MikroRosterTransaction,
-      useFactory: (em: EntityManager) => new MikroRosterTransaction(em),
-    },
+    construct(MikroPlayerStore, [EntityManager]),
+    construct(MikroTeamStore, [EntityManager]),
+    construct(MikroContractStore, [EntityManager]),
+    construct(MikroPhotoStore, [EntityManager]),
+    construct(MikroRosterTransaction, [EntityManager]),
     {
       inject: [EntityManager],
       provide: MikroRosterMergeTransaction,
@@ -109,51 +89,21 @@ import { SharpTeamLogoImages } from "./logo/sharp-team-logo-images";
           };
         }),
     },
-    {
-      inject: [EntityManager],
-      provide: MikroCurrentRosterWriter,
-      useFactory: (em: EntityManager) => new MikroCurrentRosterWriter(em),
-    },
-    {
-      inject: [MikroCurrentRosterWriter, PandascoreCurrentRosterSource],
-      provide: SyncPandascoreTeamsUseCase,
-      useFactory: (writer: MikroCurrentRosterWriter, source: CurrentRosterSource) =>
-        new SyncPandascoreTeamsUseCase(writer, source),
-    },
-    {
-      inject: [MikroPlayerStore, MikroPhotoStore, MikroRosterTransaction],
-      provide: PlayerService,
-      useFactory: (
-        players: MikroPlayerStore,
-        photos: MikroPhotoStore,
-        transaction: MikroRosterTransaction,
-      ) => new PlayerService(players, photos, transaction),
-    },
+    construct(MikroCurrentRosterWriter, [EntityManager]),
+    construct(SyncPandascoreTeamsUseCase, [
+      MikroCurrentRosterWriter,
+      PandascoreCurrentRosterSource,
+    ]),
+    construct(PlayerService, [MikroPlayerStore, MikroPhotoStore, MikroRosterTransaction]),
     {
       inject: [MikroTeamStore, MikroRosterTransaction, EntityManager],
       provide: TeamService,
       useFactory: (teams: MikroTeamStore, transaction: MikroRosterTransaction, em: EntityManager) =>
         new TeamService(teams, transaction, new TournamentRosterReferences(em)),
     },
-    {
-      inject: [MikroContractStore, MikroTeamStore, MikroRosterTransaction],
-      provide: ContractService,
-      useFactory: (
-        contracts: MikroContractStore,
-        teams: MikroTeamStore,
-        transaction: MikroRosterTransaction,
-      ) => new ContractService(contracts, teams, transaction),
-    },
-    {
-      inject: [MikroContractStore],
-      provide: TransferService,
-      useFactory: (contracts: MikroContractStore) => new TransferService(contracts),
-    },
-    {
-      inject: [MikroRosterMergeTransaction],
-      provide: RosterMergeService,
-      useFactory: (transaction: MikroRosterMergeTransaction) => new RosterMergeService(transaction),
-    },
+    construct(ContractService, [MikroContractStore, MikroTeamStore, MikroRosterTransaction]),
+    construct(TransferService, [MikroContractStore]),
+    construct(RosterMergeService, [MikroRosterMergeTransaction]),
     {
       inject: [EntityManager],
       provide: TeamAliasService,

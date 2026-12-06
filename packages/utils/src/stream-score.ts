@@ -15,9 +15,9 @@ const STREAM_SCORE_GAME_ENDINGS = [
   "stream_end",
 ] as const satisfies readonly StreamScoreGameEnding[];
 
-export type StreamScoreProposalError = "invalid-json" | "invalid-proposal" | "inconsistent-series";
+type StreamScoreProposalError = "invalid-json" | "invalid-proposal" | "inconsistent-series";
 
-export type ParsedStreamScoreProposal =
+type ParsedStreamScoreProposal =
   | { ok: true; proposal: StreamScoreProposal }
   | { ok: false; error: StreamScoreProposalError };
 

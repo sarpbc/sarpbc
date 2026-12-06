@@ -25,7 +25,7 @@ const TEAM_REFERENCE_NOUNS = referenceNouns<keyof TeamReferences>()([
 ]);
 
 export const assertTeamDeletable = (team: Team, references: TeamReferences) => {
-  if (team.mergedIntoId !== null && team.mergedIntoId !== "") {
+  if (team.mergedIntoId !== null) {
     throw new InvalidInputError(
       `${team.name} was merged into team "${team.mergedIntoId}" and is kept as its redirect`,
     );
@@ -39,7 +39,7 @@ export const assertTeamDeletable = (team: Team, references: TeamReferences) => {
 
   const blocking = describeReferences(references, TEAM_REFERENCE_NOUNS);
 
-  if (blocking !== null && blocking !== "") {
+  if (blocking !== null) {
     throw new ConflictError(
       `${team.name} still has ${blocking}. Merge it into the team it duplicates instead of deleting it.`,
     );

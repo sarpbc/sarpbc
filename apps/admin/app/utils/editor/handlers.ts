@@ -8,12 +8,10 @@ export interface EditorCommand {
   mark?: string;
 }
 
-/** How the editor runs one kind of command; `execute` returns a chain the caller runs. */
 interface EditorHandler {
   canExecute: (editor: Editor, command: EditorCommand) => boolean;
   execute: (editor: Editor, command: EditorCommand) => ChainedCommands;
   isActive: (editor: Editor, command: EditorCommand) => boolean;
-  isDisabled?: (editor: Editor, command: EditorCommand) => boolean;
 }
 
 export type EditorHandlers = Readonly<Record<string, EditorHandler>>;
@@ -70,10 +68,7 @@ export const DEFAULT_EDITOR_HANDLERS = {
   },
 } satisfies EditorHandlers;
 
-export interface EditorToolbarItem {
-  command?: EditorCommand;
-  danger?: boolean;
-  icon: string;
-  label: string;
-  onClick?: () => void;
-}
+export type EditorToolbarItem = { danger?: boolean; icon: string; label: string } & (
+  | { command: EditorCommand }
+  | { onClick: () => void }
+);
