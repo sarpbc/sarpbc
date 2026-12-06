@@ -23,6 +23,11 @@ export interface MatchSitemapRow extends MatchSlugSource {
   lastmod: Date;
 }
 
+export interface TeamSitemapRow {
+  slug: string;
+  hasRoster: boolean;
+}
+
 export interface ForumPostSitemapRow {
   publicId: number;
   title: string;
@@ -36,7 +41,7 @@ export interface SitemapQueries {
   matches: () => Promise<MatchSitemapRow[]>;
   playerSlugs: () => Promise<string[]>;
   staffSlugs: () => Promise<string[]>;
-  teamSlugs: () => Promise<string[]>;
+  teams: () => Promise<TeamSitemapRow[]>;
   circuits: () => Promise<SlugSitemapRow[]>;
   seasons: () => Promise<SlugSitemapRow[]>;
   countryCodes: () => Promise<string[]>;

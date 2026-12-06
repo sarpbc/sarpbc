@@ -14,6 +14,7 @@ import {
   seasonArchivePath,
   staffPath,
   teamPath,
+  teamRosterPath,
   tournamentEventPath,
   tournamentStagePath,
 } from "@sarpbc/utils";
@@ -119,12 +120,12 @@ export class SitemapService {
       }
 
       case "teams": {
-        const slugs = await this.queries.teamSlugs();
+        const teams = await this.queries.teams();
 
-        return slugs.map((slug) => ({
-          lastmod: null,
-          path: teamPath(slug),
-        })) satisfies SitemapEntry[];
+        return teams.flatMap(({ slug, hasRoster }) => [
+          { lastmod: null, path: teamPath(slug) },
+          ...(hasRoster ? [{ lastmod: null, path: teamRosterPath(slug) }] : []),
+        ]) satisfies SitemapEntry[];
       }
 
       case "circuits": {
