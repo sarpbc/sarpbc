@@ -343,9 +343,7 @@ setJsonLd(
       name: `${participantLabel(teamA.value)} vs ${participantLabel(teamB.value)}`,
       stage: {
         country: tournament.country,
-        eventSlug: tournament.event.slug,
         league: tournament.league,
-        slug: tournament.slug,
         type: tournament.type,
       },
       status: matchStatus.value,

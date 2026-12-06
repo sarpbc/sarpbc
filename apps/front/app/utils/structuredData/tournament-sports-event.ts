@@ -90,8 +90,6 @@ export interface SportsEventLd extends JsonLdNode {
   competitor?: CompetitorLd[];
   performer?: CompetitorLd[];
   additionalProperty?: PropertyValueLd[];
-  subEvent?: { "@id": string }[];
-  superEvent?: { "@id": string };
 }
 
 export interface BuildTournamentSportsEventOptions {
@@ -351,7 +349,7 @@ export const buildTournamentSportsEvent = (
   return event;
 };
 
-/** The SportsEvent of a multi-stage event, with each stage page as a sub-event. */
+/** The SportsEvent of a multi-stage event. */
 export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number) => {
   const url = `${SITE_ORIGIN}${tournamentEventPath(event.slug)}`;
   const status = getTournamentStatus(event, now);
@@ -376,9 +374,6 @@ export const buildEventSportsEvent = (event: TournamentEventDetail, now?: number
     organizer,
     sport: ROCKET_LEAGUE_SPORT,
     startDate: toIsoDate(event.beginAt),
-    subEvent: event.stages.map((stage) => ({
-      "@id": `${SITE_ORIGIN}${tournamentStagePath(event.slug, stage.slug)}`,
-    })),
     url,
   });
 };
@@ -390,8 +385,6 @@ export interface MatchSportsEventInput {
   endAt?: Date | string | null;
   status: TournamentStatus;
   stage: {
-    eventSlug: string;
-    slug: string;
     type?: string | null;
     country?: string | null;
     league?: { name: string; url?: string | null } | null;
@@ -424,9 +417,6 @@ export const buildMatchSportsEvent = (match: MatchSportsEventInput) => {
     organizer: organizerFor(match.stage.league ?? null),
     sport: ROCKET_LEAGUE_SPORT,
     startDate: toIsoDate(match.beginAt),
-    superEvent: {
-      "@id": `${SITE_ORIGIN}${tournamentStagePath(match.stage.eventSlug, match.stage.slug)}`,
-    },
     url: match.url,
   });
 };
