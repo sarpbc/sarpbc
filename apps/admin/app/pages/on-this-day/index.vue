@@ -1,13 +1,9 @@
 <script lang="ts" setup>
 import type { TableColumn } from "@sarpbc/design";
-import type { OnThisDayFact, OnThisDayFactInput } from "@sarpbc/types";
-import { getApiErrorMessage, tournamentStageLabel } from "@sarpbc/utils";
+import type { OnThisDayFact } from "@sarpbc/types";
+import { tournamentStageLabel } from "@sarpbc/utils";
 
 const { t, locale } = useI18n();
-const toast = useToast();
-const reportError = useReportError();
-
-const breadcrumbItems = [{ label: t("page.onThisDay.title") }];
 
 const columns: TableColumn<OnThisDayFact>[] = [
   { header: t("page.onThisDay.table.date"), id: "date" },
@@ -15,16 +11,6 @@ const columns: TableColumn<OnThisDayFact>[] = [
   { header: t("page.onThisDay.table.link"), id: "link" },
   { header: "", id: "actions" },
 ];
-
-const {
-  status,
-  data: facts,
-  refresh,
-  error,
-} = await useLazyAsyncData("admin-on-this-day-facts", () => getOnThisDayFacts(), {
-  default: () => [],
-  server: false,
-});
 
 const dayFormat = computed(
   () => new Intl.DateTimeFormat(locale.value, { day: "numeric", month: "long", timeZone: "UTC" }),
@@ -36,162 +22,46 @@ const dateLabel = (fact: OnThisDayFact) => {
   return fact.year ? `${day} ${fact.year}` : day;
 };
 
-const linkLabel = (link: NonNullable<OnThisDayFact["link"]>) => {
-  const name = link.kind === "tournament" ? tournamentStageLabel(link) : link.name;
-
-  return `${t(`page.onThisDay.form.link.kinds.${link.kind}`)} · ${name}`;
-};
-
-const isFormOpen = ref(false);
-const isSaving = ref(false);
-const editing = ref<OnThisDayFact | null>(null);
-const factToDelete = ref<OnThisDayFact | null>(null);
-
-const openCreate = () => {
-  editing.value = null;
-  isFormOpen.value = true;
-};
-
-const openEdit = (fact: OnThisDayFact) => {
-  editing.value = fact;
-  isFormOpen.value = true;
-};
-
-const save = async (input: OnThisDayFactInput) => {
-  isSaving.value = true;
-  const current = editing.value;
-
-  try {
-    await (current ? updateOnThisDayFact(current.id, input) : createOnThisDayFact(input));
-    isFormOpen.value = false;
-    toast.add({
-      color: "success",
-      title: t(current ? "page.onThisDay.edit.saved" : "page.onThisDay.create.success"),
-    });
-    await refresh();
-  } catch (saveError) {
-    reportError(
-      saveError,
-      t(current ? "page.onThisDay.edit.failed" : "page.onThisDay.create.failed"),
-    );
-  } finally {
-    isSaving.value = false;
-  }
-};
+const linkLabel = (link: NonNullable<OnThisDayFact["link"]>) =>
+  `${t(`page.onThisDay.form.link.kinds.${link.kind}`)} · ${link.kind === "tournament" ? tournamentStageLabel(link) : link.name}`;
 </script>
 
 <template>
-  <NuxtLayout name="header">
-    <template #breadcrumb>
-      <SBreadcrumb :items="breadcrumbItems" />
+  <DashboardCrudList
+    prefix="page.onThisDay"
+    :columns="columns"
+    :load="getOnThisDayFacts"
+    :create="createOnThisDayFact"
+    :update="updateOnThisDayFact"
+    :remove="(target) => deleteOnThisDayFact(target.id)"
+    :delete-message="(target) => t('page.onThisDay.delete.confirm', { date: dateLabel(target) })"
+  >
+    <template #date-cell="{ row }">
+      <span class="whitespace-nowrap tabular-nums">{{ dateLabel(row.original) }}</span>
     </template>
-    <template #action>
-      <SButton
-        icon="i-fluent-add-24-regular"
-        :label="$t('page.onThisDay.create.button')"
-        @click="openCreate"
+    <template #textEn-cell="{ row }">
+      <div class="flex max-w-md flex-col gap-1 whitespace-normal">
+        <span>{{ row.original.textEn }}</span>
+        <span class="text-muted" lang="fr">{{ row.original.textFr }}</span>
+      </div>
+    </template>
+    <template #link-cell="{ row }">
+      <div v-if="row.original.link" class="flex flex-col items-start gap-1">
+        <span class="text-sm" translate="no">{{ linkLabel(row.original.link) }}</span>
+        <SBadge v-if="row.original.link.source === 'startgg'" color="warning">
+          {{ $t("page.onThisDay.table.hiddenStartgg") }}
+        </SBadge>
+      </div>
+      <span v-else class="text-sm text-muted">{{ $t("page.onThisDay.table.noLink") }}</span>
+    </template>
+    <template #form="{ editing, submitLabel, loading, submit }">
+      <OnThisDayFactForm
+        :key="editing?.id ?? 'new'"
+        :fact="editing ?? undefined"
+        :submit-label="submitLabel"
+        :loading="loading"
+        @submit="submit"
       />
     </template>
-
-    <DashboardContent>
-      <div class="flex flex-col gap-4">
-        <p class="text-sm text-muted">{{ $t("page.onThisDay.description") }}</p>
-
-        <p v-if="status === 'pending'" class="text-sm text-muted">
-          {{ $t("page.onThisDay.loading") }}
-        </p>
-
-        <SErrorState
-          v-else-if="status === 'error'"
-          :message="getApiErrorMessage(error) ?? $t('page.onThisDay.loadError')"
-          @retry="refresh()"
-        />
-
-        <div
-          v-else-if="facts.length === 0"
-          class="flex flex-col items-start gap-4 rounded-lg border border-default p-6"
-        >
-          <div class="flex flex-col gap-2">
-            <h2 class="text-lg font-semibold">{{ $t("page.onThisDay.empty.title") }}</h2>
-            <p class="text-sm text-muted">{{ $t("page.onThisDay.empty.description") }}</p>
-          </div>
-          <SButton
-            icon="i-fluent-add-24-regular"
-            :label="$t('page.onThisDay.create.button')"
-            @click="openCreate"
-          />
-        </div>
-
-        <ClientOnly v-else>
-          <STable :data="facts" :columns="columns" sticky>
-            <template #date-cell="{ row }">
-              <span class="whitespace-nowrap tabular-nums">{{ dateLabel(row.original) }}</span>
-            </template>
-            <template #textEn-cell="{ row }">
-              <div class="flex max-w-md flex-col gap-1 whitespace-normal">
-                <span>{{ row.original.textEn }}</span>
-                <span class="text-muted" lang="fr">{{ row.original.textFr }}</span>
-              </div>
-            </template>
-            <template #link-cell="{ row }">
-              <div v-if="row.original.link" class="flex flex-col items-start gap-1">
-                <span class="text-sm" translate="no">{{ linkLabel(row.original.link) }}</span>
-                <SBadge v-if="row.original.link.source === 'startgg'" color="warning">
-                  {{ $t("page.onThisDay.table.hiddenStartgg") }}
-                </SBadge>
-              </div>
-              <span v-else class="text-sm text-muted">{{ $t("page.onThisDay.table.noLink") }}</span>
-            </template>
-            <template #actions-cell="{ row }">
-              <div class="flex justify-end gap-1">
-                <SButton
-                  variant="tertiary"
-                  size="sm"
-                  icon="i-fluent-edit-24-regular"
-                  :aria-label="$t('page.onThisDay.edit.title')"
-                  @click="openEdit(row.original)"
-                />
-                <SButton
-                  variant="tertiary"
-                  danger
-                  size="sm"
-                  icon="i-fluent-delete-24-regular"
-                  :aria-label="$t('page.onThisDay.delete.title')"
-                  @click="factToDelete = row.original"
-                />
-              </div>
-            </template>
-          </STable>
-        </ClientOnly>
-      </div>
-    </DashboardContent>
-
-    <SModal
-      v-model:open="isFormOpen"
-      :title="$t(editing ? 'page.onThisDay.edit.title' : 'page.onThisDay.create.title')"
-      :description="$t('page.onThisDay.form.description')"
-      :dismissible="!isSaving"
-    >
-      <template #body>
-        <OnThisDayFactForm
-          :key="editing?.id ?? 'new'"
-          :fact="editing ?? undefined"
-          :submit-label="
-            $t(editing ? 'page.onThisDay.edit.submit' : 'page.onThisDay.create.submit')
-          "
-          :loading="isSaving"
-          @submit="save"
-        />
-      </template>
-    </SModal>
-
-    <ConfirmDeleteModal
-      v-model:target="factToDelete"
-      :title="$t('page.onThisDay.delete.title')"
-      :confirm-label="$t('page.onThisDay.delete.confirmButton')"
-      :message="(target) => $t('page.onThisDay.delete.confirm', { date: dateLabel(target) })"
-      :remove="(target) => deleteOnThisDayFact(target.id)"
-      @deleted="refresh()"
-    />
-  </NuxtLayout>
+  </DashboardCrudList>
 </template>

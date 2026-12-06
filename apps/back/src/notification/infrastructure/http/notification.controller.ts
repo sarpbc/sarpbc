@@ -31,9 +31,7 @@ export class NotificationController {
 
   @Get("unread-count")
   async unreadCount(@CurrentUserId() userId: string) {
-    const count = await this.notificationService.getUnreadCount(userId);
-
-    return { count };
+    return { count: await this.notificationService.getUnreadCount(userId) };
   }
 
   @Patch("read")
@@ -41,8 +39,6 @@ export class NotificationController {
     @CurrentUserId() userId: string,
     @Body({ schema: MarkNotificationsReadDto }) body: MarkNotificationsReadInput,
   ) {
-    const result = await this.notificationService.markRead(userId, body.ids);
-
-    return result;
+    return await this.notificationService.markRead(userId, body.ids);
   }
 }

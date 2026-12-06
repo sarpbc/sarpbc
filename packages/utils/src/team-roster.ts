@@ -7,7 +7,7 @@ export const isStaffContractRole = (
   role: ContractRole | null | undefined,
 ): role is StaffContractRole => STAFF_CONTRACT_ROLES.some((staffRole) => staffRole === role);
 
-export const isActiveRosterPlayer = (player: { role?: ContractRole | null }) =>
+const isActiveRosterPlayer = (player: { role?: ContractRole | null }) =>
   player.role === "active" || player.role === null || player.role === undefined;
 
 export const selectActiveRosterPlayers = <T extends { role?: ContractRole | null }>(

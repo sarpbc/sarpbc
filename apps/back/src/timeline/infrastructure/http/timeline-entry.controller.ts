@@ -10,18 +10,14 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import { TimelineService } from "../../application/timeline.service";
 import { TimelineEntryDto } from "./dto/timeline.dto";
 import type { TimelineEntryDtoInput } from "./dto/timeline.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("timeline-entries")
-@UseGuards(AuthGuard, PermissionGuard)
-@RequirePermissions("tournaments.manage")
+@StaffOnly("tournaments.manage")
 export class TimelineEntryController {
   constructor(private readonly timeline: TimelineService) {}
 

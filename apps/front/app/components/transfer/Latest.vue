@@ -10,7 +10,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 
 const { transfers, pending, error, refresh } = useLatestTransfers(
-  toRef(() => team ?? undefined),
+  () => team ?? undefined,
   LATEST_TRANSFERS,
 );
 

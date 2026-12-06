@@ -8,7 +8,7 @@ export const MAX_CIRCUIT_PLACEMENT = 256;
 export const MAX_CIRCUIT_POINTS = 100_000;
 export const MAX_CIRCUIT_QUALIFICATION_SPOTS = 64;
 export const MAX_CIRCUIT_STAGE_TEAMS = 256;
-export const WORLDWIDE_CIRCUIT_REGION = "Worldwide";
+const WORLDWIDE_CIRCUIT_REGION = "Worldwide";
 
 export const isWorldwideCircuitRegion = (region: string | null | undefined) => {
   const trimmed = region?.trim().toLowerCase() ?? "";

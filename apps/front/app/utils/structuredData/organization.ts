@@ -1,5 +1,5 @@
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
-import { compactJsonLd, SCHEMA_ORG } from "./json-ld";
+import { SCHEMA_ORG } from "./json-ld";
 import type { JsonLdNode } from "./json-ld";
 
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
@@ -11,7 +11,7 @@ interface ContactPointLd extends JsonLdNode {
   url: string;
 }
 
-export interface OrganizationLd extends JsonLdNode {
+interface OrganizationLd extends JsonLdNode {
   "@type": "Organization";
   "@id": string;
   name: string;
@@ -23,25 +23,18 @@ export interface OrganizationLd extends JsonLdNode {
   contactPoint: ContactPointLd[];
 }
 
-export interface BuildOrganizationOptions {
-  contactPagePath?: string;
-  description: string;
-}
-
-export const buildOrganization = (options: BuildOrganizationOptions) => {
-  const contactPagePath = options.contactPagePath ?? "/contact";
-
-  return compactJsonLd({
+export const buildOrganization = (options: { description: string }) =>
+  ({
     "@context": SCHEMA_ORG,
     "@id": ORGANIZATION_ID,
     "@type": "Organization",
     contactPoint: [
-      compactJsonLd({
+      {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: "contact@sarpbc.org",
-        url: `${SITE_ORIGIN}${contactPagePath}`,
-      }),
+        url: `${SITE_ORIGIN}/contact`,
+      },
     ],
     description: options.description,
     email: "contact@sarpbc.org",
@@ -49,5 +42,4 @@ export const buildOrganization = (options: BuildOrganizationOptions) => {
     name: "sarpbc.org",
     sameAs: ["https://x.com/SARPBCorg", "https://github.com/sarpbc/sarpbc"],
     url: SITE_ORIGIN,
-  });
-};
+  }) satisfies OrganizationLd;

@@ -1,15 +1,15 @@
-import type { ImageMetadata } from "../../domain/image";
+export interface ImageMetadata {
+  id: string;
+  imageId: string;
+  url: string;
+  createdAt: Date;
+}
 
 export interface ImageRepository {
   register: (imageId: string, url: string) => Promise<ImageMetadata>;
 }
 
-export interface ImageUploadUrl {
-  uploadURL: string;
-  imageId: string;
-}
-
 export interface ImageHost {
-  createUploadUrl: () => Promise<ImageUploadUrl>;
+  createUploadUrl: () => Promise<{ uploadURL: string; imageId: string }>;
   imageUrl: (imageId: string) => string;
 }

@@ -1,4 +1,11 @@
-import type { RosterChange, RosterProposalStatus, TeamLogoVariant } from "@sarpbc/types";
+import type {
+  CircuitStageScaleInput,
+  PrizeEntry,
+  ProposedPrizeEntry,
+  RosterChange,
+  RosterProposalStatus,
+  TeamLogoVariant,
+} from "@sarpbc/types";
 import { isAcceptedDataSourceUrl, requiredPermission } from "@sarpbc/utils";
 import { mapSequentially } from "../../common/application/sequentially";
 import {
@@ -32,29 +39,36 @@ import type { SeasonService } from "../../season/application/season.service";
 import type { TournamentPrizeService } from "../../tournament/application/tournament-prize.service";
 import { assertPrizeDistribution } from "../../tournament/domain/prize-distribution";
 import type { RosterProposalTransaction, RosterProposalStore } from "./ports";
-import {
-  circuitStageInput,
-  sourcedPrizes,
-  streamChangeFor,
-  streamChangeOf,
-} from "./roster-change-inputs";
-import { referencedPlayerIds, referencedTeamIds } from "./roster-change-references";
+import { referencesOf } from "./roster-change-references";
+import type { RosterReferences } from "./roster-change-references";
 
 type Kind = RosterChange["kind"];
 
 type ChangeMap = { [K in Kind]: Extract<RosterChange, { kind: K }> };
 
-type ApplyHandlers = {
-  [K in Kind]: (change: ChangeMap[K], sourceUrl: string, reviewerId: string) => Promise<string>;
+type KindHandlers = {
+  [K in Kind]: {
+    check?: (change: ChangeMap[K], sourceUrl: string) => Promise<void>;
+    apply: (change: ChangeMap[K], sourceUrl: string, reviewerId: string) => Promise<string>;
+  };
 };
 
-const applyChange = async <K extends Kind>(
-  handlers: ApplyHandlers,
+const check = async <K extends Kind>(
+  handlers: KindHandlers,
+  kind: K,
+  change: ChangeMap[K],
+  sourceUrl: string,
+) => {
+  await handlers[kind].check?.(change, sourceUrl);
+};
+
+const apply = async <K extends Kind>(
+  handlers: KindHandlers,
   kind: K,
   change: ChangeMap[K],
   sourceUrl: string,
   reviewerId: string,
-) => await handlers[kind](change, sourceUrl, reviewerId);
+) => await handlers[kind].apply(change, sourceUrl, reviewerId);
 
 type SummarizedKind = "delete_tournament" | "delete_event";
 
@@ -64,6 +78,12 @@ type Unsummarized<Change> = Change extends { kind: SummarizedKind }
 
 /** A change as proposed: the service computes a deletion's summary itself. */
 export type ProposedChange = Unsummarized<RosterChange>;
+
+const after = async (work: Promise<unknown>, id: string) => {
+  await work;
+
+  return id;
+};
 
 const idOf = async (created: Promise<{ id: string }>) => {
   const { id } = await created;
@@ -75,6 +95,24 @@ const keptIdOf = async (merged: Promise<{ kept: { id: string } }>) => {
   const { kept } = await merged;
 
   return kept.id;
+};
+
+const circuitStageInput = (
+  { scale, worldwide, regionTeamIds, finishes }: ChangeMap["set_circuit_stage_scale"],
+  sourceUrl: string,
+) => ({ finishes, regionTeamIds, scale, sourceUrl, worldwide }) satisfies CircuitStageScaleInput;
+
+const sourcedPrizes = (prizes: ProposedPrizeEntry[], sourceUrl: string) =>
+  prizes.map((prize) => ({ ...prize, sourceUrl })) satisfies PrizeEntry[];
+
+const requireCurrent = (noun: "Player" | "Team", id: string, found: { id: string } | null) => {
+  if (!found) {
+    throw new NotFoundError(`${noun} with id "${id}" not found`);
+  }
+
+  if (found.id !== id) {
+    throw new InvalidInputError(`${noun} "${id}" was merged into "${found.id}"; use that id`);
+  }
 };
 
 export interface RosterProposalList {
@@ -129,11 +167,6 @@ type PandascoreLinks = Pick<SyncPandascoreTournamentUseCase, "executeByPandascor
 
 const LIST_LIMIT = 100;
 
-const linkedTournamentIds = (change: RosterChange) =>
-  change.kind === "link_pandascore"
-    ? [change.tournamentId, ...(change.candidates ?? []).map(({ tournamentId }) => tournamentId)]
-    : [];
-
 export class RosterProposalService {
   constructor(
     private readonly store: RosterProposalStore,
@@ -164,90 +197,8 @@ export class RosterProposalService {
     }
 
     const change = await this.summarized(proposed);
-
     await this.requireReferences(change);
-
-    if (change.kind === "update_contract") {
-      await this.requireContract(change.playerId, change.contractId);
-    }
-
-    if (change.kind === "set_tournament_prizes") {
-      assertPrizeDistribution(sourcedPrizes(change.prizes, sourceUrl));
-      await this.prizes.requireProposableTournament(change.tournamentId);
-    }
-
-    if (change.kind === "update_tournament_prize") {
-      const { tournamentId, teamId, patch } = change;
-      await this.prizes.requireProposablePrize(tournamentId, teamId, patch);
-    }
-
-    if (change.kind === "award_player") {
-      const { tournamentId, teamId, playerId } = change;
-      await this.awards.requireProposable(tournamentId, teamId, playerId);
-    }
-
-    if (change.kind === "award_season_player") {
-      const { kind: _, seasonId, ...award } = change;
-      await this.seasons.requireAward(seasonId, { ...award, sourceUrl });
-    }
-
-    if (change.kind === "delete_match") {
-      await this.matches.requireProposableDeletion(change.matchId);
-    }
-
-    if (change.kind === "set_match_lineups") {
-      if (!isRedistributable(sourceFromUrl(sourceUrl))) {
-        throw new InvalidInputError("Lineups sourced from start.gg cannot be proposed");
-      }
-
-      await this.lineups.requireProposable(change.matchId, change.lineups);
-    }
-
-    const streamChange = streamChangeOf(change);
-
-    if (streamChange) {
-      await this.streams.requireProposable(streamChange.owner, streamChange.streams);
-    }
-
-    if (change.kind === "set_event_viewership") {
-      await this.viewerships.requireProposable(
-        { id: change.eventId, kind: "event" },
-        change.viewership,
-      );
-    }
-
-    if (change.kind === "set_match_viewership") {
-      await this.viewerships.requireProposable(
-        { id: change.matchId, kind: "match" },
-        change.viewership,
-      );
-    }
-
-    if (change.kind === "set_circuit_stage_scale") {
-      await this.circuits.requireStageSettings(
-        change.circuitId,
-        change.tournamentId,
-        circuitStageInput(change, sourceUrl),
-      );
-    }
-
-    if (change.kind === "set_tournament_roster") {
-      const { tournamentId, teamId, playerIds } = change;
-      await this.tournamentRosters.requireRoster(tournamentId, { playerIds, teamId });
-    }
-
-    if (change.kind === "add_team_alias") {
-      await this.teamAliases.requireProposable(change.teamId, { ...change.alias, sourceUrl });
-    }
-
-    if (change.kind === "update_team_alias") {
-      const { teamId, aliasId, alias } = change;
-      await this.teamAliases.requireProposable(teamId, { ...alias, sourceUrl }, aliasId);
-    }
-
-    if (change.kind === "delete_team") {
-      await this.requireTeamRemoval(change.teamId, change.mergeIntoTeamId);
-    }
+    await check(this.handlers(), change.kind, change, sourceUrl);
 
     const proposal: RosterProposal = Object.assign(new RosterProposal(), {
       change,
@@ -265,7 +216,7 @@ export class RosterProposalService {
     sourceUrl: string,
     proposedById: string,
   ) {
-    await this.requireTeam(teamId);
+    requireCurrent("Team", teamId, await this.teams.findById(teamId));
     const logo = await this.logos.upload(teamId, variant, imageUrl);
 
     try {
@@ -289,62 +240,20 @@ export class RosterProposalService {
 
   async list(status: RosterProposalStatus) {
     const proposals = await this.store.list(status, LIST_LIMIT);
+    const references = proposals.map(({ change }) => referencesOf(change));
+
+    const ids = (kind: keyof RosterReferences) => [
+      ...new Set(references.flatMap((referenced) => referenced[kind] ?? [])),
+    ];
 
     const names = await this.store.names({
-      circuits: [
-        ...new Set(
-          proposals.flatMap(({ change }) =>
-            change.kind === "set_circuit_stage_scale" ? [change.circuitId] : [],
-          ),
-        ),
-      ],
-      events: [
-        ...new Set(
-          proposals.flatMap(({ change }) =>
-            change.kind === "set_event_streams" ||
-            change.kind === "set_event_viewership" ||
-            change.kind === "delete_event"
-              ? [change.eventId]
-              : [],
-          ),
-        ),
-      ],
-      matches: [
-        ...new Set(
-          proposals.flatMap(({ change }) =>
-            change.kind === "delete_match" ||
-            change.kind === "set_match_streams" ||
-            change.kind === "set_match_lineups" ||
-            change.kind === "set_match_viewership"
-              ? [change.matchId]
-              : [],
-          ),
-        ),
-      ],
-      players: [...new Set(proposals.flatMap(({ change }) => referencedPlayerIds(change)))],
-      seasons: [
-        ...new Set(
-          proposals.flatMap(({ change }) =>
-            change.kind === "award_season_player" ? [change.seasonId] : [],
-          ),
-        ),
-      ],
-      teams: [...new Set(proposals.flatMap(({ change }) => referencedTeamIds(change)))],
-      tournaments: [
-        ...new Set(
-          proposals.flatMap(({ change }) =>
-            change.kind === "set_tournament_prizes" ||
-            change.kind === "update_tournament_prize" ||
-            change.kind === "award_player" ||
-            change.kind === "set_tournament_streams" ||
-            change.kind === "set_tournament_roster" ||
-            change.kind === "set_circuit_stage_scale" ||
-            change.kind === "delete_tournament"
-              ? [change.tournamentId]
-              : linkedTournamentIds(change),
-          ),
-        ),
-      ],
+      circuits: ids("circuits"),
+      events: ids("events"),
+      matches: ids("matches"),
+      players: ids("players"),
+      seasons: ids("seasons"),
+      teams: ids("teams"),
+      tournaments: ids("tournaments"),
       users: [
         ...new Set(
           proposals.flatMap(({ proposedById }) => (proposedById === null ? [] : [proposedById])),
@@ -367,7 +276,8 @@ export class RosterProposalService {
         proposal.change = { ...proposal.change, logoKey: published.key, logoUrl: published.url };
       }
 
-      proposal.entityId = await this.apply(proposal.change, proposal.sourceUrl, reviewerId);
+      const { change, sourceUrl } = proposal;
+      proposal.entityId = await apply(this.handlers(), change.kind, change, sourceUrl, reviewerId);
       await proposals.save(proposal);
 
       return proposal;
@@ -405,10 +315,6 @@ export class RosterProposalService {
     return proposal;
   }
 
-  private async apply(change: RosterChange, sourceUrl: string, reviewerId: string) {
-    return await applyChange(this.applyHandlers(), change.kind, change, sourceUrl, reviewerId);
-  }
-
   private async summarized(change: ProposedChange) {
     if (change.kind === "delete_tournament") {
       const target = { id: change.tournamentId, kind: "tournament" } as const;
@@ -431,253 +337,340 @@ export class RosterProposalService {
     return change satisfies RosterChange;
   }
 
-  private applyHandlers() {
+  private handlers() {
     return {
-      add_player_to_team: async ({ playerId, teamId, effectiveDate, contractRole }, sourceUrl) => {
-        await this.players.joinTeam(playerId, {
-          effectiveDate,
-          role: contractRole,
-          sourceUrl,
-          teamId,
-        });
-
-        return playerId;
+      add_player_to_team: {
+        apply: async ({ playerId, teamId, effectiveDate, contractRole }, sourceUrl) =>
+          await after(
+            this.players.joinTeam(playerId, {
+              effectiveDate,
+              role: contractRole,
+              sourceUrl,
+              teamId,
+            }),
+            playerId,
+          ),
       },
-      add_team_alias: async (change, sourceUrl) => {
-        await this.teamAliases.add(change.teamId, { ...change.alias, sourceUrl });
-
-        return change.teamId;
+      add_team_alias: {
+        apply: async ({ teamId, alias }, sourceUrl) =>
+          await after(this.teamAliases.add(teamId, { ...alias, sourceUrl }), teamId),
+        check: async ({ teamId, alias }, sourceUrl) => {
+          await this.teamAliases.requireProposable(teamId, { ...alias, sourceUrl });
+        },
       },
-      award_player: async ({ tournamentId, teamId, playerId, awardType }, sourceUrl) =>
-        await idOf(this.awards.createForTeam(tournamentId, teamId, playerId, awardType, sourceUrl)),
-      award_season_player: async (change, sourceUrl) => {
-        const { kind: _, seasonId, ...award } = change;
-
-        return await idOf(this.seasons.addAward(seasonId, { ...award, sourceUrl }));
+      award_player: {
+        apply: async ({ tournamentId, teamId, playerId, awardType }, sourceUrl) =>
+          await idOf(
+            this.awards.createForTeam(tournamentId, teamId, playerId, awardType, sourceUrl),
+          ),
+        check: async ({ tournamentId, teamId, playerId }) => {
+          await this.awards.requireProposable(tournamentId, teamId, playerId);
+        },
       },
-      create_contract: async ({ playerId, teamId, startDate, endDate, contractRole }, sourceUrl) =>
-        await idOf(
-          this.contracts.recordPeriod(playerId, {
-            endDate,
-            role: contractRole,
+      award_season_player: {
+        apply: async ({ seasonId, playerId, awardType, region, presentedBy }, sourceUrl) =>
+          await idOf(
+            this.seasons.addAward(seasonId, {
+              awardType,
+              playerId,
+              presentedBy,
+              region,
+              sourceUrl,
+            }),
+          ),
+        check: async ({ seasonId, playerId, awardType, region, presentedBy }, sourceUrl) => {
+          await this.seasons.requireAward(seasonId, {
+            awardType,
+            playerId,
+            presentedBy,
+            region,
             sourceUrl,
-            startDate,
-            teamId,
-          }),
-        ),
-      create_player: async (change, sourceUrl) => {
-        const { name, nationality, status } = change;
-
-        const { id } = await this.players.create({
-          name,
-          nationality,
-          source: sourceFromUrl(sourceUrl),
-          sourceUrl: nonBlank(sourceUrl),
-          status,
-        });
-
-        if (change.teamId !== undefined) {
-          await this.players.joinTeam(id, {
-            effectiveDate: change.effectiveDate,
-            role: change.contractRole,
-            sourceUrl,
-            teamId: change.teamId,
           });
-        }
-
-        return id;
+        },
       },
-      create_team: async (change, sourceUrl) => {
-        const { kind: _, ...input } = change;
-
-        return await idOf(
-          this.teams.create({
-            ...input,
+      create_contract: {
+        apply: async ({ playerId, teamId, startDate, endDate, contractRole }, sourceUrl) =>
+          await idOf(
+            this.contracts.recordPeriod(playerId, {
+              endDate,
+              role: contractRole,
+              sourceUrl,
+              startDate,
+              teamId,
+            }),
+          ),
+      },
+      create_player: {
+        apply: async (change, sourceUrl) => {
+          const { id } = await this.players.create({
+            name: change.name,
+            nationality: change.nationality,
             source: sourceFromUrl(sourceUrl),
             sourceUrl: nonBlank(sourceUrl),
-          }),
-        );
+            status: change.status,
+          });
+
+          if (change.teamId !== undefined) {
+            await this.players.joinTeam(id, {
+              effectiveDate: change.effectiveDate,
+              role: change.contractRole,
+              sourceUrl,
+              teamId: change.teamId,
+            });
+          }
+
+          return id;
+        },
       },
-      delete_event: async (change, _sourceUrl, reviewerId) => {
-        await this.competitionDeletions.delete({ id: change.eventId, kind: "event" }, reviewerId);
-
-        return change.eventId;
+      create_team: {
+        apply: async ({ name, location, imageUrl }, sourceUrl) =>
+          await idOf(
+            this.teams.create({
+              imageUrl,
+              location,
+              name,
+              source: sourceFromUrl(sourceUrl),
+              sourceUrl: nonBlank(sourceUrl),
+            }),
+          ),
       },
-      delete_match: async (change) => {
-        await this.matches.deleteMatch(change.matchId);
-
-        return change.matchId;
+      delete_event: {
+        apply: async ({ eventId }, _sourceUrl, reviewerId) =>
+          await after(
+            this.competitionDeletions.delete({ id: eventId, kind: "event" }, reviewerId),
+            eventId,
+          ),
       },
-      delete_team: async (change) => {
-        if (change.mergeIntoTeamId !== undefined && change.mergeIntoTeamId !== "") {
-          return await keptIdOf(this.merges.mergeTeams(change.mergeIntoTeamId, change.teamId));
-        }
-
-        await this.teams.delete(change.teamId);
-
-        return change.teamId;
+      delete_match: {
+        apply: async ({ matchId }) => await after(this.matches.deleteMatch(matchId), matchId),
+        check: async ({ matchId }) => {
+          await this.matches.requireProposableDeletion(matchId);
+        },
       },
-      delete_tournament: async (change, _sourceUrl, reviewerId) => {
-        const target = { id: change.tournamentId, kind: "tournament" } as const;
-        await this.competitionDeletions.delete(target, reviewerId);
+      delete_team: {
+        apply: async ({ teamId, mergeIntoTeamId }) =>
+          mergeIntoTeamId !== undefined && mergeIntoTeamId !== ""
+            ? await keptIdOf(this.merges.mergeTeams(mergeIntoTeamId, teamId))
+            : await after(this.teams.delete(teamId), teamId),
+        check: async ({ teamId, mergeIntoTeamId }) => {
+          if (mergeIntoTeamId === teamId) {
+            throw new InvalidInputError("A team cannot be merged into itself");
+          }
 
-        return change.tournamentId;
+          if (mergeIntoTeamId === undefined) {
+            await this.teams.requireDeletable(teamId);
+          }
+        },
       },
-      link_pandascore: async ({ pandascoreId, tournamentId }) => {
-        const outcome = await this.pandascoreLinks.executeByPandascoreId(
-          pandascoreId,
-          tournamentId,
-        );
-
-        return outcome.kind === "imported" ? outcome.tournament.id : tournamentId;
+      delete_tournament: {
+        apply: async ({ tournamentId }, _sourceUrl, reviewerId) =>
+          await after(
+            this.competitionDeletions.delete({ id: tournamentId, kind: "tournament" }, reviewerId),
+            tournamentId,
+          ),
       },
-      merge_players: async (change) =>
-        await keptIdOf(this.merges.mergePlayers(change.keptId, change.duplicateId)),
-      merge_teams: async (change) =>
-        await keptIdOf(this.merges.mergeTeams(change.keptId, change.duplicateId)),
-      remove_player_from_team: async ({ playerId, teamId, effectiveDate, status }, sourceUrl) => {
-        await this.players.leaveTeam(playerId, { effectiveDate, sourceUrl, status, teamId });
+      link_pandascore: {
+        apply: async ({ pandascoreId, tournamentId }) => {
+          const outcome = await this.pandascoreLinks.executeByPandascoreId(
+            pandascoreId,
+            tournamentId,
+          );
 
-        return playerId;
+          return outcome.kind === "imported" ? outcome.tournament.id : tournamentId;
+        },
       },
-      set_circuit_stage_scale: async (change, sourceUrl) => {
-        const { circuitId, tournamentId } = change;
-        await this.circuits.setStageScale(
-          circuitId,
-          tournamentId,
-          circuitStageInput(change, sourceUrl),
-        );
-
-        return circuitId;
+      merge_players: {
+        apply: async ({ keptId, duplicateId }) =>
+          await keptIdOf(this.merges.mergePlayers(keptId, duplicateId)),
       },
-      set_event_streams: async (change, sourceUrl) => await this.setStreams(change, sourceUrl),
-      set_event_viewership: async (change) => {
-        await this.viewerships.set({ id: change.eventId, kind: "event" }, change.viewership);
-
-        return change.eventId;
+      merge_teams: {
+        apply: async ({ keptId, duplicateId }) =>
+          await keptIdOf(this.merges.mergeTeams(keptId, duplicateId)),
       },
-      set_match_lineups: async (change) => {
-        await this.lineups.set(change.matchId, change.lineups);
-
-        return change.matchId;
+      remove_player_from_team: {
+        apply: async ({ playerId, teamId, effectiveDate, status }, sourceUrl) =>
+          await after(
+            this.players.leaveTeam(playerId, { effectiveDate, sourceUrl, status, teamId }),
+            playerId,
+          ),
       },
-      set_match_streams: async (change, sourceUrl) => await this.setStreams(change, sourceUrl),
-      set_match_viewership: async (change) => {
-        await this.viewerships.set({ id: change.matchId, kind: "match" }, change.viewership);
-
-        return change.matchId;
+      set_circuit_stage_scale: {
+        apply: async (change, sourceUrl) =>
+          await after(
+            this.circuits.setStageScale(
+              change.circuitId,
+              change.tournamentId,
+              circuitStageInput(change, sourceUrl),
+            ),
+            change.circuitId,
+          ),
+        check: async (change, sourceUrl) => {
+          await this.circuits.requireStageSettings(
+            change.circuitId,
+            change.tournamentId,
+            circuitStageInput(change, sourceUrl),
+          );
+        },
       },
-      set_tournament_prizes: async (change, sourceUrl) => {
-        await this.prizes.setDistribution(
-          change.tournamentId,
-          sourcedPrizes(change.prizes, sourceUrl),
-        );
-
-        return change.tournamentId;
+      set_event_streams: {
+        apply: async ({ eventId, streams }, sourceUrl) =>
+          await after(
+            this.streams.set({ id: eventId, kind: "event" }, streams, sourceFromUrl(sourceUrl)),
+            eventId,
+          ),
+        check: async ({ eventId, streams }) => {
+          await this.streams.requireProposable({ id: eventId, kind: "event" }, streams);
+        },
       },
-      set_tournament_roster: async ({ tournamentId, teamId, playerIds }, sourceUrl) => {
-        await this.tournamentRosters.setRoster(tournamentId, { playerIds, sourceUrl, teamId });
-
-        return tournamentId;
+      set_event_viewership: {
+        apply: async ({ eventId, viewership }) =>
+          await after(this.viewerships.set({ id: eventId, kind: "event" }, viewership), eventId),
+        check: async ({ eventId, viewership }) => {
+          await this.viewerships.requireProposable({ id: eventId, kind: "event" }, viewership);
+        },
       },
-      set_tournament_streams: async (change, sourceUrl) => await this.setStreams(change, sourceUrl),
-      update_contract: async (
-        { contractId, playerId, teamId, startDate, endDate, contractRole },
-        sourceUrl,
-      ) =>
-        await idOf(
-          this.contracts.revisePeriod(playerId, contractId, {
-            endDate,
-            role: contractRole,
-            sourceUrl,
-            startDate,
-            teamId,
-          }),
-        ),
-      update_player: async (change, sourceUrl) => {
-        const { kind: _, playerId, ...input } = change;
+      set_match_lineups: {
+        apply: async ({ matchId, lineups }) =>
+          await after(this.lineups.set(matchId, lineups), matchId),
+        check: async ({ matchId, lineups }, sourceUrl) => {
+          if (!isRedistributable(sourceFromUrl(sourceUrl))) {
+            throw new InvalidInputError("Lineups sourced from start.gg cannot be proposed");
+          }
 
-        return await idOf(
-          this.players.update(playerId, { ...input, sourceUrl: nonBlank(sourceUrl) }),
-        );
+          await this.lineups.requireProposable(matchId, lineups);
+        },
       },
-      update_team: async (change, sourceUrl) => {
-        const { kind: _, teamId, ...input } = change;
-
-        return await idOf(this.teams.update(teamId, { ...input, sourceUrl: nonBlank(sourceUrl) }));
+      set_match_streams: {
+        apply: async ({ matchId, streams }, sourceUrl) =>
+          await after(
+            this.streams.set({ id: matchId, kind: "match" }, streams, sourceFromUrl(sourceUrl)),
+            matchId,
+          ),
+        check: async ({ matchId, streams }) => {
+          await this.streams.requireProposable({ id: matchId, kind: "match" }, streams);
+        },
       },
-      update_team_alias: async ({ teamId, aliasId, alias }, sourceUrl) => {
-        await this.teamAliases.update(teamId, aliasId, { ...alias, sourceUrl });
-
-        return teamId;
+      set_match_viewership: {
+        apply: async ({ matchId, viewership }) =>
+          await after(this.viewerships.set({ id: matchId, kind: "match" }, viewership), matchId),
+        check: async ({ matchId, viewership }) => {
+          await this.viewerships.requireProposable({ id: matchId, kind: "match" }, viewership);
+        },
       },
-      update_tournament_prize: async ({ tournamentId, teamId, patch }, sourceUrl) => {
-        await this.prizes.updateEntry(tournamentId, teamId, patch, sourceUrl);
-
-        return tournamentId;
+      set_tournament_prizes: {
+        apply: async ({ tournamentId, prizes }, sourceUrl) =>
+          await after(
+            this.prizes.setDistribution(tournamentId, sourcedPrizes(prizes, sourceUrl)),
+            tournamentId,
+          ),
+        check: async ({ tournamentId, prizes }, sourceUrl) => {
+          assertPrizeDistribution(sourcedPrizes(prizes, sourceUrl));
+          await this.prizes.requireProposableTournament(tournamentId);
+        },
       },
-      upload_team_logo: async ({ teamId, variant, logoUrl }) =>
-        await idOf(this.teams.update(teamId, { [teamLogoField(variant)]: logoUrl })),
-    } satisfies ApplyHandlers;
-  }
+      set_tournament_roster: {
+        apply: async ({ tournamentId, teamId, playerIds }, sourceUrl) =>
+          await after(
+            this.tournamentRosters.setRoster(tournamentId, { playerIds, sourceUrl, teamId }),
+            tournamentId,
+          ),
+        check: async ({ tournamentId, teamId, playerIds }) => {
+          await this.tournamentRosters.requireRoster(tournamentId, { playerIds, teamId });
+        },
+      },
+      set_tournament_streams: {
+        apply: async ({ tournamentId, streams }, sourceUrl) =>
+          await after(
+            this.streams.set(
+              { id: tournamentId, kind: "tournament" },
+              streams,
+              sourceFromUrl(sourceUrl),
+            ),
+            tournamentId,
+          ),
+        check: async ({ tournamentId, streams }) => {
+          await this.streams.requireProposable({ id: tournamentId, kind: "tournament" }, streams);
+        },
+      },
+      update_contract: {
+        apply: async (
+          { contractId, playerId, teamId, startDate, endDate, contractRole },
+          sourceUrl,
+        ) =>
+          await idOf(
+            this.contracts.revisePeriod(playerId, contractId, {
+              endDate,
+              role: contractRole,
+              sourceUrl,
+              startDate,
+              teamId,
+            }),
+          ),
+        check: async ({ playerId, contractId }) => {
+          const career = await this.contracts.getContractsByPlayer(playerId);
 
-  private async setStreams(change: Parameters<typeof streamChangeFor>[0], sourceUrl: string) {
-    const { owner, streams } = streamChangeFor(change);
-    await this.streams.set(owner, streams, sourceFromUrl(sourceUrl));
-
-    return owner.id;
-  }
-
-  private async requireTeamRemoval(teamId: string, mergeIntoTeamId: string | undefined) {
-    if (mergeIntoTeamId === undefined) {
-      await this.teams.requireDeletable(teamId);
-
-      return;
-    }
-
-    if (mergeIntoTeamId === teamId) {
-      throw new InvalidInputError("A team cannot be merged into itself");
-    }
-  }
-
-  private async requirePlayer(id: string) {
-    const player = await this.players.findById(id);
-
-    if (!player) {
-      throw new NotFoundError(`Player with id "${id}" not found`);
-    }
-
-    if (player.id !== id) {
-      throw new InvalidInputError(`Player "${id}" was merged into "${player.id}"; use that id`);
-    }
+          if (!career.some((contract) => contract.id === contractId)) {
+            throw new NotFoundError(
+              `Contract "${contractId}" does not belong to player "${playerId}"`,
+            );
+          }
+        },
+      },
+      update_player: {
+        apply: async ({ playerId, name, nationality, status }, sourceUrl) =>
+          await idOf(
+            this.players.update(playerId, {
+              name,
+              nationality,
+              sourceUrl: nonBlank(sourceUrl),
+              status,
+            }),
+          ),
+      },
+      update_team: {
+        apply: async ({ teamId, name, location, imageUrl, active }, sourceUrl) =>
+          await idOf(
+            this.teams.update(teamId, {
+              active,
+              imageUrl,
+              location,
+              name,
+              sourceUrl: nonBlank(sourceUrl),
+            }),
+          ),
+      },
+      update_team_alias: {
+        apply: async ({ teamId, aliasId, alias }, sourceUrl) =>
+          await after(this.teamAliases.update(teamId, aliasId, { ...alias, sourceUrl }), teamId),
+        check: async ({ teamId, aliasId, alias }, sourceUrl) => {
+          await this.teamAliases.requireProposable(teamId, { ...alias, sourceUrl }, aliasId);
+        },
+      },
+      update_tournament_prize: {
+        apply: async ({ tournamentId, teamId, patch }, sourceUrl) =>
+          await after(
+            this.prizes.updateEntry(tournamentId, teamId, patch, sourceUrl),
+            tournamentId,
+          ),
+        check: async ({ tournamentId, teamId, patch }) => {
+          await this.prizes.requireProposablePrize(tournamentId, teamId, patch);
+        },
+      },
+      upload_team_logo: {
+        apply: async ({ teamId, variant, logoUrl }) =>
+          await idOf(this.teams.update(teamId, { [teamLogoField(variant)]: logoUrl })),
+      },
+    } satisfies KindHandlers;
   }
 
   private async requireReferences(change: RosterChange) {
-    await mapSequentially(referencedPlayerIds(change), async (id) => {
-      await this.requirePlayer(id);
+    const { players = [], teams = [] } = referencesOf(change);
+
+    await mapSequentially([...new Set(players)], async (id) => {
+      requireCurrent("Player", id, await this.players.findById(id));
     });
-    await mapSequentially(referencedTeamIds(change), async (id) => {
-      await this.requireTeam(id);
+    await mapSequentially([...new Set(teams)], async (id) => {
+      requireCurrent("Team", id, await this.teams.findById(id));
     });
-  }
-
-  private async requireContract(playerId: string, contractId: string) {
-    const career = await this.contracts.getContractsByPlayer(playerId);
-
-    if (!career.some((contract) => contract.id === contractId)) {
-      throw new NotFoundError(`Contract "${contractId}" does not belong to player "${playerId}"`);
-    }
-  }
-
-  private async requireTeam(id: string) {
-    const team = await this.teams.findById(id);
-
-    if (!team) {
-      throw new NotFoundError(`Team with id "${id}" not found`);
-    }
-
-    if (team.id !== id) {
-      throw new InvalidInputError(`Team "${id}" was merged into "${team.id}"; use that id`);
-    }
   }
 }

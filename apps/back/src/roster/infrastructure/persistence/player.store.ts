@@ -5,8 +5,7 @@ import { Team as TeamRow } from "./team.entity";
 import { LockMode } from "@mikro-orm/core";
 import { playerColumns, toPlayer } from "./roster.mapper";
 import type { Player } from "../../domain/player";
-import type { PlayerQueries, PlayerWriter } from "../../application/ports";
-import type { DirectorySearchProps } from "../../application/search-props";
+import type { DirectorySearchProps, PlayerQueries, PlayerWriter } from "../../application/ports";
 import { directoryQuery } from "./directory-query";
 
 const playerOptions = { populate: ["team", "photos"] as const };
@@ -65,14 +64,9 @@ export class MikroPlayerStore implements PlayerQueries, PlayerWriter {
       .getConnection()
       .execute("SELECT id FROM player WHERE merged_into_id IS NULL ORDER BY random() LIMIT 1");
 
-    const first: { id: string } | undefined = rows[0];
+    const first = rows.at(0);
 
-    const row =
-      first === undefined
-        ? null
-        : await this.em.findOne(PlayerRow, { id: first.id }, playerOptions);
-
-    return row ? toPlayer(row) : null;
+    return first === undefined ? null : await this.findById(first.id);
   }
 
   async nationalities() {
@@ -86,33 +80,20 @@ export class MikroPlayerStore implements PlayerQueries, PlayerWriter {
   }
 
   async findByNationality(code: string) {
-    const ids: { id: string }[] = await this.em
-      .getConnection()
-      .execute(
-        `SELECT id FROM player WHERE merged_into_id IS NULL AND ${PLAYER_NATIONALITY_CODE} = ?`,
-        [code],
-      );
-
-    if (ids.length === 0) {
-      return [];
-    }
-
-    const rows = await this.em.find(
-      PlayerRow,
-      { id: { $in: ids.map(({ id }) => id) } },
-      { orderBy: { name: "asc" }, populate: ["team"] },
-    );
-
-    return rows.map(toPlayer);
+    return await this.findUnmergedWhere(`${PLAYER_NATIONALITY_CODE} = ?`, [code]);
   }
 
   async bornOnDay(month: number, day: number) {
+    return await this.findUnmergedWhere(
+      "extract(month from birthday) = ? AND extract(day from birthday) = ?",
+      [month, day],
+    );
+  }
+
+  private async findUnmergedWhere(condition: string, params: readonly (string | number)[]) {
     const ids: { id: string }[] = await this.em
       .getConnection()
-      .execute(
-        "SELECT id FROM player WHERE merged_into_id IS NULL AND extract(month from birthday) = ? AND extract(day from birthday) = ?",
-        [month, day],
-      );
+      .execute(`SELECT id FROM player WHERE merged_into_id IS NULL AND ${condition}`, [...params]);
 
     if (ids.length === 0) {
       return [];
@@ -138,9 +119,7 @@ export class MikroPlayerStore implements PlayerQueries, PlayerWriter {
 
     Object.assign(row, playerColumns(model), {
       mergedInto:
-        model.mergedIntoId !== null && model.mergedIntoId !== ""
-          ? this.em.getReference(PlayerRow, model.mergedIntoId)
-          : null,
+        model.mergedIntoId === null ? null : this.em.getReference(PlayerRow, model.mergedIntoId),
       team: model.team ? this.em.getReference(TeamRow, model.team.id) : null,
     });
     this.em.persist(row);

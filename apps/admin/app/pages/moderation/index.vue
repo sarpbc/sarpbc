@@ -8,49 +8,22 @@ const toast = useToast();
 const reportError = useReportError();
 const config = useRuntimeConfig();
 
-const breadcrumbItems = [
-  {
-    label: t("page.moderation.title"),
-  },
-];
+const breadcrumbItems = [{ label: t("page.moderation.title") }];
 
 const dateFormatter = useDateFormatter({ dateStyle: "medium", timeStyle: "short" });
 
 const hidingReplyId = ref<string | null>(null);
 const replyToDelete = ref<ModerationReply | null>(null);
 
-const { status, data, error, refresh } = await useLazyAsyncData(
-  "admin-moderation-replies",
-  () => getModerationReplies(),
-  { server: false },
-);
-
-const replies = computed(() => data.value ?? []);
-
-const targetTypeLabel = (targetType: ModerationReply["targetType"]) => {
-  switch (targetType) {
-    case "forumPost": {
-      return t("page.moderation.targetTypes.forumPost");
-    }
-
-    case "newsArticle": {
-      return t("page.moderation.targetTypes.newsArticle");
-    }
-
-    case "match": {
-      return t("page.moderation.targetTypes.match");
-    }
-
-    default: {
-      const _exhaustive: never = targetType;
-
-      return String(_exhaustive);
-    }
-  }
-};
-
-const publicTargetUrl = (reply: ModerationReply) =>
-  `${config.public.publicSiteUrl}${reply.targetPath}`;
+const {
+  status,
+  data: replies,
+  error,
+  refresh,
+} = await useLazyAsyncData("admin-moderation-replies", () => getModerationReplies(), {
+  default: () => [],
+  server: false,
+});
 
 const hideReply = async (reply: ModerationReply) => {
   if (hidingReplyId.value) {
@@ -61,10 +34,7 @@ const hideReply = async (reply: ModerationReply) => {
 
   try {
     await hideForumReply(reply.id);
-    toast.add({
-      color: "success",
-      title: t("page.moderation.messages.hidden"),
-    });
+    toast.add({ color: "success", title: t("page.moderation.messages.hidden") });
     await refresh();
   } catch (hideError) {
     reportError(hideError, t("page.moderation.messages.moderateError"));
@@ -74,10 +44,7 @@ const hideReply = async (reply: ModerationReply) => {
 };
 
 const onReplyDeleted = async () => {
-  toast.add({
-    color: "success",
-    title: t("page.moderation.messages.deleted"),
-  });
+  toast.add({ color: "success", title: t("page.moderation.messages.deleted") });
   await refresh();
 };
 </script>
@@ -127,11 +94,7 @@ const onReplyDeleted = async () => {
                   dateFormatter.format(new Date(reply.createdAt))
                 }}</span>
                 <SBadge v-if="reply.reportCount > 0" color="danger">
-                  {{
-                    $t("page.moderation.reportedBadge", {
-                      count: reply.reportCount,
-                    })
-                  }}
+                  {{ $t("page.moderation.reportedBadge", { count: reply.reportCount }) }}
                 </SBadge>
                 <SBadge v-if="reply.hiddenAt">
                   {{ $t("page.moderation.hiddenBadge") }}
@@ -158,8 +121,15 @@ const onReplyDeleted = async () => {
             <p class="whitespace-pre-wrap text-sm">{{ reply.content }}</p>
 
             <div class="flex flex-row flex-wrap items-center gap-2 text-sm">
-              <span class="text-muted">{{ targetTypeLabel(reply.targetType) }}</span>
-              <SLink variant="secondary" :to="publicTargetUrl(reply)" external target="_blank">
+              <span class="text-muted">{{
+                $t(`page.moderation.targetTypes.${reply.targetType}`)
+              }}</span>
+              <SLink
+                variant="secondary"
+                :to="`${config.public.publicSiteUrl}${reply.targetPath}`"
+                external
+                target="_blank"
+              >
                 {{ reply.targetLabel }}
               </SLink>
               <SLink

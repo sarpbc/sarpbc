@@ -35,15 +35,14 @@ interface UpdatePlayerContractDto {
 
 export const getAllPlayers = async (query: { limit: number; offset: number }) => {
   const res = await apiFetch<{ players: Player[]; count: number }>("/player", {
-    method: "GET",
     query: { limit: query.limit, offset: query.offset },
   });
 
-  return { players: res.players, total: res.count };
+  return { items: res.players, total: res.count };
 };
 
 export const getPlayerById = async (id: string) => {
-  const res = await apiFetch<{ player: Player | null }>(`/player/${id}`, { method: "GET" });
+  const res = await apiFetch<{ player: Player | null }>(`/player/${id}`);
 
   if (!res.player) {
     throw createError({ message: "Player not found", statusCode: 404 });
@@ -52,51 +51,43 @@ export const getPlayerById = async (id: string) => {
   return res.player;
 };
 
-export const createPlayer = async (body: CreatePlayerDto) => {
-  const res = await apiFetch<{ player: Player }>("/player", { body, method: "POST" });
+export const createPlayer = async (body: CreatePlayerDto) =>
+  await unwrap(apiFetch<{ player: Player }>("/player", { body, method: "POST" }), "player");
 
-  return res.player;
-};
-
-export const updatePlayer = async (id: string, body: UpdatePlayerDto) => {
-  const res = await apiFetch<{ player: Player }>(`/player/${id}`, { body, method: "PATCH" });
-
-  return res.player;
-};
+export const updatePlayer = async (id: string, body: UpdatePlayerDto) =>
+  await unwrap(apiFetch<{ player: Player }>(`/player/${id}`, { body, method: "PATCH" }), "player");
 
 export const deletePlayer = async (id: string) => {
   await apiFetch(`/player/${id}`, { method: "DELETE" });
 };
 
-export const getPlayerContracts = async (playerId: string) => {
-  const res = await apiFetch<{ contracts: PlayerContract[] }>(`/player/${playerId}/contract`, {
-    method: "GET",
-  });
+export const getPlayerContracts = async (playerId: string) =>
+  await unwrap(
+    apiFetch<{ contracts: PlayerContract[] }>(`/player/${playerId}/contract`),
+    "contracts",
+  );
 
-  return res.contracts;
-};
-
-export const createPlayerContract = async (playerId: string, body: CreatePlayerContractDto) => {
-  const res = await apiFetch<{ contract: PlayerContract }>(`/player/${playerId}/contract`, {
-    body,
-    method: "POST",
-  });
-
-  return res.contract;
-};
+export const createPlayerContract = async (playerId: string, body: CreatePlayerContractDto) =>
+  await unwrap(
+    apiFetch<{ contract: PlayerContract }>(`/player/${playerId}/contract`, {
+      body,
+      method: "POST",
+    }),
+    "contract",
+  );
 
 export const updatePlayerContract = async (
   playerId: string,
   contractId: string,
   body: UpdatePlayerContractDto,
-) => {
-  const res = await apiFetch<{ contract: PlayerContract }>(
-    `/player/${playerId}/contract/${contractId}`,
-    { body, method: "PATCH" },
+) =>
+  await unwrap(
+    apiFetch<{ contract: PlayerContract }>(`/player/${playerId}/contract/${contractId}`, {
+      body,
+      method: "PATCH",
+    }),
+    "contract",
   );
-
-  return res.contract;
-};
 
 export const deletePlayerContract = async (playerId: string, contractId: string) => {
   await apiFetch(`/player/${playerId}/contract/${contractId}`, { method: "DELETE" });

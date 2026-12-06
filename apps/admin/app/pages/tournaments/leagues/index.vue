@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { TableColumn } from "@sarpbc/design";
-import type { League, LeagueInput } from "@sarpbc/types";
+import type { League } from "@sarpbc/types";
 import { getApiErrorMessage } from "@sarpbc/utils";
 
 const { t } = useI18n();
@@ -32,23 +32,16 @@ const columns: TableColumn<League>[] = [
   { header: t("page.tournaments.columns.actions"), id: "actions" },
 ];
 
-interface LeagueFormState {
-  name: string;
-  slug: string;
-  url: string;
-  imageUrl: string;
-}
+const isPandascore = (league: League) => league.pandascoreId !== null;
 
 const isOpen = ref(false);
 const editing = ref<League | null>(null);
-const form = ref<LeagueFormState>({ imageUrl: "", name: "", slug: "", url: "" });
+const form = ref({ imageUrl: "", name: "", slug: "", url: "" });
 const isSaving = ref(false);
 const isUploading = ref(false);
-const isSynced = computed(() => (editing.value?.pandascoreId ?? null) !== null);
+const isSynced = computed(() => !!editing.value && isPandascore(editing.value));
 const correctionSource = ref("");
 const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
-
-const isPandascore = (league: League) => league.pandascoreId !== null;
 
 const sourceLeague = ref<League | null>(null);
 const sourceOpen = ref(false);
@@ -73,54 +66,31 @@ const openForm = (league: League | null) => {
   isOpen.value = true;
 };
 
-const buildSyncedPayload = (league: League) => {
-  const payload: LeagueInput = {
-    imageUrl: form.value.imageUrl.trim() || null,
-    sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
-  };
-
+const buildPayload = () => {
+  const league = editing.value;
+  const imageUrl = form.value.imageUrl.trim() || null;
   const name = form.value.name.trim();
   const slug = form.value.slug.trim() || null;
   const url = form.value.url.trim() || null;
 
-  if (name !== league.name) {
-    payload.name = name;
-  }
-
-  if (slug !== league.slug) {
-    payload.slug = slug;
-  }
-
-  if (url !== league.url) {
-    payload.url = url;
-  }
-
-  return payload;
-};
-
-const buildPayload = () => {
-  const imageUrl = form.value.imageUrl.trim() || null;
-  const league = editing.value;
-
   if (!league) {
     return {
       imageUrl: imageUrl ?? undefined,
-      name: form.value.name.trim(),
-      slug: form.value.slug.trim() || undefined,
-      url: form.value.url.trim() || undefined,
+      name,
+      slug: slug ?? undefined,
+      url: url ?? undefined,
     };
   }
 
-  if (isPandascore(league)) {
-    return buildSyncedPayload(league);
-  }
-
-  return {
-    imageUrl,
-    name: form.value.name.trim(),
-    slug: form.value.slug.trim() || null,
-    url: form.value.url.trim() || null,
-  };
+  return isPandascore(league)
+    ? {
+        imageUrl,
+        name: name === league.name ? undefined : name,
+        slug: slug === league.slug ? undefined : slug,
+        sourceUrl: normalizeSourceUrl(correctionSource.value) ?? undefined,
+        url: url === league.url ? undefined : url,
+      }
+    : { imageUrl, name, slug, url };
 };
 
 const handleSubmit = async () => {

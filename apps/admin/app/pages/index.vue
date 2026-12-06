@@ -1,10 +1,5 @@
 <script lang="ts" setup>
-import {
-  canModerateComments,
-  getApiErrorMessage,
-  parseLocale,
-  participantName,
-} from "@sarpbc/utils";
+import { canModerateComments, getApiErrorMessage, participantName } from "@sarpbc/utils";
 import type { NamedParticipant } from "@sarpbc/utils";
 import { canAccessSection } from "~/utils/admin-sections";
 
@@ -50,10 +45,11 @@ const articles = useLazyAsyncData(
 
     return response.data;
   },
-  { immediate: canNews.value, server: false },
+  { default: () => [], immediate: canNews.value, server: false },
 );
 
 const matches = useLazyAsyncData("admin-home-matches", () => getUpcomingMatches(MATCH_LIMIT), {
+  default: () => [],
   immediate: canMatches.value,
   server: false,
 });
@@ -72,10 +68,7 @@ const matchTitle = (participants: NamedParticipant[]) =>
 
 onMounted(() => {
   if (route.query.forbidden === "1") {
-    toast.add({
-      color: "warning",
-      title: t("page.home.forbidden"),
-    });
+    toast.add({ color: "warning", title: t("page.home.forbidden") });
     const query = { ...route.query };
     delete query.forbidden;
     void router.replace({ path: route.path, query });
@@ -153,7 +146,7 @@ onMounted(() => {
             v-if="canNews"
             :title="$t('page.home.articles.title')"
             :status="articles.status.value"
-            :empty="(articles.data.value ?? []).length === 0"
+            :empty="articles.data.value.length === 0"
             :empty-label="$t('page.home.articles.empty')"
             :error-label="getApiErrorMessage(articles.error.value) ?? $t('page.home.loadError')"
             @retry="articles.refresh()"
@@ -185,7 +178,7 @@ onMounted(() => {
             v-if="canMatches"
             :title="$t('page.home.matches.title')"
             :status="matches.status.value"
-            :empty="(matches.data.value ?? []).length === 0"
+            :empty="matches.data.value.length === 0"
             :empty-label="$t('page.home.matches.empty')"
             :error-label="getApiErrorMessage(matches.error.value) ?? $t('page.home.loadError')"
             @retry="matches.refresh()"

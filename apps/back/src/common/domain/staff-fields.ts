@@ -23,13 +23,6 @@ const sameValue = (current: FieldValue, next: FieldValue) =>
     ? current.getTime() === next.getTime()
     : current === next;
 
-const changedFields = <Field extends string>(
-  changes: readonly (readonly [Field, FieldValue, FieldValue | undefined])[],
-) =>
-  changes.flatMap(([field, current, next]) =>
-    next === undefined || sameValue(current, next) ? [] : [field],
-  );
-
 /** The source a correction of provider data records: the one sent, else the entity's recorded one. */
 export const correctionSource = (recorded: string | null, given: string | null | undefined) => {
   const url = given === undefined ? recorded : parseDataSourceUrl(given);
@@ -49,7 +42,9 @@ export const recordCorrection = <Field extends string>(
   changes: readonly (readonly [Field, FieldValue, FieldValue | undefined])[],
   sourceUrl: string | null | undefined,
 ) => {
-  const fields = changedFields(changes);
+  const fields = changes.flatMap(([field, current, next]) =>
+    next === undefined || sameValue(current, next) ? [] : [field],
+  );
 
   if (fields.length === 0) {
     return;

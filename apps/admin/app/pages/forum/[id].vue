@@ -31,32 +31,14 @@ const {
 const post = computed(() => thread.value?.post ?? null);
 
 const breadcrumbItems = computed(() => [
-  {
-    label: t("page.forum.title"),
-    to: localePath("/forum"),
-  },
-  {
-    label: post.value?.title ?? postId.value,
-  },
+  { label: t("page.forum.title"), to: localePath("/forum") },
+  { label: post.value?.title ?? postId.value },
 ]);
 
-const flatReplies = computed(() => {
-  const items: Reply[] = [];
+const flatten = (replies: Reply[]): Reply[] =>
+  replies.flatMap((reply) => [reply, ...flatten(reply.replies)]);
 
-  const walk = (replies: Reply[]) => {
-    for (const reply of replies) {
-      items.push(reply);
-
-      if (reply.replies.length) {
-        walk(reply.replies);
-      }
-    }
-  };
-
-  walk(thread.value?.replies ?? []);
-
-  return items;
-});
+const flatReplies = computed(() => flatten(thread.value?.replies ?? []));
 
 const hideReply = async (reply: Reply) => {
   if (hidingReplyId.value) {
@@ -67,10 +49,7 @@ const hideReply = async (reply: Reply) => {
 
   try {
     await hideForumReply(reply.id);
-    toast.add({
-      color: "success",
-      title: t("page.forum.messages.hidden"),
-    });
+    toast.add({ color: "success", title: t("page.forum.messages.hidden") });
     await refresh();
   } catch (hideError) {
     reportError(hideError, t("page.forum.messages.moderateError"));

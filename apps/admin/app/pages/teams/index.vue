@@ -1,76 +1,33 @@
 <script lang="ts" setup>
-import type { TableColumn, TableRow } from "@sarpbc/design";
+import type { TableColumn } from "@sarpbc/design";
 import type { Team } from "@sarpbc/types";
-import { getApiErrorMessage } from "@sarpbc/utils";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
-
-const breadcrumbItems = [
-  {
-    label: t("page.teams.title"),
-  },
-];
+const reportError = useReportError();
 
 const columns: TableColumn<Team>[] = [
-  {
-    accessorKey: "name",
-    header: t("page.teams.columns.name"),
-  },
+  { accessorKey: "name", header: t("page.teams.columns.name") },
   {
     accessorKey: "location",
     cell: ({ row }) => row.original.location || "-",
     header: t("page.teams.columns.location"),
   },
-  {
-    header: "",
-    id: "actions",
-  },
+  { header: "", id: "actions" },
 ];
 
-const reportError = useReportError();
+const list = reactive(useAdminList("admin-teams", getAllTeams));
 
-const {
-  items: teams,
-  total,
-  page,
-  limit,
-  status,
-  error,
-  refresh,
-} = useAdminList("admin-teams", async (range) => {
-  const response = await getAllTeams(range);
-
-  return { items: response.teams, total: response.total };
-});
+const emptyTeam = () => ({ imageUrl: "", location: "", name: "" });
 
 const teamToDelete = ref<Team | null>(null);
 const isCreateModalOpen = ref(false);
 const isCreating = ref(false);
 const isSyncing = ref(false);
-
-const newTeam = ref({
-  imageUrl: "",
-  location: "",
-  name: "",
-});
-
-const selectRow = (e: Event, row: TableRow<Team>) => {
-  e.preventDefault();
-  navigateTo(localePath(`/teams/${row.original.id}`));
-};
-
-const openDeleteModal = (e: Event, team: Team) => {
-  e.stopPropagation();
-  teamToDelete.value = team;
-};
+const newTeam = ref(emptyTeam());
 
 const openCreateModal = () => {
-  newTeam.value = {
-    imageUrl: "",
-    location: "",
-    name: "",
-  };
+  newTeam.value = emptyTeam();
   isCreateModalOpen.value = true;
 };
 
@@ -82,17 +39,8 @@ const confirmCreate = async () => {
   isCreating.value = true;
 
   try {
-    const body: CreateTeamDto = { name: newTeam.value.name };
+    const created = await createTeam({ ...withoutBlank(newTeam.value), name: newTeam.value.name });
 
-    if (newTeam.value.location) {
-      body.location = newTeam.value.location;
-    }
-
-    if (newTeam.value.imageUrl) {
-      body.imageUrl = newTeam.value.imageUrl;
-    }
-
-    const created = await createTeam(body);
     isCreateModalOpen.value = false;
     await navigateTo(localePath(`/teams/${created.id}`));
   } catch (createError) {
@@ -103,15 +51,11 @@ const confirmCreate = async () => {
 };
 
 const onSyncTeams = async () => {
-  if (isSyncing.value) {
-    return;
-  }
-
   isSyncing.value = true;
 
   try {
     await syncTeamFromPandascore();
-    await refresh();
+    await list.refresh();
   } catch (syncError) {
     reportError(syncError);
   } finally {
@@ -123,7 +67,7 @@ const onSyncTeams = async () => {
 <template>
   <NuxtLayout name="header">
     <template #breadcrumb>
-      <SBreadcrumb :items="breadcrumbItems" />
+      <SBreadcrumb :items="[{ label: t('page.teams.title') }]" />
     </template>
     <template #action>
       <div class="flex flex-row gap-2">
@@ -144,46 +88,25 @@ const onSyncTeams = async () => {
     </template>
 
     <DashboardContent>
-      <SErrorState
-        v-if="status === 'error'"
-        :message="getApiErrorMessage(error) ?? $t('common.loadFailed')"
-        @retry="refresh()"
-      />
-      <ClientOnly v-else>
-        <STable
-          :data="teams"
-          :columns="columns"
-          :loading="status === 'pending'"
-          sticky
-          @select="selectRow"
-        >
-          <template #empty>
-            {{ $t("page.teams.empty") }}
-          </template>
-          <template #actions-cell="{ row }">
-            <SButton
-              v-if="row.original.source !== 'pandascore'"
-              icon="i-fluent-delete-24-regular"
-              variant="tertiary"
-              danger
-              size="sm"
-              :aria-label="$t('page.teams.delete.title')"
-              @click="(e) => openDeleteModal(e, row.original)"
-            />
-          </template>
-        </STable>
-        <div v-if="total > limit" class="mt-4 flex w-full flex-row justify-between">
-          <span class="text-muted">
-            {{ t("page.teams.teamsCount", { count: total }) }}
-          </span>
-          <SPagination
-            :page="page"
-            :total="total"
-            :items-per-page="limit"
-            @update:page="page = $event"
+      <DashboardPagedTable
+        :list="list"
+        :columns="columns"
+        :count="t('page.teams.teamsCount', { count: list.total })"
+        :to="(team) => `/teams/${team.id}`"
+      >
+        <template #empty>{{ $t("page.teams.empty") }}</template>
+        <template #actions-cell="{ row }">
+          <SButton
+            v-if="row.original.source !== 'pandascore'"
+            icon="i-fluent-delete-24-regular"
+            variant="tertiary"
+            danger
+            size="sm"
+            :aria-label="$t('page.teams.delete.title')"
+            @click="teamToDelete = row.original"
           />
-        </div>
-      </ClientOnly>
+        </template>
+      </DashboardPagedTable>
     </DashboardContent>
 
     <SModal
@@ -193,15 +116,7 @@ const onSyncTeams = async () => {
     >
       <template #body>
         <div class="flex flex-col gap-3">
-          <SFormField :label="$t('page.teams.fields.name')" required>
-            <SInput v-model="newTeam.name" class="w-full" autofocus />
-          </SFormField>
-          <SFormField :label="$t('page.teams.fields.location')">
-            <SInput v-model="newTeam.location" class="w-full" />
-          </SFormField>
-          <SFormField :label="$t('page.teams.fields.imageUrl')">
-            <SInput v-model="newTeam.imageUrl" class="w-full" />
-          </SFormField>
+          <TeamFields v-model="newTeam" autofocus />
         </div>
       </template>
       <template #footer>
@@ -227,7 +142,7 @@ const onSyncTeams = async () => {
       :confirm-label="$t('page.teams.delete.confirm_button')"
       :message="(team) => $t('page.teams.delete.confirm', { name: team.name })"
       :remove="(team) => deleteTeam(team.id)"
-      @deleted="refresh"
+      @deleted="list.refresh"
     />
   </NuxtLayout>
 </template>

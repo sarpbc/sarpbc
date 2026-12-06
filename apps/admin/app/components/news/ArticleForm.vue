@@ -2,7 +2,6 @@
 import { localizedNewsFields, parseLocale } from "@sarpbc/utils";
 import { NEWS_NOTE_LOCALES } from "@sarpbc/types";
 import type { NewsNoteLocale } from "@sarpbc/types";
-import { newsSurfaceClass } from "~/utils/news-editor-layout";
 
 const title = defineModel<string>("title", { required: true });
 const titleFr = defineModel<string>("titleFr", { required: true });
@@ -159,7 +158,7 @@ const preview = computed(() =>
 
       <SScrollArea v-show="previewing" class="min-h-0 flex-1">
         <div class="py-4">
-          <div :class="[newsSurfaceClass, 'sm:px-4']">
+          <div class="mx-auto w-full max-w-news sm:px-4">
             <NewsMarkdownPreview v-if="preview.content" :value="preview.content" />
             <p v-else class="text-muted italic">
               {{ $t("page.news.create.preview.empty") }}

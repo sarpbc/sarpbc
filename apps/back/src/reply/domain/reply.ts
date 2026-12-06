@@ -1,7 +1,11 @@
 import { forumPostPath, forumPostSlug, matchPath, newsPath } from "@sarpbc/utils";
-import { REPLY_TARGET_TYPES } from "@sarpbc/types";
+import { FORUM_ERROR_CODES, REPLY_TARGET_TYPES } from "@sarpbc/types";
 import type { ReplyTargetType } from "@sarpbc/types";
+import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
+
+export const REPLY_CREATION_COOLDOWN_MS = 60 * 1000;
+export const REPLY_CONTENT_MAX_LENGTH = 2048;
 
 export interface ReplyTarget {
   kind: ReplyTargetType;
@@ -21,64 +25,35 @@ export interface ReplyTargetLink {
   targetPath: string;
 }
 
-interface ReplyTargetSpec {
-  field: keyof ReplyTargetFields;
-  inputKey: "postId" | "newsArticleId" | "matchId";
-  label: string;
-  sortOrder: "asc" | "desc";
-  describe: (fields: ReplyTargetFields) => { id: string; label: string; path: string } | null;
-}
-
-const replyTargetSpec = <F extends keyof ReplyTargetFields>(spec: {
-  field: F;
-  inputKey: ReplyTargetSpec["inputKey"];
-  label: string;
-  sortOrder: ReplyTargetSpec["sortOrder"];
-  link: (target: NonNullable<ReplyTargetFields[F]>) => { id: string; label: string; path: string };
-}) => {
-  const { link, ...rest } = spec;
-
-  return {
-    ...rest,
-    describe(fields) {
-      const target = fields[spec.field];
-
-      return target ? link(target) : null;
-    },
-  } satisfies ReplyTargetSpec;
-};
-
 export const REPLY_TARGETS = {
-  forumPost: replyTargetSpec({
-    field: "post",
-    inputKey: "postId",
-    label: "Forum post",
-    link: (post) => ({
-      id: post.id,
-      label: post.title,
-      path: forumPostPath(post.publicId, forumPostSlug(post.title)),
-    }),
-    sortOrder: "asc",
-  }),
-  match: replyTargetSpec({
-    field: "match",
-    inputKey: "matchId",
-    label: "Match",
-    link: (match) => ({
-      id: match.id,
-      label: match.name,
-      path: matchPath(match.publicId, match.slug),
-    }),
-    sortOrder: "desc",
-  }),
-  newsArticle: replyTargetSpec({
+  forumPost: { field: "post", inputKey: "postId", label: "Forum post", sortOrder: "asc" },
+  match: { field: "match", inputKey: "matchId", label: "Match", sortOrder: "desc" },
+  newsArticle: {
     field: "newsArticle",
     inputKey: "newsArticleId",
     label: "News article",
-    link: (article) => ({ id: article.id, label: article.title, path: newsPath(article.slug) }),
     sortOrder: "desc",
-  }),
-} satisfies Record<ReplyTargetType, ReplyTargetSpec>;
+  },
+} as const satisfies Record<
+  ReplyTargetType,
+  {
+    field: keyof ReplyTargetFields;
+    inputKey: "postId" | "newsArticleId" | "matchId";
+    label: string;
+    sortOrder: "asc" | "desc";
+  }
+>;
+
+export const replyAlreadyReported = () =>
+  new ConflictError({
+    code: FORUM_ERROR_CODES.REPLY_ALREADY_REPORTED,
+    message: "You already reported this comment.",
+  });
+
+export const replyStillReferenced = () =>
+  new ConflictError(
+    "This comment could not be deleted because it is still referenced. Hide it instead.",
+  );
 
 export const replyTarget = (input: {
   postId?: string;
@@ -109,21 +84,26 @@ export const sameReplyTarget = (
     return Boolean(id) && parent[field]?.id === id;
   });
 
-export const replySortOrder = (kind: ReplyTargetType) => REPLY_TARGETS[kind].sortOrder;
+const link = (
+  targetType: ReplyTargetType,
+  targetId: string,
+  targetLabel: string,
+  targetPath: string,
+) => ({ targetId, targetLabel, targetPath, targetType }) satisfies ReplyTargetLink;
 
-export const resolveReplyTargetLink = (reply: ReplyTargetFields) => {
-  for (const kind of REPLY_TARGET_TYPES) {
-    const link = REPLY_TARGETS[kind].describe(reply);
-
-    if (link) {
-      return {
-        targetId: link.id,
-        targetLabel: link.label,
-        targetPath: link.path,
-        targetType: kind,
-      };
-    }
+export const resolveReplyTargetLink = ({ post, newsArticle, match }: ReplyTargetFields) => {
+  if (post) {
+    return link(
+      "forumPost",
+      post.id,
+      post.title,
+      forumPostPath(post.publicId, forumPostSlug(post.title)),
+    );
   }
 
-  return null;
+  if (newsArticle) {
+    return link("newsArticle", newsArticle.id, newsArticle.title, newsPath(newsArticle.slug));
+  }
+
+  return match && link("match", match.id, match.name, matchPath(match.publicId, match.slug));
 };

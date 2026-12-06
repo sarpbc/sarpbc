@@ -266,20 +266,8 @@ const createReplay = (
 ) => {
   const row = em.create(MatchGameReplay, { ...replay, game, position });
 
-  for (const player of players) {
-    em.create(MatchGamePlayer, {
-      assists: player.assists,
-      demolitions: player.demolitions,
-      goals: player.goals,
-      name: player.name,
-      platform: player.platform,
-      platformId: player.platformId,
-      player: player.playerId,
-      replay: row,
-      saves: player.saves,
-      shots: player.shots,
-      side: player.side,
-    });
+  for (const { playerId, ...player } of players) {
+    em.create(MatchGamePlayer, { ...player, player: playerId, replay: row });
   }
 };
 

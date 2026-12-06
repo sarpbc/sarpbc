@@ -6,7 +6,19 @@ import type { TeamAlias } from "../domain/team-alias";
 import type { TeamCompetitionReferences } from "../domain/team-deletion";
 import type { TeamLogoFormat } from "../domain/team-logo";
 import type { ImportedPlayer } from "./imports";
-import type { ContractMovementFilter, DirectorySearchProps } from "./search-props";
+
+export interface DirectorySearchProps {
+  name: string;
+  start: string;
+  limit: number;
+  offset: number;
+}
+
+export interface ContractMovementFilter {
+  teamId?: string;
+  playerId?: string;
+  playerIds?: readonly string[];
+}
 
 export interface PlayerQueries {
   search: (options: Partial<DirectorySearchProps>) => Promise<Player[]>;

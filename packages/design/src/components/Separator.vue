@@ -1,18 +1,11 @@
 <script setup lang="ts">
-const { label = null, orientation = "horizontal" } = defineProps<{
+const { label = null } = defineProps<{
   label?: string | null;
-  orientation?: "horizontal" | "vertical";
 }>();
 </script>
 
 <template>
-  <div
-    class="sb-separator"
-    role="separator"
-    :aria-orientation="orientation"
-    :data-orientation="orientation"
-    :data-labelled="label !== null || undefined"
-  >
+  <div class="sb-separator" role="separator" :data-labelled="label !== null || undefined">
     <span v-if="label !== null" class="sb-separator__label">{{ label }}</span>
   </div>
 </template>
@@ -22,13 +15,6 @@ const { label = null, orientation = "horizontal" } = defineProps<{
   .sb-separator {
     width: 100%;
     border-top: 1px solid var(--sb-border);
-  }
-
-  .sb-separator[data-orientation="vertical"] {
-    width: auto;
-    height: 100%;
-    border-top: 0;
-    border-inline-start: 1px solid var(--sb-border);
   }
 
   .sb-separator[data-labelled] {
@@ -43,17 +29,6 @@ const { label = null, orientation = "horizontal" } = defineProps<{
     content: "";
     flex: 1;
     border-top: 1px solid var(--sb-border);
-  }
-
-  .sb-separator[data-orientation="vertical"][data-labelled] {
-    flex-direction: column;
-    border-inline-start: 0;
-  }
-
-  .sb-separator[data-orientation="vertical"][data-labelled]::before,
-  .sb-separator[data-orientation="vertical"][data-labelled]::after {
-    border-top: 0;
-    border-inline-start: 1px solid var(--sb-border);
   }
 
   .sb-separator__label {

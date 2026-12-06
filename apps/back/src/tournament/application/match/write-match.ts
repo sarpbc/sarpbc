@@ -3,6 +3,7 @@ import { mapSequentially } from "../../../common/application/sequentially";
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../../common/domain/errors/not-found-error";
 import { Match } from "../../domain/match";
+import type { MatchStaffField, TournamentSummary } from "../../domain/match";
 import type { TournamentParticipant } from "../../domain/tournament-participant";
 import type { MatchWriter } from "../ports";
 import type {
@@ -23,19 +24,43 @@ import {
 } from "../../domain/bracket";
 import type { BracketLinkSpec } from "../../domain/bracket";
 import { BRACKET_SLOTS } from "@sarpbc/types";
-import type { BracketLinkInput, BracketSlot, MatchSides } from "@sarpbc/types";
+import type { BracketLinkInput, MatchSides } from "@sarpbc/types";
 import { parseDataSourceUrl } from "../../../common/domain/data-source";
 import { isStaffField, recordCorrection } from "../../../common/domain/staff-fields";
-import type { MatchStaffField } from "../../domain/match";
 import { claimMatchForPandascore } from "../../domain/tournament-source";
+
+interface Score {
+  participantId: string;
+  score: number;
+}
+
+const requireTournament = async (writer: MatchWriter, id: string) => {
+  const tournament = await writer.tournament(id);
+
+  if (!tournament) {
+    throw new NotFoundError("Tournament not found");
+  }
+
+  return tournament;
+};
+
+const requireMatch = async (writer: MatchWriter, id: string) => {
+  const match = await writer.load(id);
+
+  if (!match) {
+    throw new NotFoundError("Match not found");
+  }
+
+  return match;
+};
 
 const requireParticipants = async (
   writer: MatchWriter,
   tournamentId: string,
-  participantIds: string[],
+  participantIds: readonly string[],
 ) => {
-  const available = await writer.participants(tournamentId);
   const ids = new Set(participantIds);
+  const available = await writer.participants(tournamentId);
   const participants = available.filter((p) => ids.has(p.id));
 
   if (participants.length !== participantIds.length) {
@@ -43,6 +68,17 @@ const requireParticipants = async (
   }
 
   return participants;
+};
+
+const inSideOrder = (participants: TournamentParticipant[], ids: readonly string[]) =>
+  ids.flatMap((id) => participants.find((p) => p.id === id) ?? []);
+
+const newMatch = (tournament: TournamentSummary) => {
+  const match = new Match();
+  match.tournament = tournament;
+  match.source = tournament.source === "startgg" ? "startgg" : "manual";
+
+  return match;
 };
 
 const toBracketLinks = (matchId: string, links: readonly BracketLinkSpec[]) =>
@@ -53,6 +89,17 @@ const toBracketLinks = (matchId: string, links: readonly BracketLinkSpec[]) =>
     slot: link.slot,
     type: link.type,
   }));
+
+const toResults = (matchId: string, results: readonly Score[]) =>
+  results.map((r) => ({
+    id: v4(),
+    match: { id: matchId },
+    participant: { id: r.participantId },
+    score: r.score,
+  }));
+
+const scoresOf = (match: Match) =>
+  match.results.map((r) => ({ participantId: r.participant.id, score: r.score }));
 
 const presentIds = (sides: MatchSides) => sides.filter((id) => id !== null);
 
@@ -72,6 +119,15 @@ const linkSides = async (
 const persist = async (writer: MatchWriter, match: Match) => {
   match.dropBrokenForfeit();
   await writer.save(match);
+
+  return match;
+};
+
+const editMatch = async (writer: MatchWriter, id: string, edit: (match: Match) => void) => {
+  const match = await requireMatch(writer, id);
+  edit(match);
+
+  return await persist(writer, match);
 };
 
 const applyMatchFields = (
@@ -88,30 +144,14 @@ const applyMatchFields = (
   match.participants = participants;
 
   if (input.results) {
-    match.results = [];
-
-    for (const r of input.results) {
-      const participant = participants.find((p) => p.id === r.participantId);
-
-      if (participant) {
-        match.results.push({
-          id: v4(),
-          match: { id: match.id },
-          participant: { id: participant.id },
-          score: r.score,
-        });
-      }
-    }
-  }
-
-  if (match.hasEnded() && input.results) {
-    const winnerId = winnerFromResults(
-      input.results.filter((r): r is { participantId: string; score: number } =>
-        Boolean(r.participantId),
-      ),
+    const scores = input.results.filter((r): r is Score => r.participantId !== null);
+    match.results = toResults(
+      match.id,
+      scores.filter((r) => participants.some((p) => p.id === r.participantId)),
     );
+    const winnerId = winnerFromResults(scores.filter((r) => r.participantId !== ""));
 
-    if (winnerId !== null && winnerId !== "") {
+    if (match.hasEnded() && winnerId !== null && winnerId !== "") {
       match.winner = participants.find((p) => p.id === winnerId) ?? null;
 
       if (match.winner) {
@@ -128,25 +168,17 @@ export const createMatchInTransaction = async (
   tournamentId: string,
   input: ManualMatchInput,
 ) => {
-  const tournament = await writer.tournament(tournamentId);
-
-  if (!tournament) {
-    throw new NotFoundError("Tournament not found");
-  }
-
+  const tournament = await requireTournament(writer, tournamentId);
   const sides = toMatchSides(input.participantIds);
   const ids = presentIds(sides);
-  const available = await requireParticipants(writer, tournamentId, ids);
-  const participants = ids.flatMap((id) => available.find((p) => p.id === id) ?? []);
+  const participants = inSideOrder(await requireParticipants(writer, tournamentId, ids), ids);
 
-  const match = new Match();
-  match.tournament = tournament;
-  match.source = tournament.source === "startgg" ? "startgg" : "manual";
+  const match = newMatch(tournament);
   match.sourceUrl = parseDataSourceUrl(input.sourceUrl ?? null);
   match.firstSideEmpty = isFirstSideEmpty(sides);
 
-  if (input.previousMatches?.length !== undefined && input.previousMatches.length !== 0) {
-    await linkSides(writer, match, sides, input.previousMatches);
+  if ((input.previousMatches ?? []).length > 0) {
+    await linkSides(writer, match, sides, input.previousMatches ?? []);
   }
 
   applyMatchFields(match, participants, {
@@ -155,9 +187,8 @@ export const createMatchInTransaction = async (
     status: input.status ?? (participants.length < 2 ? "not_started" : undefined),
   });
   match.assertUndecidedWithoutBothSides();
-  await persist(writer, match);
 
-  return match;
+  return await persist(writer, match);
 };
 
 export const createEmptyBracketInTransaction = async (
@@ -165,11 +196,7 @@ export const createEmptyBracketInTransaction = async (
   tournamentId: string,
   input: EmptyBracketInput,
 ) => {
-  const tournament = await writer.tournament(tournamentId);
-
-  if (!tournament) {
-    throw new NotFoundError("Tournament not found");
-  }
+  const tournament = await requireTournament(writer, tournamentId);
 
   if (tournament.source === "pandascore") {
     throw new InvalidInputError(
@@ -189,23 +216,18 @@ export const createEmptyBracketInTransaction = async (
     );
   }
 
-  const planned = emptySingleEliminationBracket(input.teams).map((slot) => {
-    const match = new Match();
-    match.tournament = tournament;
-    match.source = tournament.source === "startgg" ? "startgg" : "manual";
+  const planned = emptySingleEliminationBracket(input.teams).map((slot) => ({
+    match: newMatch(tournament),
+    slot,
+  }));
 
-    return { match, slot };
-  });
-
-  await mapSequentially(planned, async ({ slot, match }) => {
+  return await mapSequentially(planned, async ({ match, slot }) => {
     match.previousMatches = toBracketLinks(
       match.id,
       slot.previousMatches.flatMap(({ index, type, slot: side }) => {
-        const previous: (typeof planned)[number] | undefined = planned[index];
+        const feeder = planned[index];
 
-        return previous === undefined
-          ? []
-          : [{ previousMatchId: previous.match.id, slot: side, type }];
+        return feeder === undefined ? [] : [{ previousMatchId: feeder.match.id, slot: side, type }];
       }),
     );
     applyMatchFields(match, [], {
@@ -214,51 +236,51 @@ export const createEmptyBracketInTransaction = async (
       participantIds: [],
       status: "not_started",
     });
-    await persist(writer, match);
-  });
 
-  return planned.map(({ match }) => match);
+    return await persist(writer, match);
+  });
 };
 
-const staffKeptFields = (match: Match, input: SyncedMatchInput) =>
-  ({
-    beginAt: isStaffField(match, "beginAt") ? (match.beginAt ?? undefined) : input.beginAt,
-    endAt: isStaffField(match, "endAt") ? (match.endAt ?? undefined) : input.endAt,
-    name: isStaffField(match, "name") ? match.name : input.name,
-    numberOfGames: isStaffField(match, "numberOfGames")
-      ? (match.numberOfGames ?? undefined)
-      : input.numberOfGames,
-    participantIds: isStaffField(match, "participants")
-      ? match.participants.map((participant) => participant.id)
+const staffKeptFields = (match: Match, input: SyncedMatchInput) => {
+  const kept = (field: MatchStaffField) => isStaffField(match, field);
+
+  return {
+    beginAt: kept("beginAt") ? (match.beginAt ?? undefined) : input.beginAt,
+    endAt: kept("endAt") ? (match.endAt ?? undefined) : input.endAt,
+    name: kept("name") ? match.name : input.name,
+    numberOfGames: kept("numberOfGames") ? (match.numberOfGames ?? undefined) : input.numberOfGames,
+    participantIds: kept("participants")
+      ? match.participants.map((p) => p.id)
       : input.participantIds,
-    results: isStaffField(match, "results")
-      ? match.results.map((result) => ({
-          participantId: result.participant.id,
-          score: result.score,
-        }))
-      : input.results,
-    status: isStaffField(match, "status") ? (match.status ?? undefined) : input.status,
-  }) satisfies MatchFields;
+    results: kept("results") ? scoresOf(match) : input.results,
+    status: kept("status") ? (match.status ?? undefined) : input.status,
+  } satisfies MatchFields;
+};
 
-const playedBy = (input: SyncedMatchInput, participant: TournamentParticipant) =>
-  (input.results ?? []).some((r) => r.participantId === participant.id && r.score > 0);
-
-const syncedMatch = async (writer: MatchWriter, input: SyncedMatchInput) => {
+const syncedMatch = async (
+  writer: MatchWriter,
+  tournament: TournamentSummary,
+  input: SyncedMatchInput,
+) => {
   const synced = await writer.byPandascoreId(input.pandascoreId);
 
-  if (synced || input.claimMatchId === undefined) {
+  if (synced) {
     return synced;
   }
 
-  const claimed = await writer.load(input.claimMatchId);
+  if (input.claimMatchId !== undefined) {
+    const claimed = await requireMatch(writer, input.claimMatchId);
+    claimMatchForPandascore(claimed, input.pandascoreId);
 
-  if (!claimed) {
-    throw new NotFoundError("Match not found");
+    return claimed;
   }
 
-  claimMatchForPandascore(claimed, input.pandascoreId);
+  const match = new Match();
+  match.tournament = tournament;
+  match.pandascoreId = input.pandascoreId;
+  match.source = "pandascore";
 
-  return claimed;
+  return match;
 };
 
 export const upsertSyncedMatchInTransaction = async (
@@ -266,84 +288,68 @@ export const upsertSyncedMatchInTransaction = async (
   tournamentId: string,
   input: SyncedMatchInput,
 ) => {
-  const tournament = await writer.tournament(tournamentId);
-
-  if (!tournament) {
-    throw new NotFoundError("Tournament not found");
-  }
-
+  const tournament = await requireTournament(writer, tournamentId);
   const participants = await requireParticipants(writer, tournamentId, input.participantIds);
-  let match = await syncedMatch(writer, input);
-
-  if (!match) {
-    match = new Match();
-    match.tournament = tournament;
-    match.pandascoreId = input.pandascoreId;
-    match.source = "pandascore";
-  }
+  const match = await syncedMatch(writer, tournament, input);
+  const keepsSides = isStaffField(match, "participants");
 
   if (input.officialStreams !== undefined) {
     match.officialStreams = input.officialStreams;
   }
 
-  if (
-    input.previousMatches?.length !== undefined &&
-    input.previousMatches.length !== 0 &&
-    !isStaffField(match, "bracket")
-  ) {
-    const previousMatches = await mapSequentially(input.previousMatches, async (link) => ({
-      link,
-      previous: await writer.byPandascoreId(link.matchPandascoreId),
-    }));
+  if ((input.previousMatches ?? []).length > 0 && !isStaffField(match, "bracket")) {
+    const previous = await mapSequentially(
+      input.previousMatches ?? [],
+      async (link) => await writer.byPandascoreId(link.matchPandascoreId),
+    );
 
-    match.previousMatches = previousMatches.flatMap(({ link, previous }, index) => {
-      const slot: BracketSlot | undefined = BRACKET_SLOTS[index];
+    match.previousMatches = toBracketLinks(
+      match.id,
+      (input.previousMatches ?? []).flatMap(({ type }, index) => {
+        const previousMatch = previous[index];
+        const slot = BRACKET_SLOTS[index];
 
-      return previous && slot !== undefined
-        ? [
-            {
-              id: v4(),
-              match: { id: match.id },
-              previousMatch: { id: previous.id },
-              slot,
-              type: link.type,
-            },
-          ]
-        : [];
-    });
+        return previousMatch && slot !== undefined
+          ? [{ previousMatchId: previousMatch.id, slot, type }]
+          : [];
+      }),
+    );
   }
 
   const priorForfeiter = match.forfeitedBy;
 
-  if (!isStaffField(match, "participants")) {
+  if (!keepsSides) {
     match.firstSideEmpty = false;
   }
 
   applyMatchFields(
     match,
-    isStaffField(match, "participants") ? match.participants : participants,
+    keepsSides ? match.participants : participants,
     staffKeptFields(match, input),
   );
   match.clearForfeit();
 
-  const forfeitWinner = match.participants.find((p) => p.id === input.forfeitWinnerId);
+  const twoSided = match.participants.length === 2;
   const reportedForfeiter = match.participants.find((p) => p.id !== input.forfeitWinnerId);
   const keptForfeiter = match.participants.find((p) => p.id === priorForfeiter?.id);
+  const reported = match.participants.some((p) => p.id === input.forfeitWinnerId);
+
+  const keptPlayed = (input.results ?? []).some(
+    (r) => r.participantId === keptForfeiter?.id && r.score > 0,
+  );
 
   if (isStaffField(match, "results")) {
-    if (keptForfeiter && match.participants.length === 2) {
+    if (keptForfeiter && twoSided) {
       match.declareForfeit(keptForfeiter);
     }
-  } else if (forfeitWinner && reportedForfeiter && match.participants.length === 2) {
+  } else if (reported && reportedForfeiter && twoSided) {
     match.declareForfeit(reportedForfeiter);
-  } else if (keptForfeiter && match.participants.length === 2 && !playedBy(input, keptForfeiter)) {
+  } else if (keptForfeiter && twoSided && !keptPlayed) {
     // WARNING: the provider often reports a walkover as 0-0 or canceled; a staff forfeit outlives that until it shows the forfeiter playing.
     match.declareForfeit(keptForfeiter);
   }
 
-  await persist(writer, match);
-
-  return match;
+  return await persist(writer, match);
 };
 
 export const setForfeitInTransaction = async (
@@ -351,20 +357,18 @@ export const setForfeitInTransaction = async (
   id: string,
   forfeitedById: string | null,
   sourceUrl?: string | null,
-) => {
-  const match = await writer.load(id);
+) =>
+  await editMatch(writer, id, (match) => {
+    if (sourceUrl !== undefined) {
+      match.sourceUrl = parseDataSourceUrl(sourceUrl);
+    }
 
-  if (!match) {
-    throw new NotFoundError("Match not found");
-  }
+    if (forfeitedById === null) {
+      match.clearForfeit();
 
-  if (sourceUrl !== undefined) {
-    match.sourceUrl = parseDataSourceUrl(sourceUrl);
-  }
+      return;
+    }
 
-  if (forfeitedById === null) {
-    match.clearForfeit();
-  } else {
     const forfeiter = match.participants.find((p) => p.id === forfeitedById);
 
     if (!forfeiter) {
@@ -372,34 +376,21 @@ export const setForfeitInTransaction = async (
     }
 
     match.declareForfeit(forfeiter);
-  }
+  });
 
-  await persist(writer, match);
+export const setWinnerInTransaction = async (writer: MatchWriter, id: string, winnerId: string) =>
+  await editMatch(writer, id, (match) => {
+    const winner = match.participants.find((p) => p.id === winnerId);
 
-  return match;
-};
+    if (!winner) {
+      throw new InvalidInputError("Winner must be a participant in this match");
+    }
 
-export const setWinnerInTransaction = async (writer: MatchWriter, id: string, winnerId: string) => {
-  const match = await writer.load(id);
-
-  if (!match) {
-    throw new NotFoundError("Match not found");
-  }
-
-  const winner = match.participants.find((p) => p.id === winnerId);
-
-  if (!winner) {
-    throw new InvalidInputError("Winner must be a participant in this match");
-  }
-
-  match.winner = winner;
-  match.status = "finished";
-  match.assertUndecidedWithoutBothSides();
-  match.stampEnd(new Date());
-  await persist(writer, match);
-
-  return match;
-};
+    match.winner = winner;
+    match.status = "finished";
+    match.assertUndecidedWithoutBothSides();
+    match.stampEnd(new Date());
+  });
 
 const replaceParticipants = async (
   writer: MatchWriter,
@@ -407,7 +398,7 @@ const replaceParticipants = async (
   participantIds: readonly string[],
   rescored: boolean,
 ) => {
-  const participants = await requireParticipants(writer, match.tournament.id, [...participantIds]);
+  const participants = await requireParticipants(writer, match.tournament.id, participantIds);
   const current = new Set(match.participants.map((p) => p.id));
 
   const changed =
@@ -419,44 +410,26 @@ const replaceParticipants = async (
     );
   }
 
-  match.participants = participantIds.flatMap((id) => participants.find((p) => p.id === id) ?? []);
+  match.participants = inSideOrder(participants, participantIds);
 
   if (match.winner && !participantIds.includes(match.winner.id)) {
     match.winner = null;
   }
 };
 
-const applyScheduleFields = (
-  match: Match,
-  { name, numberOfGames, beginAt, endAt, status }: UpdateMatchInput,
-) => {
-  match.name = name ?? match.name;
-  match.numberOfGames = numberOfGames === undefined ? match.numberOfGames : numberOfGames;
-  match.beginAt = beginAt === undefined ? match.beginAt : beginAt;
-  match.endAt = endAt === undefined ? match.endAt : endAt;
-  match.status = status ?? match.status;
-};
+const sortedKey = (parts: readonly string[]) => parts.toSorted().join(",");
 
-const scoresKey = (results: readonly { participantId: string; score: number }[]) =>
-  results
-    .map(({ participantId, score }) => `${participantId}:${score}`)
-    .toSorted()
-    .join(",");
+const scoresKey = (results: readonly Score[]) =>
+  sortedKey(results.map(({ participantId, score }) => `${participantId}:${score}`));
+
+const linksKey = (links: readonly BracketLinkSpec[]) =>
+  sortedKey(links.map(({ slot, type, previousMatchId }) => `${slot}:${type}:${previousMatchId}`));
 
 const gamesKey = (games: number | null) => (games === null ? null : String(games));
 
 const sidesKey = (sides: MatchSides) => sides.map((id) => id ?? "").join(",");
 
-const linksKey = (links: readonly BracketLinkSpec[]) =>
-  links
-    .map(({ slot, type, previousMatchId }) => `${slot}:${type}:${previousMatchId}`)
-    .toSorted()
-    .join(",");
-
-const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
-  const sides =
-    input.participantIds === undefined ? match.sideIds() : toMatchSides(input.participantIds);
-
+const correctSyncedMatch = (match: Match, input: UpdateMatchInput, sides: MatchSides) => {
   const resetsEnd = input.status !== undefined && input.status !== "finished";
 
   recordCorrection<MatchStaffField>(
@@ -491,7 +464,7 @@ const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
       ],
       [
         "results",
-        scoresKey(match.results.map((r) => ({ participantId: r.participant.id, score: r.score }))),
+        scoresKey(scoresOf(match)),
         input.results === undefined ? undefined : scoresKey(input.results),
       ],
     ],
@@ -499,19 +472,38 @@ const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
   );
 };
 
-const prepareMatchUpdate = (match: Match, input: UpdateMatchInput) => {
+const applyScheduleFields = (match: Match, input: UpdateMatchInput) => {
+  match.name = input.name ?? match.name;
+  match.numberOfGames =
+    input.numberOfGames === undefined ? match.numberOfGames : input.numberOfGames;
+  match.beginAt = input.beginAt === undefined ? match.beginAt : input.beginAt;
+
+  if (input.endAt !== undefined) {
+    match.endAt = input.endAt;
+  } else if (input.status !== undefined && input.status !== "finished") {
+    match.endAt = null;
+  }
+
+  match.status = input.status ?? match.status;
+};
+
+export const updateMatchInTransaction = async (
+  writer: MatchWriter,
+  id: string,
+  input: UpdateMatchInput,
+) => {
+  const match = await requireMatch(writer, id);
+
+  const sides =
+    input.participantIds === undefined ? match.sideIds() : toMatchSides(input.participantIds);
+
   if (match.pandascoreId !== null) {
-    correctSyncedMatch(match, input);
+    correctSyncedMatch(match, input, sides);
   }
 
   if (input.sourceUrl !== undefined) {
     match.sourceUrl = parseDataSourceUrl(input.sourceUrl);
   }
-};
-
-const rewriteSides = async (writer: MatchWriter, match: Match, input: UpdateMatchInput) => {
-  const sides =
-    input.participantIds === undefined ? match.sideIds() : toMatchSides(input.participantIds);
 
   if (input.participantIds !== undefined) {
     await replaceParticipants(writer, match, presentIds(sides), input.results !== undefined);
@@ -521,28 +513,8 @@ const rewriteSides = async (writer: MatchWriter, match: Match, input: UpdateMatc
   if (input.previousMatches !== undefined) {
     await linkSides(writer, match, sides, input.previousMatches);
   }
-};
-
-export const updateMatchInTransaction = async (
-  writer: MatchWriter,
-  id: string,
-  input: UpdateMatchInput,
-) => {
-  const match = await writer.load(id);
-
-  if (!match) {
-    throw new NotFoundError("Match not found");
-  }
-
-  prepareMatchUpdate(match, input);
-
-  await rewriteSides(writer, match, input);
 
   applyScheduleFields(match, input);
-
-  if (input.status !== undefined && input.status !== "finished" && input.endAt === undefined) {
-    match.endAt = null;
-  }
 
   if (input.results) {
     const ids = new Set(match.participants.map((p) => p.id));
@@ -551,12 +523,7 @@ export const updateMatchInTransaction = async (
       throw new InvalidInputError("Scores must belong to participants in this match");
     }
 
-    match.results = input.results.map((r) => ({
-      id: v4(),
-      match: { id: match.id },
-      participant: { id: r.participantId },
-      score: r.score,
-    }));
+    match.results = toResults(match.id, input.results);
   }
 
   const finished =
@@ -565,10 +532,7 @@ export const updateMatchInTransaction = async (
       : match.hasEnded();
 
   if (finished) {
-    const winnerId = winnerFromResults(
-      match.results.map((r) => ({ participantId: r.participant.id, score: r.score })),
-    );
-
+    const winnerId = winnerFromResults(scoresOf(match));
     const winner = match.participants.find((p) => p.id === winnerId) ?? null;
 
     if (winner || input.results) {
@@ -590,59 +554,34 @@ export const updateMatchInTransaction = async (
   }
 
   match.stampEnd(new Date());
-  await persist(writer, match);
 
-  return match;
+  return await persist(writer, match);
 };
 
 export const setVodsInTransaction = async (
   writer: MatchWriter,
   id: string,
   vods: readonly MatchVodInput[],
-) => {
-  const match = await writer.load(id);
-
-  if (!match) {
-    throw new NotFoundError("Match not found");
-  }
-
-  match.vods = normalizeMatchVods(vods, match.numberOfGames);
-  await persist(writer, match);
-
-  return match;
-};
+) =>
+  await editMatch(writer, id, (match) => {
+    match.vods = normalizeMatchVods(vods, match.numberOfGames);
+  });
 
 export const setSourceInTransaction = async (
   writer: MatchWriter,
   id: string,
   sourceUrl: string | null,
-) => {
-  const match = await writer.load(id);
-
-  if (!match) {
-    throw new NotFoundError("Match not found");
-  }
-
-  match.sourceUrl = parseDataSourceUrl(sourceUrl);
-  await persist(writer, match);
-
-  return match;
-};
+) =>
+  await editMatch(writer, id, (match) => {
+    match.sourceUrl = parseDataSourceUrl(sourceUrl);
+  });
 
 export const setGameVodsInTransaction = async (
   writer: MatchWriter,
   id: string,
   game: number,
   links: readonly MatchVodLink[],
-) => {
-  const match = await writer.load(id);
-
-  if (!match) {
-    throw new NotFoundError("Match not found");
-  }
-
-  match.vods = replaceGameVods(match.vods, game, links, match.numberOfGames);
-  await persist(writer, match);
-
-  return match;
-};
+) =>
+  await editMatch(writer, id, (match) => {
+    match.vods = replaceGameVods(match.vods, game, links, match.numberOfGames);
+  });

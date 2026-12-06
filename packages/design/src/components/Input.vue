@@ -13,15 +13,11 @@ const model = defineModel<string>({ default: "" });
 
 const {
   icon = null,
-  id = null,
   loading = false,
-  trailingIcon = null,
   type = "text",
 } = defineProps<{
   icon?: string | null;
-  id?: string | null;
   loading?: boolean;
-  trailingIcon?: string | null;
   type?: "text" | "email" | "password" | "search" | "url" | "tel" | "date" | "datetime-local";
 }>();
 
@@ -40,7 +36,7 @@ defineExpose({
 
 const invalid = computed(() => field?.invalid.value ?? false);
 const leading = computed(() => loading || icon !== null);
-const trailing = computed(() => trailingIcon !== null || slots.trailing !== undefined);
+const trailing = computed(() => slots.trailing !== undefined);
 
 const inputAttrs = computed(() =>
   Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== "class")),
@@ -51,7 +47,7 @@ const inputAttrs = computed(() =>
   <div class="sb-input" :class="attrs.class">
     <input
       v-bind="inputAttrs"
-      :id="id ?? field?.id"
+      :id="field?.id"
       ref="input"
       v-model="model"
       class="sb-input__field"
@@ -71,9 +67,7 @@ const inputAttrs = computed(() =>
       />
     </span>
     <span v-if="trailing" class="sb-input__adornment sb-input__adornment--trailing">
-      <slot name="trailing">
-        <component :is="adapters.icon" :name="trailingIcon" class="sb-input__icon" />
-      </slot>
+      <slot name="trailing" />
     </span>
   </div>
 </template>

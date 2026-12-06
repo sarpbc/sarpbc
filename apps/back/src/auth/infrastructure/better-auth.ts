@@ -23,14 +23,15 @@ export const mcpOAuthUrls = (apiUrl: string) => {
 const toColumnName = (name: string) =>
   name.replaceAll(/(?<lower>[a-z])(?<upper>[A-Z])/gu, "$<lower>_$<upper>").toLowerCase();
 
+const snakeCaseFields = (fields: readonly string[]) =>
+  Object.fromEntries(fields.map((field) => [field, toColumnName(field)]));
+
 const snakeCaseSchema = (schema: Record<string, { fields: object }>) =>
   Object.fromEntries(
     Object.entries(schema).map(([model, { fields }]) => [
       model,
       {
-        fields: Object.fromEntries(
-          Object.keys(fields).map((field) => [field, toColumnName(field)]),
-        ),
+        fields: snakeCaseFields(Object.keys(fields)),
         modelName: toColumnName(model),
       },
     ]),
@@ -70,18 +71,18 @@ export const createBetterAuth = (database: Pool, settings: BetterAuthSettings) =
   return betterAuth({
     account: {
       accountLinking: { enabled: true, trustedProviders: ["google"] },
-      fields: {
-        accessToken: "access_token",
-        accessTokenExpiresAt: "access_token_expires_at",
-        accountId: "account_id",
-        createdAt: "created_at",
-        idToken: "id_token",
-        providerId: "provider_id",
-        refreshToken: "refresh_token",
-        refreshTokenExpiresAt: "refresh_token_expires_at",
-        updatedAt: "updated_at",
-        userId: "user_id",
-      },
+      fields: snakeCaseFields([
+        "accessToken",
+        "accessTokenExpiresAt",
+        "accountId",
+        "createdAt",
+        "idToken",
+        "providerId",
+        "refreshToken",
+        "refreshTokenExpiresAt",
+        "updatedAt",
+        "userId",
+      ]),
     },
     advanced: {
       cookiePrefix: "sarpbc",
@@ -128,14 +129,14 @@ export const createBetterAuth = (database: Pool, settings: BetterAuthSettings) =
     secret: settings.secret,
     session: {
       expiresIn: SESSION_TTL_SECONDS,
-      fields: {
-        createdAt: "created_at",
-        expiresAt: "expires_at",
-        ipAddress: "ip_address",
-        updatedAt: "updated_at",
-        userAgent: "user_agent",
-        userId: "user_id",
-      },
+      fields: snakeCaseFields([
+        "createdAt",
+        "expiresAt",
+        "ipAddress",
+        "updatedAt",
+        "userAgent",
+        "userId",
+      ]),
       updateAge: SESSION_REFRESH_SECONDS,
     },
     socialProviders: {
@@ -149,15 +150,13 @@ export const createBetterAuth = (database: Pool, settings: BetterAuthSettings) =
     trustedOrigins: settings.trustedOrigins,
     user: {
       fields: {
-        createdAt: "created_at",
-        emailVerified: "email_verified",
+        ...snakeCaseFields(["createdAt", "emailVerified", "updatedAt"]),
         image: "avatar_url",
         name: "user_name",
-        updatedAt: "updated_at",
       },
     },
     verification: {
-      fields: { createdAt: "created_at", expiresAt: "expires_at", updatedAt: "updated_at" },
+      fields: snakeCaseFields(["createdAt", "expiresAt", "updatedAt"]),
     },
   });
 };

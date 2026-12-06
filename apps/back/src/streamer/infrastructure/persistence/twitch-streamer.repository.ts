@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { EntityManager } from "@mikro-orm/postgresql";
 import { isUniqueViolation } from "../../../common/infrastructure/persistence/constraint-violation";
-import type { TrackedStreamerStore } from "../../application/ports/tracked-streamer-store";
+import type { TrackedStreamerStore } from "../../application/ports";
 import { TwitchStreamer } from "./twitch-streamer.entity";
 
 const detached = (streamer: TwitchStreamer) => ({

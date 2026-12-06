@@ -1,24 +1,14 @@
 import type { SearchType } from "@sarpbc/types";
 import type { PlayerService } from "../../roster/application/player.service";
 import type { TeamService } from "../../roster/application/team.service";
-import type {
-  EventListing,
-  EventQueries,
-  TournamentQueries,
-} from "../../tournament/application/ports";
-import { SearchParams } from "./models/search-result";
-import type { Player } from "../../roster/domain/player";
-import type { Team } from "../../roster/domain/team";
-import type { Tournament } from "../../tournament/domain/tournament";
+import type { EventQueries, TournamentQueries } from "../../tournament/application/ports";
 
-const pageForEachKind = ({ type, limit, offset }: SearchParams) => {
-  const mixed = type === "all";
-
-  return {
-    limit: mixed ? Math.ceil(limit / 2) : limit,
-    offset: mixed ? Math.floor(offset / 2) : offset,
-  };
-};
+export interface SearchParams {
+  query: string;
+  type: SearchType;
+  limit: number;
+  offset: number;
+}
 
 const includes = (type: SearchType, kind: Exclude<SearchType, "all">) =>
   type === "all" || type === kind;
@@ -31,30 +21,24 @@ export class SearchService {
     private readonly eventService: Pick<EventQueries, "list">,
   ) {}
 
-  async search(params: SearchParams) {
-    const { query, type } = params;
-    const page = { name: query, ...pageForEachKind(params) };
+  async search({ query, type, limit, offset }: SearchParams) {
+    const mixed = type === "all";
 
-    let players: Player[] = [];
-    let teams: Team[] = [];
-    let tournaments: Tournament[] = [];
-    let events: EventListing[] = [];
+    const page = {
+      limit: mixed ? Math.ceil(limit / 2) : limit,
+      name: query,
+      offset: mixed ? Math.floor(offset / 2) : offset,
+    };
 
-    if (includes(type, "player")) {
-      players = await this.playerService.find(page);
-    }
+    const players = includes(type, "player") ? await this.playerService.find(page) : [];
 
-    if (includes(type, "team")) {
-      teams = await this.teamService.find(page);
-    }
+    const teams = includes(type, "team") ? await this.teamService.find(page) : [];
 
-    if (includes(type, "tournament")) {
-      tournaments = await this.tournamentService.searchByName(page);
-    }
+    const tournaments = includes(type, "tournament")
+      ? await this.tournamentService.searchByName(page)
+      : [];
 
-    if (includes(type, "event")) {
-      [events] = await this.eventService.list(page);
-    }
+    const [events] = includes(type, "event") ? await this.eventService.list(page) : [[]];
 
     return {
       events,

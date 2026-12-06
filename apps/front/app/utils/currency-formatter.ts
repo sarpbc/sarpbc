@@ -1,26 +1,18 @@
 import { currencyFractionDigits, isNonEmptyString } from "@sarpbc/utils";
 
-const CURRENCY_CODES = {
-  "British Pound": "GBP",
-  Dollar: "USD",
-  Euro: "EUR",
-  "Japanese Yen": "JPY",
-  Pound: "GBP",
-  "US Dollar": "USD",
-  "United State Dollar": "USD",
-  "United States Dollar": "USD",
-  Yen: "JPY",
-} as const;
-
-const currencyCodeFor = (name: string) => {
-  for (const [label, code] of Object.entries(CURRENCY_CODES)) {
-    if (label === name) {
-      return code;
-    }
-  }
-
-  return "USD";
-};
+const CURRENCY_CODES = new Map(
+  Object.entries({
+    "British Pound": "GBP",
+    Dollar: "USD",
+    Euro: "EUR",
+    "Japanese Yen": "JPY",
+    Pound: "GBP",
+    "US Dollar": "USD",
+    "United State Dollar": "USD",
+    "United States Dollar": "USD",
+    Yen: "JPY",
+  }),
+);
 
 export const formatPrizepool = (prizepool: string | undefined | null, locale = "en-US") => {
   if (!isNonEmptyString(prizepool)) {
@@ -39,7 +31,7 @@ export const formatPrizepool = (prizepool: string | undefined | null, locale = "
     return prizepool;
   }
 
-  const currencyCode = currencyCodeFor(parts.slice(1).join(" "));
+  const currencyCode = CURRENCY_CODES.get(parts.slice(1).join(" ")) ?? "USD";
 
   try {
     return new Intl.NumberFormat(locale, {

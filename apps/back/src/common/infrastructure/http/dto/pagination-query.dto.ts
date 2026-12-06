@@ -5,5 +5,3 @@ export const PaginationQueryDto = z.strictObject({
   limit: z.coerce.number().int().min(0).max(MAX_PAGE_SIZE).default(25),
   page: z.coerce.number().int().min(0).default(0),
 });
-
-export type PaginationQueryInput = z.infer<typeof PaginationQueryDto>;

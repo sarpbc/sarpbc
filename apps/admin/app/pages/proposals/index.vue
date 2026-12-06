@@ -3,18 +3,29 @@ import type { TableColumn } from "@sarpbc/design";
 import type { RosterProposal, StreamInput, Viewership } from "@sarpbc/types";
 import { getApiErrorMessage, hasPermission, parseLocale, requiredPermission } from "@sarpbc/utils";
 
+interface ProposalRow {
+  key: string;
+  label: string;
+  value: string;
+}
+
+type ReviewAction = "approve" | "reject";
+
+type Change = RosterProposal["change"];
+
+type ChangeOf = { [K in Change["kind"]]: Extract<Change, { kind: K }> };
+
+type RowBuilders = { [K in keyof ChangeOf]?: (change: ChangeOf[K]) => ProposalRow[] };
+
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 const toast = useToast();
 const reportError = useReportError();
-
-const breadcrumbItems = [{ label: t("page.proposals.title") }];
+const user = useUser();
 
 const dateFormatter = useDateFormatter({ dateStyle: "medium", timeStyle: "short" });
 
-const user = useUser();
-
-const DELETION_KINDS = new Set<RosterProposal["change"]["kind"]>([
+const DELETION_KINDS = new Set<Change["kind"]>([
   "delete_match",
   "delete_team",
   "delete_tournament",
@@ -33,30 +44,30 @@ const { status, data, error, refresh } = await useLazyAsyncData(
 );
 
 const proposals = computed(() => data.value?.proposals ?? []);
-const names = computed(() => data.value?.names ?? {});
 
-const nameOf = (id: string) => names.value[id] ?? id;
+const nameOf = (id: string) => data.value?.names[id] ?? id;
+
+const namesOf = (ids: string[]) => ids.map(nameOf).join(", ");
 
 const proposerName = ({ proposedById }: RosterProposal) =>
   proposedById === null ? t("page.proposals.pandascoreSync") : nameOf(proposedById);
 
+const formatNumber = (value: number, options?: Intl.NumberFormatOptions) =>
+  new Intl.NumberFormat(parseLocale(locale.value), options).format(value);
+
 const formatConfidence = (confidence: number) =>
-  new Intl.NumberFormat(parseLocale(locale.value), {
-    maximumFractionDigits: 0,
-    style: "percent",
-  }).format(confidence);
+  formatNumber(confidence, { maximumFractionDigits: 0, style: "percent" });
+
+const formatAmount = (amount: number, currency: string) =>
+  formatNumber(amount, { currency, maximumFractionDigits: 0, style: "currency" });
 
 const formatValue = (key: string, value: string | boolean | null) => {
   if (value === null) {
     return t("page.proposals.values.ongoing");
   }
 
-  if (value === true) {
-    return t("page.proposals.values.yes");
-  }
-
-  if (value === false) {
-    return t("page.proposals.values.no");
+  if (value === true || value === false) {
+    return t(`page.proposals.values.${value ? "yes" : "no"}`);
   }
 
   switch (key) {
@@ -82,444 +93,203 @@ const formatValue = (key: string, value: string | boolean | null) => {
   }
 };
 
-const formatAmount = (amount: number, currency: string) =>
-  new Intl.NumberFormat(parseLocale(locale.value), {
-    currency,
-    maximumFractionDigits: 0,
-    style: "currency",
-  }).format(amount);
+const field = (key: string, value: string, label = t(`page.proposals.fields.${key}`)) =>
+  ({ key, label, value }) satisfies ProposalRow;
 
-const optionalRow = (key: string, label: string, value: string | undefined) =>
-  value === undefined ? [] : [{ key, label, value }];
+const named = (key: string, id: string) => field(key, nameOf(id));
 
-const streamRows = (
-  targetKey: "eventId" | "tournamentId" | "matchId",
-  targetId: string,
-  streams: StreamInput[],
-) => [
-  { key: targetKey, label: t(`page.proposals.fields.${targetKey}`), value: nameOf(targetId) },
-  ...(streams.length === 0
-    ? [
-        {
-          key: "streams",
-          label: t("page.proposals.fields.streams"),
-          value: t("page.proposals.values.noStreams"),
-        },
-      ]
-    : streams.map((stream, index) => ({
-        key: `stream-${index}`,
-        label: t("page.proposals.fields.stream", { number: index + 1 }),
-        value: [
+const optional = (key: string, value: string | null | undefined, label?: string) =>
+  value ? [field(key, value, label)] : [];
+
+const orEmpty = (rows: ProposalRow[], empty: ProposalRow) => (rows.length === 0 ? [empty] : rows);
+
+const streamRows = (targetKey: string, targetId: string, streams: StreamInput[]) => [
+  named(targetKey, targetId),
+  ...orEmpty(
+    streams.map((stream, index) =>
+      field(
+        `stream-${index}`,
+        [
           stream.url,
           stream.language,
           t(`page.tournaments.streams.kinds.${stream.kind}`),
           ...(stream.channel ? [stream.channel] : []),
         ].join(" · "),
-      }))),
+        t("page.proposals.fields.stream", { number: index + 1 }),
+      ),
+    ),
+    field("streams", t("page.proposals.values.noStreams")),
+  ),
 ];
 
-const viewershipRows = (
-  targetKey: "eventId" | "matchId",
-  targetId: string,
-  viewership: Viewership,
-) => {
-  const count = new Intl.NumberFormat(parseLocale(locale.value));
+const viewershipRows = (targetKey: string, targetId: string, viewership: Viewership) => {
+  const label = (key: string) => t(`page.tournaments.viewership.${key}`);
 
   return [
-    { key: targetKey, label: t(`page.proposals.fields.${targetKey}`), value: nameOf(targetId) },
-    {
-      key: "peakViewers",
-      label: t("page.tournaments.viewership.peakViewers"),
-      value: count.format(viewership.peakViewers),
-    },
-    ...optionalRow(
+    named(targetKey, targetId),
+    field("peakViewers", formatNumber(viewership.peakViewers), label("peakViewers")),
+    ...optional(
       "averageViewers",
-      t("page.tournaments.viewership.averageViewers"),
-      viewership.averageViewers === null ? undefined : count.format(viewership.averageViewers),
+      viewership.averageViewers === null ? null : formatNumber(viewership.averageViewers),
+      label("averageViewers"),
     ),
-    {
-      key: "scope",
-      label: t("page.tournaments.viewership.scope"),
-      value: t(`page.tournaments.viewership.scopes.${viewership.scope}`),
-    },
-    ...optionalRow(
+    field("scope", t(`page.tournaments.viewership.scopes.${viewership.scope}`), label("scope")),
+    ...optional(
       "measuredAt",
-      t("page.tournaments.viewership.measuredAt"),
       viewership.measuredAt === null
-        ? undefined
+        ? null
         : dateFormatter.value.format(new Date(viewership.measuredAt)),
+      label("measuredAt"),
     ),
-    {
-      key: "sourceName",
-      label: t("page.tournaments.viewership.sourceName"),
-      value: viewership.sourceName,
-    },
+    field("sourceName", viewership.sourceName, label("sourceName")),
   ];
 };
 
-interface ProposalRow {
-  key: string;
-  label: string;
-  value: string;
-}
+const deletionRows = (change: ChangeOf["delete_tournament" | "delete_event"]) => [
+  change.kind === "delete_tournament"
+    ? named("tournamentId", change.tournamentId)
+    : named("eventId", change.eventId),
+  field("reason", change.reason),
+  ...Object.entries(change.summary).flatMap(([key, count]) =>
+    optional(key, count > 0 ? String(count) : null, t(`page.tournaments.deletion.summary.${key}`)),
+  ),
+];
 
-const prizesRows = (
-  change: Extract<RosterProposal["change"], { kind: "set_tournament_prizes" }>,
-) => [
-  {
-    key: "tournamentId",
-    label: t("page.proposals.fields.tournamentId"),
-    value: nameOf(change.tournamentId),
-  },
-  ...(change.prizes.length === 0
-    ? [
-        {
-          key: "prizes",
-          label: t("page.proposals.fields.prizes"),
-          value: t("page.proposals.values.noPrizes"),
-        },
-      ]
-    : change.prizes.map((prize) => ({
-        key: `prize-${prize.teamId}`,
-        label: t(
-          "page.proposals.fields.placement",
-          { placement: prize.placement },
-          prize.placement,
+const aliasRows = ({ alias, teamId }: ChangeOf["add_team_alias" | "update_team_alias"]) => [
+  named("teamId", teamId),
+  field("aliasName", alias.name),
+  field("aliasFrom", alias.from),
+  field("aliasTo", alias.to ?? t("page.proposals.values.ongoing")),
+  ...optional("aliasLogoUrl", alias.logoUrl, t("page.proposals.fields.imageUrl")),
+  ...optional("aliasPandascoreId", alias.pandascoreId?.toString()),
+];
+
+const rowBuilders: RowBuilders = {
+  add_team_alias: aliasRows,
+  award_season_player: (change) => [
+    named("seasonId", change.seasonId),
+    named("playerId", change.playerId),
+    field("awardType", t(`page.seasons.awards.types.${change.awardType}`)),
+    ...optional("region", change.region),
+    ...optional("presentedBy", change.presentedBy),
+  ],
+  delete_event: deletionRows,
+  delete_tournament: deletionRows,
+  link_pandascore: (change) => [
+    field("pandascoreName", change.pandascoreName),
+    field("pandascoreId", String(change.pandascoreId)),
+    field("confidence", formatConfidence(change.confidence)),
+    ...optional(
+      "otherCandidates",
+      (change.candidates ?? [])
+        .filter(({ tournamentId }) => tournamentId !== change.tournamentId)
+        .map(({ tournamentId, confidence }) =>
+          t("page.proposals.values.candidate", {
+            confidence: formatConfidence(confidence),
+            name: nameOf(tournamentId),
+          }),
+        )
+        .join(", "),
+    ),
+  ],
+  set_circuit_stage_scale: (change) => [
+    named("circuitId", change.circuitId),
+    named("tournamentId", change.tournamentId),
+    ...change.scale.map((tier) =>
+      field(
+        `tier-${tier.from}`,
+        `${tier.from === tier.to ? tier.from : `${tier.from}–${tier.to}`}: ${tier.points}`,
+        t("page.proposals.fields.tier", { number: tier.from }),
+      ),
+    ),
+    field("worldwide", formatValue("worldwide", change.worldwide === true)),
+    ...optional(
+      "regionTeamIds",
+      namesOf(change.regionTeamIds ?? []),
+      t("page.proposals.fields.regionTeams"),
+    ),
+    ...(change.finishes ?? []).map((finish) =>
+      field(
+        `finish-${finish.teamId}`,
+        nameOf(finish.teamId),
+        t("page.proposals.fields.finish", { placement: finish.placement }),
+      ),
+    ),
+  ],
+  set_event_streams: (change) => streamRows("eventId", change.eventId, change.streams),
+  set_event_viewership: (change) => viewershipRows("eventId", change.eventId, change.viewership),
+  set_match_lineups: (change) => [
+    named("matchId", change.matchId),
+    ...orEmpty(
+      change.lineups.flatMap((lineup, index) =>
+        optional(
+          `lineup-${lineup.participantId}`,
+          namesOf(lineup.playerIds),
+          t("page.proposals.fields.side", { number: index + 1 }),
         ),
-        value: [
-          nameOf(prize.teamId),
-          formatAmount(prize.amount, prize.currency),
-          ...(prize.playerIds.length > 0 ? [prize.playerIds.map(nameOf).join(", ")] : []),
-        ].join(" · "),
-      }))),
-];
-
-const amountText = (amount: number | undefined, currency: string | undefined) => {
-  if (amount === undefined) {
-    return;
-  }
-
-  return currency === undefined ? String(amount) : formatAmount(amount, currency);
-};
-
-const prizeUpdateRows = (
-  change: Extract<RosterProposal["change"], { kind: "update_tournament_prize" }>,
-) => {
-  const { patch } = change;
-
-  const patched = [
-    ...optionalRow(
-      "placement",
-      t("page.tournaments.prizes.placement"),
-      patch.placement === undefined ? undefined : String(patch.placement),
+      ),
+      field("lineups", t("page.proposals.values.noLineups")),
     ),
-    ...optionalRow(
-      "amount",
-      t("page.tournaments.prizes.amount"),
-      amountText(patch.amount, patch.currency),
+  ],
+  set_match_streams: (change) => streamRows("matchId", change.matchId, change.streams),
+  set_match_viewership: (change) => viewershipRows("matchId", change.matchId, change.viewership),
+  set_tournament_prizes: (change) => [
+    named("tournamentId", change.tournamentId),
+    ...orEmpty(
+      change.prizes.map((prize) =>
+        field(
+          `prize-${prize.teamId}`,
+          [
+            nameOf(prize.teamId),
+            formatAmount(prize.amount, prize.currency),
+            ...(prize.playerIds.length > 0 ? [namesOf(prize.playerIds)] : []),
+          ].join(" · "),
+          t("page.proposals.fields.placement", { placement: prize.placement }, prize.placement),
+        ),
+      ),
+      field("prizes", t("page.proposals.values.noPrizes")),
     ),
-    ...optionalRow("currency", t("page.tournaments.prizes.currency"), patch.currency),
-    ...optionalRow(
-      "playerIds",
-      t("page.tournaments.prizes.players"),
-      patch.playerIds === undefined
-        ? undefined
-        : patch.playerIds.map(nameOf).join(", ") || t("page.proposals.values.noPlayers"),
-    ),
-  ];
+  ],
+  set_tournament_roster: (change) => [
+    named("tournamentId", change.tournamentId),
+    named("teamId", change.teamId),
+    field("playerIds", namesOf(change.playerIds)),
+  ],
+  set_tournament_streams: (change) =>
+    streamRows("tournamentId", change.tournamentId, change.streams),
+  update_tournament_prize: ({ patch, teamId, tournamentId }) => {
+    const prizeField = (key: string, value: string | undefined, label = key) =>
+      optional(key, value, t(`page.tournaments.prizes.${label}`));
 
-  return [
-    {
-      key: "tournamentId",
-      label: t("page.proposals.fields.tournamentId"),
-      value: nameOf(change.tournamentId),
-    },
-    { key: "teamId", label: t("page.proposals.fields.teamId"), value: nameOf(change.teamId) },
-    ...(patched.length === 0
-      ? [
-          {
-            key: "patch",
-            label: t("page.proposals.fields.prizes"),
-            value: t("page.proposals.values.sourceOnly"),
-          },
-        ]
-      : patched),
-  ];
+    return [
+      named("tournamentId", tournamentId),
+      named("teamId", teamId),
+      ...orEmpty(
+        [
+          ...prizeField("placement", patch.placement?.toString()),
+          ...prizeField(
+            "amount",
+            patch.amount === undefined || patch.currency === undefined
+              ? patch.amount?.toString()
+              : formatAmount(patch.amount, patch.currency),
+          ),
+          ...prizeField("currency", patch.currency),
+          ...prizeField(
+            "playerIds",
+            patch.playerIds && (namesOf(patch.playerIds) || t("page.proposals.values.noPlayers")),
+            "players",
+          ),
+        ],
+        field("patch", t("page.proposals.values.sourceOnly"), t("page.proposals.fields.prizes")),
+      ),
+    ];
+  },
 };
 
-const circuitScaleRows = (
-  change: Extract<RosterProposal["change"], { kind: "set_circuit_stage_scale" }>,
-) => [
-  {
-    key: "circuitId",
-    label: t("page.proposals.fields.circuitId"),
-    value: nameOf(change.circuitId),
-  },
-  {
-    key: "tournamentId",
-    label: t("page.proposals.fields.tournamentId"),
-    value: nameOf(change.tournamentId),
-  },
-  ...change.scale.map((tier) => ({
-    key: `tier-${tier.from}`,
-    label: t("page.proposals.fields.tier", { number: tier.from }),
-    value: `${tier.from === tier.to ? tier.from : `${tier.from}–${tier.to}`}: ${tier.points}`,
-  })),
-  {
-    key: "worldwide",
-    label: t("page.proposals.fields.worldwide"),
-    value: change.worldwide ? t("page.proposals.values.yes") : t("page.proposals.values.no"),
-  },
-  ...(change.regionTeamIds?.length
-    ? [
-        {
-          key: "regionTeamIds",
-          label: t("page.proposals.fields.regionTeams"),
-          value: change.regionTeamIds.map(nameOf).join(", "),
-        },
-      ]
-    : []),
-  ...(change.finishes ?? []).map((finish) => ({
-    key: `finish-${finish.teamId}`,
-    label: t("page.proposals.fields.finish", { placement: finish.placement }),
-    value: nameOf(finish.teamId),
-  })),
-];
+const buildRows = <K extends keyof ChangeOf>(kind: K, change: ChangeOf[K]) =>
+  rowBuilders[kind]?.(change);
 
-const seasonAwardRows = (
-  change: Extract<RosterProposal["change"], { kind: "award_season_player" }>,
-) => [
-  {
-    key: "seasonId",
-    label: t("page.proposals.fields.seasonId"),
-    value: nameOf(change.seasonId),
-  },
-  {
-    key: "playerId",
-    label: t("page.proposals.fields.playerId"),
-    value: nameOf(change.playerId),
-  },
-  {
-    key: "awardType",
-    label: t("page.proposals.fields.awardType"),
-    value: t(`page.seasons.awards.types.${change.awardType}`),
-  },
-  ...(change.region
-    ? [{ key: "region", label: t("page.proposals.fields.region"), value: change.region }]
-    : []),
-  ...(change.presentedBy
-    ? [
-        {
-          key: "presentedBy",
-          label: t("page.proposals.fields.presentedBy"),
-          value: change.presentedBy,
-        },
-      ]
-    : []),
-];
-
-const lineupRows = (change: Extract<RosterProposal["change"], { kind: "set_match_lineups" }>) => {
-  const lineups = change.lineups.flatMap((lineup, index) =>
-    lineup.playerIds.length > 0
-      ? [
-          {
-            key: `lineup-${lineup.participantId}`,
-            label: t("page.proposals.fields.side", { number: index + 1 }),
-            value: lineup.playerIds.map(nameOf).join(", "),
-          },
-        ]
-      : [],
-  );
-
-  return [
-    { key: "matchId", label: t("page.proposals.fields.matchId"), value: nameOf(change.matchId) },
-    ...(lineups.length === 0
-      ? [
-          {
-            key: "lineups",
-            label: t("page.proposals.fields.lineups"),
-            value: t("page.proposals.values.noLineups"),
-          },
-        ]
-      : lineups),
-  ];
-};
-
-const tournamentRosterRows = (
-  change: Extract<RosterProposal["change"], { kind: "set_tournament_roster" }>,
-) => [
-  {
-    key: "tournamentId",
-    label: t("page.proposals.fields.tournamentId"),
-    value: nameOf(change.tournamentId),
-  },
-  { key: "teamId", label: t("page.proposals.fields.teamId"), value: nameOf(change.teamId) },
-  {
-    key: "playerIds",
-    label: t("page.proposals.fields.playerIds"),
-    value: change.playerIds.map(nameOf).join(", "),
-  },
-];
-
-const aliasRows = (
-  change: Extract<RosterProposal["change"], { kind: "add_team_alias" | "update_team_alias" }>,
-) => {
-  const { alias } = change;
-
-  return [
-    { key: "teamId", label: t("page.proposals.fields.teamId"), value: nameOf(change.teamId) },
-    { key: "aliasName", label: t("page.proposals.fields.aliasName"), value: alias.name },
-    { key: "aliasFrom", label: t("page.proposals.fields.aliasFrom"), value: alias.from },
-    {
-      key: "aliasTo",
-      label: t("page.proposals.fields.aliasTo"),
-      value: alias.to ?? t("page.proposals.values.ongoing"),
-    },
-    ...(alias.logoUrl
-      ? [
-          {
-            key: "aliasLogoUrl",
-            label: t("page.proposals.fields.imageUrl"),
-            value: alias.logoUrl,
-          },
-        ]
-      : []),
-    ...(alias.pandascoreId === null
-      ? []
-      : [
-          {
-            key: "aliasPandascoreId",
-            label: t("page.proposals.fields.aliasPandascoreId"),
-            value: String(alias.pandascoreId),
-          },
-        ]),
-  ];
-};
-
-const competitionDeletionRows = (
-  change: Extract<RosterProposal["change"], { kind: "delete_tournament" | "delete_event" }>,
-) => {
-  const target =
-    change.kind === "delete_tournament"
-      ? { key: "tournamentId", value: change.tournamentId }
-      : { key: "eventId", value: change.eventId };
-
-  return [
-    {
-      key: target.key,
-      label: t(`page.proposals.fields.${target.key}`),
-      value: nameOf(target.value),
-    },
-    { key: "reason", label: t("page.proposals.fields.reason"), value: change.reason },
-    ...Object.entries(change.summary).flatMap(([key, count]) =>
-      count > 0
-        ? [{ key, label: t(`page.tournaments.deletion.summary.${key}`), value: String(count) }]
-        : [],
-    ),
-  ] satisfies ProposalRow[];
-};
-
-const pandascoreLinkRows = (
-  change: Extract<RosterProposal["change"], { kind: "link_pandascore" }>,
-) => {
-  const others = (change.candidates ?? []).filter(
-    ({ tournamentId }) => tournamentId !== change.tournamentId,
-  );
-
-  return [
-    {
-      key: "pandascoreName",
-      label: t("page.proposals.fields.pandascoreName"),
-      value: change.pandascoreName,
-    },
-    {
-      key: "pandascoreId",
-      label: t("page.proposals.fields.pandascoreId"),
-      value: String(change.pandascoreId),
-    },
-    {
-      key: "confidence",
-      label: t("page.proposals.fields.confidence"),
-      value: formatConfidence(change.confidence),
-    },
-    ...(others.length === 0
-      ? []
-      : [
-          {
-            key: "otherCandidates",
-            label: t("page.proposals.fields.otherCandidates"),
-            value: others
-              .map(({ tournamentId, confidence }) =>
-                t("page.proposals.values.candidate", {
-                  confidence: formatConfidence(confidence),
-                  name: nameOf(tournamentId),
-                }),
-              )
-              .join(", "),
-          },
-        ]),
-  ] satisfies ProposalRow[];
-};
-
-const changeRows = (proposal: RosterProposal) => {
-  const { change } = proposal;
-
-  if (change.kind === "set_tournament_prizes") {
-    return prizesRows(change);
-  }
-
-  if (change.kind === "link_pandascore") {
-    return pandascoreLinkRows(change);
-  }
-
-  if (change.kind === "delete_tournament" || change.kind === "delete_event") {
-    return competitionDeletionRows(change);
-  }
-
-  if (change.kind === "update_tournament_prize") {
-    return prizeUpdateRows(change);
-  }
-
-  if (change.kind === "set_circuit_stage_scale") {
-    return circuitScaleRows(change);
-  }
-
-  if (change.kind === "award_season_player") {
-    return seasonAwardRows(change);
-  }
-
-  if (change.kind === "set_event_streams") {
-    return streamRows("eventId", change.eventId, change.streams);
-  }
-
-  if (change.kind === "set_tournament_streams") {
-    return streamRows("tournamentId", change.tournamentId, change.streams);
-  }
-
-  if (change.kind === "set_match_streams") {
-    return streamRows("matchId", change.matchId, change.streams);
-  }
-
-  if (change.kind === "set_match_lineups") {
-    return lineupRows(change);
-  }
-
-  if (change.kind === "set_tournament_roster") {
-    return tournamentRosterRows(change);
-  }
-
-  if (change.kind === "add_team_alias" || change.kind === "update_team_alias") {
-    return aliasRows(change);
-  }
-
-  if (change.kind === "set_event_viewership") {
-    return viewershipRows("eventId", change.eventId, change.viewership);
-  }
-
-  if (change.kind === "set_match_viewership") {
-    return viewershipRows("matchId", change.matchId, change.viewership);
-  }
-
+const fieldRows = (change: Change) => {
   const shown =
     change.kind === "create_contract" ? { ...change, endDate: change.endDate ?? null } : change;
 
@@ -528,9 +298,12 @@ const changeRows = (proposal: RosterProposal) => {
   return fields.flatMap(([key, value]) =>
     ["kind", "logoKey", "logoUrl"].includes(key) || value === undefined
       ? []
-      : [{ key, label: t(`page.proposals.fields.${key}`), value: formatValue(key, value) }],
+      : [field(key, formatValue(key, value))],
   );
 };
+
+const changeRows = ({ change }: RosterProposal) =>
+  buildRows(change.kind, change) ?? fieldRows(change);
 
 const logoBackgrounds = [
   { class: "bg-white", key: "light" },
@@ -545,16 +318,13 @@ const columns: TableColumn<RosterProposal>[] = [
   { header: "", id: "actions", meta: { align: "end" } },
 ];
 
-type ReviewAction = "approve" | "reject";
-
 const reviewingIds = ref(new Set<string>());
 const selectedIds = ref<string[]>([]);
+const bulkAction = ref<ReviewAction | null>(null);
 
 const isReviewing = (proposal: RosterProposal) => reviewingIds.value.has(proposal.id);
 
 const isSelectable = (proposal: RosterProposal) => canReview(proposal) && !isReviewing(proposal);
-
-const proposalId = (proposal: RosterProposal) => proposal.id;
 
 const selectable = computed(() => proposals.value.filter(isSelectable));
 
@@ -566,24 +336,19 @@ const unselect = (id: string) => {
   selectedIds.value = selectedIds.value.filter((selectedId) => selectedId !== id);
 };
 
-const removeProposal = (id: string) => {
-  unselect(id);
-
-  if (data.value) {
-    data.value = {
-      ...data.value,
-      proposals: data.value.proposals.filter((proposal) => proposal.id !== id),
-    };
-  }
-};
-
 const reviewOne = async (proposal: RosterProposal, action: ReviewAction) => {
   reviewingIds.value.add(proposal.id);
   unselect(proposal.id);
 
   try {
     await reviewRosterProposal(proposal.id, action);
-    removeProposal(proposal.id);
+
+    if (data.value) {
+      data.value = {
+        ...data.value,
+        proposals: data.value.proposals.filter(({ id }) => id !== proposal.id),
+      };
+    }
 
     return true;
   } catch (reviewError) {
@@ -600,8 +365,6 @@ const review = async (proposal: RosterProposal, action: ReviewAction) => {
     await reviewOne(proposal, action);
   }
 };
-
-const bulkAction = ref<ReviewAction | null>(null);
 
 // WARNING: review sequentially, oldest first: a proposal may depend on an earlier one (a new team, then its contract).
 const reviewSelected = async (action: ReviewAction) => {
@@ -631,10 +394,11 @@ const reviewSelected = async (action: ReviewAction) => {
   if (reviewed > 0) {
     toast.add({
       color: "success",
-      title:
-        action === "approve"
-          ? t("page.proposals.messages.bulkApproved", { count: reviewed }, reviewed)
-          : t("page.proposals.messages.bulkRejected", { count: reviewed }, reviewed),
+      title: t(
+        `page.proposals.messages.${action === "approve" ? "bulkApproved" : "bulkRejected"}`,
+        { count: reviewed },
+        reviewed,
+      ),
     });
   }
 };
@@ -643,7 +407,7 @@ const reviewSelected = async (action: ReviewAction) => {
 <template>
   <NuxtLayout name="header">
     <template #breadcrumb>
-      <SBreadcrumb :items="breadcrumbItems" />
+      <SBreadcrumb :items="[{ label: t('page.proposals.title') }]" />
     </template>
 
     <DashboardContent>
@@ -687,7 +451,7 @@ const reviewSelected = async (action: ReviewAction) => {
           <STable
             v-model:selection="selectedIds"
             :data="proposals"
-            :row-id="proposalId"
+            :row-id="(proposal) => proposal.id"
             :can-check="isSelectable"
             :columns="columns"
             :caption="$t('page.proposals.title')"

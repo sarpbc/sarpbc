@@ -8,13 +8,8 @@ const toast = useToast();
 const reportError = useReportError();
 
 const items = [
-  {
-    label: t("page.news.title"),
-    to: localePath("/news"),
-  },
-  {
-    label: t("page.news.create.title"),
-  },
+  { label: t("page.news.title"), to: localePath("/news") },
+  { label: t("page.news.create.title") },
 ];
 
 const title = ref("");
@@ -27,53 +22,40 @@ const imageUrl = ref<string | null>(null);
 const articleType = ref<NewsType>("short");
 const isSaving = ref(false);
 const isModalOpen = ref(false);
-const { titleError, validate } = useArticleValidation({ title, titleFr });
-const slugSource = computed(() => title.value.trim() || titleFr.value.trim());
 
-watch(slugSource, (next) => {
-  if (!slugTouched.value) {
-    articleSlug.value = toSlug(next);
-  }
+watch(
+  () => title.value.trim() || titleFr.value.trim(),
+  (next) => {
+    if (!slugTouched.value) {
+      articleSlug.value = toSlug(next);
+    }
+  },
+);
+
+const slugModel = computed({
+  get: () => articleSlug.value,
+  set: (value: string) => {
+    slugTouched.value = true;
+    articleSlug.value = value;
+  },
 });
 
-const onSlugInput = (value: string) => {
-  slugTouched.value = true;
-  articleSlug.value = value;
-};
-
-const openSaveModal = () => {
-  if (!slugTouched.value && slugSource.value) {
-    articleSlug.value = toSlug(slugSource.value);
-  }
-
-  isModalOpen.value = true;
-};
-
 const saveArticle = async () => {
-  if (!validate()) {
-    return;
-  }
-
   isSaving.value = true;
 
   try {
-    const trimmedSlug = articleSlug.value.trim();
-
     const created = await createNewsArticle({
       content: content.value,
       contentFr: contentFr.value.trim() || null,
       imageUrl: imageUrl.value ?? undefined,
-      slug: trimmedSlug || undefined,
+      slug: articleSlug.value.trim() || undefined,
       title: title.value,
       titleFr: titleFr.value.trim() || null,
       type: articleType.value,
     });
 
     isModalOpen.value = false;
-    toast.add({
-      color: "success",
-      title: t("page.news.create.saved"),
-    });
+    toast.add({ color: "success", title: t("page.news.create.saved") });
     await navigateTo(localePath(`/news/${created.slug}`));
   } catch (saveError) {
     reportError(saveError, t("page.news.create.saveFailed"));
@@ -89,74 +71,17 @@ const saveArticle = async () => {
       <SBreadcrumb :items="items" />
     </template>
     <template #action>
-      <SModal
+      <NewsSaveModal
         v-model:open="isModalOpen"
-        :title="$t('page.news.create.title')"
-        :dismissible="!isSaving"
-      >
-        <SButton :label="$t('common.save')" @click="openSaveModal" />
-
-        <template #body>
-          <div class="flex flex-col gap-4">
-            <SFormField :label="$t('page.news.locale.titleEn')" :error="titleError">
-              <SInput v-model="title" class="w-full" autocomplete="off" spellcheck="false" />
-            </SFormField>
-            <SFormField
-              :label="$t('page.news.locale.titleFr')"
-              :hint="$t('page.news.locale.fallbackHint')"
-            >
-              <SInput v-model="titleFr" class="w-full" autocomplete="off" spellcheck="false" />
-            </SFormField>
-            <SFormField
-              :label="$t('page.news.create.slugField')"
-              :hint="$t('page.news.create.slugHint')"
-            >
-              <SInput
-                :model-value="articleSlug"
-                class="w-full"
-                :placeholder="$t('page.news.create.slugPlaceholder')"
-                spellcheck="false"
-                autocomplete="off"
-                @update:model-value="onSlugInput"
-                @keydown.enter="saveArticle"
-              />
-            </SFormField>
-            <SFormField :label="$t('page.news.type.label')">
-              <SRadioGroup
-                v-model="articleType"
-                orientation="horizontal"
-                :items="[
-                  { value: 'article', label: $t('page.news.type.article') },
-                  { value: 'short', label: $t('page.news.type.short') },
-                ]"
-              />
-            </SFormField>
-            <SFormField :label="$t('page.news.cover.label')">
-              <ImageUpload
-                target="news"
-                v-model:image-url="imageUrl"
-                :article-slug="articleSlug"
-                :article-title="title || titleFr"
-              />
-            </SFormField>
-          </div>
-        </template>
-
-        <template #footer>
-          <SButton
-            variant="secondary"
-            :label="$t('page.news.create.cancel')"
-            :disabled="isSaving"
-            @click="isModalOpen = false"
-          />
-          <SButton
-            :label="$t('common.save')"
-            :loading="isSaving"
-            :disabled="isSaving"
-            @click="saveArticle"
-          />
-        </template>
-      </SModal>
+        v-model:title="title"
+        v-model:title-fr="titleFr"
+        v-model:slug="slugModel"
+        v-model:type="articleType"
+        v-model:image-url="imageUrl"
+        :heading="$t('page.news.create.title')"
+        :saving="isSaving"
+        @save="saveArticle"
+      />
     </template>
 
     <NewsArticleForm

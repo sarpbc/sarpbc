@@ -1,12 +1,6 @@
 <script lang="ts" setup>
-import type {
-  StatsImport,
-  StatsImportItem,
-  StatsImportStatus,
-  TournamentMatchListItem,
-  TournamentStatsGame,
-} from "@sarpbc/types";
-import { getApiErrorMessage, participantName } from "@sarpbc/utils";
+import type { StatsImportItem, StatsImportStatus, TournamentMatchListItem } from "@sarpbc/types";
+import { participantName } from "@sarpbc/utils";
 import { useIntervalFn } from "@vueuse/core";
 
 const POLL_MS = 3000;
@@ -18,6 +12,7 @@ const { tournamentId, matches } = defineProps<{
 
 const { t, locale } = useI18n();
 const toast = useToast();
+const reportError = useReportError();
 
 const dateFormatter = computed(
   () => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeStyle: "short" }),
@@ -40,7 +35,7 @@ const {
   { server: false, watch: [() => tournamentId] },
 );
 
-const latest = computed<StatsImport | null>(() => imports.value?.[0] ?? null);
+const latest = computed(() => imports.value?.[0] ?? null);
 
 const active = computed(
   () => latest.value?.status === "pending" || latest.value?.status === "running",
@@ -96,28 +91,12 @@ const attention = computed(() =>
   ),
 );
 
-const statusColor = (status: StatsImportStatus) => {
-  switch (status) {
-    case "pending":
-    case "running": {
-      return "info" as const;
-    }
-
-    case "completed": {
-      return "success" as const;
-    }
-
-    case "failed": {
-      return "danger" as const;
-    }
-
-    default: {
-      const exhaustive: never = status;
-
-      return exhaustive;
-    }
-  }
-};
+const STATUS_COLORS = {
+  completed: "success",
+  failed: "danger",
+  pending: "info",
+  running: "info",
+} as const satisfies Record<StatsImportStatus, string>;
 
 const labelOf = (match: TournamentMatchListItem) => {
   const [a, b] = match.participants ?? [];
@@ -137,41 +116,21 @@ const ROW_CLASS =
 
 const replayUrl = (item: StatsImportItem) => `https://ballchasing.com/replay/${item.replayId}`;
 
-const itemTarget = (item: StatsImportItem, label: string) =>
-  item.status === "unmatched"
-    ? label
-    : t("page.tournaments.statsImport.game", { match: label, number: item.gameNumber });
-
 const itemMeta = (item: StatsImportItem) => {
   const label = matchLabel(item.matchId);
 
-  const target = label ? itemTarget(item, label) : "—";
+  const target =
+    label && item.status !== "unmatched"
+      ? t("page.tournaments.statsImport.game", { match: label, number: item.gameNumber })
+      : (label ?? "—");
 
   return `${formatDate(item.playedAt)} · ${target}`;
 };
 
-const itemReason = (item: StatsImportItem) => {
-  switch (item.status) {
-    case "unmatched": {
-      return t(`page.tournaments.statsImport.unmatched.${item.reason}`);
-    }
-
-    case "failed": {
-      return t(`page.tournaments.statsImport.failed.${item.reason}`);
-    }
-
-    case "imported":
-    case "already_imported": {
-      return "";
-    }
-
-    default: {
-      const exhaustive: never = item;
-
-      return exhaustive;
-    }
-  }
-};
+const itemReason = (item: StatsImportItem) =>
+  item.status === "unmatched" || item.status === "failed"
+    ? t(`page.tournaments.statsImport.${item.status}.${item.reason}`)
+    : "";
 
 const submit = async () => {
   if (!group.value.trim()) {
@@ -186,11 +145,7 @@ const submit = async () => {
     group.value = "";
     toast.add({ color: "success", title: t("page.tournaments.statsImport.started") });
   } catch (requestError) {
-    toast.add({
-      color: "danger",
-      description: getApiErrorMessage(requestError) ?? undefined,
-      title: t("page.tournaments.statsImport.startError"),
-    });
+    reportError(requestError, t("page.tournaments.statsImport.startError"));
   } finally {
     submitting.value = false;
   }
@@ -243,7 +198,7 @@ const submit = async () => {
     <div v-else class="flex flex-col gap-3" aria-live="polite">
       <div class="flex flex-wrap items-center gap-2 text-sm">
         <SBadge
-          :color="statusColor(latest.status)"
+          :color="STATUS_COLORS[latest.status]"
           :label="t(`page.tournaments.statsImport.status.${latest.status}`)"
         />
         <span class="text-muted">

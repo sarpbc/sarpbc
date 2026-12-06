@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { getApiErrorMessage, tournamentStageLabel } from "@sarpbc/utils";
-import type { TableColumn, TableRow } from "@sarpbc/design";
+import { tournamentStageLabel } from "@sarpbc/utils";
+import type { TableColumn } from "@sarpbc/design";
 import type { TournamentListItem } from "@sarpbc/types";
 
 const { t } = useI18n();
@@ -11,25 +11,7 @@ const reportError = useReportError();
 const isSyncingAdditions = ref(false);
 const { syncingId, failedFor, iconFor, run: runTournamentSync } = useTournamentSyncFeedback();
 
-const {
-  items: tournaments,
-  total,
-  page,
-  limit,
-  status,
-  error,
-  refresh,
-} = useAdminList("admin-tournaments-list", async (range) => {
-  const response = await getAllTournaments(range);
-
-  return { items: response.tournaments, total: response.total };
-});
-
-const breadcrumbItems = computed(() => [
-  {
-    label: t("page.tournaments.title"),
-  },
-]);
+const list = reactive(useAdminList("admin-tournaments-list", getAllTournaments));
 
 const columns: TableColumn<TournamentListItem>[] = [
   {
@@ -37,28 +19,23 @@ const columns: TableColumn<TournamentListItem>[] = [
     header: t("page.tournaments.columns.name"),
     id: "name",
   },
-  {
-    header: t("page.tournaments.columns.source"),
-    id: "source",
-  },
+  { header: t("page.tournaments.columns.source"), id: "source" },
   {
     cell: ({ row }) =>
       row.original.beginAt ? new Date(row.original.beginAt).toLocaleDateString() : "-",
     header: t("page.tournaments.columns.beginAt"),
     id: "beginAt",
   },
-  {
-    header: t("page.tournaments.columns.actions"),
-    id: "actions",
-  },
+  { header: t("page.tournaments.columns.actions"), id: "actions" },
 ];
 
-const isManualTournament = (tournament: TournamentListItem) => tournament.source !== "pandascore";
+const links = [
+  ["events", "i-fluent-calendar-ltr-24-regular", "events.title"],
+  ["leagues", "i-fluent-ribbon-24-regular", "leagues.title"],
+  ["pandascore-exclusions", "i-fluent-prohibited-24-regular", "exclusions.title"],
+] as const;
 
-const selectRow = (e: Event, row: TableRow<TournamentListItem>) => {
-  e.preventDefault();
-  navigateTo(localePath(`/tournaments/${row.original.id}`));
-};
+const isManualTournament = (tournament: TournamentListItem) => tournament.source !== "pandascore";
 
 const handleSyncAdditions = async () => {
   isSyncingAdditions.value = true;
@@ -66,21 +43,11 @@ const handleSyncAdditions = async () => {
   try {
     await syncTournamentAdditions();
     toast.add({ color: "success", title: t("page.tournaments.syncAdditions") });
-    await refresh();
+    await list.refresh();
   } catch (syncError) {
     reportError(syncError);
   } finally {
     isSyncingAdditions.value = false;
-  }
-};
-
-const handleSyncTournament = async (e: Event, tournamentId: string) => {
-  e.stopPropagation();
-
-  try {
-    await runTournamentSync(tournamentId, refresh);
-  } catch (syncError) {
-    reportError(syncError);
   }
 };
 </script>
@@ -88,27 +55,17 @@ const handleSyncTournament = async (e: Event, tournamentId: string) => {
 <template>
   <NuxtLayout name="header">
     <template #breadcrumb>
-      <SBreadcrumb :items="breadcrumbItems" />
+      <SBreadcrumb :items="[{ label: t('page.tournaments.title') }]" />
     </template>
     <template #action>
       <div class="flex flex-row flex-wrap gap-2">
         <SButton
+          v-for="[path, icon, label] in links"
+          :key="path"
           variant="tertiary"
-          icon="i-fluent-calendar-ltr-24-regular"
-          :label="$t('page.tournaments.events.title')"
-          :to="localePath('/tournaments/events')"
-        />
-        <SButton
-          variant="tertiary"
-          icon="i-fluent-ribbon-24-regular"
-          :label="$t('page.tournaments.leagues.title')"
-          :to="localePath('/tournaments/leagues')"
-        />
-        <SButton
-          variant="tertiary"
-          icon="i-fluent-prohibited-24-regular"
-          :label="$t('page.tournaments.exclusions.title')"
-          :to="localePath('/tournaments/pandascore-exclusions')"
+          :icon="icon"
+          :label="$t(`page.tournaments.${label}`)"
+          :to="localePath(`/tournaments/${path}`)"
         />
         <SButton
           variant="secondary"
@@ -126,68 +83,42 @@ const handleSyncTournament = async (e: Event, tournamentId: string) => {
     </template>
 
     <DashboardContent>
-      <SErrorState
-        v-if="status === 'error'"
-        :message="getApiErrorMessage(error) ?? $t('common.loadFailed')"
-        @retry="refresh()"
-      />
-      <ClientOnly v-else>
-        <STable
-          :data="tournaments"
-          :columns="columns"
-          :loading="status === 'pending'"
-          sticky
-          @select="selectRow"
-        >
-          <template #empty>
-            {{ $t("page.tournaments.noTournaments") }}
-          </template>
-          <template #source-cell="{ row }">
-            <SBadge
-              :color="isManualTournament(row.original) ? 'info' : 'neutral'"
-              :label="$t(`page.tournaments.source.${row.original.source}`)"
-            />
-          </template>
-          <template #actions-cell="{ row }">
-            <div class="flex flex-row items-center justify-end gap-1">
-              <SButton
-                variant="tertiary"
-                size="sm"
-                icon="i-fluent-edit-24-regular"
-                :title="$t('page.tournaments.edit.action')"
-                :to="localePath(`/tournaments/${row.original.id}/edit`)"
-                @click.stop
-              />
-              <SButton
-                v-if="!isManualTournament(row.original)"
-                variant="tertiary"
-                size="sm"
-                :icon="iconFor(row.original.id)"
-                :danger="failedFor(row.original.id)"
-                :loading="syncingId === row.original.id"
-                :title="$t('page.tournaments.syncTournament')"
-                @click="(e) => handleSyncTournament(e, row.original.id)"
-              />
-            </div>
-          </template>
-        </STable>
-
-        <div
-          v-if="status !== 'pending' && tournaments.length > 0"
-          class="mt-4 flex w-full flex-row items-center justify-between gap-4"
-        >
-          <span class="text-muted">
-            {{ t("page.tournaments.tournamentsCount", { count: total }) }}
-          </span>
-          <SPagination
-            v-if="total > limit"
-            :page="page"
-            :total="total"
-            :items-per-page="limit"
-            @update:page="page = $event"
+      <DashboardPagedTable
+        :list="list"
+        :columns="columns"
+        :count="t('page.tournaments.tournamentsCount', { count: list.total })"
+        :to="(tournament) => `/tournaments/${tournament.id}`"
+        always-count
+      >
+        <template #empty>{{ $t("page.tournaments.noTournaments") }}</template>
+        <template #source-cell="{ row }">
+          <SBadge
+            :color="isManualTournament(row.original) ? 'info' : 'neutral'"
+            :label="$t(`page.tournaments.source.${row.original.source}`)"
           />
-        </div>
-      </ClientOnly>
+        </template>
+        <template #actions-cell="{ row }">
+          <div class="flex flex-row items-center justify-end gap-1">
+            <SButton
+              variant="tertiary"
+              size="sm"
+              icon="i-fluent-edit-24-regular"
+              :title="$t('page.tournaments.edit.action')"
+              :to="localePath(`/tournaments/${row.original.id}/edit`)"
+            />
+            <SButton
+              v-if="!isManualTournament(row.original)"
+              variant="tertiary"
+              size="sm"
+              :icon="iconFor(row.original.id)"
+              :danger="failedFor(row.original.id)"
+              :loading="syncingId === row.original.id"
+              :title="$t('page.tournaments.syncTournament')"
+              @click="runTournamentSync(row.original.id, list.refresh)"
+            />
+          </div>
+        </template>
+      </DashboardPagedTable>
     </DashboardContent>
   </NuxtLayout>
 </template>

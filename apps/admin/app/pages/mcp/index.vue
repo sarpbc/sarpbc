@@ -24,16 +24,11 @@ const columns: TableColumn<McpConnection>[] = [
     cell: ({ row }) => dateFormatter.value.format(new Date(row.original.connectedAt)),
     header: t("page.mcp.columns.connectedAt"),
   },
-  {
-    header: "",
-    id: "actions",
-  },
+  { header: "", id: "actions" },
 ];
 
 const copied = ref(false);
 const connectionToRemove = ref<McpConnection | null>(null);
-const isDisconnectModalOpen = ref(false);
-const isDisconnecting = ref(false);
 
 const {
   status,
@@ -57,32 +52,9 @@ const copyUrl = async () => {
   }
 };
 
-const openDisconnectModal = (connection: McpConnection) => {
-  connectionToRemove.value = connection;
-  isDisconnectModalOpen.value = true;
-};
-
-const confirmDisconnect = async () => {
-  if (!connectionToRemove.value) {
-    return;
-  }
-
-  isDisconnecting.value = true;
-
-  try {
-    await disconnectMcpClient(connectionToRemove.value.clientId);
-    isDisconnectModalOpen.value = false;
-    connectionToRemove.value = null;
-    toast.add({ color: "success", title: t("page.mcp.disconnect.success") });
-    await refresh();
-  } catch (error_) {
-    toast.add({
-      color: "danger",
-      title: getApiErrorMessage(error_) ?? t("page.mcp.disconnect.failed"),
-    });
-  } finally {
-    isDisconnecting.value = false;
-  }
+const disconnect = async (connection: McpConnection) => {
+  await disconnectMcpClient(connection.clientId);
+  toast.add({ color: "success", title: t("page.mcp.disconnect.success") });
 };
 </script>
 
@@ -140,7 +112,7 @@ const confirmDisconnect = async () => {
                 size="sm"
                 icon="i-fluent-plug-disconnected-24-regular"
                 :aria-label="$t('page.mcp.disconnect.title')"
-                @click="openDisconnectModal(row.original)"
+                @click="connectionToRemove = row.original"
               />
             </template>
           </STable>
@@ -148,35 +120,18 @@ const confirmDisconnect = async () => {
       </div>
     </DashboardContent>
 
-    <SModal
-      v-model:open="isDisconnectModalOpen"
+    <ConfirmDeleteModal
+      v-model:target="connectionToRemove"
       :title="$t('page.mcp.disconnect.title')"
-      :dismissible="!isDisconnecting"
-    >
-      <template #body>
-        <p>
-          {{
-            $t("page.mcp.disconnect.confirm", {
-              name: connectionToRemove?.name ?? $t("page.mcp.unnamedClient"),
-            })
-          }}
-        </p>
-      </template>
-      <template #footer>
-        <SButton
-          icon="i-fluent-plug-disconnected-24-regular"
-          danger
-          :label="$t('page.mcp.disconnect.confirmButton')"
-          :loading="isDisconnecting"
-          @click="confirmDisconnect"
-        />
-        <SButton
-          variant="secondary"
-          :label="$t('common.cancel')"
-          :disabled="isDisconnecting"
-          @click="isDisconnectModalOpen = false"
-        />
-      </template>
-    </SModal>
+      :confirm-label="$t('page.mcp.disconnect.confirmButton')"
+      :message="
+        (target) =>
+          $t('page.mcp.disconnect.confirm', { name: target.name ?? $t('page.mcp.unnamedClient') })
+      "
+      :remove="disconnect"
+      icon="i-fluent-plug-disconnected-24-regular"
+      :failed-title="$t('page.mcp.disconnect.failed')"
+      @deleted="refresh()"
+    />
   </NuxtLayout>
 </template>

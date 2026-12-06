@@ -15,8 +15,6 @@ import {
 import { Throttle } from "@nestjs/throttler";
 import { ReplyService } from "../../application/reply.service";
 import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import { CurrentUserId } from "../../../user/infrastructure/http/decorator/current-user.decorator";
 import { CreateReplyDto } from "./dto/create-reply.dto";
 import type { CreateReplyInput } from "./dto/create-reply.dto";
@@ -24,6 +22,7 @@ import { ListRepliesQueryDto } from "./dto/list-replies-query.dto";
 import type { ListRepliesQueryInput } from "./dto/list-replies-query.dto";
 import { ReportReplyDto } from "./dto/report-reply.dto";
 import type { ReportReplyInput } from "./dto/report-reply.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("replies")
 export class ReplyController {
@@ -65,16 +64,14 @@ export class ReplyController {
     return { report };
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("forum.moderate")
+  @StaffOnly("forum.moderate")
   @Patch(":id/hide")
   @HttpCode(HttpStatus.NO_CONTENT)
   async hide(@Param("id", ParseUUIDPipe) id: string) {
     await this.replyService.hide(id);
   }
 
-  @UseGuards(AuthGuard, PermissionGuard)
-  @RequirePermissions("forum.moderate")
+  @StaffOnly("forum.moderate")
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param("id", ParseUUIDPipe) id: string) {

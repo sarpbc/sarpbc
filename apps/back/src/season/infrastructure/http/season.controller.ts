@@ -17,11 +17,7 @@ import {
   Patch,
   Post,
   Put,
-  UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import { SeasonArchiveService } from "../../application/season-archive.service";
 import { SeasonService } from "../../application/season.service";
 import {
@@ -40,10 +36,10 @@ import type {
   SeasonInput,
   UpdateSeasonParticipantInput,
 } from "./dto/season.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("seasons")
-@UseGuards(AuthGuard, PermissionGuard)
-@RequirePermissions("tournaments.manage")
+@StaffOnly("tournaments.manage")
 export class SeasonController {
   constructor(
     private readonly seasons: SeasonService,

@@ -9,7 +9,6 @@ import {
   Put,
   Patch,
   Delete,
-  UseGuards,
   HttpCode,
   HttpStatus,
   BadRequestException,
@@ -43,9 +42,6 @@ import { CreateTournamentDto, UpdateTournamentDto } from "./dto/create-tournamen
 import type { CreateTournamentInput, UpdateTournamentInput } from "./dto/create-tournament.dto";
 import { CreateLeagueDto, UpdateLeagueDto } from "./dto/manual-catalog.dto";
 import type { CreateLeagueInput, UpdateLeagueInput } from "./dto/manual-catalog.dto";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import type { TournamentQueries } from "../../application/ports";
 import { SyncNewTournamentsUseCase } from "../../application/sync/sync-new-tournaments.use-case";
 import { SyncPandascoreTournamentUseCase } from "../../application/sync/sync-pandascore-tournament.use-case";
@@ -90,6 +86,7 @@ import {
   mapTournamentDetail,
   mapTournamentListItem,
 } from "./tournament.mapper";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 @Controller("tournaments")
 export class TournamentController {
@@ -134,15 +131,13 @@ export class TournamentController {
     return { leagues: leagues.map(mapLeague) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post("leagues")
   async createLeague(@Body({ schema: CreateLeagueDto }) dto: CreateLeagueInput) {
     return { league: mapLeague(await this.catalogService.createLeague(dto)) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Patch("leagues/:leagueId")
   async updateLeague(
     @Param("leagueId") leagueId: string,
@@ -151,8 +146,7 @@ export class TournamentController {
     return { league: mapLeague(await this.catalogService.updateLeague(leagueId, dto)) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("leagues/:leagueId/source")
   async setLeagueSource(
     @Param("leagueId") leagueId: string,
@@ -163,8 +157,7 @@ export class TournamentController {
     };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get("without-matches")
   async findWithoutMatches() {
     const tournaments = await this.tournaments.findPandascoreWithoutMatches();
@@ -172,8 +165,7 @@ export class TournamentController {
     return { tournaments };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post()
   async create(@Body({ schema: CreateTournamentDto }) dto: CreateTournamentInput) {
     const tournament = await this.manualTournamentService.create(dto);
@@ -192,8 +184,7 @@ export class TournamentController {
     return { tournament };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Patch(":id")
   async update(
     @Param("id") id: string,
@@ -204,8 +195,7 @@ export class TournamentController {
     return { tournament: mapTournamentDetail(tournament) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put(":id/source")
   async setSource(@Param("id") id: string, @Body({ schema: SetSourceDto }) body: SetSourceInput) {
     const tournament = await this.manualTournamentService.setSource(id, body.sourceUrl);
@@ -213,23 +203,20 @@ export class TournamentController {
     return { tournament: mapTournamentDetail(tournament) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get(":id/deletion-summary")
   async deletionSummary(@Param("id") id: string) {
     return await this.deletionService.preview({ id, kind: "tournament" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param("id") id: string, @CurrentUserId() userId: string) {
     await this.deletionService.delete({ id, kind: "tournament" }, userId);
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post("sync/additions")
   async syncPandascoreAdditions() {
     const sync = await this.syncNewTournaments.execute();
@@ -237,8 +224,7 @@ export class TournamentController {
     return { success: true, sync };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post("sync/pandascore/:pandascoreId")
   async syncTournamentByPandascoreId(@Param("pandascoreId", ParseIntPipe) pandascoreId: number) {
     if (pandascoreId <= 0) {
@@ -255,8 +241,7 @@ export class TournamentController {
     };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post(":id/sync")
   async syncTournamentFromPandascore(@Param("id") id: string) {
     await this.syncTournaments.execute(id);
@@ -267,8 +252,7 @@ export class TournamentController {
   }
 
   @Post(":tournamentId/enable-pickems")
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   async setPickemsEnabled(
     @Param("tournamentId") tournamentId: string,
     @Body("enabled") enabled: boolean,
@@ -305,8 +289,7 @@ export class TournamentController {
     return { awards };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post(":id/awards")
   async createAward(
     @Param("id") tournamentId: string,
@@ -323,8 +306,7 @@ export class TournamentController {
     return { award };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("awards/:awardId/source")
   async setAwardSource(
     @Param("awardId") awardId: string,
@@ -333,8 +315,7 @@ export class TournamentController {
     return { award: await this.playerAwardService.setSource(awardId, body.sourceUrl) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Delete(":id/awards/:awardId")
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteAward(@Param("id") tournamentId: string, @Param("awardId") awardId: string) {
@@ -346,8 +327,7 @@ export class TournamentController {
     return await this.tournamentPrizesRead.findByTournamentId(id);
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put(":id/prizes")
   async setPrizes(
     @Param("id") tournamentId: string,
@@ -356,8 +336,7 @@ export class TournamentController {
     return await this.tournamentPrizeService.setDistribution(tournamentId, dto.prizes);
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post(":id/matches")
   async createMatch(
     @Param("id") tournamentId: string,
@@ -378,8 +357,7 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Post(":id/bracket")
   async createEmptyBracket(
     @Param("id") tournamentId: string,
@@ -390,8 +368,7 @@ export class TournamentController {
     return { matches: matches.map(mapTournamentMatchListItem) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/bracket")
   async setMatchBracket(
     @Param("matchId") matchId: string,
@@ -402,8 +379,7 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/winner")
   async setMatchWinner(
     @Param("matchId") matchId: string,
@@ -414,8 +390,7 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Patch("matches/:matchId")
   async updateMatch(
     @Param("matchId") matchId: string,
@@ -430,8 +405,7 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/vods")
   async setMatchVods(
     @Param("matchId") matchId: string,
@@ -442,8 +416,7 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/source")
   async setMatchSource(
     @Param("matchId") matchId: string,
@@ -454,8 +427,7 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/forfeit")
   async setMatchForfeit(
     @Param("matchId") matchId: string,
@@ -466,15 +438,13 @@ export class TournamentController {
     return { match: withPublicSlug(match) };
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get("matches/:matchId/streams")
   async getMatchStreams(@Param("matchId") matchId: string) {
     return await this.streamService.find({ id: matchId, kind: "match" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/streams")
   async setMatchStreams(
     @Param("matchId") matchId: string,
@@ -483,8 +453,7 @@ export class TournamentController {
     return await this.streamService.set({ id: matchId, kind: "match" }, body.streams, "manual");
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get("matches/:matchId/lineups")
   async getMatchLineups(@Param("matchId") matchId: string) {
     return (await this.lineupsResponse(
@@ -493,15 +462,13 @@ export class TournamentController {
     )) satisfies MatchLineupsResponse;
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get("matches/:matchId/viewership")
   async getMatchViewership(@Param("matchId") matchId: string) {
     return await this.viewershipService.find({ id: matchId, kind: "match" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/lineups")
   async setMatchLineups(
     @Param("matchId") matchId: string,
@@ -513,8 +480,7 @@ export class TournamentController {
     )) satisfies MatchLineupsResponse;
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put("matches/:matchId/viewership")
   async setMatchViewership(
     @Param("matchId") matchId: string,
@@ -523,15 +489,13 @@ export class TournamentController {
     return await this.viewershipService.set({ id: matchId, kind: "match" }, body.viewership);
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Get(":id/streams")
   async getTournamentStreams(@Param("id") id: string) {
     return await this.streamService.find({ id, kind: "tournament" });
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Put(":id/streams")
   async setTournamentStreams(
     @Param("id") id: string,
@@ -540,8 +504,7 @@ export class TournamentController {
     return await this.streamService.set({ id, kind: "tournament" }, body.streams, "manual");
   }
 
-  @RequirePermissions("tournaments.manage")
-  @UseGuards(AuthGuard, PermissionGuard)
+  @StaffOnly("tournaments.manage")
   @Delete("matches/:matchId")
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteMatch(@Param("matchId") matchId: string) {

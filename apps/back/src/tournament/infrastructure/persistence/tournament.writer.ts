@@ -12,8 +12,7 @@ import type { League } from "../../domain/league";
 import type { ParticipantSnapshot } from "../../domain/tournament-participant";
 import type { TournamentWriter } from "../../application/ports";
 import type { ManualCandidate } from "../../domain/manual-counterpart";
-import { toTournament, toLeague, toParticipant } from "./competition.mapper";
-import { TOURNAMENT_POPULATE } from "./tournament-populate";
+import { TOURNAMENT_POPULATE, toTournament, toLeague, toParticipant } from "./competition.mapper";
 import { unchangedJson } from "./unchanged-json";
 
 export class CompetitionTournamentWriter implements TournamentWriter {

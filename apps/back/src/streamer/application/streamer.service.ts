@@ -2,10 +2,12 @@ import type { LiveStreamer } from "@sarpbc/types";
 import { twitchChannelUrl } from "@sarpbc/utils";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import { byViewerCount } from "../domain/live-stream";
-import type { LiveStreamCache, LiveStreamSnapshot } from "./ports/live-stream-cache";
-import type { LiveStreamSource } from "./ports/live-stream-source";
-import type { TrackedStreamerStore } from "./ports/tracked-streamer-store";
+import type {
+  LiveStreamCache,
+  LiveStreamSnapshot,
+  LiveStreamSource,
+  TrackedStreamerStore,
+} from "./ports";
 
 export const LIVE_STREAMS_FRESH_MS = 90_000;
 
@@ -99,15 +101,15 @@ export class StreamerService {
     const names = new Map(tracked.map((streamer) => [streamer.login, streamer.displayName]));
     const live = await source.findLiveRocketLeague([...names.keys()]);
 
-    return byViewerCount(
-      live.map((stream) => ({
+    return live
+      .map((stream) => ({
         displayName: names.get(stream.login) ?? stream.displayName,
         login: stream.login,
         title: stream.title,
         url: twitchChannelUrl(stream.login),
         viewerCount: stream.viewerCount,
-      })),
-    ) satisfies LiveStreamer[];
+      }))
+      .toSorted((a, b) => b.viewerCount - a.viewerCount) satisfies LiveStreamer[];
   }
 
   private isFresh(snapshot: LiveStreamSnapshot) {

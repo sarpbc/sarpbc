@@ -20,6 +20,12 @@ export interface MatchParticipantLookups {
   players: IdOrSlugLookup<Player>;
 }
 
+interface Named {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export const resolveMatchParticipantIds = async (
   tournament: Tournament,
   input: MatchParticipantsInput,
@@ -57,16 +63,40 @@ export const resolveMatchParticipantIds = async (
     resolved.push(participant);
   };
 
-  const rejectParticipantId = (token: string, field: "teams" | "players") => {
-    const asParticipant = byParticipantId.get(token);
+  const addEntities = async <Entity extends Named>(
+    tokens: readonly string[] | undefined,
+    noun: "Team" | "Player",
+    lookup: IdOrSlugLookup<Entity>,
+    participantOf: ReadonlyMap<string, TournamentParticipant>,
+    notRegistered: (entity: Entity) => string,
+  ) => {
+    const field = noun === "Team" ? "teams" : "players";
 
-    if (!asParticipant) {
-      return;
-    }
+    await mapSequentially(tokens ?? [], async (token) => {
+      const asParticipant = byParticipantId.get(token);
 
-    throw new InvalidInputError(
-      `"${token}" is a tournament participant id for ${participantName(asParticipant)}. Pass it in participantIds, or pass a slug in ${field}.`,
-    );
+      if (asParticipant) {
+        throw new InvalidInputError(
+          `"${token}" is a tournament participant id for ${participantName(asParticipant)}. Pass it in participantIds, or pass a slug in ${field}.`,
+        );
+      }
+
+      const entity = await findByIdOrSlug(lookup, token);
+
+      if (!entity) {
+        throw new NotFoundError(
+          `${noun} "${token}" was not found. Use search_${field} to find the slug or id.`,
+        );
+      }
+
+      const participant = participantOf.get(entity.id);
+
+      if (!participant) {
+        throw new InvalidInputError(notRegistered(entity));
+      }
+
+      add(participant);
+    });
   };
 
   for (const id of input.participantIds ?? []) {
@@ -86,61 +116,22 @@ export const resolveMatchParticipantIds = async (
     add(participant);
   }
 
-  const teamTokens = input.teams ?? [];
-
-  const foundTeams = await mapSequentially(
-    teamTokens,
-    async (token) => await findByIdOrSlug(lookups.teams, token),
+  await addEntities(
+    input.teams,
+    "Team",
+    lookups.teams,
+    byTeamId,
+    (team) =>
+      `Team "${team.name}" (${team.slug}) is not registered in "${tournament.name}". Register it with update_tournament, or read participants from get_tournament.`,
   );
-
-  for (const [index, token] of teamTokens.entries()) {
-    rejectParticipantId(token, "teams");
-    const team = foundTeams[index];
-
-    if (!team) {
-      throw new NotFoundError(
-        `Team "${token}" was not found. Use search_teams to find the slug or id.`,
-      );
-    }
-
-    const participant = byTeamId.get(team.id);
-
-    if (!participant) {
-      throw new InvalidInputError(
-        `Team "${team.name}" (${team.slug}) is not registered in "${tournament.name}". Register it with update_tournament, or read participants from get_tournament.`,
-      );
-    }
-
-    add(participant);
-  }
-
-  const playerTokens = input.players ?? [];
-
-  const foundPlayers = await mapSequentially(
-    playerTokens,
-    async (token) => await findByIdOrSlug(lookups.players, token),
+  await addEntities(
+    input.players,
+    "Player",
+    lookups.players,
+    byPlayerId,
+    (player) =>
+      `Player "${player.name}" (${player.slug}) is not a participant of "${tournament.name}" without a team. Register them with update_tournament playerParticipants, or read participants from get_tournament.`,
   );
-
-  for (const [index, token] of playerTokens.entries()) {
-    rejectParticipantId(token, "players");
-    const player = foundPlayers[index];
-
-    if (!player) {
-      throw new NotFoundError(
-        `Player "${token}" was not found. Use search_players to find the slug or id.`,
-      );
-    }
-
-    const participant = byPlayerId.get(player.id);
-
-    if (!participant) {
-      throw new InvalidInputError(
-        `Player "${player.name}" (${player.slug}) is not a participant of "${tournament.name}" without a team. Register them with update_tournament playerParticipants, or read participants from get_tournament.`,
-      );
-    }
-
-    add(participant);
-  }
 
   if (resolved.length > 2) {
     throw new InvalidInputError(

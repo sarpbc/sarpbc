@@ -11,21 +11,6 @@ if (route.query.tab === "past") {
   });
 }
 
-const {
-  offset,
-  pending,
-  error,
-  refresh,
-  scheduleMatches,
-  liveMatchIds,
-  totalMatches,
-  currentPage,
-  totalPages,
-  hasPrevious,
-  hasNext,
-  getPageQuery,
-} = useMatchesListPage();
-
 setPageSeo({
   description: t("page.matches.seo.description"),
   title: t("page.matches.seo.title"),
@@ -33,19 +18,5 @@ setPageSeo({
 </script>
 
 <template>
-  <MatchListDirectory
-    kind="schedule"
-    :pending="pending"
-    :has-error="Boolean(error)"
-    :matches="scheduleMatches"
-    :live-match-ids="liveMatchIds"
-    :total-matches="totalMatches"
-    :current-page="currentPage"
-    :total-pages="totalPages"
-    :has-previous="hasPrevious"
-    :has-next="hasNext"
-    :get-page-query="getPageQuery"
-    :offset="offset"
-    @retry="refresh()"
-  />
+  <MatchListDirectory kind="schedule" />
 </template>

@@ -1,7 +1,5 @@
 import { defineEntity, p } from "@mikro-orm/core";
 import { Player, Team } from "../../../roster/infrastructure/roster-persistence";
-import { MatchRepository } from "./match.repository";
-import { TournamentRepository } from "./tournament.repository";
 import type { OfficialMatchStream } from "../../domain/official-match-stream";
 import type { LeagueStaffField } from "../../domain/league";
 import type { MatchStaffField } from "../../domain/match";
@@ -99,7 +97,6 @@ export const TournamentSchema = defineEntity({
     winner: p.manyToOne(TournamentParticipant).nullable(),
     winnerType: p.string().nullable(),
   },
-  repository: () => TournamentRepository,
   uniques: [{ properties: ["event", "slug"] }],
 });
 
@@ -153,7 +150,6 @@ export const MatchSchema = defineEntity({
     vods: p.json().$type<MatchVod[]>().default([]),
     winner: p.manyToOne(TournamentParticipant).nullable(),
   },
-  repository: () => MatchRepository,
 });
 
 export const BracketLinkSchema = defineEntity({

@@ -2,10 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { LiveStreamer } from "@sarpbc/types";
 import { z } from "zod";
 import type { RedisService } from "../../../infrastructure/redis/redis.service";
-import type {
-  LiveStreamCache,
-  LiveStreamSnapshot,
-} from "../../application/ports/live-stream-cache";
+import type { LiveStreamCache, LiveStreamSnapshot } from "../../application/ports";
 
 export const LIVE_STREAMS_KEY = "streamers:live";
 export const LIVE_STREAMS_LOCK_KEY = "streamers:live:refresh";

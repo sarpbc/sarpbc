@@ -13,36 +13,16 @@ const isHttpUrl = (value: string) => {
   }
 };
 
-export const mapOfficialMatchStreams = (streams: MatchStreamDto[] | undefined) => {
-  if (!streams || streams.length === 0) {
-    return [];
-  }
-
-  const seen = new Set<string>();
-  const official: OfficialMatchStream[] = [];
+export const mapOfficialMatchStreams = (streams: MatchStreamDto[] = []) => {
+  const official = new Map<string, OfficialMatchStream>();
 
   for (const stream of streams) {
-    if (!stream.official) {
-      continue;
-    }
+    const url = stream.raw_url.trim();
 
-    const url = stream.raw_url?.trim();
-
-    if (!url || !isHttpUrl(url) || seen.has(url)) {
-      continue;
-    }
-
-    seen.add(url);
-    official.push({
-      language: stream.language?.trim() ?? "",
-      main: stream.main,
-      url,
-    });
-
-    if (official.length >= MAX_OFFICIAL_STREAMS) {
-      break;
+    if (stream.official && isHttpUrl(url) && !official.has(url)) {
+      official.set(url, { language: stream.language.trim(), main: stream.main, url });
     }
   }
 
-  return official;
+  return [...official.values()].slice(0, MAX_OFFICIAL_STREAMS);
 };

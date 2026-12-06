@@ -32,7 +32,7 @@ export interface ForumWriteScope {
   posts: PostStore;
   topics: TopicStore;
   users: { findById: (id: string) => Promise<Author | null> };
-  replies: { deleteAllForPost: (id: string) => Promise<void> };
+  replies: { deleteAllForTarget: (type: "forumPost", id: string) => Promise<void> };
 }
 
 export interface ForumTransaction {

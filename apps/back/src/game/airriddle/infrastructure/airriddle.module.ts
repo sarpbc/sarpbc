@@ -4,8 +4,7 @@ import { DateTime } from "luxon";
 import { log } from "evlog";
 import { PlayerService } from "../../../roster/application/player.service";
 import { MikroDailyRiddles } from "./persistence/airriddle.store";
-import { AirRiddleJob } from "./airriddle.job";
-import { RIDDLE_TIME_ZONE } from "./riddle-time-zone";
+import { AirRiddleJob, RIDDLE_TIME_ZONE } from "./airriddle.job";
 import { Module } from "@nestjs/common";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { AirRiddle } from "./persistence/airriddle.entity";
@@ -15,7 +14,7 @@ import { RosterModule } from "../../../roster/infrastructure/roster.module";
 
 @Module({
   controllers: [AirRiddleController],
-  exports: [AirRiddleService],
+
   imports: [MikroOrmModule.forFeature([AirRiddle]), RosterModule],
   providers: [
     AirRiddleJob,

@@ -28,12 +28,8 @@ export class PostService {
     return await this.postRepository.findByTopicId(topicId);
   }
 
-  async findById(ref: EntityRef) {
-    return await this.postRepository.findWithDetails(ref);
-  }
-
   async findByIdDto(ref: EntityRef, locale: SupportedLocale) {
-    const post = await this.findById(ref);
+    const post = await this.postRepository.findWithDetails(ref);
 
     if (!post) {
       return null satisfies ForumPost | null;
@@ -75,9 +71,7 @@ export class PostService {
         });
       }
 
-      const existing = await scope.posts.findById(createPostInput.id);
-
-      if (existing) {
+      if (await scope.posts.findById(createPostInput.id)) {
         throw new ConflictError(
           "A post with this ID already exists. Refresh the page and try again.",
         );
@@ -109,25 +103,20 @@ export class PostService {
 
       await scope.posts.save(newPost);
 
-      if (
-        user.role === "admin" &&
-        createPostInput.translations?.length !== undefined &&
-        createPostInput.translations.length !== 0
-      ) {
-        const translations = createPostInput.translations.map((tr) => ({
-          content: sanitizePlainText(tr.content),
-          createdAt: this.now(),
-          id: this.id(),
-          locale: tr.locale,
-          post: { id: newPost.id },
-          title: sanitizePlainText(tr.title),
-          updatedAt: null,
-        }));
-
-        await mapSequentially(translations, async (translation) => {
-          await scope.posts.saveTranslation(translation);
-        });
-      }
+      await mapSequentially(
+        user.role === "admin" ? (createPostInput.translations ?? []) : [],
+        async (tr) => {
+          await scope.posts.saveTranslation({
+            content: sanitizePlainText(tr.content),
+            createdAt: this.now(),
+            id: this.id(),
+            locale: tr.locale,
+            post: { id: newPost.id },
+            title: sanitizePlainText(tr.title),
+            updatedAt: null,
+          });
+        },
+      );
     });
     const created = await this.postRepository.findById(createPostInput.id);
 
@@ -150,10 +139,8 @@ export class PostService {
         throw new NotFoundError("Post not found");
       }
 
-      await scope.replies.deleteAllForPost(id);
-
+      await scope.replies.deleteAllForTarget("forumPost", id);
       await scope.posts.deleteTranslations(post);
-
       await scope.posts.delete(post);
     });
   }
@@ -169,11 +156,9 @@ export class PostService {
     }
 
     const nextAvailable = new Date(latest.createdAt.getTime() + POST_CREATION_COOLDOWN_MS);
-    const canCreate = nextAvailable <= this.now();
 
-    return {
-      canCreate,
-      nextAvailableAt: canCreate ? null : nextAvailable,
-    };
+    return nextAvailable <= this.now()
+      ? { canCreate: true, nextAvailableAt: null }
+      : { canCreate: false, nextAvailableAt: nextAvailable };
   }
 }

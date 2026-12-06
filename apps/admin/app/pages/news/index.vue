@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { watchDebounced } from "@vueuse/core";
 import type { NewsArticleAdmin, NewsType } from "@sarpbc/types";
 import type { MenuItem, TableColumn, TableRow } from "@sarpbc/design";
 import { getApiErrorMessage, hasFrenchTranslation } from "@sarpbc/utils";
@@ -12,11 +11,7 @@ const reportError = useReportError();
 
 const dateFormatter = useDateFormatter({ day: "numeric", month: "short", year: "numeric" });
 
-const items = [
-  {
-    label: t("page.news.title"),
-  },
-];
+const items = [{ label: t("page.news.title") }];
 
 const columns: TableColumn<NewsArticleAdmin>[] = [
   {
@@ -37,22 +32,19 @@ const columns: TableColumn<NewsArticleAdmin>[] = [
         titleFr: row.original.titleFr ?? null,
       });
 
-      if (english && french) {
-        return t("page.news.locale.enFr");
+      if (!french) {
+        return t("page.news.locale.enOnly");
       }
 
-      return french ? t("page.news.locale.frOnly") : t("page.news.locale.enOnly");
+      return english ? t("page.news.locale.enFr") : t("page.news.locale.frOnly");
     },
     header: t("page.news.columns.languages"),
     id: "languages",
   },
   {
     accessorKey: "type",
-    cell: ({ row }) => {
-      const value = row.original.type;
-
-      return value === "article" ? t("page.news.type.article") : t("page.news.type.short");
-    },
+    cell: ({ row }) =>
+      row.original.type === "article" ? t("page.news.type.article") : t("page.news.type.short"),
     header: t("page.news.columns.format"),
   },
   {
@@ -73,7 +65,6 @@ const columns: TableColumn<NewsArticleAdmin>[] = [
   },
 ];
 
-const searchInput = ref("");
 const statusFilter = ref<"all" | "draft" | "published">("all");
 const typeFilter = ref<"all" | NewsType>("all");
 
@@ -94,6 +85,7 @@ const {
   total,
   page,
   search,
+  searchInput,
   limit,
   status,
   error,
@@ -110,14 +102,6 @@ const {
     return { items: response.data, total: response.total };
   },
   [statusFilter, typeFilter],
-);
-
-watchDebounced(
-  searchInput,
-  (value) => {
-    search.value = value.trim();
-  },
-  { debounce: SEARCH_DEBOUNCE_MS },
 );
 
 const isFiltered = computed(
@@ -221,10 +205,7 @@ const saveTitle = async () => {
     });
     isRenameModalOpen.value = false;
     articleToRename.value = null;
-    toast.add({
-      color: "success",
-      title: t("page.news.actions.renamed"),
-    });
+    toast.add({ color: "success", title: t("page.news.actions.renamed") });
     await refresh();
   } catch (renameError) {
     reportError(renameError, t("page.news.actions.renameFailed"));
@@ -234,10 +215,7 @@ const saveTitle = async () => {
 };
 
 const onDeleted = async () => {
-  toast.add({
-    color: "success",
-    title: t("page.news.actions.deleted"),
-  });
+  toast.add({ color: "success", title: t("page.news.actions.deleted") });
   await refresh();
 };
 </script>

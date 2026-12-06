@@ -37,12 +37,6 @@ interface TierRow {
   points: number | null;
 }
 
-interface ValidTier {
-  from: number;
-  to: number;
-  points: number;
-}
-
 const { circuitId, region } = defineProps<{ circuitId: string; region: string | null }>();
 const target = defineModel<ScaleEditorTarget | null>("target", { required: true });
 const emit = defineEmits<{ saved: [circuit: CircuitDetail] }>();
@@ -128,23 +122,15 @@ const toggleRegionTeam = (teamId: string, selected: boolean) => {
     : regionTeamIds.value.filter((id) => id !== teamId);
 };
 
-const toFinish = (row: FinishRow) => {
-  const { teamId, placement } = row;
+const inRange = (value: number | null, min: number, max: number): value is number =>
+  value !== null && Number.isInteger(value) && value >= min && value <= max;
 
-  if (
-    teamId === undefined ||
-    placement === null ||
-    !Number.isInteger(placement) ||
-    placement < 1 ||
-    placement > MAX_CIRCUIT_PLACEMENT
-  ) {
-    return null;
-  }
+const toFinish = ({ teamId, placement }: FinishRow) =>
+  teamId !== undefined && inRange(placement, 1, MAX_CIRCUIT_PLACEMENT)
+    ? { placement, teamId }
+    : null;
 
-  return { placement, teamId };
-};
-
-const finishes = computed<CircuitStageFinishInput[] | null>(() => {
+const finishes = computed(() => {
   const valid = finishRows.value.flatMap((row) => toFinish(row) ?? []);
 
   return valid.length === finishRows.value.length ? valid : null;
@@ -174,31 +160,12 @@ const addFinish = () => {
   finishRows.value.push({ key: (nextKey += 1), placement: null, teamId: undefined });
 };
 
-const removeFinish = (key: number) => {
-  finishRows.value = finishRows.value.filter((row) => row.key !== key);
-};
-
-const toTier = (row: TierRow) => {
-  const { from, to, points } = row;
-
-  if (
-    from === null ||
-    to === null ||
-    points === null ||
-    !Number.isInteger(from) ||
-    !Number.isInteger(to) ||
-    !Number.isInteger(points) ||
-    from < 1 ||
-    to < from ||
-    to > MAX_CIRCUIT_PLACEMENT ||
-    points < 0 ||
-    points > MAX_CIRCUIT_POINTS
-  ) {
-    return null;
-  }
-
-  return { from, points, to };
-};
+const toTier = ({ from, to, points }: TierRow) =>
+  inRange(from, 1, MAX_CIRCUIT_PLACEMENT) &&
+  inRange(to, from, MAX_CIRCUIT_PLACEMENT) &&
+  inRange(points, 0, MAX_CIRCUIT_POINTS)
+    ? { from, points, to }
+    : null;
 
 const rowError = (row: TierRow) => {
   if (toTier(row) !== null) {
@@ -219,7 +186,7 @@ const rowError = (row: TierRow) => {
   });
 };
 
-const tiers = computed<ValidTier[] | null>(() => {
+const tiers = computed(() => {
   const valid = rows.value.flatMap((row) => toTier(row) ?? []);
 
   return valid.length === rows.value.length ? valid : null;
@@ -252,10 +219,6 @@ const addRow = () => {
     points: null,
     to: null,
   });
-};
-
-const removeRow = (key: number) => {
-  rows.value = rows.value.filter((row) => row.key !== key);
 };
 
 const save = async () => {
@@ -358,7 +321,7 @@ const save = async () => {
             danger
             icon="i-fluent-delete-24-regular"
             :aria-label="$t('page.circuits.scale.removeTier')"
-            @click="removeRow(row.key)"
+            @click="rows = rows.filter(({ key }) => key !== row.key)"
           />
         </div>
 
@@ -455,7 +418,7 @@ const save = async () => {
               danger
               icon="i-fluent-delete-24-regular"
               :aria-label="$t('page.circuits.scale.finishes.remove')"
-              @click="removeFinish(row.key)"
+              @click="finishRows = finishRows.filter(({ key }) => key !== row.key)"
             />
           </div>
           <p v-if="hasRepeatedFinish" class="text-sm text-error">

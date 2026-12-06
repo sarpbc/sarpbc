@@ -17,14 +17,12 @@ const model = defineModel<number | null>({ default: null });
 const {
   disabled = false,
   grouping = true,
-  id = null,
   max = null,
   min = null,
   step = 1,
 } = defineProps<{
   disabled?: boolean;
   grouping?: boolean;
-  id?: string | null;
   max?: number | null;
   min?: number | null;
   step?: number;
@@ -51,7 +49,7 @@ const formatOptions = computed(() => ({ useGrouping: grouping }));
       <component :is="adapters.icon" name="i-lucide-minus" class="sb-input-number__icon" />
     </NumberFieldDecrement>
     <NumberFieldInput
-      :id="id ?? field?.id"
+      :id="field?.id"
       class="sb-input-number__field"
       :aria-invalid="field?.invalid.value || undefined"
       :aria-describedby="field?.describedBy.value"

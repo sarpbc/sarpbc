@@ -5,41 +5,21 @@ import type { CreateCommentResult, ReportCommentResult } from "~/types/discussio
 
 const MAX_REFETCH_LIMIT = 100;
 
-interface GetCommentsQuery {
-  targetType: ReplyTargetType;
-  targetId: string;
-  page: number;
-  limit?: number;
-}
-
-interface CreateReplyBody {
-  content: string;
-  postId?: string;
-  newsArticleId?: string;
-  matchId?: string;
-  replyToId?: string;
-}
+const TARGET_FIELD = {
+  forumPost: "postId",
+  match: "matchId",
+  newsArticle: "newsArticleId",
+} as const satisfies Record<ReplyTargetType, string>;
 
 export const getCommentsByTarget = async (
   targetType: ReplyTargetType,
   targetId: string,
-  page = 0,
+  page: number,
   limit?: number,
 ) => {
   try {
-    const query: GetCommentsQuery = {
-      page,
-      targetId,
-      targetType,
-    };
-
-    if (limit !== undefined) {
-      query.limit = limit;
-    }
-
     return await apiFetch<PaginatedReplies>("/replies", {
-      method: "GET",
-      query,
+      query: { limit, page, targetId, targetType },
     });
   } catch (error) {
     console.error("Error fetching comments:", error);
@@ -56,44 +36,13 @@ export const createComment = async (data: {
   targetId: string;
   replyToId?: string;
 }) => {
-  const body: CreateReplyBody = {
-    content: data.content,
-  };
-
-  switch (data.targetType) {
-    case "forumPost": {
-      body.postId = data.targetId;
-      break;
-    }
-
-    case "newsArticle": {
-      body.newsArticleId = data.targetId;
-      break;
-    }
-
-    case "match": {
-      body.matchId = data.targetId;
-      break;
-    }
-
-    default: {
-      const _exhaustive: never = data.targetType;
-
-      return {
-        message: String(_exhaustive),
-        ok: false,
-        reason: "unknown",
-      } satisfies CreateCommentResult;
-    }
-  }
-
-  if (isNonEmptyString(data.replyToId)) {
-    body.replyToId = data.replyToId;
-  }
-
   try {
     const res = await apiFetch<{ reply: Reply }>("/replies", {
-      body,
+      body: {
+        content: data.content,
+        [TARGET_FIELD[data.targetType]]: data.targetId,
+        replyToId: isNonEmptyString(data.replyToId) ? data.replyToId : undefined,
+      },
       method: "POST",
     });
 
@@ -131,10 +80,7 @@ export const deleteComment = async (commentId: string) => {
 
 export const reportComment = async (commentId: string, reason: ReplyReportReason) => {
   try {
-    await apiFetch(`/replies/${commentId}/report`, {
-      body: { reason },
-      method: "POST",
-    });
+    await apiFetch(`/replies/${commentId}/report`, { body: { reason }, method: "POST" });
 
     return { ok: true } satisfies ReportCommentResult;
   } catch (error) {

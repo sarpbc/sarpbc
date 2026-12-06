@@ -1,15 +1,12 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Post, Req } from "@nestjs/common";
 import { useLogger } from "evlog/nestjs";
 import type { FastifyRequest } from "fastify";
-import { AuthGuard } from "../../../auth/infrastructure/http/auth.guard";
-import { RequirePermissions } from "../../../user/infrastructure/http/decorator/require-permissions.decorator";
-import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import { ImagesService } from "../../application/images.service";
 import { SaveImageDto } from "./dto/save-image.dto";
 import type { SaveImageInput } from "./dto/save-image.dto";
+import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
-@UseGuards(AuthGuard, PermissionGuard)
-@RequirePermissions("images.manage")
+@StaffOnly("images.manage")
 @Controller("images")
 export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}

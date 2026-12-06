@@ -9,7 +9,7 @@ export interface StoredStageResult extends CircuitStageResult {
 export interface CircuitStore {
   list: () => Promise<CircuitSummary[]>;
   find: (idOrSlug: string) => Promise<CircuitSummary | null>;
-  slugTaken: (slug: string, exceptId: string | null) => Promise<boolean>;
+  slugTaken: (slug: string, exceptId: string) => Promise<boolean>;
   withSeason: (season: number | null) => Promise<CircuitSummary[]>;
   save: (circuit: CircuitSummary) => Promise<void>;
   remove: (id: string) => Promise<boolean>;

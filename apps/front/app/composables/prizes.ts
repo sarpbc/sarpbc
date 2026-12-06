@@ -4,7 +4,7 @@ import { formatPrizeAmount } from "~/utils/currency-formatter";
 export const STARTGG_URL = "https://www.start.gg";
 
 export const getTournamentPrizes = async (tournamentId: string) =>
-  await apiFetch<TournamentPrizes>(`/tournaments/${tournamentId}/prizes`, { method: "GET" });
+  await apiFetch<TournamentPrizes>(`/tournaments/${tournamentId}/prizes`);
 
 export const usePrizeFormat = () => {
   const { t, locale } = useI18n();

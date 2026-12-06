@@ -56,6 +56,8 @@ const save = async (input: CircuitInput) => {
   }
 };
 
+const stageLabel = (stage: CircuitStage) => tournamentStageLabel(stage.tournament);
+
 const startStage = (stage: PickedStage) => {
   scaleTarget.value = {
     finishes: [],
@@ -67,8 +69,6 @@ const startStage = (stage: PickedStage) => {
     worldwide: false,
   };
 };
-
-const stageLabel = (stage: CircuitStage) => tournamentStageLabel(stage.tournament);
 
 const editStage = (stage: CircuitStage) => {
   scaleTarget.value = {

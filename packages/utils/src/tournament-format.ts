@@ -15,7 +15,7 @@ export interface NamedParticipant {
 export const participantName = (participant: NamedParticipant) =>
   participant.team?.name ?? (participant.players ?? []).map(({ name }) => name).join(" / ");
 
-export interface PicturedParticipant {
+interface PicturedParticipant {
   team: ThemedLogo | null;
   players?: readonly { imageUrl: string | null }[];
 }

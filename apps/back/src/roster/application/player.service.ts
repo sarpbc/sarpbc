@@ -10,28 +10,68 @@ import { CreatePlayerInput, JoinTeamInput, LeaveTeamInput, UpdatePlayerInput } f
 import { Contract } from "../domain/contract";
 import { Player } from "../domain/player";
 import { PlayerPhoto } from "../domain/player-photo";
-import type { ContractWriter, PhotoQueries, PlayerQueries, RosterTransaction } from "./ports";
+import type {
+  ContractWriter,
+  DirectorySearchProps,
+  PhotoQueries,
+  PhotoWriter,
+  PlayerQueries,
+  RosterTransaction,
+} from "./ports";
+import { assignDefined } from "./assign-defined";
 import { requireTeam } from "./require-team";
-import type { DirectorySearchProps } from "./search-props";
 
 const openContracts = async (contracts: ContractWriter, playerId: string) => {
-  const all = await contracts.findByPlayer(playerId);
+  const career = await contracts.findByPlayer(playerId);
 
-  return all.filter((contract) => contract.endDate === null);
+  return career.filter((contract) => contract.endDate === null);
 };
 
-const requireUnmerged = (player: Player | null, id: string) => {
+const requirePlayer = async (players: Pick<PlayerQueries, "findById">, id: string) => {
+  const player = await players.findById(id);
+
   if (!player) {
     throw new NotFoundError(`Player with id "${id}" not found`);
   }
 
-  if (player.mergedIntoId !== null && player.mergedIntoId !== "") {
+  return player;
+};
+
+const requireUnmerged = async (players: Pick<PlayerQueries, "findById">, id: string) => {
+  const player = await requirePlayer(players, id);
+
+  if (player.mergedIntoId !== null) {
     throw new InvalidInputError(
       `${player.name} was merged into player "${player.mergedIntoId}"; edit that player instead`,
     );
   }
 
   return player;
+};
+
+const requirePhoto = async (photos: PhotoWriter, playerId: string, photoId: string) => {
+  const photo = await photos.findById(photoId);
+
+  if (!photo || photo.player.id !== playerId) {
+    throw new NotFoundError(`Photo with id "${photoId}" not found`);
+  }
+
+  return photo;
+};
+
+const savePhoto = async (photos: PhotoWriter, player: Player, url: string) => {
+  const photo = Object.assign(new PlayerPhoto(), { player, url });
+  await photos.save(photo);
+
+  return photo;
+};
+
+const replaceProfilePhoto = async (photos: PhotoWriter, player: Player, url: string) => {
+  const archived = player.replaceProfilePhoto(url);
+
+  if (archived !== null) {
+    await savePhoto(photos, player, archived);
+  }
 };
 
 const birthdayOf = (value: string) => (value === "" ? null : new Date(value));
@@ -60,33 +100,25 @@ export class PlayerService {
   }
 
   private async resolveMerged(player: Player | null) {
-    return player?.mergedIntoId !== null &&
-      player?.mergedIntoId !== undefined &&
-      player.mergedIntoId !== ""
-      ? await this.players.findById(player.mergedIntoId)
-      : player;
+    return player === null || player.mergedIntoId === null
+      ? player
+      : await this.players.findById(player.mergedIntoId);
   }
 
   async create(dto: CreatePlayerInput) {
     return await this.transaction.run(async ({ players, teams }) => {
-      const player = new Player();
-      player.name = dto.name;
-      player.firstName = dto.firstName ?? null;
-      player.lastName = dto.lastName ?? null;
-      player.birthday =
-        dto.birthday !== undefined && dto.birthday !== "" ? new Date(dto.birthday) : null;
-      player.nationality = dto.nationality ?? null;
-      player.imageUrl = dto.imageUrl ?? null;
-      player.slug = dto.slug ?? (toSlug(dto.name) || "player");
-      player.sourceUrl = parseDataSourceUrl(dto.sourceUrl ?? null);
+      const player = Object.assign(new Player(), {
+        birthday: birthdayOf(dto.birthday ?? ""),
+        firstName: dto.firstName ?? null,
+        imageUrl: dto.imageUrl ?? null,
+        lastName: dto.lastName ?? null,
+        name: dto.name,
+        nationality: dto.nationality ?? null,
+        slug: dto.slug ?? (toSlug(dto.name) || "player"),
+        sourceUrl: parseDataSourceUrl(dto.sourceUrl ?? null),
+      });
 
-      if (dto.status !== undefined) {
-        player.status = dto.status;
-      }
-
-      if (dto.source !== undefined) {
-        player.source = dto.source;
-      }
+      assignDefined(player, { source: dto.source, status: dto.status });
 
       if (await players.findBySlug(player.slug)) {
         throw new ConflictError(`A player with slug "${player.slug}" already exists`);
@@ -104,7 +136,8 @@ export class PlayerService {
 
   async update(id: string, dto: UpdatePlayerInput) {
     return await this.transaction.run(async ({ players, photos, teams }) => {
-      const player = requireUnmerged(await players.findById(id), id);
+      const player = await requireUnmerged(players, id);
+      const birthday = dto.birthday === undefined ? undefined : birthdayOf(dto.birthday);
 
       if (player.pandascoreId !== null) {
         recordCorrection<PlayerStaffField>(
@@ -113,56 +146,25 @@ export class PlayerService {
             ["name", player.name, dto.name],
             ["firstName", player.firstName, dto.firstName],
             ["lastName", player.lastName, dto.lastName],
-            [
-              "birthday",
-              player.birthday,
-              dto.birthday === undefined ? undefined : birthdayOf(dto.birthday),
-            ],
+            ["birthday", player.birthday, birthday],
             ["nationality", player.nationality, dto.nationality],
           ],
           dto.sourceUrl,
         );
       }
 
-      if (dto.name !== undefined) {
-        player.name = dto.name;
-      }
-
-      if (dto.firstName !== undefined) {
-        player.firstName = dto.firstName;
-      }
-
-      if (dto.lastName !== undefined) {
-        player.lastName = dto.lastName;
-      }
-
-      if (dto.birthday !== undefined) {
-        player.birthday = birthdayOf(dto.birthday);
-      }
-
-      if (dto.nationality !== undefined) {
-        player.nationality = dto.nationality;
-      }
-
-      if (dto.slug !== undefined) {
-        player.slug = dto.slug;
-      }
-
-      if (dto.status !== undefined) {
-        player.status = dto.status;
-      }
+      assignDefined(player, {
+        birthday,
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        name: dto.name,
+        nationality: dto.nationality,
+        slug: dto.slug,
+        status: dto.status,
+      });
 
       if (dto.imageUrl !== undefined) {
-        const archived = player.replaceProfilePhoto(dto.imageUrl);
-
-        if (archived !== null && archived !== "") {
-          const photo = new PlayerPhoto();
-          photo.player = player;
-          photo.url = archived;
-          await photos.save(photo);
-        }
-
-        player.imageUrl = dto.imageUrl;
+        await replaceProfilePhoto(photos, player, dto.imageUrl);
       }
 
       if (dto.teamId !== undefined) {
@@ -181,7 +183,7 @@ export class PlayerService {
 
   async joinTeam(playerId: string, input: JoinTeamInput) {
     return await this.transaction.run(async ({ players, teams, contracts }) => {
-      const player = requireUnmerged(await players.findById(playerId), playerId);
+      const player = await requireUnmerged(players, playerId);
       const team = await teams.findById(input.teamId);
 
       if (!team) {
@@ -207,13 +209,15 @@ export class PlayerService {
         await contracts.save(contract);
       });
 
-      const contract = new Contract();
-      contract.player = player;
-      contract.team = team;
-      contract.startDate = effectiveDate;
-      contract.role = role;
-      contract.joinSourceUrl = input.sourceUrl;
-      await contracts.save(contract);
+      await contracts.save(
+        Object.assign(new Contract(), {
+          joinSourceUrl: input.sourceUrl,
+          player,
+          role,
+          startDate: effectiveDate,
+          team,
+        }),
+      );
 
       player.team = team;
       player.status = "active";
@@ -225,7 +229,7 @@ export class PlayerService {
 
   async leaveTeam(playerId: string, input: LeaveTeamInput) {
     return await this.transaction.run(async ({ players, contracts }) => {
-      const player = requireUnmerged(await players.findById(playerId), playerId);
+      const player = await requireUnmerged(players, playerId);
 
       const open = await openContracts(contracts, playerId);
       const closed = open.filter((contract) => contract.team.id === input.teamId);
@@ -253,24 +257,13 @@ export class PlayerService {
 
   async delete(id: string) {
     await this.transaction.run(async ({ players, photos, contracts }) => {
-      const player = await players.findById(id);
-
-      if (!player) {
-        throw new NotFoundError(`Player with id "${id}" not found`);
-      }
-
-      const existingContracts = await contracts.findByPlayer(id);
-
-      await mapSequentially(existingContracts, async (contract) => {
+      const player = await requirePlayer(players, id);
+      await mapSequentially(await contracts.findByPlayer(id), async (contract) => {
         await contracts.delete(contract);
       });
-
-      const existingPhotos = await photos.findByPlayer(id);
-
-      await mapSequentially(existingPhotos, async (photo) => {
+      await mapSequentially(await photos.findByPlayer(id), async (photo) => {
         await photos.delete(photo);
       });
-
       await players.delete(player);
     });
   }
@@ -292,68 +285,29 @@ export class PlayerService {
   }
 
   async getPhotos(playerId: string) {
-    const player = await this.players.findById(playerId);
-
-    if (!player) {
-      throw new NotFoundError(`Player with id "${playerId}" not found`);
-    }
+    await requirePlayer(this.players, playerId);
 
     return await this.photos.findByPlayer(playerId);
   }
 
   async addPhoto(playerId: string, url: string) {
-    return await this.transaction.run(async ({ players, photos }) => {
-      const player = await players.findById(playerId);
-
-      if (!player) {
-        throw new NotFoundError(`Player with id "${playerId}" not found`);
-      }
-
-      const photo = new PlayerPhoto();
-      photo.player = player;
-      photo.url = url;
-      await photos.save(photo);
-
-      return photo;
-    });
+    return await this.transaction.run(
+      async ({ players, photos }) =>
+        await savePhoto(photos, await requirePlayer(players, playerId), url),
+    );
   }
 
   async deletePhoto(playerId: string, photoId: string) {
     await this.transaction.run(async ({ photos }) => {
-      const photo = await photos.findById(photoId);
-
-      if (!photo || photo.player.id !== playerId) {
-        throw new NotFoundError(`Photo with id "${photoId}" not found`);
-      }
-
-      await photos.delete(photo);
+      await photos.delete(await requirePhoto(photos, playerId, photoId));
     });
   }
 
   async setProfilePhoto(playerId: string, photoId: string) {
     return await this.transaction.run(async ({ players, photos }) => {
-      const player = await players.findById(playerId);
-
-      if (!player) {
-        throw new NotFoundError(`Player with id "${playerId}" not found`);
-      }
-
-      const photo = await photos.findById(photoId);
-
-      if (!photo || photo.player.id !== playerId) {
-        throw new NotFoundError(`Photo with id "${photoId}" not found`);
-      }
-
-      const archived = player.replaceProfilePhoto(photo.url);
-
-      if (archived !== null && archived !== "") {
-        const archivedPhoto = new PlayerPhoto();
-        archivedPhoto.player = player;
-        archivedPhoto.url = archived;
-        await photos.save(archivedPhoto);
-      }
-
-      player.imageUrl = photo.url;
+      const player = await requirePlayer(players, playerId);
+      const photo = await requirePhoto(photos, playerId, photoId);
+      await replaceProfilePhoto(photos, player, photo.url);
       await photos.delete(photo);
       await players.save(player);
 

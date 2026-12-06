@@ -1,15 +1,19 @@
 import { EntityManager } from "@mikro-orm/postgresql";
 import type { FilterQuery } from "@mikro-orm/core";
+import type { DataSource } from "@sarpbc/types";
 import type { EntityRef } from "../../../common/domain/entity-ref";
 import { League } from "./league.entity";
 import { Match } from "./match.entity";
 import { Tournament } from "./tournament.entity";
 import { TournamentParticipant } from "./tournament-participant.entity";
-import { TournamentRepository } from "./tournament.repository";
-import { MatchRepository } from "./match.repository";
-import { toLeague, toMatch, toTournament } from "./competition.mapper";
-import { TOURNAMENT_POPULATE } from "./tournament-populate";
-import { MATCH_TOURNAMENT_POPULATE } from "./match-populate";
+import {
+  MATCH_TOURNAMENT_POPULATE,
+  TOURNAMENT_POPULATE,
+  WON_POPULATE,
+  toLeague,
+  toMatch,
+  toTournament,
+} from "./competition.mapper";
 import { stageFilter } from "./stage-filter";
 import type {
   AnniversaryDay,
@@ -21,6 +25,7 @@ import type { TournamentListOptions } from "../../application/inputs";
 import type {
   MatchListKind,
   MatchListQueryOptions,
+  MatchListScopeFilters,
 } from "../../application/match/match-list-filters";
 
 const onDay = (column: string) =>
@@ -30,18 +35,103 @@ const terminalBracketMatch = (alias: string) =>
   `EXISTS (SELECT 1 FROM bracket_link fed WHERE fed.match_id = ${alias}.id) AND NOT EXISTS (SELECT 1 FROM bracket_link feeds WHERE feeds.previous_match_id = ${alias}.id)`;
 
 const TOURNAMENT_DETAIL_POPULATE = [
-  "league",
-  "event",
-  "winner.team",
-  "winner.players",
-  "participants.team",
-  "participants.players",
+  ...TOURNAMENT_POPULATE,
   "matches.participants.team",
   "matches.participants.players",
   "matches.previousMatches",
   "matches.results",
   "matches.winner",
 ] as const;
+
+const MATCH_LIST_POPULATE = [
+  ...MATCH_TOURNAMENT_POPULATE,
+  "participants.team",
+  "participants.players",
+  "results",
+] as const;
+
+const MATCH_DETAIL_POPULATE = [
+  ...MATCH_LIST_POPULATE,
+  "results.participant",
+  "winner",
+  "winner.team",
+  "winner.players",
+] as const;
+
+const notStartgg = { $ne: "startgg" } satisfies { $ne: DataSource };
+
+const present = (value: string | undefined) => value !== undefined && value !== "";
+
+const scopeFilter = (scope: MatchListScopeFilters) => {
+  const tournament = {
+    ...(present(scope.tournamentId) && { id: scope.tournamentId }),
+    ...(present(scope.leagueId) && { league: { id: scope.leagueId } }),
+    ...(scope.redistributableOnly === true && { source: notStartgg }),
+  };
+
+  return {
+    ...(Object.keys(tournament).length > 0 && { tournament }),
+    ...((present(scope.teamId) || scope.playerIds) && {
+      participants: {
+        ...(present(scope.teamId) && { team: { id: scope.teamId } }),
+        ...(scope.playerIds && { players: { id: { $in: scope.playerIds } } }),
+      },
+    }),
+    ...(scope.redistributableOnly === true && { source: notStartgg }),
+  } satisfies FilterQuery<Match>;
+};
+
+const kindFilter = (kind: MatchListKind, todayOnly: boolean, liveSince: Date | undefined) => {
+  const now = new Date();
+
+  switch (kind) {
+    case "upcoming": {
+      const endOfDay = new Date(now);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      return {
+        orderBy: { beginAt: "ASC" } as const,
+        where: { beginAt: todayOnly ? { $gte: now, $lte: endOfDay } : { $gte: now } },
+      };
+    }
+
+    case "live": {
+      const startOfDay = new Date(now);
+      startOfDay.setHours(0, 0, 0, 0);
+      const floors = [todayOnly ? startOfDay : null, liveSince ?? null].filter((d) => d !== null);
+
+      const since =
+        floors.length > 0 ? new Date(Math.max(...floors.map((d) => d.getTime()))) : null;
+
+      return {
+        orderBy: { beginAt: "ASC" } as const,
+        where: { beginAt: since ? { $gte: since, $lte: now } : { $lte: now }, endAt: null },
+      };
+    }
+
+    case "results": {
+      return { orderBy: { endAt: "DESC" } as const, where: { endAt: { $ne: null } } };
+    }
+
+    default: {
+      const unreachable: never = kind;
+
+      return unreachable;
+    }
+  }
+};
+
+const listQuery = (
+  kind: MatchListKind,
+  { limit, offset = 0, todayOnly = false, liveSince, ...scope }: MatchListQueryOptions,
+) => {
+  const { orderBy, where } = kindFilter(kind, todayOnly, liveSince);
+
+  return {
+    options: { limit, offset, orderBy, populate: [...MATCH_LIST_POPULATE] },
+    where: { ...where, ...scopeFilter(scope) },
+  };
+};
 
 export class CompetitionQueries implements TournamentQueries, MatchQueries {
   constructor(private readonly em: EntityManager) {}
@@ -50,22 +140,29 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
       limit,
       offset,
       orderBy: { beginAt: "DESC" },
-      populate: [
-        "league",
-        "event",
-        "winner.team",
-        "winner.players",
-        "participants.team",
-        "participants.players",
-      ],
+      populate: [...TOURNAMENT_POPULATE],
     });
 
     return [rows.map(toTournament), count] satisfies [ReturnType<typeof toTournament>[], number];
   }
-  async searchByName(options: { name: string; limit?: number; offset?: number }) {
-    const rows = await this.em
-      .getRepository<Tournament, TournamentRepository>(Tournament)
-      .searchByName(options);
+  async searchByName({
+    name,
+    limit = 25,
+    offset = 0,
+  }: {
+    name: string;
+    limit?: number;
+    offset?: number;
+  }) {
+    const rows = await this.em.find(
+      Tournament,
+      name === ""
+        ? {}
+        : {
+            $or: [{ name: { $ilike: `%${name}%` } }, { league: { name: { $ilike: `%${name}%` } } }],
+          },
+      { limit, offset, orderBy: { beginAt: "DESC" }, populate: [...TOURNAMENT_POPULATE] },
+    );
 
     return rows.map(toTournament);
   }
@@ -88,14 +185,23 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
     return row ? toTournament(row) : null;
   }
   async findPandascoreWithoutMatches() {
-    return await this.em
-      .getRepository<Tournament, TournamentRepository>(Tournament)
-      .findPandascoreWithoutMatches();
+    return await this.em.find(
+      Tournament,
+      { matches: { $none: {} }, pandascoreId: { $ne: null }, source: "pandascore" },
+      { fields: ["id", "name"], orderBy: { beginAt: "DESC" } },
+    );
   }
   async findPandascoreActive(options: { beginsBefore: Date; beganAfter: Date; endsAfter: Date }) {
-    return await this.em
-      .getRepository<Tournament, TournamentRepository>(Tournament)
-      .findPandascoreActive(options);
+    return await this.em.find(
+      Tournament,
+      {
+        $or: [{ endAt: null }, { endAt: { $gte: options.endsAfter } }],
+        beginAt: { $gte: options.beganAfter, $lte: options.beginsBefore },
+        pandascoreId: { $ne: null },
+        source: "pandascore",
+      },
+      { fields: ["id"] },
+    );
   }
   async knownPandascoreIds() {
     const rows = await this.em.find(
@@ -143,29 +249,19 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
       })),
     });
   }
-  async getTournamentsWonByPlayer(id: string) {
-    const rows = await this.em.find(
-      Tournament,
-      { winner: { players: { id } } },
-      {
-        orderBy: { endAt: "DESC" },
-        populate: ["league", "event", "winner.team", "winner.players"],
-      },
-    );
+  private async stagesWon(where: FilterQuery<Tournament>) {
+    const rows = await this.em.find(Tournament, where, {
+      orderBy: { endAt: "DESC" },
+      populate: [...WON_POPULATE],
+    });
 
     return rows.map(toTournament);
   }
+  async getTournamentsWonByPlayer(id: string) {
+    return await this.stagesWon({ winner: { players: { id } } });
+  }
   async getTournamentsWonByTeam(id: string) {
-    const rows = await this.em.find(
-      Tournament,
-      { winner: { team: { id } } },
-      {
-        orderBy: { endAt: "DESC" },
-        populate: ["league", "event", "winner.team", "winner.players"],
-      },
-    );
-
-    return rows.map(toTournament);
+    return await this.stagesWon({ winner: { team: { id } } });
   }
   async wonOnDay(day: AnniversaryDay) {
     const ids = await this.idsOnDay(
@@ -174,20 +270,7 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
       day,
     );
 
-    if (ids.length === 0) {
-      return [];
-    }
-
-    const rows = await this.em.find(
-      Tournament,
-      { id: { $in: ids } },
-      {
-        orderBy: { endAt: "DESC" },
-        populate: ["league", "event", "winner.team", "winner.players"],
-      },
-    );
-
-    return rows.map(toTournament);
+    return ids.length === 0 ? [] : await this.stagesWon({ id: { $in: ids } });
   }
   async finalsOnDay(day: AnniversaryDay) {
     const ids = await this.idsOnDay(
@@ -200,26 +283,9 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
       day,
     );
 
-    if (ids.length === 0) {
-      return [];
-    }
-
-    const rows = await this.em.find(
-      Match,
-      { id: { $in: ids } },
-      {
-        orderBy: { endAt: "DESC" },
-        populate: [
-          ...MATCH_TOURNAMENT_POPULATE,
-          "participants.team",
-          "participants.players",
-          "results",
-          "winner",
-        ],
-      },
-    );
-
-    return rows.map(toMatch);
+    return ids.length === 0
+      ? []
+      : await this.matchesBy({ id: { $in: ids } }, { endAt: "DESC" }, "winner");
   }
   private async idsOnDay(query: string, { month, day, timeZone, beforeYear }: AnniversaryDay) {
     const rows: { id: string }[] = await this.em
@@ -229,90 +295,129 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
     return rows.map(({ id }) => id);
   }
   async list(kind: MatchListKind, options: MatchListQueryOptions) {
-    const [rows, count] = await this.em
-      .getRepository<Match, MatchRepository>(Match)
-      .listAndCount(kind, options);
+    const { where, options: query } = listQuery(kind, options);
+    const [rows, count] = await this.em.findAndCount(Match, where, query);
 
     return [rows.map(toMatch), count] satisfies [ReturnType<typeof toMatch>[], number];
   }
   async page(kind: MatchListKind, options: MatchListQueryOptions) {
-    const rows = await this.em.getRepository<Match, MatchRepository>(Match).list(kind, options);
+    const { where, options: query } = listQuery(kind, options);
+
+    const rows = await this.em.find(Match, where, query);
 
     return rows.map(toMatch);
   }
   async byIds(ids: string[]) {
-    const rows = await this.em.getRepository<Match, MatchRepository>(Match).findByIds(ids);
+    const rows = await this.em.find(
+      Match,
+      { id: { $in: ids } },
+      { populate: [...MATCH_LIST_POPULATE] },
+    );
 
     return rows.map(toMatch);
   }
-  async recentlyEnded(options: { limit: number; minutesAgo: number }) {
-    const rows = await this.em
-      .getRepository<Match, MatchRepository>(Match)
-      .findRecentlyEnded(options);
+  async recentlyEnded({ limit, minutesAgo }: { limit: number; minutesAgo: number }) {
+    const rows = await this.em.find(
+      Match,
+      { endAt: { $gte: new Date(Date.now() - minutesAgo * 60 * 1000), $ne: null } },
+      { limit, orderBy: { endAt: "DESC" }, populate: [...MATCH_LIST_POPULATE] },
+    );
 
     return rows.map(toMatch);
   }
   async detail(ref: EntityRef) {
-    const row = await this.em.getRepository<Match, MatchRepository>(Match).findDetail(ref);
+    const row = await this.em.findOne(
+      Match,
+      ref.kind === "publicId" ? { publicId: ref.value } : { id: ref.value },
+      { populate: [...MATCH_DETAIL_POPULATE] },
+    );
 
     return row ? toMatch(row) : null;
   }
-  async recentByTeam(options: { teamId: string; excludeMatchId: string; limit: number }) {
-    const rows = await this.em
-      .getRepository<Match, MatchRepository>(Match)
-      .findRecentFinishedByTeamId(options);
-
-    return rows.map(toMatch);
+  async recentByTeam({
+    teamId,
+    excludeMatchId,
+    limit,
+  }: {
+    teamId: string;
+    excludeMatchId: string;
+    limit: number;
+  }) {
+    return await this.latestFinished(
+      { id: { $ne: excludeMatchId }, participants: { $some: { team: { id: teamId } } } },
+      limit,
+    );
   }
-  async betweenTeams(options: {
+  async betweenTeams({
+    teamAId,
+    teamBId,
+    excludeMatchId,
+    limit,
+  }: {
     teamAId: string;
     teamBId: string;
     excludeMatchId: string;
     limit: number;
   }) {
-    const rows = await this.em
-      .getRepository<Match, MatchRepository>(Match)
-      .findFinishedBetweenTeams(options);
+    return await this.latestFinished(
+      {
+        $and: [
+          { participants: { $some: { team: { id: teamAId } } } },
+          { participants: { $some: { team: { id: teamBId } } } },
+        ],
+        id: { $ne: excludeMatchId },
+      },
+      limit,
+    );
+  }
+  // WARNING: a narrow id query first; filtering the populated join directly makes Postgres join every match.
+  private async latestFinished(where: FilterQuery<Match>, limit: number) {
+    const page = await this.em.find(
+      Match,
+      { $and: [where, { endAt: { $ne: null } }] },
+      { fields: ["id"], limit, orderBy: { endAt: "DESC" } },
+    );
+
+    if (page.length === 0) {
+      return [];
+    }
+
+    const rows = await this.em.find(
+      Match,
+      { id: { $in: page.map(({ id }) => id) } },
+      { orderBy: { endAt: "DESC" }, populate: [...MATCH_DETAIL_POPULATE] },
+    );
 
     return rows.map(toMatch);
   }
-  private async matchesBy(where: FilterQuery<Match>) {
+  private async matchesBy(
+    where: FilterQuery<Match>,
+    orderBy: { beginAt: "ASC" } | { endAt: "DESC" },
+    ...winner: ("winner" | "winner.team" | "winner.players")[]
+  ) {
     const rows = await this.em.find(Match, where, {
-      orderBy: { beginAt: "ASC" },
-      populate: [
-        ...MATCH_TOURNAMENT_POPULATE,
-        "participants.team",
-        "participants.players",
-        "results",
-        "winner",
-      ],
+      orderBy,
+      populate: [...MATCH_LIST_POPULATE, ...winner],
     });
 
     return rows.map(toMatch);
   }
   async byPlayer(id: string) {
-    return await this.matchesBy({ participants: { players: { id } } });
+    return await this.matchesBy(
+      { participants: { players: { id } } },
+      { beginAt: "ASC" },
+      "winner",
+    );
   }
   async byTeam(id: string) {
-    return await this.matchesBy({ participants: { team: { id } } });
+    return await this.matchesBy({ participants: { team: { id } } }, { beginAt: "ASC" }, "winner");
   }
   async byTournament(id: string) {
-    const rows = await this.em.find(
-      Match,
+    return await this.matchesBy(
       { tournament: { id } },
-      {
-        orderBy: { beginAt: "ASC" },
-        populate: [
-          ...MATCH_TOURNAMENT_POPULATE,
-          "participants.team",
-          "participants.players",
-          "results",
-          "winner.team",
-          "winner.players",
-        ],
-      },
+      { beginAt: "ASC" },
+      "winner.team",
+      "winner.players",
     );
-
-    return rows.map(toMatch);
   }
 }

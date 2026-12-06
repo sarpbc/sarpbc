@@ -194,12 +194,6 @@ const pickWeakestOtherTeam = (currentTeamId: string, rankings: WorldRankings) =>
   return weakest.team.id;
 };
 
-export interface OffseasonResolution {
-  transferTeamIds: string[];
-  renewalOffered: boolean;
-  lastChanceTeamId: string | null;
-}
-
 export const resolveOffseasonContracts = (
   seasonJustFinished: number,
   seasonPoints: number,

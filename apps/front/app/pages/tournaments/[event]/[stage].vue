@@ -144,7 +144,6 @@ const tournamentJsonLd = computed(() => {
 
   return buildTournamentSportsEvent(
     concealed ? { ...tournament.value, winner: null } : tournament.value,
-    { includeContext: true },
   );
 });
 

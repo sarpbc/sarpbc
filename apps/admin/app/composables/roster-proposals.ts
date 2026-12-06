@@ -2,14 +2,13 @@ import type { RosterProposal, RosterProposalList } from "@sarpbc/types";
 
 export const getPendingRosterProposals = async () =>
   await apiFetch<RosterProposalList>("/roster-proposals", {
-    method: "GET",
     query: { status: "pending" },
   });
 
-export const reviewRosterProposal = async (id: string, action: "approve" | "reject") => {
-  const res = await apiFetch<{ proposal: RosterProposal }>(`/roster-proposals/${id}/${action}`, {
-    method: "POST",
-  });
-
-  return res.proposal;
-};
+export const reviewRosterProposal = async (id: string, action: "approve" | "reject") =>
+  await unwrap(
+    apiFetch<{ proposal: RosterProposal }>(`/roster-proposals/${id}/${action}`, {
+      method: "POST",
+    }),
+    "proposal",
+  );

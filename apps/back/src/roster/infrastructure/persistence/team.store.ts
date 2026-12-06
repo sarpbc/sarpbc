@@ -4,8 +4,7 @@ import { Team as TeamRow } from "./team.entity";
 import { TeamAlias as TeamAliasRow } from "./team-alias.entity";
 import { teamColumns, toTeam } from "./roster.mapper";
 import type { Team } from "../../domain/team";
-import type { TeamQueries, TeamWriter } from "../../application/ports";
-import type { DirectorySearchProps } from "../../application/search-props";
+import type { DirectorySearchProps, TeamQueries, TeamWriter } from "../../application/ports";
 import { directoryQuery } from "./directory-query";
 
 const teamOptions = { populate: ["players", "players.team"] as const };
@@ -76,9 +75,7 @@ export class MikroTeamStore implements TeamQueries, TeamWriter {
 
     Object.assign(row, teamColumns(model), {
       mergedInto:
-        model.mergedIntoId !== null && model.mergedIntoId !== ""
-          ? this.em.getReference(TeamRow, model.mergedIntoId)
-          : null,
+        model.mergedIntoId === null ? null : this.em.getReference(TeamRow, model.mergedIntoId),
     });
     this.em.persist(row);
   }

@@ -6,22 +6,13 @@ import { z } from "zod";
 import { PandascoreApiError } from "./pandascore-api.errors";
 import { log } from "evlog";
 
-interface PandascoreQueryParams {
-  [key: string]: string | string[] | undefined;
-  page?: string;
-  per_page?: string;
-  sort?: string;
-  since?: string;
-  videogame?: string[];
-}
-
-export interface PandascoreRequestOptions {
-  params?: PandascoreQueryParams;
+interface PandascoreRequestOptions {
+  params?: Record<string, string | string[]>;
   perPage?: number;
   rateLimitMs?: number;
 }
 
-export interface ListIncidentsClientParams {
+interface ListIncidentsClientParams {
   since: Date;
   perPage?: number;
 }
@@ -59,13 +50,12 @@ export class PandascoreApiClient {
   }
 
   async getTournaments() {
-    const pastTournaments = await this.paginateAll(`/${VIDEOGAME}/tournaments/past`);
-    const upcomingTournaments = await this.paginateAll(`/${VIDEOGAME}/tournaments/upcoming`);
-    const runningTournaments = await this.paginateAll(`/${VIDEOGAME}/tournaments/running`);
-    const allTournaments = [...pastTournaments, ...upcomingTournaments, ...runningTournaments];
+    const past = await this.paginateAll(`/${VIDEOGAME}/tournaments/past`);
+    const upcoming = await this.paginateAll(`/${VIDEOGAME}/tournaments/upcoming`);
+    const running = await this.paginateAll(`/${VIDEOGAME}/tournaments/running`);
     const byId = new Map<number, PandascoreJson>();
 
-    for (const tournament of allTournaments) {
+    for (const tournament of [...past, ...upcoming, ...running]) {
       const { id } = z.object({ id: z.number().int() }).parse(tournament);
 
       if (!byId.has(id)) {
@@ -160,20 +150,10 @@ export class PandascoreApiClient {
   private async request(path: string, options: PandascoreRequestOptions = {}) {
     const url = new URL(`${this.baseUrl}${path}`);
 
-    if (options.params) {
-      for (const [key, value] of Object.entries(options.params)) {
-        if (value === undefined) {
-          continue;
-        }
-
-        if (Array.isArray(value)) {
-          // WARNING: PandaScore rejects `key[]=` with HTTP 500; use repeated keys.
-          for (const item of value) {
-            url.searchParams.append(key, item);
-          }
-        } else {
-          url.searchParams.set(key, value);
-        }
+    for (const [key, value] of Object.entries(options.params ?? {})) {
+      // WARNING: PandaScore rejects `key[]=` with HTTP 500; use repeated keys.
+      for (const item of [value].flat()) {
+        url.searchParams.append(key, item);
       }
     }
 

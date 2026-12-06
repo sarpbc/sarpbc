@@ -13,7 +13,7 @@ import { TournamentModule } from "../../../tournament/infrastructure/tournament.
 
 @Module({
   controllers: [PickemController],
-  exports: [PickemService],
+
   imports: [MikroOrmModule.forFeature([PickemChoice]), TournamentModule],
   providers: [
     {

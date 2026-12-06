@@ -1,19 +1,6 @@
 import { isNonEmptyString } from "@sarpbc/utils";
 import { commentAnchorId, commentPermalinkHash, parseCommentHash } from "~/utils/comment-permalink";
 
-const focusCommentElement = (commentId: string) => {
-  const element = document.querySelector<HTMLElement>(`#${CSS.escape(commentAnchorId(commentId))}`);
-
-  if (!element) {
-    return null;
-  }
-
-  element.setAttribute("tabindex", "-1");
-  element.focus({ preventScroll: true });
-
-  return element;
-};
-
 const scrollToComment = (commentId: string) => {
   const element = document.querySelector<HTMLElement>(`#${CSS.escape(commentAnchorId(commentId))}`);
 
@@ -26,7 +13,8 @@ const scrollToComment = (commentId: string) => {
     behavior: prefersReducedMotion ? "auto" : "smooth",
     block: "center",
   });
-  focusCommentElement(commentId);
+  element.setAttribute("tabindex", "-1");
+  element.focus({ preventScroll: true });
 
   return true;
 };

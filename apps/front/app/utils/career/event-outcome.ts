@@ -23,11 +23,6 @@ export interface EventOutcomeContext {
   quitLeaning: number;
 }
 
-export interface ResolvedEventOutcome {
-  delta: Partial<CareerStats>;
-  failed: boolean;
-}
-
 const mean = (values: readonly number[]) => {
   if (values.length === 0) {
     return WORLD_STRENGTH_BASELINE;

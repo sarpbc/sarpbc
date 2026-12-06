@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { watchDebounced } from "@vueuse/core";
-import { getApiErrorMessage } from "@sarpbc/utils";
 import type { TableColumn } from "@sarpbc/design";
 import type { UserListItem } from "@sarpbc/types";
 import { ASSIGNABLE_ROLES } from "~/types/user";
@@ -10,8 +8,6 @@ const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
 const currentUser = useUser();
-
-const breadcrumbItems = [{ label: t("page.users.title") }];
 
 const dateFormatter = useDateFormatter({ day: "numeric", month: "short", year: "numeric" });
 
@@ -30,33 +26,11 @@ const columns: TableColumn<UserListItem>[] = [
   },
 ];
 
-const searchInput = ref("");
 const savingId = ref<string | null>(null);
 const pendingChange = ref<{ user: UserListItem; role: AssignableRole } | null>(null);
 const isConfirmOpen = ref(false);
 
-const {
-  items: users,
-  total,
-  page,
-  search,
-  limit,
-  status,
-  error,
-  refresh,
-} = useAdminList("admin-users", async (range) => {
-  const response = await getUsers(range);
-
-  return { items: response.users, total: response.total };
-});
-
-watchDebounced(
-  searchInput,
-  (value) => {
-    search.value = value.trim();
-  },
-  { debounce: SEARCH_DEBOUNCE_MS },
-);
+const list = reactive(useAdminList("admin-users", getUsers));
 
 const roleOf = (user: UserListItem) => user.role ?? "member";
 
@@ -76,7 +50,7 @@ const applyRoleChange = async (user: UserListItem, role: AssignableRole) => {
     reportError(changeError, t("page.users.messages.updateError"));
   } finally {
     savingId.value = null;
-    await refresh();
+    await list.refresh();
   }
 };
 
@@ -111,60 +85,46 @@ const confirmChange = async () => {
 <template>
   <NuxtLayout name="header">
     <template #breadcrumb>
-      <SBreadcrumb :items="breadcrumbItems" />
+      <SBreadcrumb :items="[{ label: t('page.users.title') }]" />
     </template>
 
     <DashboardContent>
       <div class="flex flex-col gap-4">
         <SInput
-          v-model="searchInput"
+          v-model="list.searchInput"
           icon="i-lucide-search"
           class="w-full max-w-sm"
           :placeholder="$t('page.users.searchPlaceholder')"
           :aria-label="$t('page.users.searchPlaceholder')"
         />
 
-        <SErrorState
-          v-if="status === 'error'"
-          :message="getApiErrorMessage(error) ?? $t('page.users.loadError')"
-          @retry="refresh()"
-        />
-
-        <ClientOnly v-else>
-          <STable :data="users" :columns="columns" :loading="status === 'pending'" sticky>
-            <template #empty>
-              {{ search ? $t("page.users.emptySearch") : $t("page.users.empty") }}
-            </template>
-            <template #userName-cell="{ row }">
-              <span translate="no">{{ row.original.userName }}</span>
-            </template>
-            <template #email-cell="{ row }">
-              <span translate="no">{{ row.original.email }}</span>
-            </template>
-            <template #role-cell="{ row }">
-              <SSelect
-                :model-value="roleOf(row.original)"
-                :items="roleItems"
-                class="w-40"
-                :aria-label="$t('page.users.columns.role')"
-                :disabled="row.original.id === currentUser?.id || savingId === row.original.id"
-                :loading="savingId === row.original.id"
-                @update:model-value="requestRoleChange(row.original, $event)"
-              />
-            </template>
-          </STable>
-          <div v-if="total > limit" class="mt-4 flex w-full flex-row justify-between">
-            <span class="text-muted">
-              {{ $t("page.users.usersCount", { count: total }, total) }}
-            </span>
-            <SPagination
-              :page="page"
-              :total="total"
-              :items-per-page="limit"
-              @update:page="page = $event"
+        <DashboardPagedTable
+          :list="list"
+          :columns="columns"
+          :count="$t('page.users.usersCount', { count: list.total }, list.total)"
+          :load-error="$t('page.users.loadError')"
+        >
+          <template #empty>
+            {{ list.search ? $t("page.users.emptySearch") : $t("page.users.empty") }}
+          </template>
+          <template #userName-cell="{ row }">
+            <span translate="no">{{ row.original.userName }}</span>
+          </template>
+          <template #email-cell="{ row }">
+            <span translate="no">{{ row.original.email }}</span>
+          </template>
+          <template #role-cell="{ row }">
+            <SSelect
+              :model-value="roleOf(row.original)"
+              :items="roleItems"
+              class="w-40"
+              :aria-label="$t('page.users.columns.role')"
+              :disabled="row.original.id === currentUser?.id || savingId === row.original.id"
+              :loading="savingId === row.original.id"
+              @update:model-value="requestRoleChange(row.original, $event)"
             />
-          </div>
-        </ClientOnly>
+          </template>
+        </DashboardPagedTable>
       </div>
     </DashboardContent>
 

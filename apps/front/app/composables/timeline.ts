@@ -1,7 +1,7 @@
 import type { TimelineEntry } from "@sarpbc/types";
 
 export const getTimeline = async () => {
-  const res = await apiFetch<{ entries: TimelineEntry[] }>("/timeline", { method: "GET" });
+  const { entries } = await apiFetch<{ entries: TimelineEntry[] }>("/timeline");
 
-  return res.entries;
+  return entries;
 };

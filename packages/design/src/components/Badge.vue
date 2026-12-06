@@ -1,24 +1,14 @@
 <script setup lang="ts">
-import { useDesignAdapters } from "../adapters.ts";
-
 import type { BadgeColor } from "../types.ts";
 
-const {
-  color = "neutral",
-  icon = null,
-  label = null,
-} = defineProps<{
+const { color = "neutral", label = null } = defineProps<{
   color?: BadgeColor;
-  icon?: string | null;
   label?: string | number | null;
 }>();
-
-const adapters = useDesignAdapters();
 </script>
 
 <template>
   <span class="sb-badge" :data-color="color">
-    <component :is="adapters.icon" v-if="icon !== null" :name="icon" class="sb-badge__icon" />
     <slot>
       <span class="sb-badge__label">{{ label }}</span>
     </slot>
@@ -68,12 +58,6 @@ const adapters = useDesignAdapters();
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .sb-badge__icon {
-    flex-shrink: 0;
-    width: 0.75rem;
-    height: 0.75rem;
   }
 }
 </style>

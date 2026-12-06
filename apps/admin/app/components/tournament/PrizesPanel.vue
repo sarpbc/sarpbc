@@ -7,15 +7,8 @@ import {
   MAX_PRIZE_PLAYERS,
   MIN_PRIZE_AMOUNT,
   MIN_PRIZE_PLACEMENT,
-  getApiErrorMessage,
   isIso4217Code,
 } from "@sarpbc/utils";
-import type { TournamentPrizeInput } from "~/composables/tournaments";
-
-interface Option {
-  value: string;
-  label: string;
-}
 
 interface PrizeRow {
   key: number;
@@ -35,6 +28,7 @@ const { tournamentId, participants } = defineProps<{
 
 const { t, n } = useI18n();
 const toast = useToast();
+const reportError = useReportError();
 
 const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
@@ -77,7 +71,7 @@ const isParticipant = (teamId: string | undefined) =>
 const isOnRoster = (teamId: string | undefined, playerId: string) =>
   (rosters.value.get(teamId ?? "") ?? []).some(({ id }) => id === playerId);
 
-const teamOptions = computed<Option[]>(() => {
+const teamOptions = computed(() => {
   const participantOptions = participants.flatMap(({ team }) =>
     team ? [{ label: team.name, value: team.id }] : [],
   );
@@ -171,24 +165,10 @@ const toInput = (row: PrizeRow) => {
   };
 };
 
-const prizeInputs = computed<TournamentPrizeInput[] | null>(() => {
-  if (duplicateTeam.value) {
-    return null;
-  }
+const prizeInputs = computed(() => {
+  const inputs = rows.value.map(toInput);
 
-  const inputs: TournamentPrizeInput[] = [];
-
-  for (const row of rows.value) {
-    const input = toInput(row);
-
-    if (!input) {
-      return null;
-    }
-
-    inputs.push(input);
-  }
-
-  return inputs;
+  return !duplicateTeam.value && inputs.every((input) => input !== null) ? inputs : null;
 });
 
 const addRow = () => {
@@ -205,9 +185,7 @@ const addRow = () => {
 };
 
 const applySourceToAll = () => {
-  for (const row of rows.value) {
-    row.sourceUrl = bulkSourceUrl.value.trim();
-  }
+  rows.value = rows.value.map((row) => ({ ...row, sourceUrl: bulkSourceUrl.value.trim() }));
 };
 
 const removeRow = (key: number) => {
@@ -232,11 +210,7 @@ const save = async () => {
     distribution.value = await setTournamentPrizes(tournamentId, inputs);
     toast.add({ color: "success", title: t("page.tournaments.prizes.saved") });
   } catch (saveError) {
-    toast.add({
-      color: "danger",
-      description: getApiErrorMessage(saveError) ?? undefined,
-      title: t("page.tournaments.prizes.saveError"),
-    });
+    reportError(saveError, t("page.tournaments.prizes.saveError"));
   } finally {
     saving.value = false;
   }

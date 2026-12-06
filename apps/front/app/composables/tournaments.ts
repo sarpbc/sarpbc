@@ -6,44 +6,18 @@ import type {
   TournamentPathResponse,
   TournamentPlayerStatsResponse,
 } from "@sarpbc/types";
-import { getApiErrorStatus } from "@sarpbc/utils";
 
 interface TournamentListQuery {
-  limit?: number;
+  limit: number;
   offset?: number;
-  pickems?: boolean;
-  activeOnly?: boolean;
+  pickems?: true;
+  activeOnly?: true;
 }
 
-const listPath = (path: string, query: TournamentListQuery) => {
-  const { limit, offset, pickems, activeOnly } = query;
-  const params = new URLSearchParams();
-
-  if (limit !== undefined) {
-    params.set("limit", String(limit));
-  }
-
-  if (offset !== undefined) {
-    params.set("offset", String(offset));
-  }
-
-  if (pickems !== undefined) {
-    params.set("pickems", pickems ? "true" : "false");
-  }
-
-  if (activeOnly === true) {
-    params.set("activeOnly", "true");
-  }
-
-  const search = params.toString();
-
-  return search ? `${path}?${search}` : path;
-};
-
-export const getAllTournaments = async (query: TournamentListQuery = {}) => {
+export const getAllTournaments = async (query: TournamentListQuery) => {
   const res = await apiFetch<{ tournaments?: TournamentListItem[]; count?: number }>(
-    listPath("/tournaments", query),
-    { method: "GET" },
+    "/tournaments",
+    { query },
   );
 
   const tournaments = res.tournaments ?? [];
@@ -53,62 +27,41 @@ export const getAllTournaments = async (query: TournamentListQuery = {}) => {
 
 export const getEvents = async (query: TournamentListQuery) => {
   const res = await apiFetch<{ events: TournamentEvent<TournamentListItem>[]; count: number }>(
-    listPath("/events", query),
-    { method: "GET" },
+    "/events",
+    { query },
   );
 
   return { events: res.events, total: res.count };
 };
 
 /** Resolves `/tournaments/{segments}`, legacy stage ids included. A 404 resolves to null. */
-export const resolveTournamentPath = async (segments: readonly string[]) => {
-  const path = segments.map((segment) => encodeURIComponent(segment)).join("/");
-
-  try {
-    return await apiFetch<TournamentPathResponse>(`/events/resolve/${path}`, {
-      method: "GET",
-    });
-  } catch (error) {
-    if (getApiErrorStatus(error) === 404) {
-      return null;
-    }
-
-    throw error;
-  }
-};
+export const resolveTournamentPath = async (segments: readonly string[]) =>
+  await nullOnNotFound(
+    apiFetch<TournamentPathResponse>(
+      `/events/resolve/${segments.map((segment) => encodeURIComponent(segment)).join("/")}`,
+    ),
+  );
 
 export const getTournamentById = async (id: string) => {
-  try {
-    const res = await apiFetch<{ tournament?: TournamentDetail }>(`/tournaments/${id}`, {
-      method: "GET",
-    });
+  const res = await nullOnNotFound(
+    apiFetch<{ tournament?: TournamentDetail }>(`/tournaments/${id}`),
+  );
 
-    return res.tournament ?? null;
-  } catch (error) {
-    if (getApiErrorStatus(error) === 404) {
-      return null;
-    }
-
-    throw error;
-  }
+  return res?.tournament ?? null;
 };
 
 export const getTournamentMatches = async (tournamentId: string) => {
-  const res = await apiFetch<{ matches?: TournamentMatchListItem[] }>(
+  const { matches } = await apiFetch<{ matches?: TournamentMatchListItem[] }>(
     `/tournaments/${tournamentId}/matches`,
-    { method: "GET" },
   );
 
-  return res.matches ?? [];
+  return matches ?? [];
 };
 
 export const getTournamentPlayerStats = async (tournamentId: string) =>
-  await apiFetch<TournamentPlayerStatsResponse>(`/tournaments/${tournamentId}/player-stats`, {
-    method: "GET",
-  });
+  await apiFetch<TournamentPlayerStatsResponse>(`/tournaments/${tournamentId}/player-stats`);
 
 export const getEventPlayerStats = async (eventSlug: string) =>
   await apiFetch<TournamentPlayerStatsResponse>(
     `/events/${encodeURIComponent(eventSlug)}/player-stats`,
-    { method: "GET" },
   );

@@ -10,3 +10,7 @@ export const UpdateContractDto = z.strictObject({
 });
 
 export type UpdateContractInput = z.infer<typeof UpdateContractDto>;
+
+export const UpdateTeamContractDto = UpdateContractDto.omit({ teamId: true });
+
+export type UpdateTeamContractInput = z.infer<typeof UpdateTeamContractDto>;

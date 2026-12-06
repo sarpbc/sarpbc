@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from "@nestjs/common";
-import type { TournamentEventSummary } from "@sarpbc/types";
+import type { SearchType, TournamentEventSummary } from "@sarpbc/types";
 import type { EventListing } from "../../../tournament/application/ports";
 import { SearchService } from "../../application/search.service";
 import { SearchQueryDto } from "./dto/search-query.dto";
@@ -14,22 +14,13 @@ const mapEventSummary = ({ event, stages }: EventListing) => {
   return summary satisfies TournamentEventSummary;
 };
 
-const searchCriteria = (query: SearchQueryInput) => ({
-  limit: query.limit,
-  offset: query.offset,
-  query: query.q ?? "",
-});
-
 @Controller("search")
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
   @Get()
   async search(@Query({ schema: SearchQueryDto }) query: SearchQueryInput) {
-    const result = await this.searchService.search({
-      ...searchCriteria(query),
-      type: query.type ?? "all",
-    });
+    const result = await this.run(query, query.type ?? "all");
 
     return {
       events: result.events.map(mapEventSummary),
@@ -42,28 +33,26 @@ export class SearchController {
 
   @Get("players")
   async searchPlayers(@Query({ schema: SearchQueryDto }) query: SearchQueryInput) {
-    const { players } = await this.searchService.search({
-      ...searchCriteria(query),
-      type: "player",
-    });
+    const { players } = await this.run(query, "player");
 
     return players.map((player) => mapPlayer(player));
   }
 
   @Get("teams")
   async searchTeams(@Query({ schema: SearchQueryDto }) query: SearchQueryInput) {
-    const { teams } = await this.searchService.search({ ...searchCriteria(query), type: "team" });
+    const { teams } = await this.run(query, "team");
 
     return teams.map((team) => mapTeam(team));
   }
 
   @Get("tournaments")
   async searchTournaments(@Query({ schema: SearchQueryDto }) query: SearchQueryInput) {
-    const { tournaments } = await this.searchService.search({
-      ...searchCriteria(query),
-      type: "tournament",
-    });
+    const { tournaments } = await this.run(query, "tournament");
 
     return tournaments.map((tournament) => mapTournament(tournament));
+  }
+
+  private async run({ limit, offset, q }: SearchQueryInput, type: SearchType) {
+    return await this.searchService.search({ limit, offset, query: q ?? "", type });
   }
 }

@@ -19,18 +19,6 @@ import {
 } from "../domain/season-award";
 import type { SeasonRecord, SeasonStore } from "./ports";
 
-const cleanName = (name: string) => {
-  const trimmed = name.trim();
-
-  if (!trimmed || trimmed.length > SEASON_NAME_MAX_LENGTH) {
-    throw new InvalidInputError(
-      `A season name has between 1 and ${SEASON_NAME_MAX_LENGTH} characters.`,
-    );
-  }
-
-  return trimmed;
-};
-
 export class SeasonService {
   constructor(private readonly store: SeasonStore) {}
 
@@ -40,12 +28,11 @@ export class SeasonService {
 
   async detail(id: string) {
     const season = await this.require(id);
-    const participants = await this.store.participants(season.id);
 
     return {
       ...season,
       awards: await this.store.awards(season.id),
-      participants,
+      participants: await this.store.participants(season.id),
     } satisfies SeasonDetail;
   }
 
@@ -58,34 +45,41 @@ export class SeasonService {
       throw new InvalidInputError("Add the winning team as a participant before naming it.");
     }
 
-    const season: SeasonRecord = {
+    const id = v4();
+
+    await this.store.save({
       format: input.format ? parseSeasonFormat(input.format) : EMPTY_SEASON_FORMAT,
-      id: v4(),
-      name: await this.freeName(input.name, null),
-      slug: await this.freeSlug(input.slug ?? null, null),
+      id,
+      name: await this.freeName(input.name, id),
+      slug: await this.freeSlug(input.slug ?? null, id),
       winnerTeamId: null,
-    };
+    });
 
-    await this.store.save(season);
-
-    return (await this.detail(season.id)) satisfies SeasonDetail;
+    return (await this.detail(id)) satisfies SeasonDetail;
   }
 
   async update(id: string, input: SeasonInput) {
     const current = await this.require(id);
+    const format = input.format ? parseSeasonFormat(input.format) : current.format;
+    const name = await this.freeName(input.name, id);
+    const slug = input.slug === undefined ? current.slug : await this.freeSlug(input.slug, id);
+    const { winnerTeamId } = input;
 
-    const season: SeasonRecord = {
+    if (
+      winnerTeamId !== undefined &&
+      winnerTeamId !== null &&
+      !(await this.store.participantTaken(id, winnerTeamId))
+    ) {
+      throw new InvalidInputError("The winner must be one of the season's participants.");
+    }
+
+    await this.store.save({
       ...current,
-      format: input.format ? parseSeasonFormat(input.format) : current.format,
-      name: await this.freeName(input.name, id),
-      slug: input.slug === undefined ? current.slug : await this.freeSlug(input.slug, id),
-      winnerTeamId:
-        input.winnerTeamId === undefined
-          ? current.winnerTeamId
-          : await this.participantTeam(id, input.winnerTeamId),
-    };
-
-    await this.store.save(season);
+      format,
+      name,
+      slug,
+      winnerTeamId: winnerTeamId === undefined ? current.winnerTeamId : winnerTeamId,
+    } satisfies SeasonRecord);
 
     return (await this.detail(id)) satisfies SeasonDetail;
   }
@@ -109,7 +103,7 @@ export class SeasonService {
       throw new NotFoundError(`Player with id "${input.playerId}" not found`);
     }
 
-    if (player.mergedIntoId !== null && player.mergedIntoId !== "") {
+    if (player.mergedIntoId !== null) {
       throw new InvalidInputError(
         `Player "${player.id}" was merged into "${player.mergedIntoId}"; use that id`,
       );
@@ -118,7 +112,7 @@ export class SeasonService {
     if (await this.store.awardTaken(season.id, award)) {
       throw new ConflictError(
         `${season.name} already has a ${SEASON_AWARD_LABELS[award.awardType]}${
-          award.region !== null && award.region !== "" ? ` for ${award.region}` : ""
+          award.region === null ? "" : ` for ${award.region}`
         }. Remove the current award before assigning another player.`,
       );
     }
@@ -158,8 +152,14 @@ export class SeasonService {
     return season;
   }
 
-  private async freeName(raw: string, exceptId: string | null) {
-    const name = cleanName(raw);
+  private async freeName(raw: string, exceptId: string) {
+    const name = raw.trim();
+
+    if (!name || name.length > SEASON_NAME_MAX_LENGTH) {
+      throw new InvalidInputError(
+        `A season name has between 1 and ${SEASON_NAME_MAX_LENGTH} characters.`,
+      );
+    }
 
     if (await this.store.nameTaken(name, exceptId)) {
       throw new ConflictError(`A season named "${name}" already exists.`);
@@ -168,7 +168,7 @@ export class SeasonService {
     return name;
   }
 
-  private async freeSlug(raw: string | null, exceptId: string | null) {
+  private async freeSlug(raw: string | null, exceptId: string) {
     const slug = parseSeasonSlug(raw);
 
     if (slug !== null && (await this.store.slugTaken(slug, exceptId))) {
@@ -176,17 +176,5 @@ export class SeasonService {
     }
 
     return slug;
-  }
-
-  private async participantTeam(seasonId: string, teamId: string | null) {
-    if (teamId === null) {
-      return null;
-    }
-
-    if (!(await this.store.participantTaken(seasonId, teamId))) {
-      throw new InvalidInputError("The winner must be one of the season's participants.");
-    }
-
-    return teamId;
   }
 }

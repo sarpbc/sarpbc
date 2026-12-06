@@ -12,19 +12,12 @@ import type { TrackedStreamer } from "@sarpbc/types";
 const { t } = useI18n();
 const toast = useToast();
 
-const breadcrumbItems = [
-  {
-    label: t("page.streamers.title"),
-  },
-];
+const breadcrumbItems = [{ label: t("page.streamers.title") }];
 
 const dateFormatter = useDateFormatter({ day: "numeric", month: "short", year: "numeric" });
 
 const columns: TableColumn<TrackedStreamer>[] = [
-  {
-    accessorKey: "login",
-    header: t("page.streamers.columns.login"),
-  },
+  { accessorKey: "login", header: t("page.streamers.columns.login") },
   {
     accessorKey: "displayName",
     cell: ({ row }) => row.original.displayName ?? "—",
@@ -35,17 +28,12 @@ const columns: TableColumn<TrackedStreamer>[] = [
     cell: ({ row }) => dateFormatter.value.format(new Date(row.original.createdAt)),
     header: t("page.streamers.columns.createdAt"),
   },
-  {
-    header: "",
-    id: "actions",
-  },
+  { header: "", id: "actions" },
 ];
 
 const isAddModalOpen = ref(false);
-const isRemoveModalOpen = ref(false);
 const streamerToRemove = ref<TrackedStreamer | null>(null);
 const isAdding = ref(false);
-const isRemoving = ref(false);
 const newLogin = ref("");
 const newDisplayName = ref("");
 
@@ -68,11 +56,6 @@ const openAddModal = () => {
   isAddModalOpen.value = true;
 };
 
-const openRemoveModal = (streamer: TrackedStreamer) => {
-  streamerToRemove.value = streamer;
-  isRemoveModalOpen.value = true;
-};
-
 const confirmAdd = async () => {
   if (!isLoginValid.value) {
     return;
@@ -83,10 +66,7 @@ const confirmAdd = async () => {
   try {
     await addTrackedStreamer(normalizedLogin.value, newDisplayName.value.trim() || null);
     isAddModalOpen.value = false;
-    toast.add({
-      color: "success",
-      title: t("page.streamers.add.success"),
-    });
+    toast.add({ color: "success", title: t("page.streamers.add.success") });
     await refresh();
   } catch (error_) {
     toast.add({
@@ -98,30 +78,9 @@ const confirmAdd = async () => {
   }
 };
 
-const confirmRemove = async () => {
-  if (!streamerToRemove.value) {
-    return;
-  }
-
-  isRemoving.value = true;
-
-  try {
-    await removeTrackedStreamer(streamerToRemove.value.id);
-    isRemoveModalOpen.value = false;
-    streamerToRemove.value = null;
-    toast.add({
-      color: "success",
-      title: t("page.streamers.remove.success"),
-    });
-    await refresh();
-  } catch (error_) {
-    toast.add({
-      color: "danger",
-      title: getApiErrorMessage(error_) ?? t("page.streamers.remove.failed"),
-    });
-  } finally {
-    isRemoving.value = false;
-  }
+const remove = async (streamer: TrackedStreamer) => {
+  await removeTrackedStreamer(streamer.id);
+  toast.add({ color: "success", title: t("page.streamers.remove.success") });
 };
 </script>
 
@@ -192,7 +151,7 @@ const confirmRemove = async () => {
                   size="sm"
                   icon="i-fluent-delete-24-regular"
                   :aria-label="$t('page.streamers.remove.title')"
-                  @click="openRemoveModal(row.original)"
+                  @click="streamerToRemove = row.original"
                 />
               </template>
             </STable>
@@ -252,35 +211,14 @@ const confirmRemove = async () => {
       </template>
     </SModal>
 
-    <SModal
-      v-model:open="isRemoveModalOpen"
+    <ConfirmDeleteModal
+      v-model:target="streamerToRemove"
       :title="$t('page.streamers.remove.title')"
-      :dismissible="!isRemoving"
-    >
-      <template #body>
-        <p>
-          {{
-            $t("page.streamers.remove.confirm", {
-              login: streamerToRemove?.login ?? "",
-            })
-          }}
-        </p>
-      </template>
-      <template #footer>
-        <SButton
-          icon="i-fluent-delete-24-regular"
-          danger
-          :label="$t('page.streamers.remove.confirmButton')"
-          :loading="isRemoving"
-          @click="confirmRemove"
-        />
-        <SButton
-          variant="secondary"
-          :label="$t('common.cancel')"
-          :disabled="isRemoving"
-          @click="isRemoveModalOpen = false"
-        />
-      </template>
-    </SModal>
+      :confirm-label="$t('page.streamers.remove.confirmButton')"
+      :message="(target) => $t('page.streamers.remove.confirm', { login: target.login })"
+      :remove="remove"
+      :failed-title="$t('page.streamers.remove.failed')"
+      @deleted="refresh()"
+    />
   </NuxtLayout>
 </template>

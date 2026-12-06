@@ -1,93 +1,81 @@
 import type { RosterChange } from "@sarpbc/types";
+import type { RosterNameIds } from "./ports";
 
 type Kind = RosterChange["kind"];
 
 type ChangeMap = { [K in Kind]: Extract<RosterChange, { kind: K }> };
 
-type ReferenceTable = { [K in Kind]: (change: ChangeMap[K]) => string[] };
+export type RosterReferences = Partial<Omit<RosterNameIds, "users">>;
 
-const none = () => [];
+const given = (id: string | undefined) => (id === undefined || id === "" ? [] : [id]);
 
-const playerReferences: ReferenceTable = {
-  add_player_to_team: (change) => [change.playerId],
-  add_team_alias: none,
-  award_player: (change) => [change.playerId],
-  award_season_player: (change) => [change.playerId],
-  create_contract: (change) => [change.playerId],
-  create_player: none,
-  create_team: none,
-  delete_event: none,
-  delete_match: none,
-  delete_team: none,
-  delete_tournament: none,
-  link_pandascore: none,
-  merge_players: (change) => [change.keptId, change.duplicateId],
-  merge_teams: none,
-  remove_player_from_team: (change) => [change.playerId],
-  set_circuit_stage_scale: none,
-  set_event_streams: none,
-  set_event_viewership: none,
-  set_match_lineups: (change) => change.lineups.flatMap(({ playerIds }) => playerIds),
-  set_match_streams: none,
-  set_match_viewership: none,
-  set_tournament_prizes: (change) => change.prizes.flatMap(({ playerIds }) => playerIds),
-  set_tournament_roster: (change) => change.playerIds,
-  set_tournament_streams: none,
-  update_contract: (change) => [change.playerId],
-  update_player: (change) => [change.playerId],
-  update_team: none,
-  update_team_alias: none,
-  update_tournament_prize: (change) => change.patch.playerIds ?? [],
-  upload_team_logo: none,
-};
+type ReferenceTable = { [K in Kind]: (change: ChangeMap[K]) => RosterReferences };
 
-const teamReferences: ReferenceTable = {
-  add_player_to_team: (change) => [change.teamId],
-  add_team_alias: (change) => [change.teamId],
-  award_player: (change) => [change.teamId],
-  award_season_player: none,
-  create_contract: (change) => [change.teamId],
-  create_player: (change) => (change.teamId === undefined ? [] : [change.teamId]),
-  create_team: none,
-  delete_event: none,
-  delete_match: none,
-  delete_team: (change) =>
-    change.mergeIntoTeamId !== undefined && change.mergeIntoTeamId !== ""
-      ? [change.teamId, change.mergeIntoTeamId]
-      : [change.teamId],
-  delete_tournament: none,
-  link_pandascore: none,
-  merge_players: none,
-  merge_teams: (change) => [change.keptId, change.duplicateId],
-  remove_player_from_team: (change) => [change.teamId],
-  set_circuit_stage_scale: (change) => [
-    ...new Set([
+const references: ReferenceTable = {
+  add_player_to_team: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
+  add_team_alias: (change) => ({ teams: [change.teamId] }),
+  award_player: (change) => ({
+    players: [change.playerId],
+    teams: [change.teamId],
+    tournaments: [change.tournamentId],
+  }),
+  award_season_player: (change) => ({ players: [change.playerId], seasons: [change.seasonId] }),
+  create_contract: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
+  create_player: (change) => ({ teams: change.teamId === undefined ? [] : [change.teamId] }),
+  create_team: () => ({}),
+  delete_event: (change) => ({ events: [change.eventId] }),
+  delete_match: (change) => ({ matches: [change.matchId] }),
+  delete_team: (change) => ({ teams: [change.teamId, ...given(change.mergeIntoTeamId)] }),
+  delete_tournament: (change) => ({ tournaments: [change.tournamentId] }),
+  link_pandascore: (change) => ({
+    tournaments: [
+      change.tournamentId,
+      ...(change.candidates ?? []).map(({ tournamentId }) => tournamentId),
+    ],
+  }),
+  merge_players: (change) => ({ players: [change.keptId, change.duplicateId] }),
+  merge_teams: (change) => ({ teams: [change.keptId, change.duplicateId] }),
+  remove_player_from_team: (change) => ({ players: [change.playerId], teams: [change.teamId] }),
+  set_circuit_stage_scale: (change) => ({
+    circuits: [change.circuitId],
+    teams: [
       ...(change.regionTeamIds ?? []),
       ...(change.finishes ?? []).map(({ teamId }) => teamId),
-    ]),
-  ],
-  set_event_streams: none,
-  set_event_viewership: none,
-  set_match_lineups: none,
-  set_match_streams: none,
-  set_match_viewership: none,
-  set_tournament_prizes: (change) => change.prizes.map(({ teamId }) => teamId),
-  set_tournament_roster: (change) => [change.teamId],
-  set_tournament_streams: none,
-  update_contract: (change) =>
-    change.teamId !== undefined && change.teamId !== "" ? [change.teamId] : [],
-  update_player: none,
-  update_team: (change) => [change.teamId],
-  update_team_alias: (change) => [change.teamId],
-  update_tournament_prize: (change) => [change.teamId],
-  upload_team_logo: (change) => [change.teamId],
+    ],
+    tournaments: [change.tournamentId],
+  }),
+  set_event_streams: (change) => ({ events: [change.eventId] }),
+  set_event_viewership: (change) => ({ events: [change.eventId] }),
+  set_match_lineups: (change) => ({
+    matches: [change.matchId],
+    players: change.lineups.flatMap(({ playerIds }) => playerIds),
+  }),
+  set_match_streams: (change) => ({ matches: [change.matchId] }),
+  set_match_viewership: (change) => ({ matches: [change.matchId] }),
+  set_tournament_prizes: (change) => ({
+    players: change.prizes.flatMap(({ playerIds }) => playerIds),
+    teams: change.prizes.map(({ teamId }) => teamId),
+    tournaments: [change.tournamentId],
+  }),
+  set_tournament_roster: (change) => ({
+    players: change.playerIds,
+    teams: [change.teamId],
+    tournaments: [change.tournamentId],
+  }),
+  set_tournament_streams: (change) => ({ tournaments: [change.tournamentId] }),
+  update_contract: (change) => ({ players: [change.playerId], teams: given(change.teamId) }),
+  update_player: (change) => ({ players: [change.playerId] }),
+  update_team: (change) => ({ teams: [change.teamId] }),
+  update_team_alias: (change) => ({ teams: [change.teamId] }),
+  update_tournament_prize: (change) => ({
+    players: change.patch.playerIds ?? [],
+    teams: [change.teamId],
+    tournaments: [change.tournamentId],
+  }),
+  upload_team_logo: (change) => ({ teams: [change.teamId] }),
 };
 
-const referencesOf = <K extends Kind>(table: ReferenceTable, kind: K, change: ChangeMap[K]) =>
-  table[kind](change);
+const referencesFor = <K extends Kind>(kind: K, change: ChangeMap[K]) => references[kind](change);
 
-export const referencedPlayerIds = (change: RosterChange) =>
-  referencesOf(playerReferences, change.kind, change);
-
-export const referencedTeamIds = (change: RosterChange) =>
-  referencesOf(teamReferences, change.kind, change);
+/** Every entity a change names, by the kind of entity. */
+export const referencesOf = (change: RosterChange) => referencesFor(change.kind, change);

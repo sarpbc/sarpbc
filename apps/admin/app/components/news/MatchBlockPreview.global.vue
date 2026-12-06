@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MatchBlockItem, MatchBlockState, MatchBlocksResponse } from "@sarpbc/types";
+import type { MatchBlockItem, MatchBlockState } from "@sarpbc/types";
 import { newsMatchBlockFromAttrs, newsMatchBlockKey, participantName } from "@sarpbc/utils";
 
 const {
@@ -31,10 +31,7 @@ const { data, status } = useLazyAsyncData(
       return null;
     }
 
-    const response = await apiFetch<MatchBlocksResponse>("/matches/blocks", {
-      method: "GET",
-      query: { block: blockKey.value },
-    });
+    const response = await getMatchBlocks(blockKey.value);
 
     return response.blocks[blockKey.value] ?? [];
   },
@@ -58,27 +55,11 @@ const score = (item: MatchBlockItem, index: number) => {
   return result ? String(result.score) : "–";
 };
 
-const stateColor = (state: MatchBlockState) => {
-  switch (state) {
-    case "live": {
-      return "danger";
-    }
-
-    case "upcoming": {
-      return "info";
-    }
-
-    case "finished": {
-      return "neutral";
-    }
-
-    default: {
-      const exhaustive: never = state;
-
-      return exhaustive;
-    }
-  }
-};
+const STATE_COLORS = {
+  finished: "neutral",
+  live: "danger",
+  upcoming: "info",
+} as const satisfies Record<MatchBlockState, string>;
 
 const stateLabel = useMatchStateLabel(t, (beginAt) => dateFormatter.value.format(beginAt));
 </script>
@@ -118,7 +99,7 @@ const stateLabel = useMatchStateLabel(t, (beginAt) => dateFormatter.value.format
             <span class="tabular-nums text-muted">{{ score(item, 0) }} – {{ score(item, 1) }}</span>
             {{ teamName(item, 1) }}
           </span>
-          <SBadge :color="stateColor(item.state)" :label="stateLabel(item)" />
+          <SBadge :color="STATE_COLORS[item.state]" :label="stateLabel(item)" />
           <span class="col-span-2 truncate text-xs text-muted" translate="no">
             {{ item.tournament.event.name }} · {{ item.tournament.name }}
           </span>

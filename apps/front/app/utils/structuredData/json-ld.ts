@@ -15,17 +15,5 @@ export interface JsonLdNode {
   [key: string]: JsonLdValue | undefined;
 }
 
-export const compactJsonLd = <T extends JsonLdNode>(node: T) => {
-  const result = { ...node };
-
-  for (const [key, value] of Object.entries(node)) {
-    if (value === undefined) {
-      Reflect.deleteProperty(result, key);
-    }
-  }
-
-  return result;
-};
-
 export const serializeJsonLd = (data: JsonLdNode) =>
   JSON.stringify(data).replaceAll("<", "\\u003c");

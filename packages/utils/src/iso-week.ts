@@ -1,9 +1,4 @@
-export const ISO_WEEK_ID_PATTERN = /^(?<year>\d{4})-W(?<week>0[1-9]|[1-4]\d|5[0-3])$/u;
-
-export interface IsoWeekId {
-  year: number;
-  week: number;
-}
+const ISO_WEEK_ID_PATTERN = /^(?<year>\d{4})-W(?<week>0[1-9]|[1-4]\d|5[0-3])$/u;
 
 const MS_PER_DAY = 86_400_000;
 
@@ -17,8 +12,7 @@ export const parseIsoWeekId = (weekId: string) => {
   return { week: Number(match[2]), year: Number(match[1]) };
 };
 
-export const formatIsoWeekId = (year: number, week: number) =>
-  `${year}-W${String(week).padStart(2, "0")}`;
+const formatIsoWeekId = (year: number, week: number) => `${year}-W${String(week).padStart(2, "0")}`;
 
 export const isoWeekIdFromDate = (date: Date) => {
   const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));

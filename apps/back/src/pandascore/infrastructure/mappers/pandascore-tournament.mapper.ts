@@ -1,19 +1,17 @@
-import { ExpectedRosterDto, TournamentDto } from "../dto/tournament.dto";
+import { TournamentDto } from "../dto/tournament.dto";
 import { toUpsertLeagueCommand } from "./pandascore-league.mapper";
 import { toUpsertPlayerCommand } from "./pandascore-player.mapper";
 import { toUpsertSerieCommand } from "./pandascore-serie.mapper";
 import { toUpsertTeamCommand } from "./pandascore-team.mapper";
 
-const toParticipantCommand = (dto: ExpectedRosterDto) => ({
-  players: dto.players.map((player) => toUpsertPlayerCommand(player)),
-  team: toUpsertTeamCommand(dto.team),
-});
-
 export const toUpsertTournamentCommand = (dto: TournamentDto) => ({
-  beginAt: dto.begin_at !== undefined && dto.begin_at !== "" ? new Date(dto.begin_at) : undefined,
-  country: dto.country ?? undefined,
-  endAt: dto.end_at !== undefined && dto.end_at !== "" ? new Date(dto.end_at) : undefined,
-  expectedRoster: dto.expected_roster?.map((roster) => toParticipantCommand(roster)),
+  beginAt: dto.begin_at === undefined ? undefined : new Date(dto.begin_at),
+  country: dto.country,
+  endAt: dto.end_at === undefined ? undefined : new Date(dto.end_at),
+  expectedRoster: dto.expected_roster.map((roster) => ({
+    players: roster.players.map(toUpsertPlayerCommand),
+    team: toUpsertTeamCommand(roster.team),
+  })),
   hasBracket: dto.has_bracket,
   league: dto.league ? toUpsertLeagueCommand(dto.league) : undefined,
   name: dto.name,

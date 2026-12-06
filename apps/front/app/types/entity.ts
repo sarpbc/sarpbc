@@ -1,4 +1,4 @@
-import type { ProfileMatchListItem, TournamentEventRef } from "@sarpbc/types";
+import type { TournamentEventRef } from "@sarpbc/types";
 import type { TournamentStatus } from "~/utils/tournament-status";
 
 export type EntityKind = "team" | "player";
@@ -24,11 +24,3 @@ export interface EntityEventListItem {
   status: TournamentStatus;
   isWinner: boolean;
 }
-
-export interface EntitySections<T> {
-  live: T[];
-  upcoming: T[];
-  past: T[];
-}
-
-export type EntityMatchSections = EntitySections<ProfileMatchListItem>;

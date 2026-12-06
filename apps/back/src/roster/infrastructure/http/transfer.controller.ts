@@ -17,29 +17,22 @@ export class TransferController {
   @Get()
   async find(@Query({ schema: ListTransfersQueryDto }) query: ListTransfersQueryInput) {
     const [team, player] = await Promise.all([
-      query.team !== undefined && query.team !== ""
-        ? this.teamService.findBySlug(query.team)
-        : null,
-      query.player !== undefined && query.player !== ""
-        ? this.playerService.findBySlug(query.player)
-        : null,
+      query.team === undefined ? undefined : this.teamService.findBySlug(query.team),
+      query.player === undefined ? undefined : this.playerService.findBySlug(query.player),
     ]);
 
-    if (
-      (query.team !== undefined && query.team !== "" && !team) ||
-      (query.player !== undefined && query.player !== "" && !player)
-    ) {
+    if (team === null || player === null) {
       return { count: 0, transfers: [] };
     }
 
     const [transfers, count] = await this.transferService.findAndCount({
-      from: query.from !== undefined && query.from !== "" ? new Date(query.from) : undefined,
+      from: query.from === undefined ? undefined : new Date(query.from),
       limit: query.limit,
       offset: query.offset,
       playerId: player?.id,
       roles: query.roles,
       teamId: team?.id,
-      to: query.to !== undefined && query.to !== "" ? new Date(query.to) : undefined,
+      to: query.to === undefined ? undefined : new Date(query.to),
       type: query.type,
     });
 

@@ -1,11 +1,5 @@
 import * as z from "zod/mini";
 
-export interface ApiErrorBody {
-  message?: string | string[];
-  code?: string;
-  statusCode?: number;
-}
-
 const apiErrorMessageSchema = z.union([z.string(), z.array(z.string())]);
 
 const apiErrorBodySchema = z.object({

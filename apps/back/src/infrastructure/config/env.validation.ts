@@ -99,7 +99,7 @@ const withSecrets = (env: RawEnv, files: Readonly<Record<string, string>>) => {
   return { ...env, ...secrets };
 };
 
-const parse = <T extends z.ZodType>(schema: T, env: RawEnv) => {
+const parse = <T extends z.ZodType<{ NODE_ENV: string }>>(schema: T, env: RawEnv) => {
   const parsed = schema.safeParse(env);
 
   if (!parsed.success) {
@@ -110,25 +110,15 @@ const parse = <T extends z.ZodType>(schema: T, env: RawEnv) => {
     throw new Error(`Invalid environment: ${message}`);
   }
 
-  return parsed.data;
+  return { ...parsed.data, production: parsed.data.NODE_ENV === "production" };
 };
 
-const withProduction = <T extends { NODE_ENV: string }>(data: T) => ({
-  ...data,
-  production: data.NODE_ENV === "production",
-});
-
-export const validateEnv = (env: RawEnv) =>
-  withProduction(parse(envSchema, withSecrets(env, SECRET_FILES)));
-
-const validateDatabaseEnv = (env: RawEnv) =>
-  withProduction(
-    parse(databaseSchema, withSecrets(env, { DB_PASSWORD: SECRET_FILES.DB_PASSWORD })),
-  );
+export const validateEnv = (env: RawEnv) => parse(envSchema, withSecrets(env, SECRET_FILES));
 
 export const loadEnv = () => validateEnv(process.env);
 
-export const loadDatabaseEnv = () => validateDatabaseEnv(process.env);
+export const loadDatabaseEnv = () =>
+  parse(databaseSchema, withSecrets(process.env, { DB_PASSWORD: SECRET_FILES.DB_PASSWORD }));
 
 export const nodeEnvironment = () => nodeEnvSchema.parse(process.env.NODE_ENV);
 

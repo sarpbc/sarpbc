@@ -61,48 +61,42 @@ export const editsEventSlug = (
   original: TournamentDetail | null,
 ) => (original ? state.eventId === original.event.id : !state.eventId);
 
+const playerIds = (groups: ParticipantPlayer[][]) =>
+  groups.map((players) => players.map(({ id }) => id));
+
+const teamIdsOf = (state: ManualTournamentFormState) =>
+  state.format === "1v1" ? [] : state.teamIds;
+
+const playerParticipantsOf = (state: ManualTournamentFormState) =>
+  state.format === "3v3" ? [] : playerIds(state.playerParticipants);
+
 export const buildManualTournamentPayload = (
   state: ManualTournamentFormState,
   original: TournamentDetail | null,
 ) => {
-  const payload: ManualTournamentInput = {
+  const keepsEvent = editsEventSlug(state, original);
+  const slug = state.slug.trim();
+  const tier = state.tier.trim();
+
+  return {
+    beginAt: state.beginAt || null,
+    endAt: state.endAt || null,
+    eventId: keepsEvent ? undefined : state.eventId,
+    format: state.format,
+    hasBracket: state.hasBracket,
+    imageUrl: state.imageUrl.trim() || null,
+    leagueId: state.leagueId || null,
     name: state.name.trim(),
-  };
-
-  const trimmedSlug = state.slug.trim();
-
-  if (!editsEventSlug(state, original)) {
-    payload.eventId = state.eventId;
-  } else if (trimmedSlug && trimmedSlug !== original?.event.slug) {
-    payload.slug = trimmedSlug;
-  }
-
-  const trimmedTier = state.tier.trim();
-
-  if (original) {
-    payload.tier = trimmedTier || null;
-  } else if (trimmedTier) {
-    payload.tier = trimmedTier;
-  }
-
-  payload.leagueId = state.leagueId || null;
-  payload.beginAt = state.beginAt || null;
-  payload.endAt = state.endAt || null;
-
-  const trimmedImageUrl = state.imageUrl.trim();
-  payload.imageUrl = trimmedImageUrl || null;
-  payload.format = state.format;
-  payload.teamIds = state.format === "1v1" ? [] : state.teamIds;
-  payload.playerParticipants =
-    state.format === "3v3"
-      ? []
-      : state.playerParticipants.map((players) => players.map(({ id }) => id));
-  payload.hasBracket = state.hasBracket;
-
-  return payload;
+    playerParticipants: playerParticipantsOf(state),
+    slug: keepsEvent && slug && slug !== original?.event.slug ? slug : undefined,
+    teamIds: teamIdsOf(state),
+    tier: original ? tier || null : tier || undefined,
+  } satisfies ManualTournamentInput;
 };
 
 const sortedKey = (values: readonly string[]) => values.toSorted().join(",");
+
+const groupsKey = (groups: string[][]) => sortedKey(groups.map(sortedKey));
 
 /** Sends only the fields that changed, so an unchanged PandaScore value never counts as a correction. */
 export const buildSyncedTournamentPayload = (
@@ -110,66 +104,31 @@ export const buildSyncedTournamentPayload = (
   original: TournamentDetail,
 ) => {
   const before = tournamentToFormState(original);
-  const payload: Partial<ManualTournamentInput> = { imageUrl: state.imageUrl.trim() || null };
+  const changed = (key: keyof ManualTournamentFormState) => state[key] !== before[key];
   const name = state.name.trim();
   const tier = state.tier.trim();
+  const teamIds = teamIdsOf(state);
+  const playerParticipants = playerParticipantsOf(state);
 
-  if (name !== before.name) {
-    payload.name = name;
-  }
-
-  if (tier !== before.tier) {
-    payload.tier = tier || null;
-  }
-
-  if (state.leagueId !== before.leagueId) {
-    payload.leagueId = state.leagueId || null;
-  }
-
-  if (state.beginAt !== before.beginAt) {
-    payload.beginAt = state.beginAt || null;
-  }
-
-  if (state.endAt !== before.endAt) {
-    payload.endAt = state.endAt || null;
-  }
-
-  if (state.eventId !== before.eventId) {
-    payload.eventId = state.eventId;
-  }
-
-  if (state.format !== before.format) {
-    payload.format = state.format;
-  }
-
-  if (state.hasBracket !== before.hasBracket) {
-    payload.hasBracket = state.hasBracket;
-  }
-
-  const teamIds = state.format === "1v1" ? [] : state.teamIds;
-
-  if (sortedKey(teamIds) !== sortedKey(before.teamIds)) {
-    payload.teamIds = teamIds;
-  }
-
-  const playerParticipants =
-    state.format === "3v3"
-      ? []
-      : state.playerParticipants.map((players) => players.map(({ id }) => id));
-
-  const groupsKey = (groups: string[][]) => sortedKey(groups.map(sortedKey));
-
-  if (
-    groupsKey(playerParticipants) !==
-    groupsKey(before.playerParticipants.map((players) => players.map(({ id }) => id)))
-  ) {
-    payload.playerParticipants = playerParticipants;
-  }
-
-  return payload;
+  return {
+    beginAt: changed("beginAt") ? state.beginAt || null : undefined,
+    endAt: changed("endAt") ? state.endAt || null : undefined,
+    eventId: changed("eventId") ? state.eventId : undefined,
+    format: changed("format") ? state.format : undefined,
+    hasBracket: changed("hasBracket") ? state.hasBracket : undefined,
+    imageUrl: state.imageUrl.trim() || null,
+    leagueId: changed("leagueId") ? state.leagueId || null : undefined,
+    name: name === before.name ? undefined : name,
+    playerParticipants:
+      groupsKey(playerParticipants) === groupsKey(playerIds(before.playerParticipants))
+        ? undefined
+        : playerParticipants,
+    teamIds: sortedKey(teamIds) === sortedKey(before.teamIds) ? undefined : teamIds,
+    tier: tier === before.tier ? undefined : tier || null,
+  } satisfies Partial<ManualTournamentInput>;
 };
 
-const validateTournamentDetails = (state: ManualTournamentFormState) => {
+export const validateManualTournamentForm = (state: ManualTournamentFormState) => {
   if (!state.name.trim()) {
     return "nameRequired";
   }
@@ -178,22 +137,37 @@ const validateTournamentDetails = (state: ManualTournamentFormState) => {
     return "endBeforeStart";
   }
 
-  return null;
+  return state.format !== "3v3" &&
+    state.playerParticipants.some((players) => players.length !== TEAM_SIZE_BY_FORMAT[state.format])
+    ? "incompletePlayerParticipant"
+    : null;
 };
 
-export const validateManualTournamentForm = (state: ManualTournamentFormState) => {
-  const detailsError = validateTournamentDetails(state);
+export const useTournamentFormOptions = async () => {
+  const [leagues, events, teams] = await Promise.all([
+    useLazyAsyncData("admin-tournament-leagues", getTournamentLeagues, {
+      default: () => [],
+      server: false,
+    }),
+    useLazyAsyncData("admin-manual-events", getManualEvents, {
+      default: () => [],
+      server: false,
+    }),
+    useLazyAsyncData("admin-tournament-teams", getEveryTeam, {
+      default: () => [],
+      server: false,
+    }),
+  ]);
 
-  if (detailsError) {
-    return detailsError;
-  }
-
-  if (
-    state.format !== "3v3" &&
-    state.playerParticipants.some((players) => players.length !== TEAM_SIZE_BY_FORMAT[state.format])
-  ) {
-    return "incompletePlayerParticipant";
-  }
-
-  return null;
+  return {
+    error: computed(() => leagues.error.value ?? events.error.value ?? teams.error.value),
+    events: events.data,
+    eventsPending: computed(() => events.status.value === "pending"),
+    leagues: leagues.data,
+    refresh: async () => {
+      await Promise.all([leagues.refresh(), events.refresh(), teams.refresh()]);
+    },
+    teams: teams.data,
+    teamsPending: computed(() => teams.status.value === "pending"),
+  };
 };

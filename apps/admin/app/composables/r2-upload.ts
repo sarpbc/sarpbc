@@ -1,12 +1,6 @@
 import { getApiErrorBody, isNonEmptyString, parseR2UploadResponse } from "@sarpbc/utils";
 import type { ImageUploadTarget } from "@sarpbc/utils";
 
-interface ImageUploadContext {
-  target: ImageUploadTarget;
-  articleSlug?: string | null;
-  articleTitle?: string | null;
-}
-
 const messageFromNestBody = (responseText: string) => {
   try {
     const message = getApiErrorBody(JSON.parse(responseText))?.message;
@@ -31,7 +25,10 @@ export const useR2Upload = () => {
   const isUploading = ref(false);
   const error = ref<string | null>(null);
 
-  const uploadFile = async (file: File, context: ImageUploadContext) => {
+  const uploadFile = async (
+    file: File,
+    context: { target: ImageUploadTarget; articleSlug: string | null; articleTitle: string | null },
+  ) => {
     isUploading.value = true;
     progress.value = 0;
     error.value = null;
@@ -103,10 +100,5 @@ export const useR2Upload = () => {
     }
   };
 
-  return {
-    error,
-    isUploading,
-    progress,
-    uploadFile,
-  };
+  return { error, isUploading, progress, uploadFile };
 };

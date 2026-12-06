@@ -13,12 +13,7 @@ import type {
   TournamentParticipant,
 } from "../domain/tournament-participant";
 import type { Player } from "../../roster/domain/player";
-import type {
-  CompetitionTransaction,
-  CompetitionWriteScope,
-  EventStage,
-  SyncCursor,
-} from "./ports";
+import type { CompetitionTransaction, CompetitionWriteScope, EventStage } from "./ports";
 
 const NO_PARTICIPANT_REFERENCES: ParticipantReferences = {
   matchParticipant: false,
@@ -214,17 +209,6 @@ export const recordingEvents = () => {
     },
     published,
   };
-};
-
-export const memorySyncCursor = () => {
-  let lastSyncAt: Date | null = null;
-
-  return {
-    getLastSyncAt: async () => lastSyncAt,
-    setLastSyncAt: async (date: Date) => {
-      lastSyncAt = date;
-    },
-  } satisfies SyncCursor;
 };
 
 /** Ports left out of `scope` reject on use, so a test only exercises what it declares. */

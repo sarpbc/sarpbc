@@ -27,11 +27,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const state = computed({
-  get: () => modelValue,
-  set: (value) => emit("update:modelValue", value),
-});
-
 const updateField = <K extends keyof ManualTournamentFormState>(
   key: K,
   value: ManualTournamentFormState[K],
@@ -83,11 +78,9 @@ const eventHelp = computed(() => {
     return t("page.tournaments.form.eventMoveHelp");
   }
 
-  if (sharesEvent.value) {
-    return t("page.tournaments.form.eventSharedHelp");
-  }
-
-  return t("page.tournaments.form.eventHelp");
+  return sharesEvent.value
+    ? t("page.tournaments.form.eventSharedHelp")
+    : t("page.tournaments.form.eventHelp");
 });
 
 const leagueItems = computed(() => leagueOptions(leagues, t("page.tournaments.source.pandascore")));
@@ -99,11 +92,7 @@ const teamSearch = ref("");
 const filteredTeams = computed(() => {
   const query = teamSearch.value.trim().toLowerCase();
 
-  if (!query) {
-    return teams;
-  }
-
-  return teams.filter((team) => team.name.toLowerCase().includes(query));
+  return query ? teams.filter((team) => team.name.toLowerCase().includes(query)) : teams;
 });
 
 // WARNING: emit once: modelValue stays stale until the parent re-renders, so a second emit would drop the name.
@@ -121,25 +110,16 @@ const onSlugInput = (value: string) => {
 };
 
 const toggleTeam = (teamId: string, checked: boolean) => {
-  const next = new Set(state.value.teamIds);
-
-  if (checked) {
-    next.add(teamId);
-  } else {
-    next.delete(teamId);
-  }
-
-  updateField("teamIds", [...next]);
+  const others = modelValue.teamIds.filter((id) => id !== teamId);
+  updateField("teamIds", checked ? [...others, teamId] : others);
 };
-
-const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
 </script>
 
 <template>
   <div class="flex max-w-2xl flex-col gap-4">
     <SFormField :label="$t('page.tournaments.form.name')" required>
       <SInput
-        :model-value="state.name"
+        :model-value="modelValue.name"
         class="w-full"
         autocomplete="off"
         @update:model-value="onNameInput"
@@ -156,7 +136,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
       :hint="$t('page.tournaments.form.slugHint')"
     >
       <SInput
-        :model-value="state.slug"
+        :model-value="modelValue.slug"
         class="w-full"
         spellcheck="false"
         autocomplete="off"
@@ -168,7 +148,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
     <div class="grid gap-4 sm:grid-cols-2">
       <SFormField :label="$t('page.tournaments.form.tier')">
         <SInput
-          :model-value="state.tier"
+          :model-value="modelValue.tier"
           class="w-full"
           :placeholder="$t('page.tournaments.form.tierPlaceholder')"
           @update:model-value="updateField('tier', $event)"
@@ -177,7 +157,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
 
       <SFormField :label="$t('page.tournaments.form.league')">
         <SSelect
-          :model-value="state.leagueId || undefined"
+          :model-value="modelValue.leagueId || undefined"
           :items="leagueItems"
           class="w-full"
           :placeholder="$t('page.tournaments.form.leaguePlaceholder')"
@@ -189,7 +169,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
     <div class="grid gap-4 sm:grid-cols-2">
       <SFormField :label="$t('page.tournaments.form.beginAt')">
         <SInput
-          :model-value="state.beginAt"
+          :model-value="modelValue.beginAt"
           type="date"
           class="w-full"
           @update:model-value="updateField('beginAt', $event)"
@@ -201,7 +181,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
         :help="synced ? $t('page.tournaments.form.endAtSyncedHelp') : undefined"
       >
         <SInput
-          :model-value="state.endAt"
+          :model-value="modelValue.endAt"
           type="date"
           class="w-full"
           @update:model-value="updateField('endAt', $event)"
@@ -220,7 +200,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
       :help="$t('page.tournaments.form.formatHelp')"
     >
       <SSelect
-        :model-value="state.format"
+        :model-value="modelValue.format"
         :items="formatItems"
         class="w-full sm:w-40"
         @update:model-value="updateField('format', $event)"
@@ -229,25 +209,25 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
 
     <SFormField :help="$t('page.tournaments.form.hasBracketHelp')">
       <SSwitch
-        :model-value="state.hasBracket"
+        :model-value="modelValue.hasBracket"
         :label="$t('page.tournaments.form.hasBracket')"
         @update:model-value="updateField('hasBracket', $event)"
       />
     </SFormField>
 
     <SFormField
-      v-if="state.format !== '3v3'"
+      v-if="modelValue.format !== '3v3'"
       :label="$t('page.tournaments.form.players')"
       :help="$t('page.tournaments.form.playersHelp')"
     >
       <TournamentPlayerParticipants
-        :model-value="state.playerParticipants"
-        :format="state.format"
+        :model-value="modelValue.playerParticipants"
+        :format="modelValue.format"
         @update:model-value="updateField('playerParticipants', $event)"
       />
     </SFormField>
 
-    <SFormField v-if="state.format !== '1v1'" :label="$t('page.tournaments.form.teams')">
+    <SFormField v-if="modelValue.format !== '1v1'" :label="$t('page.tournaments.form.teams')">
       <div class="flex flex-col gap-3 border border-default p-4">
         <SInput
           v-model="teamSearch"
@@ -268,7 +248,7 @@ const isTeamSelected = (teamId: string) => state.value.teamIds.includes(teamId);
               class="flex items-center gap-2 text-sm"
             >
               <SCheckbox
-                :model-value="isTeamSelected(team.id)"
+                :model-value="modelValue.teamIds.includes(team.id)"
                 @update:model-value="toggleTeam(team.id, Boolean($event))"
               />
               <span>{{ team.name }}</span>

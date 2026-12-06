@@ -16,11 +16,9 @@ export type TeamAliasError =
   | "forbidden-logo-source"
   | "invalid-pandascore-id";
 
-export type ParsedTeamAlias =
-  | { ok: true; alias: TeamAliasInput }
-  | { ok: false; error: TeamAliasError };
+type ParsedTeamAlias = { ok: true; alias: TeamAliasInput } | { ok: false; error: TeamAliasError };
 
-export interface DatedTeamName {
+interface DatedTeamName {
   from: string;
   to: string | null;
 }

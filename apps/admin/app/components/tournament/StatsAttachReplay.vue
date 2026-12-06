@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { StatsImportItem, TournamentMatchListItem, TournamentStatsGame } from "@sarpbc/types";
-import { getApiErrorMessage, maxVodGame, participantName } from "@sarpbc/utils";
+import { maxVodGame, participantName } from "@sarpbc/utils";
 
 const target = defineModel<StatsImportItem | null>("target", { required: true });
 
@@ -15,6 +15,7 @@ const emit = defineEmits<{ attached: [game: TournamentStatsGame] }>();
 
 const { t } = useI18n();
 const toast = useToast();
+const reportError = useReportError();
 
 const matchId = ref<string | undefined>();
 const gameNumber = ref<number | undefined>();
@@ -134,11 +135,7 @@ const save = async () => {
     emit("attached", game);
     target.value = null;
   } catch (error) {
-    toast.add({
-      color: "danger",
-      description: getApiErrorMessage(error) ?? undefined,
-      title: t("page.tournaments.statsAttach.saveError"),
-    });
+    reportError(error, t("page.tournaments.statsAttach.saveError"));
   } finally {
     saving.value = false;
   }

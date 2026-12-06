@@ -1,64 +1,49 @@
 <script lang="ts" setup>
-import type { MatchListItem } from "@sarpbc/types";
-import type { MatchDiscoverySource } from "~/utils/match-discovery-analytics";
-
-type DirectoryKind = "schedule" | "results";
-
-const {
-  kind,
-  pending,
-  hasError,
-  matches,
-  liveMatchIds = null,
-  totalMatches,
-  currentPage,
-  totalPages,
-  hasPrevious,
-  hasNext,
-  getPageQuery,
-  offset,
-} = defineProps<{
-  kind: DirectoryKind;
-  pending: boolean;
-  hasError: boolean;
-  matches: MatchListItem[];
-  liveMatchIds?: ReadonlySet<string> | null;
-  totalMatches: number;
-  currentPage: number;
-  totalPages: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  getPageQuery: (nextOffset: number) => OffsetPageQuery;
-  offset: number;
-}>();
-
-const emit = defineEmits<{
-  retry: [];
+const { kind } = defineProps<{
+  kind: "schedule" | "results";
 }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
 
-const titleKey = computed(() =>
-  kind === "schedule" ? "page.matches.title" : "page.results.title",
+const { data, pending, error, refresh, offset } = useMatchListPage(kind);
+
+const matches = computed(() => data.value?.matches ?? []);
+const total = computed(() => data.value?.total ?? 0);
+
+const liveMatchIds = computed(() =>
+  data.value?.liveMatchIds ? new Set(data.value.liveMatchIds) : null,
 );
 
-const errorKey = computed(() =>
-  kind === "schedule" ? "page.matches.error" : "page.results.error",
+const copy = computed(() =>
+  kind === "schedule"
+    ? {
+        basePath: "/matches",
+        emptyHint: t("page.matches.empty.upcomingHint"),
+        emptyIcon: "i-fluent-calendar-clock-24-regular",
+        emptyTitle: t("page.matches.empty.upcoming"),
+        error: t("page.matches.error"),
+        otherLabel: t("page.matches.empty.viewResults"),
+        otherPath: "/results",
+        title: t("page.matches.title"),
+      }
+    : {
+        basePath: "/results",
+        emptyHint: t("page.results.empty.hint"),
+        emptyIcon: "i-fluent-trophy-24-regular",
+        emptyTitle: t("page.results.empty.title"),
+        error: t("page.results.error"),
+        otherLabel: t("page.results.empty.viewMatches"),
+        otherPath: "/matches",
+        title: t("page.results.title"),
+      },
 );
-
-const listVariant = computed(() => (kind === "schedule" ? "upcoming" : "result"));
-
-const discoverySource = computed(() => (kind === "schedule" ? "matches_list" : "results_list"));
-
-const emptyVariant = computed(() => (kind === "schedule" ? "matches" : "results"));
-const basePath = computed(() => (kind === "schedule" ? "/matches" : "/results"));
-const hasMatches = computed(() => matches.length > 0);
 </script>
 
 <template>
   <div class="w-full flex flex-col gap-4">
     <HubPageHeader>
-      <template #title>{{ t(titleKey) }}</template>
+      <template #title>{{ copy.title }}</template>
     </HubPageHeader>
 
     <div>
@@ -90,37 +75,43 @@ const hasMatches = computed(() => matches.length > 0);
         </HubListItem>
       </HubCard>
 
-      <HubCard v-else-if="hasError" class="flex min-h-row-stack h-row-grid items-center">
-        <SErrorState :message="t(errorKey)" @retry="emit('retry')" />
+      <HubCard v-else-if="error" class="flex min-h-row-stack h-row-grid items-center">
+        <SErrorState :message="copy.error" @retry="refresh()" />
       </HubCard>
 
-      <template v-else-if="hasMatches">
+      <template v-else-if="matches.length > 0">
         <MatchListGroup
           :matches="matches"
-          :variant="listVariant"
+          :variant="kind === 'schedule' ? 'upcoming' : 'result'"
           :live-match-ids="liveMatchIds"
-          :discovery-source="discoverySource"
+          :discovery-source="kind === 'schedule' ? 'matches_list' : 'results_list'"
         />
 
         <HubPagination
-          v-if="totalMatches > MATCH_LIST_PAGE_SIZE"
-          :current-page="currentPage"
-          :total-pages="totalPages"
-          :has-previous="hasPrevious"
-          :has-next="hasNext"
-          :previous-to="{
-            path: $localePath(basePath),
-            query: getPageQuery(offset - MATCH_LIST_PAGE_SIZE),
-          }"
-          :next-to="{
-            path: $localePath(basePath),
-            query: getPageQuery(offset + MATCH_LIST_PAGE_SIZE),
-          }"
+          v-if="total > MATCH_LIST_PAGE_SIZE"
+          :offset="offset"
+          :page-size="MATCH_LIST_PAGE_SIZE"
+          :total="total"
+          :to="
+            (pageOffset) => ({
+              path: localePath(copy.basePath),
+              query: offsetPageQuery(pageOffset),
+            })
+          "
           class="mt-row"
         />
       </template>
 
-      <MatchListEmpty v-else :variant="emptyVariant" />
+      <HubCard v-else class="flex min-h-row-stack h-row-grid items-center">
+        <SEmptyState :icon="copy.emptyIcon" :title="copy.emptyTitle" :hint="copy.emptyHint">
+          <SButton :to="localePath('/tournaments')">
+            {{ t("page.matches.empty.viewTournaments") }}
+          </SButton>
+          <SButton variant="secondary" :to="localePath(copy.otherPath)">
+            {{ copy.otherLabel }}
+          </SButton>
+        </SEmptyState>
+      </HubCard>
     </div>
   </div>
 </template>

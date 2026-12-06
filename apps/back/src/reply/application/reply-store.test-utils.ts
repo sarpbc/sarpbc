@@ -1,5 +1,5 @@
 import type { Author } from "../../common/domain/author";
-import { REPLY_TARGETS, replySortOrder } from "../domain/reply";
+import { REPLY_TARGETS } from "../domain/reply";
 import type { ReplyTarget, ReplyTargetFields } from "../domain/reply";
 import type { ReplyRecord } from "./models";
 import type {
@@ -44,7 +44,7 @@ const inMemoryReplies = () => {
     deleted,
     findById: async (id: string) => byId.get(id) ?? null,
     findByTarget: async (kind: ReplyTargetKind, id: string, options: ReplyFindOptions = {}) => {
-      const direction = replySortOrder(kind) === "asc" ? 1 : -1;
+      const direction = REPLY_TARGETS[kind].sortOrder === "asc" ? 1 : -1;
 
       const matching = visible(kind, id, options.includeHidden)
         .filter((reply) => options.rootsOnly !== true || reply.replyTo === null)

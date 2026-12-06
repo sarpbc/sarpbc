@@ -16,7 +16,7 @@ export type ViewershipError =
   | "forbidden-source"
   | "invalid-measured-at";
 
-export type ParsedViewership =
+type ParsedViewership =
   | { ok: true; viewership: Viewership }
   | { ok: false; error: ViewershipError };
 

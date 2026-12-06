@@ -21,14 +21,14 @@ const { data, pending, error, refresh } = await useAsyncData(
   { default: () => ({ total: 0, transfers: [] }) },
 );
 
-const transfers = computed(() => data.value?.transfers ?? []);
-const totalTransfers = computed(() => data.value?.total ?? 0);
+const transfers = computed(() => data.value.transfers);
+const totalTransfers = computed(() => data.value.total);
 
-const totalPages = computed(() => Math.ceil(totalTransfers.value / TRANSFERS_PER_PAGE));
-const hasPrevious = computed(() => currentPage.value > 1);
-const hasNext = computed(() => currentPage.value < totalPages.value);
+const pageQuery = (pageOffset: number) => {
+  const page = pageOffset / TRANSFERS_PER_PAGE + 1;
 
-const pageQuery = (page: number) => (page > 1 ? { page: String(page) } : {});
+  return page > 1 ? { page: String(page) } : {};
+};
 
 setPageSeo({
   description: t("page.transfers.seo.description"),
@@ -74,13 +74,11 @@ setPageSeo({
       </HubCard>
 
       <HubPagination
-        v-if="totalPages > 1"
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        :has-previous="hasPrevious"
-        :has-next="hasNext"
-        :previous-to="{ path: $localePath('/transfers'), query: pageQuery(currentPage - 1) }"
-        :next-to="{ path: $localePath('/transfers'), query: pageQuery(currentPage + 1) }"
+        v-if="totalTransfers > TRANSFERS_PER_PAGE"
+        :offset="offset"
+        :page-size="TRANSFERS_PER_PAGE"
+        :total="totalTransfers"
+        :to="(pageOffset) => ({ path: $localePath('/transfers'), query: pageQuery(pageOffset) })"
         class="mt-row"
       />
     </div>

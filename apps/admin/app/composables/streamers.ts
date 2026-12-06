@@ -1,12 +1,7 @@
 import type { TrackedStreamer } from "@sarpbc/types";
 
-export const getTrackedStreamers = async () => {
-  const res = await apiFetch<{ streamers: TrackedStreamer[] }>("/streamers", {
-    method: "GET",
-  });
-
-  return res.streamers ?? [];
-};
+export const getTrackedStreamers = async () =>
+  (await unwrap(apiFetch<{ streamers: TrackedStreamer[] }>("/streamers"), "streamers")) ?? [];
 
 export const addTrackedStreamer = async (login: string, displayName: string | null) =>
   await apiFetch<TrackedStreamer>("/streamers", {

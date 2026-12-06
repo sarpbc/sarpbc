@@ -37,14 +37,6 @@ const isValid = computed(
   () => name.value.trim().length > 0 && phases.value.every((phase) => phase.name.trim()),
 );
 
-const addPhase = () => {
-  phases.value.push({ description: null, name: "" });
-};
-
-const removePhase = (index: number) => {
-  phases.value.splice(index, 1);
-};
-
 const submit = () => {
   if (!isValid.value) {
     return;
@@ -123,7 +115,7 @@ const submit = () => {
               danger
               icon="i-fluent-delete-24-regular"
               :aria-label="$t('page.seasons.form.removePhase', { number: index + 1 })"
-              @click="removePhase(index)"
+              @click="phases.splice(index, 1)"
             />
           </div>
           <SFormField :label="$t('page.seasons.form.phaseDescription')">
@@ -144,7 +136,7 @@ const submit = () => {
           icon="i-fluent-add-24-regular"
           :label="$t('page.seasons.form.addPhase')"
           :disabled="phases.length >= MAX_SEASON_FORMAT_PHASES"
-          @click="addPhase"
+          @click="phases.push({ description: null, name: '' })"
         />
       </div>
     </fieldset>

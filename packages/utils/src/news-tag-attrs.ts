@@ -1,4 +1,4 @@
-export interface NewsTagAttr {
+interface NewsTagAttr {
   name: string;
   value: string;
 }

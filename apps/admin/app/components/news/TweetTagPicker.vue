@@ -16,7 +16,6 @@ const submitted = ref(false);
 
 const parsed = computed(() => parseTweetUrl(url.value));
 const invalid = computed(() => submitted.value && url.value.trim().length > 0 && !parsed.value);
-const canInsert = computed(() => parsed.value !== null);
 
 watch(
   () => open,
@@ -28,18 +27,12 @@ watch(
   },
 );
 
-const close = () => {
-  emit("update:open", false);
-};
-
 const confirm = () => {
   submitted.value = true;
 
-  if (!parsed.value) {
-    return;
+  if (parsed.value) {
+    emit("select", parsed.value.url);
   }
-
-  emit("select", parsed.value.url);
 };
 </script>
 
@@ -69,10 +62,14 @@ const confirm = () => {
       <SButton
         icon="i-ri-twitter-x-fill"
         :label="t('page.news.editor.tweet.insert')"
-        :disabled="!canInsert"
+        :disabled="!parsed"
         @click="confirm"
       />
-      <SButton variant="secondary" :label="t('common.cancel')" @click="close" />
+      <SButton
+        variant="secondary"
+        :label="t('common.cancel')"
+        @click="emit('update:open', false)"
+      />
     </template>
   </SModal>
 </template>

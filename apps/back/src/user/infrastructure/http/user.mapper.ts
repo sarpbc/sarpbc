@@ -15,7 +15,7 @@ export const toUserResponse = (user: User) => {
     dto.permissions = [...permissionsForRole(user.role)];
   }
 
-  return dto satisfies UserResponse;
+  return dto;
 };
 
 export const toUserListItem = (user: User) =>

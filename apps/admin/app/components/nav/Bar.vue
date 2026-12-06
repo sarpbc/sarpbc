@@ -44,24 +44,12 @@ const openSettings = () => {
   settingsOpen.value = true;
 };
 
-watch(userMenuOpen, (open) => {
-  if (open) {
-    openNav();
-
-    return;
-  }
-
-  scheduleCloseNav();
-});
+watch(userMenuOpen, (open) => (open ? openNav() : scheduleCloseNav()));
 
 onKeyStroke("Escape", () => {
   if (userMenuOpen.value) {
     userMenuOpen.value = false;
-
-    return;
-  }
-
-  if (navOpen.value) {
+  } else {
     navOpen.value = false;
   }
 });
