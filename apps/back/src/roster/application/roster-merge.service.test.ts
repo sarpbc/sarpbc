@@ -14,7 +14,9 @@ describe(RosterMergeService, () => {
   let teams: Map<string, Team>;
   let stores: RosterMergeWriteScope;
   let service: RosterMergeService;
-  let shared: string[];
+  let matchups: { id: string; name: string }[];
+  let transfer: Awaited<ReturnType<RosterMergeWriteScope["references"]["foldSharedStages"]>>;
+  let foldSharedStages: MockInstance<RosterMergeWriteScope["references"]["foldSharedStages"]>;
   let savePlayer: MockInstance<RosterMergeWriteScope["players"]["save"]>;
   let deletePlayer: MockInstance<RosterMergeWriteScope["players"]["delete"]>;
   let deleteTeam: MockInstance<RosterMergeWriteScope["teams"]["delete"]>;
@@ -48,7 +50,10 @@ describe(RosterMergeService, () => {
         }),
       ].map((team) => [team.id, team]),
     );
-    shared = [];
+    matchups = [];
+    transfer = {
+      stages: [{ awards: 0, carried: ["roster"], matches: 1, tournamentId: "rlcs-major" }],
+    };
     stores = {
       contracts: unusedContractWriter,
       photos: unusedPhotoWriter,
@@ -59,9 +64,10 @@ describe(RosterMergeService, () => {
         save: async () => {},
       },
       references: {
+        foldSharedStages: async () => transfer,
+        matchesBetween: async () => matchups,
         movePlayer: async () => {},
         moveTeam: async () => {},
-        sharedTournamentIds: async () => shared,
       },
       teams: {
         delete: async () => {},
@@ -76,6 +82,7 @@ describe(RosterMergeService, () => {
     deleteTeam = vi.spyOn(stores.teams, "delete");
     movePlayer = vi.spyOn(stores.references, "movePlayer");
     moveTeam = vi.spyOn(stores.references, "moveTeam");
+    foldSharedStages = vi.spyOn(stores.references, "foldSharedStages");
     service = new RosterMergeService({ run: async (work) => await work(stores) });
   });
 
@@ -138,9 +145,24 @@ describe(RosterMergeService, () => {
     expect(deleteTeam).not.toHaveBeenCalled();
   });
 
-  it("refuses teams that took part in the same tournament", async () => {
-    shared = ["rlcs-major"];
-    await expect(service.mergeTeams("kc", "kc-dup")).rejects.toThrow("rlcs-major");
+  it("folds shared stages before moving the team and returns what moved", async () => {
+    const result = await service.mergeTeams("kc", "kc-dup");
+
+    expect(foldSharedStages).toHaveBeenCalledExactlyOnceWith("kc-dup", "kc");
+    expect(foldSharedStages.mock.invocationCallOrder[0]).toBeLessThan(
+      moveTeam.mock.invocationCallOrder[0] ?? 0,
+    );
+    expect(result.transfer).toBe(transfer);
+  });
+
+  it("refuses teams that played each other and names the matches", async () => {
+    matchups = [{ id: "m-1", name: "Grand Final" }];
+    await expect(service.mergeTeams("kc", "kc-dup")).rejects.toThrow(
+      new ConflictError(
+        "Karmine Corp and KCorp played each other (Grand Final m-1), so they cannot be one team. Correct or delete these matches before merging.",
+      ),
+    );
+    expect(foldSharedStages).not.toHaveBeenCalled();
     expect(moveTeam).not.toHaveBeenCalled();
   });
 });

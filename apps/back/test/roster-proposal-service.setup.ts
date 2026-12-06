@@ -326,6 +326,11 @@ export const setupRosterProposalService = () => {
     mergeTeams: async (keptId: string, duplicateId: string) => ({
       kept: knownTeams.get(keptId) ?? kc,
       merged: knownTeams.get(duplicateId) ?? kcCopy,
+      transfer: {
+        stages: [
+          { awards: 1, carried: ["roster" as const], matches: 2, tournamentId: "rlcs-major" },
+        ],
+      },
     }),
   };
 
