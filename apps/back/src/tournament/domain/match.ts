@@ -56,7 +56,8 @@ export type MatchStaffField =
   | "endAt"
   | "status"
   | "participants"
-  | "results";
+  | "results"
+  | "bracket";
 
 export class Match {
   id = v4();

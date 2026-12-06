@@ -3,7 +3,6 @@ import type {
   BracketLinkInput,
   BracketLinkType,
   BracketSlot,
-  DataSource,
   EmptyBracketSize,
   MatchSides,
 } from "@sarpbc/types";
@@ -71,20 +70,6 @@ export const placeSides = <P>(participants: readonly P[], firstSideEmpty: boolea
   const [first = null, second = null] = participants;
 
   return (firstSideEmpty ? [null, first] : [first, second]) satisfies [P | null, P | null];
-};
-
-export const assertManualBracketMatch = (match: {
-  source: DataSource;
-  pandascoreId: number | null;
-  tournament: { source: DataSource };
-}) => {
-  if (
-    match.source === "pandascore" ||
-    match.pandascoreId !== null ||
-    match.tournament.source === "pandascore"
-  ) {
-    throw new InvalidInputError("PandaScore manages the bracket of this stage.");
-  }
 };
 
 const feeds = (ancestorId: string, id: string, byId: ReadonlyMap<string, BracketMatch>) => {

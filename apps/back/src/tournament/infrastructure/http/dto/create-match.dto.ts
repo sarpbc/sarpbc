@@ -78,6 +78,7 @@ export type SetMatchVodsInput = z.infer<typeof SetMatchVodsDto>;
 export const SetMatchBracketDto = z.strictObject({
   participantIds: matchSidesSchema,
   previousMatches: bracketLinksSchema,
+  sourceUrl: z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable().optional(),
 });
 
 export type SetMatchBracketInput = z.infer<typeof SetMatchBracketDto>;

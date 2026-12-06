@@ -92,13 +92,12 @@ const detailMatches = computed(
   () => new Map((tournament.value?.matches ?? []).map((match) => [match.id, match])),
 );
 
-const managesMatches = computed(
-  () => !!tournament.value && tournament.value.source !== "pandascore",
-);
-
 const canGenerateBracket = computed(
   () =>
-    managesMatches.value && tournament.value?.hasBracket === true && matches.value?.length === 0,
+    !!tournament.value &&
+    tournament.value.source !== "pandascore" &&
+    tournament.value.hasBracket &&
+    matches.value?.length === 0,
 );
 
 const matchLabel = (match: TournamentMatchListItem) => {
@@ -269,7 +268,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
           "
         />
         <SButton
-          v-if="managesMatches"
+          v-if="tournament"
           variant="secondary"
           icon="i-fluent-add-24-regular"
           :label="$t('page.tournaments.matchForm.createAction')"
@@ -432,7 +431,6 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
                 @click="openStreamScore(match)"
               />
               <SButton
-                v-if="managesMatches"
                 variant="secondary"
                 size="sm"
                 icon="i-fluent-organization-horizontal-24-regular"
@@ -544,6 +542,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
       :label="bracketMatch.label"
       :participants="tournament.participants ?? []"
       :stage-matches="tournament.matches"
+      :synced="tournament.source === 'pandascore'"
       @saved="reload()"
     />
 

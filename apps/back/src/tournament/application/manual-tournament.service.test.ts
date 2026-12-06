@@ -237,11 +237,12 @@ describe(ManualTournamentService, () => {
 
   it.each<UpdateTournamentInput>([
     { slug: "changed" },
-    { teamIds: [] },
-    { rosters: [] },
+    { teamIds: ["vitality"] },
+    { playerParticipants: [["diaz", "legacy"]] },
     { eventId: "cdf" },
     { format: "1v1" },
-  ])("leaves the structure of a PandaScore stage to the sync %p", async (patch) => {
+    { hasBracket: true },
+  ])("refuses a structural PandaScore correction without a source %p", async (patch) => {
     await expect(service.update("ewc", { ...patch, imageUrl: null })).rejects.toBeInstanceOf(
       InvalidInputError,
     );
@@ -291,12 +292,49 @@ describe(ManualTournamentService, () => {
     ).rejects.toBeInstanceOf(InvalidInputError);
   });
 
-  it("refuses to change the bracket of a PandaScore stage", async () => {
-    await expect(service.update("ewc", { hasBracket: true })).rejects.toThrow(/PandaScore/u);
-    await expect(service.update("ewc", { hasBracket: false, imageUrl: null })).rejects.toThrow(
-      /PandaScore/u,
+  it("corrects the event, format, participants and bracket of a PandaScore stage", async () => {
+    stored.set(
+      "cdf",
+      Object.assign(new TournamentEvent(), { id: "cdf", name: "CDF", slug: "cdf-2026" }),
     );
+    await expect(service.update("ewc", { hasBracket: true })).rejects.toThrow("needs a sourceUrl");
     expect(writer.savedTournaments).toStrictEqual([]);
+
+    const corrected = await service.update("ewc", {
+      eventId: "cdf",
+      format: "2v2",
+      hasBracket: true,
+      sourceUrl: OFFICIAL_RULES,
+      teamIds: ["vitality"],
+    });
+
+    expect(corrected).toMatchObject({
+      event: { id: "cdf" },
+      format: "2v2",
+      hasBracket: true,
+      staffFields: ["event", "format", "hasBracket", "participants"],
+    });
+    expect(writer.savedParticipants).toStrictEqual([
+      expect.objectContaining({ teamId: "vitality", tournamentId: "ewc" }),
+    ]);
+  });
+
+  it("gives a staff roster of a PandaScore stage the correction source", async () => {
+    const team = Object.assign(new Team(), { id: "ikkaku" });
+    writer.participantsByTournament.set("ewc", [
+      Object.assign(new TournamentParticipant(), { id: "p", team }),
+    ]);
+    await expect(
+      service.update("ewc", { rosters: [{ playerIds: ["yujin"], teamId: "ikkaku" }] }),
+    ).rejects.toThrow("needs a sourceUrl");
+    await service.update("ewc", {
+      rosters: [{ playerIds: ["yujin"], teamId: "ikkaku" }],
+      sourceUrl: OFFICIAL_RULES,
+    });
+    expect(writer.savedParticipants.at(-1)).toMatchObject({
+      playerIds: ["yujin"],
+      rosterSourceUrl: OFFICIAL_RULES,
+    });
   });
 
   it("enables the bracket of a manual stage", async () => {

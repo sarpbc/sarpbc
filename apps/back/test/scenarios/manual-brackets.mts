@@ -5,6 +5,8 @@ import { mapSequentially } from "../../src/common/application/sequentially.ts";
 import { byJoined } from "./support.mts";
 import type { Payload, Request } from "./support.mts";
 
+const REFUSED_SOURCE = "https://blast.tv/rl/news";
+
 const identified = z.looseObject({ id: z.string() });
 
 type Identified = z.infer<typeof identified>;
@@ -171,11 +173,15 @@ export const verifyManualBrackets = async ({
     },
     400,
   );
-  await setBracket(competition.matchId, { participantIds: [], previousMatches: [] }, 400);
+  await setBracket(
+    competition.matchId,
+    { participantIds: [], previousMatches: [], sourceUrl: REFUSED_SOURCE },
+    400,
+  );
   await request(
     "PATCH",
     `/tournaments/${competition.tournamentId}`,
-    { hasBracket: true },
+    { hasBracket: true, sourceUrl: REFUSED_SOURCE },
     staffCookie,
     400,
   );

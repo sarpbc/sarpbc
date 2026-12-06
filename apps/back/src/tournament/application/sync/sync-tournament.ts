@@ -222,7 +222,11 @@ const copyTournamentFields = (
   tournament.prizepool = command.prizepool ?? null;
   tournament.type = command.type ?? null;
   tournament.country = command.country ?? null;
-  tournament.hasBracket = command.hasBracket ?? false;
+
+  if (!isStaffField(tournament, "hasBracket")) {
+    tournament.hasBracket = command.hasBracket ?? false;
+  }
+
   tournament.winnerType = command.winnerType ?? null;
 
   if (!isStaffField(tournament, "league")) {
@@ -251,12 +255,36 @@ const dropEmptyPreviousEvent = async (
   await events.remove(previousEventId);
 };
 
+const syncEvent = async (
+  scope: CompetitionWriteScope,
+  tournament: Tournament,
+  previousEventId: string | null,
+  command: UpsertTournamentCommand,
+  league: League | null,
+) => {
+  const { event, renamed } = await resolveEvent(scope.events, previousEventId, command, league);
+
+  if (event.id === previousEventId) {
+    tournament.event = toEventRef(event);
+  } else {
+    await placeStage(scope.events, tournament, event);
+    await scope.tournaments.save(tournament);
+  }
+
+  if (previousEventId !== null && previousEventId !== "" && previousEventId !== event.id) {
+    await dropEmptyPreviousEvent(scope.events, previousEventId, event);
+  }
+
+  return renamed ? await scope.events.stages(event.id) : [];
+};
+
 const importExpectedRoster = async (
   scope: CompetitionWriteScope,
   tournament: Tournament,
   command: UpsertTournamentCommand,
 ) => {
   const participants = await scope.tournaments.participants(tournament.id);
+  const keepsParticipants = isStaffField(tournament, "participants");
 
   const pandascoreTeams = new Map(
     participants.flatMap((participant) =>
@@ -277,6 +305,10 @@ const importExpectedRoster = async (
       roster.players,
       async (player) => await scope.rosters.upsertPlayer(player),
     );
+
+    if (existingParticipant === undefined && keepsParticipants) {
+      return;
+    }
 
     const playerIds =
       existingParticipant !== undefined && existingParticipant.rosterSourceUrl !== null
@@ -336,24 +368,14 @@ export const applyTournament = async (
     existing ?? Object.assign(new Tournament(), { pandascoreId: command.pandascoreId });
 
   copyTournamentFields(tournament, command, league);
-  const previousEventId = existing?.event.id ?? null;
-  const { event, renamed } = await resolveEvent(scope.events, previousEventId, command, league);
 
-  if (event.id === previousEventId) {
-    tournament.event = toEventRef(event);
-  } else {
-    await placeStage(scope.events, tournament, event);
-  }
+  const siblings = isStaffField(tournament, "event")
+    ? []
+    : await syncEvent(scope, tournament, existing?.event.id ?? null, command, league);
 
   await scope.tournaments.save(tournament);
-
-  if (previousEventId !== null && previousEventId !== "" && previousEventId !== event.id) {
-    await dropEmptyPreviousEvent(scope.events, previousEventId, event);
-  }
-
   await importExpectedRoster(scope, tournament, command);
   await scope.tournaments.save(tournament);
-  const siblings = renamed ? await scope.events.stages(event.id) : [];
 
   return {
     stageIds: [...new Set([tournament.id, ...siblings.map((stage) => stage.id)])],

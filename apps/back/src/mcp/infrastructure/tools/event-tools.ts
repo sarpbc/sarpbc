@@ -103,7 +103,7 @@ export const eventTools = ({ catalogService, competition }: EventToolServices) =
 
   defineTool({
     description:
-      "Get an event by UUID or slug with its stages (tournament phases) earliest first, its league, its overall dates and its public URL. editable is false when the PandaScore sync manages the event. An event whose stages all moved elsewhere is returned with no stages so it can be reused.",
+      "Get an event by UUID or slug with its stages (tournament phases) earliest first, its league, its overall dates and its public URL. synced is true when the PandaScore sync follows the event: correct it with update_event and a sourceUrl. An event whose stages all moved elsewhere is returned with no stages so it can be reused.",
     handler: async ({ idOrSlug }) => mapEvent(await competition.event(idOrSlug)),
     input: {
       idOrSlug: z.string().min(1).describe("Event UUID or slug (first segment of its URL)."),

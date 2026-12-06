@@ -114,7 +114,6 @@ describe("event tools", () => {
     const { tool } = setup();
     expect(json(await tool("get_event")({ idOrSlug: "cdf-2026" }))).toMatchObject({
       beginAt: "2026-11-05T18:00:00.000Z",
-      editable: true,
       endAt: "2026-11-12T18:00:00.000Z",
       id: "cdf",
       stages: [
@@ -150,13 +149,13 @@ describe("event tools", () => {
     ]);
   });
 
-  it("reports synced events as not editable", async () => {
+  it("reports events the PandaScore sync follows as synced", async () => {
     const { tool, catalogService, listing } = setup();
     catalogService.listing = {
       event: listing.event,
       stages: [stage("swiss", "pandascore", null)],
     };
-    expect(json(await tool("get_event")({ idOrSlug: "cdf" }))).toMatchObject({ editable: false });
+    expect(json(await tool("get_event")({ idOrSlug: "cdf" }))).toMatchObject({ synced: true });
   });
 
   it("creates and updates events through the catalog service", async () => {

@@ -388,7 +388,7 @@
         "action": "Modifier le Tournoi",
         "title": "Modifier le Tournoi",
         "subtitleManual": "Mettez à jour les détails du tournoi et les équipes participantes.",
-        "subtitlePandascore": "Vous pouvez corriger le nom, le tier, la ligue, les dates et l’image. L’événement, le slug, le format, les participants et le bracket restent gérés par PandaScore ; un roster se corrige avec set_tournament_roster.",
+        "subtitlePandascore": "Tous les champs peuvent être corrigés. Une correction demande une source publique et prime sur les synchronisations PandaScore suivantes, y compris pour l’événement, le format, les participants et le bracket.",
         "saved": "Tournoi enregistré"
       },
       "delete": {

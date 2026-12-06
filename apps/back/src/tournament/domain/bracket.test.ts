@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import {
   assertBracketLinks,
-  assertManualBracketMatch,
   assignBracketSlots,
   emptySingleEliminationBracket,
   placeSides,
@@ -144,32 +143,6 @@ describe("bracket links", () => {
     expect(() => {
       assertBracketLinks("final", [...semis], linked);
     }).not.toThrow();
-  });
-});
-
-describe("PandaScore bracket data", () => {
-  const manual = {
-    pandascoreId: null,
-    source: "manual",
-    tournament: { source: "manual" },
-  } as const;
-
-  it("accepts a manual match of a manual stage", () => {
-    expect(() => {
-      assertManualBracketMatch(manual);
-    }).not.toThrow();
-  });
-
-  it("refuses a PandaScore match or a match of a PandaScore stage", () => {
-    expect(() => {
-      assertManualBracketMatch({ ...manual, pandascoreId: 12 });
-    }).toThrow(/PandaScore/u);
-    expect(() => {
-      assertManualBracketMatch({ ...manual, source: "pandascore" });
-    }).toThrow(/PandaScore/u);
-    expect(() => {
-      assertManualBracketMatch({ ...manual, tournament: { source: "pandascore" } });
-    }).toThrow(/PandaScore/u);
   });
 });
 

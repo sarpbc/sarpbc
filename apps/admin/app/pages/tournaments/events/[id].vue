@@ -120,7 +120,7 @@ const handleSubmit = async () => {
           @click="viewershipOpen = true"
         />
         <SButton
-          v-if="event.editable && event.stages.length === 0"
+          v-if="!event.synced && event.stages.length === 0"
           icon="i-fluent-delete-24-regular"
           variant="secondary"
           danger
@@ -156,9 +156,9 @@ const handleSubmit = async () => {
             </h1>
             <p class="mt-1 text-sm text-muted">
               {{
-                event.editable
-                  ? $t("page.tournaments.events.edit.subtitle")
-                  : $t("page.tournaments.events.edit.synced")
+                event.synced
+                  ? $t("page.tournaments.events.edit.synced")
+                  : $t("page.tournaments.events.edit.subtitle")
               }}
             </p>
             <SourceLink :url="event.sourceUrl" class="mt-1" />
@@ -167,7 +167,7 @@ const handleSubmit = async () => {
           <form @submit.prevent="handleSubmit">
             <TournamentEventForm v-model="formState" :leagues="leagues" :disabled="isSaving">
               <SourceCorrectionField
-                v-if="!event.editable"
+                v-if="event.synced"
                 v-model="correctionSource"
                 :current="event.sourceUrl"
                 :disabled="isSaving"

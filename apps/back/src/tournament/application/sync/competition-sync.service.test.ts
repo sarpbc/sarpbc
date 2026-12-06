@@ -513,6 +513,20 @@ describe("Competition synchronization", () => {
         expect.objectContaining({ id: "participant", playerIds: ["staff-pick"], rosterSourceUrl }),
       );
     });
+
+    it("adds no team to participants staff corrected but still imports its players", async () => {
+      store.seedStage(store.seedEvent({ id: "past", slug: "past" }), {
+        id: "cup",
+        name: "Past Cup",
+        pandascoreId: 42,
+        staffFields: ["participants"],
+      });
+
+      await upsertPastCup();
+
+      expect(upsertedPlayers).toHaveLength(2);
+      expect(store.savedParticipants).toStrictEqual([]);
+    });
   });
 
   it("stores PandaScore final ranks as participant placements and clears missing ones", async () => {
@@ -649,6 +663,31 @@ describe("Competition synchronization", () => {
         tier: "s",
       });
       expect(store.eventOf("stage")?.name).toBe("RLCS Paris Major");
+    });
+
+    it("keeps the event, format and bracket staff corrected on a stage", async () => {
+      await service.upsertTournament(stageCommand({ pandascoreId: 2 }));
+      const staffEvent = store.seedEvent({ id: "staff-event", name: "Staff event", slug: "s" });
+
+      store.seedStage(staffEvent, {
+        format: "2v2",
+        hasBracket: true,
+        id: "stage",
+        name: "Playoffs",
+        pandascoreId: 1,
+        slug: "playoffs",
+        staffFields: ["event", "format", "hasBracket"],
+      });
+
+      const synced = await service.upsertTournament(stageCommand({ hasBracket: false }));
+
+      expect(synced).toMatchObject({
+        event: { id: "staff-event" },
+        format: "2v2",
+        hasBracket: true,
+        slug: "playoffs",
+      });
+      expect(store.events.has("staff-event")).toBe(true);
     });
   });
 

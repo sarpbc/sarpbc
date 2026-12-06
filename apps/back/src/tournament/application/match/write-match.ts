@@ -17,7 +17,6 @@ import { normalizeMatchVods, replaceGameVods } from "../../domain/match-vod";
 import type { MatchVodInput, MatchVodLink } from "../../domain/match-vod";
 import {
   assertBracketLinks,
-  assertManualBracketMatch,
   assignBracketSlots,
   emptySingleEliminationBracket,
   toMatchSides,
@@ -65,7 +64,6 @@ const linkSides = async (
   links: readonly BracketLinkInput[],
 ) => {
   const slotted = assignBracketSlots(sides, links);
-  assertManualBracketMatch(match);
   assertBracketLinks(match.id, slotted, await writer.bracket(match.tournament.id));
   match.previousMatches = toBracketLinks(match.id, slotted);
 };
@@ -140,12 +138,6 @@ export const createMatchInTransaction = async (
   const available = await requireParticipants(writer, tournamentId, ids);
   const participants = ids.flatMap((id) => available.find((p) => p.id === id) ?? []);
 
-  if (tournament.source === "pandascore" && participants.length < 2) {
-    throw new InvalidInputError(
-      "A match added to a PandaScore stage needs both participants: its sides cannot be filled later.",
-    );
-  }
-
   const match = new Match();
   match.tournament = tournament;
   match.source = tournament.source === "startgg" ? "startgg" : "manual";
@@ -179,7 +171,9 @@ export const createEmptyBracketInTransaction = async (
   }
 
   if (tournament.source === "pandascore") {
-    throw new InvalidInputError("PandaScore manages the matches of this stage.");
+    throw new InvalidInputError(
+      "PandaScore fills the matches of this stage; add or correct them one at a time.",
+    );
   }
 
   const stage = await writer.bracket(tournamentId);
@@ -273,7 +267,11 @@ export const upsertSyncedMatchInTransaction = async (
     match.officialStreams = input.officialStreams;
   }
 
-  if (input.previousMatches?.length !== undefined && input.previousMatches.length !== 0) {
+  if (
+    input.previousMatches?.length !== undefined &&
+    input.previousMatches.length !== 0 &&
+    !isStaffField(match, "bracket")
+  ) {
     const previousMatches = await mapSequentially(input.previousMatches, async (link) => ({
       link,
       previous: await writer.byPandascoreId(link.matchPandascoreId),
@@ -428,10 +426,17 @@ const scoresKey = (results: readonly { participantId: string; score: number }[])
 
 const gamesKey = (games: number | null) => (games === null ? null : String(games));
 
+const sidesKey = (sides: MatchSides) => sides.map((id) => id ?? "").join(",");
+
+const linksKey = (links: readonly BracketLinkSpec[]) =>
+  links
+    .map(({ slot, type, previousMatchId }) => `${slot}:${type}:${previousMatchId}`)
+    .toSorted()
+    .join(",");
+
 const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
-  if (input.previousMatches !== undefined) {
-    assertManualBracketMatch(match);
-  }
+  const sides =
+    input.participantIds === undefined ? match.sideIds() : toMatchSides(input.participantIds);
 
   const resetsEnd = input.status !== undefined && input.status !== "finished";
 
@@ -449,8 +454,21 @@ const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
       ["status", match.status, input.status],
       [
         "participants",
-        match.participants.map(({ id }) => id).join(","),
-        input.participantIds?.filter((id) => id !== null).join(","),
+        sidesKey(match.sideIds()),
+        input.participantIds === undefined ? undefined : sidesKey(sides),
+      ],
+      [
+        "bracket",
+        linksKey(
+          match.previousMatches.map(({ previousMatch, slot, type }) => ({
+            previousMatchId: previousMatch.id,
+            slot,
+            type,
+          })),
+        ),
+        input.previousMatches === undefined
+          ? undefined
+          : linksKey(assignBracketSlots(sides, input.previousMatches)),
       ],
       [
         "results",
@@ -465,8 +483,6 @@ const correctSyncedMatch = (match: Match, input: UpdateMatchInput) => {
 const prepareMatchUpdate = (match: Match, input: UpdateMatchInput) => {
   if (match.pandascoreId !== null) {
     correctSyncedMatch(match, input);
-  } else if (input.participantIds !== undefined) {
-    assertManualBracketMatch(match);
   }
 
   if (input.sourceUrl !== undefined) {

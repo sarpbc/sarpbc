@@ -482,12 +482,12 @@ describe("Manual bracket writes", () => {
     expect(cleared.previousMatches).toStrictEqual([]);
   });
 
-  it("leaves PandaScore bracket links to the sync and corrects sides with a source", async () => {
+  it("corrects the sides and bracket links of a PandaScore match with a source", async () => {
     const synced = emptyMatch({ pandascoreId: 42, source: "pandascore" });
     writer.matches.set("final", synced);
     await expect(
       updateMatchInTransaction(writer, "final", { previousMatches: [...semis] }),
-    ).rejects.toThrow("PandaScore manages the bracket");
+    ).rejects.toThrow("needs a sourceUrl");
     await expect(
       updateMatchInTransaction(writer, "final", { participantIds: ["a", "b"] }),
     ).rejects.toThrow("needs a sourceUrl");
@@ -498,24 +498,66 @@ describe("Manual bracket writes", () => {
       sourceUrl: "https://www.rocketleague.com/en/news/rlcs-official-rules",
     });
 
-    expect(corrected.participants.map(({ id }) => id)).toStrictEqual(["a", "b"]);
-    expect(corrected.staffFields).toStrictEqual(["participants"]);
+    expect(corrected.sideIds()).toStrictEqual(["a", "b"]);
+
+    const linked = await updateMatchInTransaction(writer, "final", {
+      previousMatches: [...semis],
+    });
+
+    expect(linked).toMatchObject({
+      previousMatches: [expect.anything(), expect.anything()],
+      staffFields: ["bracket", "participants"],
+    });
   });
 
-  it("refuses bracket links on a new match of a PandaScore stage", async () => {
+  it("keeps staff bracket links of a PandaScore match through a re-sync", async () => {
+    const sourceUrl = "https://www.rocketleague.com/en/news/rlcs-official-rules";
+    writer.matches.set("semi-1", emptyMatch({ id: "semi-1", pandascoreId: 1 }));
+    writer.matches.set("semi-2", emptyMatch({ id: "semi-2", pandascoreId: 2 }));
+    writer.matches.set("final", emptyMatch({ pandascoreId: 42, source: "pandascore" }));
+
+    await updateMatchInTransaction(writer, "final", {
+      previousMatches: [{ previousMatchId: "semi-2", slot: 0, type: "winner" }],
+      sourceUrl,
+    });
+
+    const resynced = await upsertSyncedMatchInTransaction(writer, stage.id, {
+      forfeitWinnerId: null,
+      name: "Grand Final",
+      pandascoreId: 42,
+      participantIds: [],
+      previousMatches: [
+        { matchPandascoreId: 1, type: "winner" },
+        { matchPandascoreId: 2, type: "winner" },
+      ],
+    });
+
+    expect(
+      resynced.previousMatches.map(({ previousMatch, slot }) => [previousMatch.id, slot]),
+    ).toStrictEqual([["semi-2", 0]]);
+    expect(resynced.sourceUrl).toBe(sourceUrl);
+  });
+
+  it("links a new match of a PandaScore stage", async () => {
     writer.summaries.set(
       "synced",
       Object.assign(new Tournament(), { id: "synced", pandascoreId: 7, source: "pandascore" }),
     );
     writer.participantsByTournament.set("synced", participants);
+    writer.bracketsByTournament.set("synced", {
+      hasBracket: true,
+      matches: [
+        { id: "semi-1", previousMatches: [] },
+        { id: "semi-2", previousMatches: [] },
+      ],
+    });
     await expect(
       createMatchInTransaction(writer, "synced", {
         name: "Grand Final",
         participantIds: ["a", "b"],
         previousMatches: [...semis],
       }),
-    ).rejects.toThrow(/PandaScore/u);
-    expect(writer.savedMatches).toStrictEqual([]);
+    ).resolves.toMatchObject({ source: "manual" });
   });
 
   it("fills an empty bracket match with its participants in order", async () => {
@@ -635,7 +677,7 @@ describe("Manual bracket writes", () => {
     expect(completed.sideIds()).toStrictEqual(["b", "a"]);
   });
 
-  it("refuses a one-sided match on a PandaScore stage, whose sides could never be filled", async () => {
+  it("adds a one-sided match to a PandaScore stage", async () => {
     writer.summaries.set(
       "synced",
       Object.assign(new Tournament(), { id: "synced", pandascoreId: 7, source: "pandascore" }),
@@ -643,7 +685,7 @@ describe("Manual bracket writes", () => {
     writer.participantsByTournament.set("synced", participants);
     await expect(
       createMatchInTransaction(writer, "synced", { name: "Final", participantIds: ["a"] }),
-    ).rejects.toThrow(/needs both participants/u);
+    ).resolves.toMatchObject({ source: "manual", status: "not_started" });
   });
 
   it("corrects the sides of a PandaScore match as written, without starting a one-sided match", async () => {

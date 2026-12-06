@@ -4,55 +4,6 @@ import type { StaffCorrected } from "../../common/domain/staff-fields";
 import type { DataSource } from "@sarpbc/types";
 import type { TournamentStaffField } from "./tournament";
 
-const PANDASCORE_STRUCTURE = [
-  "eventId",
-  "slug",
-  "format",
-  "teamIds",
-  "playerParticipants",
-  "rosters",
-  "hasBracket",
-] as const;
-
-/** On a PandaScore stage staff correct values, while its event, participants and bracket stay synced. */
-export const assertTournamentUpdateAllowed = (
-  source: DataSource,
-  patch: {
-    eventId?: string;
-    slug?: string;
-    format?: string;
-    teamIds?: string[];
-    playerParticipants?: string[][];
-    rosters?: readonly object[];
-    hasBracket?: boolean;
-  },
-) => {
-  switch (source) {
-    case "manual":
-    case "startgg": {
-      return;
-    }
-
-    case "pandascore": {
-      const structural = PANDASCORE_STRUCTURE.filter((field) => patch[field] !== undefined);
-
-      if (structural.length === 0) {
-        return;
-      }
-
-      throw new InvalidInputError(
-        `PandaScore manages the event, slug, format, participants and bracket of this stage; correct a roster with set_tournament_roster. Remove ${structural.join(", ")}.`,
-      );
-    }
-
-    default: {
-      const exhaustive: never = source;
-
-      throw new Error(`Unhandled source: ${String(exhaustive)}`);
-    }
-  }
-};
-
 export const assertPandascoreSyncAllowed = (source: DataSource) => {
   if (source !== "pandascore") {
     throw new Error(`Cannot sync a ${source} tournament from PandaScore`);

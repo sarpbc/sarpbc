@@ -3008,7 +3008,7 @@ describe("backend integration", () => {
       );
 
       await check(
-        "manual stages link their matches into a bracket and keep PandaScore brackets out of reach",
+        "stages link their matches into a bracket and a PandaScore bracket correction needs an accepted source",
         async () => {
           await verifyManualBrackets({ competition, memberCookie, request, staffCookie });
         },

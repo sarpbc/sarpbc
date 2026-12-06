@@ -48,7 +48,11 @@ export const setMatchForfeit = async (matchId: string, participantId: string | n
 
 export const setMatchBracket = async (
   matchId: string,
-  body: { participantIds: (string | null)[]; previousMatches: BracketLinkInput[] },
+  body: {
+    participantIds: (string | null)[];
+    previousMatches: BracketLinkInput[];
+    sourceUrl?: string;
+  },
 ) => {
   await apiFetch(`/tournaments/matches/${matchId}/bracket`, { body, method: "PUT" });
 };

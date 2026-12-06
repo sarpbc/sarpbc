@@ -85,9 +85,7 @@ const handleSubmit = async () => {
     return;
   }
 
-  const validationError = isManual.value
-    ? validateManualTournamentForm(formState.value)
-    : validateTournamentDetails(formState.value);
+  const validationError = validateManualTournamentForm(formState.value);
 
   if (validationError) {
     toast.add({

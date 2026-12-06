@@ -277,9 +277,9 @@ describe(EventController, () => {
       { event: empty, stages: [] },
     );
     const listed = await controller.listManual();
-    expect(listed.events.map((e) => [e.id, e.editable, e.stages.length])).toStrictEqual([
-      ["event", true, 2],
-      ["empty", true, 0],
+    expect(listed.events.map((e) => [e.id, e.synced, e.stages.length])).toStrictEqual([
+      ["event", false, 2],
+      ["empty", false, 0],
     ]);
     expect(listed.events[0].stages[0]).toMatchObject({
       id: "playoffs",
@@ -287,14 +287,14 @@ describe(EventController, () => {
     });
   });
 
-  it("marks an event followed by the PandaScore sync as not editable", async () => {
+  it("marks an event followed by the PandaScore sync as synced", async () => {
     const synced = Object.assign(new TournamentEvent(), event, { pandascoreSerieId: 7 });
 
     events.listings.splice(0, events.listings.length, { event: synced, stages: [] });
     const findManualResult = await controller.findManual("event");
     expect(findManualResult.event).toMatchObject({
-      editable: false,
       id: "event",
+      synced: true,
     });
   });
 
