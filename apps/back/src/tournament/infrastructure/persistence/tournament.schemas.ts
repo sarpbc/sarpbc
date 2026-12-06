@@ -123,6 +123,7 @@ export const TournamentParticipantSchema = defineEntity({
 
 export const MatchSchema = defineEntity({
   class: Match,
+  indexes: [{ properties: ["beginAt"] }, { properties: ["endAt"] }],
   properties: {
     beginAt: p.datetime().type("timestamptz").nullable(),
     createdAt: p.datetime().type("timestamptz"),

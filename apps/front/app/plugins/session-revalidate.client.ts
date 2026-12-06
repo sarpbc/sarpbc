@@ -1,16 +1,11 @@
 import { fetchProfile, useAuthHydrated } from "~/composables/user";
 
 /**
- * Restore the session after hydration when SWR-cached SSR stamped `user = null`
- * (Nitro SWR ignores cookies).
+ * Resolve the visitor after hydration when SSR could not: SWR-cached pages render without
+ * cookies and leave the user unknown (see `middleware/auth.global.ts`).
  *
- * Uses `onNuxtReady`, which waits for `app:suspense:resolve` then an idle callback —
- * so we do not mutate `user` during hydration. Revalidating earlier (middleware /
- * `app:mounted`) mismatches SWR guest HTML against delayed layout islands
- * (`LazyForumPreview hydrate-on-idle`) and can take the page down.
- *
- * Auth-conditional UI inside those islands must also use `<ClientOnly>`
- * (see `ForumPreview`) so idle hydration cannot race this update.
+ * Uses `onNuxtReady`, which waits for `app:suspense:resolve` then an idle callback, so `user`
+ * never changes during hydration.
  *
  * Do **not** call `getProfile()` / `apiFetch()` from `onNuxtReady`: those call
  * `useRuntimeConfig()` which requires setup context. Create the client during

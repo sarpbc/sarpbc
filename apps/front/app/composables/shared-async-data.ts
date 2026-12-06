@@ -33,3 +33,16 @@ export const canReuseSharedData = (
 
   return false;
 };
+
+/**
+ * `getCachedData` for the side rails: reuses shared data as `canReuseSharedData` allows, and
+ * fetches in the browser when the server rendered without it (`null`).
+ */
+export const getSharedCachedData = <T>(
+  key: string,
+  nuxtApp: NuxtApp,
+  { cause }: { cause: "initial" | "refresh:hook" | "refresh:manual" | "watch" },
+) =>
+  canReuseSharedData(key, nuxtApp, cause)
+    ? (useNuxtData<T | null>(key).data.value ?? undefined)
+    : undefined;

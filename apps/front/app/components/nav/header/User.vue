@@ -6,33 +6,33 @@ const { count: unreadCount } = useUnreadNotificationCount();
 </script>
 
 <template>
-  <ClientOnly>
-    <SLink
-      v-if="!user"
-      :to="$localePath('/login')"
-      class="text-lg md:text-sm font-medium md:font-normal"
+  <span
+    v-if="user === undefined"
+    aria-hidden="true"
+    class="invisible text-lg md:text-sm font-medium md:font-normal"
+  >
+    {{ t("components.header.signin") }}
+  </span>
+  <SLink
+    v-else-if="user === null"
+    :to="$localePath('/login')"
+    class="text-lg md:text-sm font-medium md:font-normal"
+  >
+    {{ t("components.header.signin") }}
+  </SLink>
+  <SLink
+    v-else
+    :to="$localePath('/profile')"
+    class="relative truncate text-lg md:text-sm font-medium md:font-normal"
+  >
+    {{ `${user.userName}` }}
+    <SBadge
+      v-if="unreadCount > 0"
+      color="danger"
+      class="absolute -top-1 -right-2 min-w-4 justify-center tabular-nums"
+      :aria-label="t('components.header.unreadNotifications', { count: unreadCount })"
     >
-      {{ t("components.header.signin") }}
-    </SLink>
-    <SLink
-      v-else
-      :to="$localePath('/profile')"
-      class="relative truncate text-lg md:text-sm font-medium md:font-normal"
-    >
-      {{ `${user.userName}` }}
-      <SBadge
-        v-if="unreadCount > 0"
-        color="danger"
-        class="absolute -top-1 -right-2 min-w-4 justify-center tabular-nums"
-        :aria-label="t('components.header.unreadNotifications', { count: unreadCount })"
-      >
-        {{ unreadCount > 9 ? "9+" : unreadCount }}
-      </SBadge>
-    </SLink>
-    <template #fallback>
-      <SLink :to="$localePath('/login')" class="text-lg md:text-sm font-medium md:font-normal">
-        {{ t("components.header.signin") }}
-      </SLink>
-    </template>
-  </ClientOnly>
+      {{ unreadCount > 9 ? "9+" : unreadCount }}
+    </SBadge>
+  </SLink>
 </template>

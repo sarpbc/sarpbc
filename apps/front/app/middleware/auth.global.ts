@@ -5,14 +5,14 @@ import { SESSION_COOKIES, getProfile, useAuthHydrated } from "~/composables/user
 /**
  * `undefined` = unknown, `null` = guest, `User` = authenticated.
  *
- * SSR skips the profile request when the httpOnly session cookie is absent.
+ * SSR resolves the visitor and marks auth as hydrated, so the header renders the right state
+ * in the HTML and the browser does not ask again. It skips the profile request when the
+ * httpOnly session cookie is absent.
  *
- * Nitro SWR routeRules ignore request cookies, so cached SSR can stamp `user = null`
- * even when a valid session cookie exists. Do **not** revalidate
- * that stamp in this middleware on the client — mutating `user` before / during
- * hydration (especially with `Lazy*` + `hydrate-on-idle` in the default layout)
- * mismatches the SWR HTML and can crash the app. Post-hydrate revalidation lives in
- * `plugins/session-revalidate.client.ts` (`onNuxtReady` → after suspense + idle).
+ * Nitro renders cached routes (SWR routeRules, flagged by `event.context.cache`) without request
+ * cookies and shares the HTML with every visitor, so those pages leave the user unknown. The browser resolves it in
+ * `plugins/session-revalidate.client.ts` after hydration; resolving it here, before hydration,
+ * would mismatch the cached HTML.
  *
  * Read the token with h3 `getCookie` (not `useCookie`) so Nuxt never tries to
  * re-serialize the httpOnly session token into the payload / Set-Cookie.
@@ -25,28 +25,27 @@ export default defineNuxtRouteMiddleware(async () => {
     return;
   }
 
-  // WARNING: client-only routes and SPA entry have no SSR user; initial SSR payloads (including SWR `null`) stay untouched until `session-revalidate.client` runs after hydration.
   if (import.meta.client) {
+    if (useNuxtApp().isHydrating === true) {
+      return;
+    }
+
     user.value = await getProfile();
     authHydrated.value = true;
 
     return;
   }
 
-  if (import.meta.server) {
-    const event = useRequestEvent();
+  const event = useRequestEvent();
 
-    const signedIn = SESSION_COOKIES.some((name) =>
-      isNonEmptyString(event ? getCookie(event, name) : undefined),
-    );
-
-    if (!signedIn) {
-      user.value = null;
-
-      return;
-    }
+  if (event?.context.cache !== undefined) {
+    return;
   }
 
-  const profile = await getProfile();
-  user.value = profile;
+  const signedIn = SESSION_COOKIES.some((name) =>
+    isNonEmptyString(event ? getCookie(event, name) : undefined),
+  );
+
+  user.value = signedIn ? await getProfile() : null;
+  authHydrated.value = true;
 });
