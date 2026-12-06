@@ -8,10 +8,7 @@ const { data } = await useUpcomingMatches();
 const { data: results } = await useLazyAsyncData(
   `matches-results`,
   () => getSidebarMatchesResults(),
-  {
-    getCachedData: (key, nuxtApp, { cause }) =>
-      canReuseSharedData(key, nuxtApp, cause) ? nuxtApp.payload.data[key] : undefined,
-  },
+  { getCachedData: getSharedCachedData },
 );
 
 const SOURCE = "lateral_bar" as const;

@@ -8,9 +8,7 @@
         >
           <div class="hidden min-w-0 md:flex md:col-span-3">
             <HubColumn variant="main">
-              <ClientOnly>
-                <LazyMatchLateralBar />
-              </ClientOnly>
+              <LazyMatchLateralBar hydrate-on-visible />
             </HubColumn>
           </div>
 
@@ -19,8 +17,8 @@
           </HubColumn>
 
           <HubColumn variant="rail" class="hidden gap-12 md:col-span-3 md:flex">
+            <LazyForumPreview hydrate-on-visible />
             <ClientOnly>
-              <LazyForumPreview hydrate-on-idle />
               <LazyGameSidebarPromo hydrate-on-idle />
               <LazyTransferLatest stacked hydrate-on-idle />
               <LazyStreamerRail hydrate-on-idle />

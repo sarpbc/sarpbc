@@ -8,14 +8,21 @@ import type {
 } from "@sarpbc/types";
 import { getApiErrorStatus } from "@sarpbc/utils";
 import type { CreateForumPostResult } from "~/types/forum";
+import { createSharedServerLoad } from "~/utils/shared-server-load";
 
-export const getRecentForumActivities = async () => {
+const fetchRecentForumActivities = async () => {
   const res = await apiFetch<{ recentPosts: PostPreview[] }>(`/forum/preview`, {
     method: "GET",
   });
 
   return res.recentPosts;
 };
+
+const sharedRecentForumActivities = createSharedServerLoad(fetchRecentForumActivities);
+
+/** Rendered on every SSR page: the server shares one response across requests. */
+export const getRecentForumActivities = async () =>
+  import.meta.server ? await sharedRecentForumActivities() : await fetchRecentForumActivities();
 
 export const getTopics = async () => {
   const res = await apiFetch<{ topics: ForumTopic[] }>(`/forum/topics`, {

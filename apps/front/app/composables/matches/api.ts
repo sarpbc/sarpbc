@@ -2,6 +2,7 @@ import { isNonEmptyString } from "@sarpbc/utils";
 import type { MatchResultsResponse, MatchVod, UpcomingMatchesResponse } from "@sarpbc/types";
 import type { MatchDetailWire } from "~/types/matches";
 import { matchDetailFromWire } from "~/utils/match-detail";
+import { createSharedServerLoad } from "~/utils/shared-server-load";
 
 export interface MatchesListQuery {
   limit?: number;
@@ -34,45 +35,6 @@ const matchesPath = (path: string, query?: MatchesListQuery) => {
   return search ? `${path}?${search}` : path;
 };
 
-const SIDEBAR_MAX_AGE_MS = 30_000;
-
-interface Slot<T> {
-  expiresAt: number;
-  value: T;
-}
-
-interface SidebarCache<T> {
-  slot?: Slot<T>;
-  pending?: Promise<T>;
-}
-
-const upcomingSidebar: SidebarCache<UpcomingMatchesResponse> = {};
-const resultsSidebar: SidebarCache<MatchResultsResponse> = {};
-
-const loadSidebar = async <T>(cache: SidebarCache<T>, load: () => Promise<T>) => {
-  if (cache.slot && cache.slot.expiresAt > Date.now()) {
-    return await Promise.resolve(cache.slot.value);
-  }
-
-  if (cache.pending) {
-    return await cache.pending;
-  }
-
-  const request = load()
-    .then((value) => {
-      cache.slot = { expiresAt: Date.now() + SIDEBAR_MAX_AGE_MS, value };
-
-      return value;
-    })
-    .finally(() => {
-      cache.pending = undefined;
-    });
-
-  cache.pending = request;
-
-  return await request;
-};
-
 export const getUpcomingMatches = async (query?: MatchesListQuery) =>
   await apiFetch<UpcomingMatchesResponse>(matchesPath("/matches/upcoming", query), {
     method: "GET",
@@ -83,17 +45,28 @@ export const getMatchesResults = async (query?: MatchesListQuery) =>
     method: "GET",
   });
 
-/** Rendered on every SSR page: share one response across requests instead of calling the API each time. */
+const SIDEBAR_UPCOMING_QUERY = { limit: 10 } satisfies MatchesListQuery;
+const SIDEBAR_RESULTS_QUERY = { limit: 8 } satisfies MatchesListQuery;
+
+const sharedUpcomingSidebar = createSharedServerLoad(
+  async () => await getUpcomingMatches(SIDEBAR_UPCOMING_QUERY),
+);
+
+const sharedResultsSidebar = createSharedServerLoad(
+  async () => await getMatchesResults(SIDEBAR_RESULTS_QUERY),
+);
+
+/** Rendered on every SSR page: the server shares one response across requests. */
 export const getSidebarUpcomingMatches = async function getSidebarUpcomingMatches() {
   return import.meta.server
-    ? await loadSidebar(upcomingSidebar, getUpcomingMatches)
-    : await getUpcomingMatches();
+    ? await sharedUpcomingSidebar()
+    : await getUpcomingMatches(SIDEBAR_UPCOMING_QUERY);
 };
 
 export const getSidebarMatchesResults = async function getSidebarMatchesResults() {
   return import.meta.server
-    ? await loadSidebar(resultsSidebar, getMatchesResults)
-    : await getMatchesResults();
+    ? await sharedResultsSidebar()
+    : await getMatchesResults(SIDEBAR_RESULTS_QUERY);
 };
 
 export const getMatchById = async (id: string) => {

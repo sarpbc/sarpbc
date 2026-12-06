@@ -6,8 +6,7 @@ const {
   error,
   refresh,
 } = await useLazyAsyncData(`forum-posts-preview`, () => getRecentForumActivities(), {
-  getCachedData: (key, nuxtApp, { cause }) =>
-    canReuseSharedData(key, nuxtApp, cause) ? nuxtApp.payload.data[key] : undefined,
+  getCachedData: getSharedCachedData,
 });
 
 const activities = computed(() => recentForumActivities.value ?? []);
