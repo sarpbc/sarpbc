@@ -1,6 +1,5 @@
 import { EntityManager } from "@mikro-orm/postgresql";
 import { STAFF_CONTRACT_ROLES } from "@sarpbc/types";
-import { Circuit } from "../../../circuit/infrastructure/circuit-persistence";
 import { Post } from "../../../forum/infrastructure/forum-persistence";
 import { WEEKLY_DIGEST_NEWS_TYPE } from "../../../news/domain/news-type";
 import { NewsArticle } from "../../../news/infrastructure/news-persistence";
@@ -11,7 +10,6 @@ import {
   Team,
   teamNameAt,
 } from "../../../roster/infrastructure/roster-persistence";
-import { Season } from "../../../season/infrastructure/season-persistence";
 import {
   Match,
   Tournament,
@@ -165,26 +163,6 @@ export class SitemapStore implements SitemapQueries {
     const rosteredIds = new Set(rostered.map((row) => row.id));
 
     return rows.map((row) => ({ hasRoster: rosteredIds.has(row.id), slug: row.slug }));
-  }
-
-  async circuits() {
-    const rows = await this.em.find(Circuit, {}, { fields: ["slug", "updatedAt"] });
-
-    return rows.map((row) => ({ lastmod: new Date(row.updatedAt), slug: row.slug }));
-  }
-
-  async seasons() {
-    const rows = await this.em.find(
-      Season,
-      { slug: { $ne: null } },
-      { fields: ["slug", "updatedAt"] },
-    );
-
-    return rows.flatMap((row) =>
-      row.slug === null || row.slug === ""
-        ? []
-        : [{ lastmod: new Date(row.updatedAt), slug: row.slug }],
-    );
   }
 
   async countryCodes() {

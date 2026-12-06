@@ -285,7 +285,7 @@ Use motion (CSS transitions) for **presence and feedback**, not decoration.
 
 - Strings: every `i18n/locales/*.json` via `$t()`.
 - Links: `$localePath()`.
-- Editorial pages (news, about, contact, legal, timeline) exist in `en-US` and `fr-FR` only. They set `definePageMeta({ editorial: true })`: other locales show the English body, canonicalise to the English URL and drop their own `hreflang`. Add a static one to `EDITORIAL_PAGES` in `nuxt.config.ts` to keep it out of the other locales' sitemaps.
+- Editorial pages (news, about, contact, legal) exist in `en-US` and `fr-FR` only. They set `definePageMeta({ editorial: true })`: other locales show the English body, canonicalise to the English URL and drop their own `hreflang`. Add a static one to `EDITORIAL_PAGES` in `nuxt.config.ts` to keep it out of the other locales' sitemaps.
 - Buttons / titles: Title Case. Body / toasts: sentence case.
 - Toasts: specific outcome, no trailing period, never “successfully”.
 - Errors: what failed + what to do next.

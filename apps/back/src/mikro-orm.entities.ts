@@ -26,19 +26,7 @@ import {
   BracketLinkSchema,
   MatchResultSchema,
 } from "./tournament/infrastructure/persistence/tournament.schemas";
-import {
-  CircuitSchema,
-  CircuitStageSchema,
-  CircuitStageTeamSchema,
-} from "./circuit/infrastructure/persistence/circuit.schemas";
-import {
-  SeasonAwardSchema,
-  SeasonParticipantSchema,
-  SeasonPathEntrySchema,
-  SeasonSchema,
-} from "./season/infrastructure/persistence/season.schemas";
 import { OnThisDayFactSchema } from "./on-this-day/infrastructure/persistence/on-this-day-fact.entities";
-import { TimelineEntrySchema } from "./timeline/infrastructure/persistence/timeline-entry.entities";
 import { PlayerAwardSchema } from "./tournament/infrastructure/persistence/player-award.entities";
 import { PandascoreExclusionSchema } from "./tournament/infrastructure/persistence/pandascore-exclusion.entity";
 import { TournamentPrizeSchema } from "./tournament/infrastructure/persistence/tournament-prize.entities";
@@ -107,15 +95,7 @@ export const mikroOrmEntities = [
   PlayerAwardSchema,
   TournamentPrizeSchema,
   MatchLineupPlayerSchema,
-  CircuitSchema,
-  CircuitStageSchema,
-  CircuitStageTeamSchema,
-  SeasonSchema,
-  SeasonAwardSchema,
-  SeasonParticipantSchema,
-  SeasonPathEntrySchema,
   OnThisDayFactSchema,
-  TimelineEntrySchema,
   TopicSchema,
   PostSchema,
   PostTranslationSchema,

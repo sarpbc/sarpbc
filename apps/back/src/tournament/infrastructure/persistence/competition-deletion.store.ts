@@ -20,7 +20,6 @@ const count = z.coerce.number().int().nonnegative();
 const summaryRows = z.tuple([
   z.object({
     awards: count,
-    circuit_entries: count,
     comments: count,
     game_stats: count,
     games: count,
@@ -63,8 +62,7 @@ const SUMMARY_SQL = (stages: string) => `
       + (select count(*) from "e" where "viewership" is not null) as "viewerships",
     (select count(*) from "pickem_choice" where "match_id" in (select "id" from "m")) as "picks",
     (select count(*) from "reply" where "match_id" in (select "id" from "m")) as "comments",
-    (select count(*) from "match_stats_import" where "tournament_id" in (select "id" from "s")) as "stats_imports",
-    (select count(*) from "circuit_stage" where "tournament_id" in (select "id" from "s")) as "circuit_entries"`;
+    (select count(*) from "match_stats_import" where "tournament_id" in (select "id" from "s")) as "stats_imports"`;
 
 const toDeletionEvent = (row: TournamentEventRow, stages: TournamentRow[]) =>
   ({
@@ -112,7 +110,6 @@ export class CompetitionDeletionStore
 
     return {
       awards: row.awards,
-      circuitEntries: row.circuit_entries,
       comments: row.comments,
       events: eventId === null ? 0 : 1,
       gameStats: row.game_stats,

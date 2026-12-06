@@ -29,10 +29,7 @@ import { MikroCurrentRosterWriter } from "./persistence/current-roster.writer";
 import { MatchStatsRosterReferences } from "../../match-stats/infrastructure/persistence/roster-references.mover";
 import { TournamentRosterReferences } from "../../tournament/infrastructure/persistence/roster-references.mover";
 import { TournamentModule } from "../../tournament/infrastructure/tournament.module";
-import { CircuitRosterReferences } from "../../circuit/infrastructure/persistence/roster-references.mover";
-import { SeasonRosterReferences } from "../../season/infrastructure/persistence/roster-references.mover";
 import { OnThisDayRosterReferences } from "../../on-this-day/infrastructure/persistence/roster-references.mover";
-import { SeasonModule } from "../../season/infrastructure/season.module";
 import { PandascoreModule } from "../../pandascore/infrastructure/pandascore.module";
 import { PandascoreCurrentRosterSource } from "../../pandascore/infrastructure/pandascore-current-roster-source";
 import { TeamLogoService } from "../application/team-logo.service";
@@ -58,7 +55,6 @@ import { construct } from "../../common/infrastructure/construct";
   imports: [
     MikroOrmModule.forFeature([Player, Team, Contract, PlayerPhoto]),
     TournamentModule,
-    SeasonModule,
     PandascoreModule,
     StorageModule,
     ConfigModule,
@@ -82,8 +78,6 @@ import { construct } from "../../common/infrastructure/construct";
               await competition.matchesBetween(teamId, otherTeamId),
             movers: [
               new MatchStatsRosterReferences(tx),
-              new SeasonRosterReferences(tx),
-              new CircuitRosterReferences(tx),
               new OnThisDayRosterReferences(tx),
               competition,
             ],

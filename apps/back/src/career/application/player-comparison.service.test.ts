@@ -7,7 +7,6 @@ import {
   careerSources,
   vatira,
   zen,
-  zenSeasonAward,
 } from "../../../test/career.fixture";
 import { PlayerComparisonService } from "./player-comparison.service";
 
@@ -31,7 +30,6 @@ describe(PlayerComparisonService, () => {
 
     expect(comparison.a.titles.map(({ id }) => id)).toStrictEqual(["rlcs"]);
     expect(comparison.a.awards.map(({ id }) => id)).toStrictEqual(["major-mvp"]);
-    expect(comparison.a.seasonAwards).toStrictEqual([zenSeasonAward]);
     expect(comparison.a.contracts.map(({ id }) => id)).toStrictEqual(["zen-kc"]);
   });
 
@@ -66,13 +64,6 @@ describe(PlayerComparisonService, () => {
     expect(comparison.headToHead).toStrictEqual({ a: 1, b: 1 });
     expect(comparison.a.awards.map(({ id }) => id)).toStrictEqual(["major-mvp"]);
     expect(comparison.a.contracts.map(({ id }) => id)).toStrictEqual(["zen-kc"]);
-  });
-
-  it("leaves undated season awards out of an era", async () => {
-    const { sources } = careerSources();
-    const comparison = await new PlayerComparisonService(sources).compare("zen", "vatira", "open");
-
-    expect(comparison.a.seasonAwards).toStrictEqual([]);
   });
 
   it("counts only the series played before the Open era", async () => {

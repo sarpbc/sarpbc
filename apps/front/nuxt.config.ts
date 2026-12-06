@@ -37,7 +37,6 @@ const EDITORIAL_PAGES = [
   "/legal-notice",
   "/privacy-policy",
   "/terms-of-service",
-  "/timeline",
 ];
 
 const contentLocales: readonly string[] = CONTENT_LOCALES;

@@ -29,7 +29,7 @@ const router = useRouter();
 const localePath = useLocalePath();
 const { setPageSeo } = useSarpbcSeo();
 const { formatAmount } = usePrizeFormat();
-const { awardTypeLabel, seasonAwardTypeLabel } = usePlayerAwardLabels();
+const { awardTypeLabel } = usePlayerAwardLabels();
 
 const slugA = routeQueryString(route.query.a);
 const slugB = routeQueryString(route.query.b);
@@ -160,7 +160,7 @@ const countRow = (key: string, label: string, a: number, b: number, compared: bo
   leader: compared ? leaderOf(a, b) : null,
 });
 
-const awardCount = (career: PlayerCareer) => career.awards.length + career.seasonAwards.length;
+const awardCount = (career: PlayerCareer) => career.awards.length;
 
 const teamCount = (career: PlayerCareer) => new Set(career.teams.map(({ team }) => team.id)).size;
 
@@ -271,19 +271,13 @@ const titleItems = (career: PlayerCareer) =>
     to: localePath(tournamentStagePath(title.event.slug, title.slug)),
   }));
 
-const awardItems = (career: PlayerCareer) => [
-  ...career.seasonAwards.map<CareerItem>((award) => ({
-    key: award.id,
-    label: seasonAwardTypeLabel(award.awardType),
-    meta: [award.season.name, award.region],
-  })),
-  ...career.awards.map<CareerItem>((award) => ({
+const awardItems = (career: PlayerCareer) =>
+  career.awards.map<CareerItem>((award) => ({
     key: award.id,
     label: awardTypeLabel(award.awardType),
     meta: [award.tournament.event.name],
     to: localePath(tournamentStagePath(award.tournament.event.slug, award.tournament.slug)),
-  })),
-];
+  }));
 
 const teamItems = (career: PlayerCareer) =>
   career.teams.map((stint) => ({

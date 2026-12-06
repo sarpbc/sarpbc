@@ -35,27 +35,9 @@ const ADMIN_SECTIONS = [
     permissions: ["tournaments.manage"],
   },
   {
-    icon: "i-fluent-text-bullet-list-ltr-24-regular",
-    label: "page.nav.circuits",
-    path: "/circuits",
-    permissions: ["tournaments.manage"],
-  },
-  {
-    icon: "i-fluent-ribbon-star-24-regular",
-    label: "page.nav.seasons",
-    path: "/seasons",
-    permissions: ["tournaments.manage"],
-  },
-  {
     icon: "i-fluent-calendar-star-24-regular",
     label: "page.nav.onThisDay",
     path: "/on-this-day",
-    permissions: ["tournaments.manage"],
-  },
-  {
-    icon: "i-fluent-timeline-24-regular",
-    label: "page.nav.timeline",
-    path: "/timeline",
     permissions: ["tournaments.manage"],
   },
   {

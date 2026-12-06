@@ -166,13 +166,6 @@ const aliasRows = ({ alias, teamId }: ChangeOf["add_team_alias" | "update_team_a
 
 const rowBuilders: RowBuilders = {
   add_team_alias: aliasRows,
-  award_season_player: (change) => [
-    named("seasonId", change.seasonId),
-    named("playerId", change.playerId),
-    field("awardType", t(`page.seasons.awards.types.${change.awardType}`)),
-    ...optional("region", change.region),
-    ...optional("presentedBy", change.presentedBy),
-  ],
   delete_event: deletionRows,
   delete_tournament: deletionRows,
   link_pandascore: (change) => [
@@ -190,30 +183,6 @@ const rowBuilders: RowBuilders = {
           }),
         )
         .join(", "),
-    ),
-  ],
-  set_circuit_stage_scale: (change) => [
-    named("circuitId", change.circuitId),
-    named("tournamentId", change.tournamentId),
-    ...change.scale.map((tier) =>
-      field(
-        `tier-${tier.from}`,
-        `${tier.from === tier.to ? tier.from : `${tier.from}–${tier.to}`}: ${tier.points}`,
-        t("page.proposals.fields.tier", { number: tier.from }),
-      ),
-    ),
-    field("worldwide", formatValue("worldwide", change.worldwide === true)),
-    ...optional(
-      "regionTeamIds",
-      namesOf(change.regionTeamIds ?? []),
-      t("page.proposals.fields.regionTeams"),
-    ),
-    ...(change.finishes ?? []).map((finish) =>
-      field(
-        `finish-${finish.teamId}`,
-        nameOf(finish.teamId),
-        t("page.proposals.fields.finish", { placement: finish.placement }),
-      ),
     ),
   ],
   set_event_streams: (change) => streamRows("eventId", change.eventId, change.streams),

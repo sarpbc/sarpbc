@@ -10,18 +10,16 @@ export const usePlayerAwards = (playerId: MaybeRef<string | undefined>) => {
     async () =>
       isNonEmptyString(playerIdRef.value)
         ? await getPlayerAwards(playerIdRef.value)
-        : { awards: [], seasonAwards: [] },
+        : { awards: [] },
     {
-      default: () => ({ awards: [], seasonAwards: [] }),
+      default: () => ({ awards: [] }),
       watch: [playerIdRef],
     },
   );
 
   const awards = computed(() => data.value?.awards ?? []);
 
-  const seasonAwards = computed(() => data.value?.seasonAwards ?? []);
-
-  const hasAwards = computed(() => awards.value.length > 0 || seasonAwards.value.length > 0);
+  const hasAwards = computed(() => awards.value.length > 0);
 
   return {
     awards,
@@ -29,6 +27,5 @@ export const usePlayerAwards = (playerId: MaybeRef<string | undefined>) => {
     hasAwards,
     pending,
     refresh,
-    seasonAwards,
   };
 };

@@ -10,7 +10,6 @@ import type {
   PlayerLineupRow,
   TournamentQueries,
 } from "../../../tournament/application/ports";
-import { SeasonService } from "../../../season/application/season.service";
 import { PlayerController } from "./player.controller";
 import { PlayerService } from "../../application/player.service";
 import { ContractService } from "../../application/contract.service";
@@ -18,7 +17,6 @@ import { MatchService } from "../../../tournament/application/match/match.servic
 import { PlayerAwardService } from "../../../tournament/application/player-award.service";
 import { TournamentPrizeService } from "../../../tournament/application/tournament-prize.service";
 import { unconstructed } from "../../../../test/doubles";
-import { memorySeasonStore } from "../../../../test/season-store.memory";
 import { tournamentQueries } from "../../../../test/competition-doubles";
 
 const standInMatch = (id: string, source: "manual" | "startgg", publicId: number) =>
@@ -86,8 +84,6 @@ describe(PlayerController, () => {
     getTournamentsWonByPlayer: async () => [],
   });
 
-  const { store: seasonStore } = memorySeasonStore();
-
   const getContractsByPlayer = vi.spyOn(contractQueries, "getContractsByPlayer");
   const getOldTeamsByPlayer = vi.spyOn(contractQueries, "getOldTeamsByPlayer");
   const getStaffContractsByPlayer = vi.spyOn(contractQueries, "getStaffContractsByPlayer");
@@ -96,7 +92,6 @@ describe(PlayerController, () => {
   const getTournamentsByPlayer = vi.spyOn(tournaments, "getTournamentsByPlayer");
   const getTournamentsByTeamTenures = vi.spyOn(tournaments, "getTournamentsByTeamTenures");
   const findByPlayerId = vi.spyOn(awardQueries, "findByPlayerId");
-  const awardsOfPlayer = vi.spyOn(seasonStore, "awardsOfPlayer");
   const playerEarnings = vi.spyOn(prizeQueries, "playerEarnings");
 
   const prizes = Object.assign(unconstructed(TournamentPrizeService), prizeQueries);
@@ -130,7 +125,6 @@ describe(PlayerController, () => {
     Object.assign(unconstructed(MatchService), matchQueries),
     tournaments,
     Object.assign(unconstructed(PlayerAwardService), awardQueries),
-    new SeasonService(seasonStore),
     prizes,
     lineups,
   );
@@ -167,7 +161,6 @@ describe(PlayerController, () => {
 
     it("reads the awards of the resolved player", () => {
       expect(findByPlayerId).toHaveBeenCalledExactlyOnceWith("kept");
-      expect(awardsOfPlayer).toHaveBeenCalledExactlyOnceWith("kept");
     });
 
     it("reads the earnings of the resolved player", () => {

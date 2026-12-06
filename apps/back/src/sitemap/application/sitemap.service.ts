@@ -1,6 +1,5 @@
 import type { SitemapEntry, SitemapKind } from "@sarpbc/types";
 import {
-  circuitPath,
   countryPath,
   forumPostPath,
   forumPostSlug,
@@ -11,7 +10,6 @@ import {
   newsPath,
   newsWeekPath,
   playerPath,
-  seasonArchivePath,
   staffPath,
   teamPath,
   teamRosterPath,
@@ -117,18 +115,6 @@ export class SitemapService {
           undated(teamPath(slug)),
           ...(hasRoster ? [undated(teamRosterPath(slug))] : []),
         ]);
-      }
-
-      case "circuits": {
-        const circuits = await this.queries.circuits();
-
-        return circuits.map(({ slug, lastmod }) => dated(circuitPath(slug), lastmod));
-      }
-
-      case "seasons": {
-        const seasons = await this.queries.seasons();
-
-        return seasons.map(({ slug, lastmod }) => dated(seasonArchivePath(slug), lastmod));
       }
 
       case "countries": {

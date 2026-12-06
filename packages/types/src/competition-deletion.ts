@@ -20,7 +20,6 @@ export interface CompetitionDeletionSummary {
   picks: number;
   comments: number;
   statsImports: number;
-  circuitEntries: number;
 }
 
 export interface CompetitionDeletionPreview {

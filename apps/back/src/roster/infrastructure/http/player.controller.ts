@@ -38,7 +38,6 @@ import {
 } from "../../../tournament/application/match/match-lineup.service";
 import { isRedistributable } from "../../../common/domain/data-source";
 import { PlayerAwardService } from "../../../tournament/application/player-award.service";
-import { SeasonService } from "../../../season/application/season.service";
 import { TournamentPrizeService } from "../../../tournament/application/tournament-prize.service";
 import type { TournamentQueries } from "../../../tournament/application/ports";
 import { TOURNAMENT_QUERIES } from "../../../tournament/infrastructure/competition-queries.tokens";
@@ -52,7 +51,6 @@ export class PlayerController {
     private readonly matchService: MatchService,
     @Inject(TOURNAMENT_QUERIES) private readonly tournaments: TournamentQueries,
     private readonly playerAwardService: PlayerAwardService,
-    private readonly seasonService: SeasonService,
     private readonly tournamentPrizeService: TournamentPrizeService,
     private readonly lineupService: MatchLineupService,
   ) {}
@@ -142,14 +140,7 @@ export class PlayerController {
 
   @Get(":id/awards")
   async getAwards(@Param("id", ParseUUIDPipe) id: string) {
-    const playerId = await this.playerId(id);
-
-    const [awards, seasonAwards] = await Promise.all([
-      this.playerAwardService.findByPlayerId(playerId),
-      this.seasonService.awardsOfPlayer(playerId),
-    ]);
-
-    return { awards, seasonAwards };
+    return { awards: await this.playerAwardService.findByPlayerId(await this.playerId(id)) };
   }
 
   @Get(":id/earnings")

@@ -87,10 +87,6 @@ const items = computed<NavigationItem[]>(() => [
 const mobileItems = computed<NavigationItem[]>(() => [
   ...items.value,
   {
-    label: t("general.circuits"),
-    to: localePath("/circuits"),
-  },
-  {
     label: t("general.streamers"),
     to: localePath("/streamers"),
   },

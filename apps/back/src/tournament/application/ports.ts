@@ -286,7 +286,7 @@ export interface CompetitionDeletionWriter extends Pick<
   removeAwards: (stageIds: readonly string[]) => Promise<void>;
   removePrizes: (stageIds: readonly string[]) => Promise<void>;
   removeParticipants: (stageIds: readonly string[]) => Promise<void>;
-  /** Circuit entries and stats imports cascade; season path entries and facts lose their link. */
+  /** Stats imports cascade; facts lose their link. */
   removeStages: (stageIds: readonly string[]) => Promise<void>;
 }
 

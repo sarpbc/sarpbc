@@ -28,10 +28,6 @@ export const stageMatchesPath = (eventSlug: string, stageSlug: string) =>
 export const stageStatsPath = (eventSlug: string, stageSlug: string) =>
   `${tournamentStagePath(eventSlug, stageSlug)}/stats`;
 
-export const circuitPath = (slug: string) => `/circuits/${slug}`;
-
-export const seasonArchivePath = (slug: string) => `/seasons/${slug}`;
-
 export const countryPath = (code: string) => `/countries/${code.toLowerCase()}`;
 
 const [DEFAULT_UI_LOCALE, ...PREFIXED_UI_LOCALES] = UI_LOCALES;

@@ -20,7 +20,6 @@ const stage = (id: string, fields: Partial<DeletionStage> = {}) =>
 const summary = (fields: Partial<CompetitionDeletionSummary>) =>
   ({
     awards: 0,
-    circuitEntries: 0,
     comments: 0,
     events: 0,
     gameStats: 0,

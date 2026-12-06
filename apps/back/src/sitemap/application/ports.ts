@@ -42,8 +42,6 @@ export interface SitemapQueries {
   playerSlugs: () => Promise<string[]>;
   staffSlugs: () => Promise<string[]>;
   teams: () => Promise<TeamSitemapRow[]>;
-  circuits: () => Promise<SlugSitemapRow[]>;
-  seasons: () => Promise<SlugSitemapRow[]>;
   countryCodes: () => Promise<string[]>;
   forumPosts: () => Promise<ForumPostSitemapRow[]>;
 }

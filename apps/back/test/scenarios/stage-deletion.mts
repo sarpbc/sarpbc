@@ -265,7 +265,6 @@ export const verifyStageDeletion = async ({
     name: "Deletion Playoffs",
     summary: {
       awards: 1,
-      circuitEntries: 0,
       comments: 1,
       events: 0,
       gameStats: 2,

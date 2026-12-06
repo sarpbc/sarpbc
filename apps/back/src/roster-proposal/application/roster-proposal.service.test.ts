@@ -1,10 +1,4 @@
-import type {
-  CircuitScaleTier,
-  MatchLineupInput,
-  RosterChange,
-  StreamInput,
-  Viewership,
-} from "@sarpbc/types";
+import type { MatchLineupInput, RosterChange, StreamInput, Viewership } from "@sarpbc/types";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setupRosterProposalService as setup } from "../../../test/roster-proposal-service.setup";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
@@ -31,7 +25,6 @@ describe(RosterProposalService, () => {
   let streams: ReturnType<typeof setup>["streams"];
   let lineups: ReturnType<typeof setup>["lineups"];
   let viewerships: ReturnType<typeof setup>["viewerships"];
-  let circuits: ReturnType<typeof setup>["circuits"];
   let teamAliases: ReturnType<typeof setup>["teamAliases"];
   let tournamentRosters: ReturnType<typeof setup>["tournamentRosters"];
   let failNext: ReturnType<typeof setup>["failNext"];
@@ -56,7 +49,6 @@ describe(RosterProposalService, () => {
       streams,
       lineups,
       viewerships,
-      circuits,
       teamAliases,
       tournamentRosters,
       failNext,
@@ -153,11 +145,9 @@ describe(RosterProposalService, () => {
     expect(proposals).toHaveLength(2);
     expect(names).toStrictEqual({ kc: "Karmine Corp", zen: "zen" });
     expect(store.names).toHaveBeenCalledExactlyOnceWith({
-      circuits: [],
       events: [],
       matches: [],
       players: ["zen"],
-      seasons: [],
       teams: ["kc"],
       tournaments: [],
       users: ["journalist"],
@@ -1062,66 +1052,6 @@ describe(RosterProposalService, () => {
       );
       await service.list("pending");
       expect(store.names).toHaveBeenCalledWith(expect.objectContaining({ events: ["event-1"] }));
-    });
-  });
-
-  describe("circuit scale proposals", () => {
-    const scale: CircuitScaleTier[] = [{ from: 1, points: 10, to: 1 }];
-    const rules = "https://example.org/official-rules";
-
-    const setScale = async (tournamentId = "ps-stage") =>
-      await service.propose(
-        { circuitId: "circuit-1", kind: "set_circuit_stage_scale", scale, tournamentId },
-        rules,
-        "journalist",
-      );
-
-    const input = { scale, sourceUrl: rules };
-
-    it("keeps the scale pending until approval", async () => {
-      const proposal = await setScale();
-
-      expect(proposal).toMatchObject({ sourceUrl: rules, status: "pending" });
-      expect(circuits.setStageScale).not.toHaveBeenCalled();
-    });
-
-    it("refuses a missing stage before recording anything", async () => {
-      await expect(setScale("missing-stage")).rejects.toThrow(NotFoundError);
-      expect(saved.size).toBe(0);
-    });
-
-    it("applies the scale with the proposal source on approval", async () => {
-      const { id } = await setScale();
-
-      await expect(service.approve(id, "admin")).resolves.toMatchObject({ entityId: "circuit-1" });
-      expect(circuits.setStageScale).toHaveBeenCalledWith("circuit-1", "ps-stage", input);
-      expect(staff.permissions).toContain("tournaments.manage");
-    });
-
-    it("carries the region teams and final placements, which must be known teams", async () => {
-      const change = {
-        circuitId: "circuit-1",
-        finishes: [{ placement: 13, teamId: "kc" }],
-        kind: "set_circuit_stage_scale" as const,
-        regionTeamIds: ["kc"],
-        scale,
-        tournamentId: "major",
-        worldwide: true,
-      };
-
-      const { id } = await service.propose(change, rules, "journalist");
-
-      await service.approve(id, "admin");
-      expect(circuits.setStageScale).toHaveBeenCalledWith("circuit-1", "major", {
-        finishes: [{ placement: 13, teamId: "kc" }],
-        regionTeamIds: ["kc"],
-        scale,
-        sourceUrl: rules,
-        worldwide: true,
-      });
-      await expect(
-        service.propose({ ...change, regionTeamIds: ["missing-team"] }, rules, "journalist"),
-      ).rejects.toThrow(NotFoundError);
     });
   });
 

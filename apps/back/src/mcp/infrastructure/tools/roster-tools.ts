@@ -4,7 +4,6 @@ import {
   PLAYER_AWARD_TYPES,
   PLAYER_STATUSES,
   ROSTER_PROPOSAL_STATUSES,
-  SEASON_AWARD_TYPES,
   STREAM_KINDS,
   TEAM_LOGO_VARIANTS,
   VIEWERSHIP_SCOPES,
@@ -12,16 +11,9 @@ import {
 import type { PlayerStatus, RosterChange, RosterProposalStatus, StreamInput } from "@sarpbc/types";
 import {
   MAX_LINEUP_PLAYERS,
-  MAX_CIRCUIT_PLACEMENT,
-  MAX_CIRCUIT_POINTS,
-  MAX_CIRCUIT_SCALE_TIERS,
-  MAX_CIRCUIT_STAGE_TEAMS,
   MAX_STREAMS,
   ROSTER_PROPOSAL_PERMISSIONS,
   MAX_VIEWERS,
-  SEASON_AWARD_PRESENTER_MAX_LENGTH,
-  SEASON_AWARD_REGION_MAX_LENGTH,
-  SEASON_AWARD_SOURCE_URL_MAX_LENGTH,
   STREAM_CHANNEL_MAX_LENGTH,
   TEAM_ALIAS_NAME_MAX_LENGTH,
   TEAM_ALIAS_URL_MAX_LENGTH,
@@ -84,57 +76,6 @@ const streamsSchema = z
   .max(MAX_STREAMS)
   .describe(
     "The complete list of live streams; once approved it replaces the current list. An empty list clears it, so the inherited list shows again.",
-  );
-
-const circuitPlacement = z.number().int().min(1).max(MAX_CIRCUIT_PLACEMENT);
-
-const circuitScaleSchema = z
-  .array(
-    z.object({
-      from: circuitPlacement.describe("Best placement of the range (1 for the winner)."),
-      points: z
-        .number()
-        .int()
-        .min(0)
-        .max(MAX_CIRCUIT_POINTS)
-        .describe("Points awarded to every team finishing in this range."),
-      to: circuitPlacement.describe("Worst placement of the range; equal to from for one place."),
-    }),
-  )
-  .max(MAX_CIRCUIT_SCALE_TIERS)
-  .describe(
-    "The complete official scale of this stage, copied from the cited source; ranges must not overlap. Never estimate or invent points. An empty list keeps the stage in the circuit without awarding points.",
-  );
-
-const circuitSourceUrlSchema = sourceUrlSchema.describe(
-  "Required public page of the official rules or announcement that publishes the scale. Never Liquipedia, a mirror of it or BLAST.tv.",
-);
-
-const circuitWorldwideSchema = z
-  .boolean()
-  .describe(
-    "True when the stage is open to teams of every region, such as a Major or a world championship. In a regional circuit such a stage credits only the teams listed in regionTeamIds; in a worldwide circuit it credits every team. Omit or false for a stage of the circuit's own region, such as a regional Open.",
-  );
-
-const circuitRegionTeamsSchema = z
-  .array(z.uuid())
-  .max(MAX_CIRCUIT_STAGE_TEAMS)
-  .describe(
-    "UUIDs of the teams of the circuit's region that took part in this worldwide stage. Only they earn points from it in a regional circuit. Each team must have played a stage of the same event. Omitted means none.",
-  );
-
-const circuitFinishesSchema = z
-  .array(
-    z.object({
-      placement: circuitPlacement.describe(
-        "The team's official final placement in the whole event, e.g. 9 for a 9th-12th finish.",
-      ),
-      teamId: z.uuid().describe("UUID of a team that played a stage of the same event."),
-    }),
-  )
-  .max(MAX_CIRCUIT_STAGE_TEAMS)
-  .describe(
-    "Official final placements in the event that this stage's own placements do not hold, such as the 9th-16th places decided in groups or pools before the playoffs. Each entry replaces the stage placement of its team and is scored with this stage's scale. Use the placement the official rules give (e.g. 9 for every team eliminated in the GSL lower semi-finals of a 16-team Open). Never estimate. Omitted means none.",
   );
 
 const STREAMS_NOTE =
@@ -658,48 +599,6 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
     }),
 
     defineTool({
-      description:
-        "Propose a player award of a season or league rather than of one tournament stage: season_mvp for the Season MVP, regular_season_mvp for the Regular Season MVP and regional_mvp for the MVP of one region. Only propose awards announced by an official account (RLEsports, BLAST, the organiser or the league). Staff create seasons in the admin app; read list_seasons and get_season first. A season holds one award of each type and one regional_mvp per region.",
-      handler: async ({ seasonId, playerId, awardType, region, presentedBy, sourceUrl }, user) =>
-        await propose(
-          { awardType, kind: "award_season_player", playerId, presentedBy, region, seasonId },
-          sourceUrl,
-          user.id,
-        ),
-      input: {
-        awardType: z
-          .enum(SEASON_AWARD_TYPES)
-          .describe("Award type: season_mvp, regular_season_mvp or regional_mvp."),
-        playerId: z.uuid().describe("Player UUID."),
-        presentedBy: z
-          .string()
-          .trim()
-          .min(1)
-          .max(SEASON_AWARD_PRESENTER_MAX_LENGTH)
-          .optional()
-          .describe("Partner presenting the award when the announcement names one (e.g. Ally)."),
-        region: z
-          .string()
-          .trim()
-          .min(1)
-          .max(SEASON_AWARD_REGION_MAX_LENGTH)
-          .optional()
-          .describe(
-            "Region as the announcement names it (e.g. Europe). Required for regional_mvp, optional for regular_season_mvp and refused for season_mvp.",
-          ),
-        seasonId: z.uuid().describe("Season UUID from list_seasons."),
-        sourceUrl: sourceUrlSchema
-          .max(SEASON_AWARD_SOURCE_URL_MAX_LENGTH)
-          .describe(
-            "Required official announcement of the award: an RLEsports, BLAST, organiser or league post or page. Never Liquipedia.",
-          ),
-      },
-      name: "propose_season_award",
-      permission: "tournaments.manage",
-      write: true,
-    }),
-
-    defineTool({
       description: `Propose the live streams of a tournament event, a tournament stage, or one match broadcast on another channel than its tournament (a B stream, a regional channel). Nothing changes until a staff member approves it in the admin app. Read get_event or get_tournament first. ${STREAMS_NOTE}`,
       handler: async ({ target, id, streams, sourceUrl }, user) =>
         await propose(STREAMS_CHANGES[target](id, streams), sourceUrl, user.id),
@@ -772,42 +671,6 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose the official points scale of one tournament stage in a points circuit, adding the stage to the circuit if needed; once approved it replaces the stage's whole settings. Nothing changes until a staff member approves it in the admin app. Points are then computed from the final placements of that stage (PandaScore standings) and from the final placements listed in finishes. PandaScore, manual and start.gg stages are accepted. A start.gg stage counts only on staff surfaces: the public site, get_circuit and list_circuits never show it or its points. Read get_circuit and get_tournament first.",
-      handler: async (
-        { circuitId, tournamentId, scale, worldwide, regionTeamIds, finishes, sourceUrl },
-        user,
-      ) =>
-        await propose(
-          {
-            circuitId,
-            finishes,
-            kind: "set_circuit_stage_scale",
-            regionTeamIds,
-            scale,
-            tournamentId,
-            worldwide,
-          },
-          sourceUrl,
-          user.id,
-        ),
-      input: {
-        circuitId: z.uuid().describe("Circuit UUID from list_circuits or create_circuit."),
-        finishes: circuitFinishesSchema.optional(),
-        regionTeamIds: circuitRegionTeamsSchema.optional(),
-        scale: circuitScaleSchema,
-        sourceUrl: circuitSourceUrlSchema,
-        tournamentId: z
-          .uuid()
-          .describe("Tournament stage UUID, usually the final stage (playoffs) of the event."),
-        worldwide: circuitWorldwideSchema.optional(),
-      },
-      name: "set_circuit_stage_scale",
-      permission: "tournaments.manage",
-      write: true,
-    }),
-
-    defineTool({
-      description:
         "Propose deleting a match, a team, a tournament stage or a whole event that should not exist. Nothing is deleted until a staff member approves it in the admin app. Run list_roster_proposals first to avoid proposing it twice. A match, such as a series imported twice, goes with its scores, incoming bracket links and game stats; PandaScore and start.gg matches are refused, and so are matches with pick'em picks, comments or bracket matches fed by them. A team created by mistake is deleted only when it is not from PandaScore and has no current players, contracts, tournament participations, matches or prizes; with mergeIntoTeamId, approval merges it into that team instead and it stays as a redirect. Run search_teams first. A stage, or an event with all its stages, such as a duplicate import, goes with its matches, games, stats, rosters, prizes, awards, streams, viewership, picks and comments, and an event left without stages goes too; players, teams, contracts and leagues stay. The proposal records a summary of what would be deleted. A deleted PandaScore stage or event is not imported again until staff lift its exclusion in the admin app. start.gg stages and events are refused. Read get_tournament or get_event first. Deleting a team requires teams.manage; the rest tournaments.manage.",
       handler: async ({ entity, id, reason, sourceUrl, mergeIntoTeamId }, user) => {
         if (entity !== "team" && mergeIntoTeamId !== undefined) {
@@ -869,7 +732,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
     }),
 
     defineTool({
-      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, circuits, deletions, PandaScore links), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status, author and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. A link_pandascore proposal comes from the PandaScore sync (author "${PANDASCORE_SYNC_AUTHOR}") when it is unsure which manual stage a PandaScore tournament is: it names the best manual candidate, the PandaScore tournament and the confidence (0 to 1); approving it links them like sync_pandascore with pandascoreId and tournamentId. Applied proposals carry the created or updated entityId.`,
+      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, deletions, PandaScore links), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status, author and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. A link_pandascore proposal comes from the PandaScore sync (author "${PANDASCORE_SYNC_AUTHOR}") when it is unsure which manual stage a PandaScore tournament is: it names the best manual candidate, the PandaScore tournament and the confidence (0 to 1); approving it links them like sync_pandascore with pandascoreId and tournamentId. Applied proposals carry the created or updated entityId.`,
       handler: async ({ status }) => {
         const { proposals, names } = await rosterProposalService.list(
           status ?? DEFAULT_PROPOSAL_STATUS,

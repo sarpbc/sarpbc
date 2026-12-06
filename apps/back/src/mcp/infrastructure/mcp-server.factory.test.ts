@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { unconstructed } from "../../../test/doubles";
-import { CircuitService } from "../../circuit/application/circuit.service";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
@@ -13,8 +12,6 @@ import { ContractService } from "../../roster/application/contract.service";
 import { PlayerService } from "../../roster/application/player.service";
 import { TeamService } from "../../roster/application/team.service";
 import { RosterProposalService } from "../../roster-proposal/application/roster-proposal.service";
-import { SeasonService } from "../../season/application/season.service";
-import { TimelineService } from "../../timeline/application/timeline.service";
 import { ManualCatalogService } from "../../tournament/application/manual-catalog.service";
 import { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import { MatchService } from "../../tournament/application/match/match.service";
@@ -82,12 +79,10 @@ const TOOL_NAMES = [
   "propose_tournament_prizes",
   "propose_tournament_prize_update",
   "propose_player_award",
-  "propose_season_award",
   "set_streams",
   "set_match_lineups",
   "set_tournament_roster",
   "set_viewership",
-  "set_circuit_stage_scale",
   "propose_delete",
   "list_roster_proposals",
   "import_game_stats",
@@ -97,22 +92,12 @@ const TOOL_NAMES = [
   "attach_replay_to_game",
   "remove_match_game",
   "remove_game_replay",
-  "list_circuits",
-  "get_circuit",
-  "list_seasons",
-  "get_season",
-  "create_circuit",
-  "update_circuit",
-  "list_timeline_entries",
-  "create_timeline_entry",
-  "update_timeline_entry",
 ];
 
 const unused = async () => await Promise.reject(new Error("unused"));
 
 const services: McpServices = {
   catalogService: unconstructed(ManualCatalogService),
-  circuitService: unconstructed(CircuitService),
   contractService: unconstructed(ContractService),
   events: { find: unused, list: unused, stageId: unused, uniqueStageId: unused, unsynced: unused },
   manualGameService: unconstructed(ManualGameService),
@@ -126,11 +111,9 @@ const services: McpServices = {
   playerAwardService: unconstructed(PlayerAwardService),
   playerService: unconstructed(PlayerService),
   rosterProposalService: unconstructed(RosterProposalService),
-  seasonService: unconstructed(SeasonService),
   statsImportService: unconstructed(StatsImportService),
   statsPlayerLinkService: unconstructed(StatsPlayerLinkService),
   teamService: unconstructed(TeamService),
-  timelineService: unconstructed(TimelineService),
   tournamentPlayerStatsService: unconstructed(TournamentPlayerStatsService),
   tournamentPrizeService: unconstructed(TournamentPrizeService),
   tournaments: {

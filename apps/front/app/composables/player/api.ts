@@ -4,7 +4,6 @@ import type {
   PlayerComparison,
   PlayerContract,
   PlayerProfileAward,
-  PlayerSeasonAward,
   PlayerStandIn,
   ProfileEarnings,
   ProfileMatchListItem,
@@ -78,13 +77,12 @@ export const getPlayerTrophies = async (playerId: string) => {
 
 export interface PlayerAwards {
   awards: PlayerProfileAward[];
-  seasonAwards: PlayerSeasonAward[];
 }
 
 export const getPlayerAwards = async (playerId: string) => {
   const res = await apiFetch<Partial<PlayerAwards>>(`/player/${playerId}/awards`);
 
-  return { awards: res.awards ?? [], seasonAwards: res.seasonAwards ?? [] };
+  return { awards: res.awards ?? [] };
 };
 
 export const getPlayerStandIns = async (playerId: string) => {

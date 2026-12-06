@@ -197,50 +197,6 @@ export { VIEWERSHIP_SCOPES } from "./viewership";
 
 export type { Viewership, ViewershipResponse, ViewershipScope } from "./viewership";
 
-export type {
-  CircuitDetail,
-  CircuitEventStatus,
-  CircuitInput,
-  CircuitScaleTier,
-  CircuitStage,
-  CircuitStageFinish,
-  CircuitStageFinishInput,
-  CircuitStageScaleInput,
-  CircuitEventTeam,
-  CircuitStageTournament,
-  CircuitStandingCell,
-  CircuitStandingRow,
-  CircuitStandings,
-  CircuitStandingsEvent,
-  CircuitStandingTeam,
-  CircuitSummary,
-} from "./circuit";
-
-export { SEASON_AWARD_TYPES } from "./season";
-
-export type {
-  PlayerSeasonAward,
-  SeasonArchive,
-  SeasonArchiveAward,
-  SeasonArchiveParticipant,
-  SeasonArchivePathEntry,
-  SeasonArchiveSummary,
-  SeasonAward,
-  SeasonAwardInput,
-  SeasonAwardType,
-  SeasonDetail,
-  SeasonFormat,
-  SeasonFormatPhase,
-  SeasonInput,
-  SeasonParticipant,
-  SeasonParticipantInput,
-  SeasonPathEntry,
-  SeasonPathEntryInput,
-  SeasonPathTournament,
-  SeasonSummary,
-  SeasonTeam,
-} from "./season";
-
 export { ROSTER_PROPOSAL_STATUSES } from "./roster-change";
 
 export { PANDASCORE_EXCLUSION_KINDS } from "./competition-deletion";
@@ -324,12 +280,3 @@ export type {
   WinStreakRecord,
   YoungestChampionRecord,
 } from "./records";
-
-export { TIMELINE_ENTRY_KINDS } from "./timeline";
-
-export type {
-  StaffTimelineEntry,
-  TimelineEntry,
-  TimelineEntryInput,
-  TimelineEntryKind,
-} from "./timeline";

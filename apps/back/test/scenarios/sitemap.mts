@@ -31,10 +31,6 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
   const { Player } = await import("../../src/roster/infrastructure/persistence/player.entity.ts");
   const { Team } = await import("../../src/roster/infrastructure/persistence/team.entity.ts");
 
-  const { Circuit } =
-    await import("../../src/circuit/infrastructure/persistence/circuit.entity.ts");
-
-  const { Season } = await import("../../src/season/infrastructure/persistence/season.entity.ts");
   const { Post } = await import("../../src/forum/infrastructure/persistence/post.entity.ts");
   const { Topic } = await import("../../src/forum/infrastructure/persistence/topic.entity.ts");
   const { User } = await import("../../src/user/infrastructure/persistence/user.entity.ts");
@@ -88,12 +84,6 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
     team: participants[0].team,
   });
   em.persist([coach, coaching]);
-  const circuit = new Circuit();
-  Object.assign(circuit, { name: "Sitemap Circuit", slug: "sitemap-circuit" });
-  const archived = new Season();
-  Object.assign(archived, { name: "Sitemap Season", slug: "sitemap-season" });
-  const unpublished = new Season();
-  Object.assign(unpublished, { name: "Sitemap Unpublished Season", slug: null });
   const [author] = await em.getRepository(User).findAll({ limit: 1 });
   const [topic] = await em.getRepository(Topic).findAll({ limit: 1 });
   const post = new Post();
@@ -104,7 +94,7 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
     title: "Sitemap Forum Post",
     topic,
   });
-  em.persist([circuit, archived, unpublished, post]);
+  em.persist([post]);
   const stageBeginAt = stage.beginAt;
   stage.beginAt = new Date("2026-01-10T12:00:00Z");
   await em.flush();
@@ -181,11 +171,6 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
     assert.ok(!teams.includes(`/team/${slug}`));
   }
 
-  const circuits = await paths("circuits");
-  assert.ok(circuits.includes("/circuits/sitemap-circuit"));
-  const seasons = await paths("seasons");
-  assert.ok(seasons.includes("/seasons/sitemap-season"));
-  assert.ok(seasons.every((path) => path !== "/seasons/" && path !== "/seasons/null"));
   const countries = await paths("countries");
   assert.ok(countries.includes("/countries/zz"), "a padded lowercase nationality is normalized");
   const posts = await em.getRepository(Post).findAll();
@@ -211,9 +196,6 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
     emptyPlayer,
     coaching,
     coach,
-    circuit,
-    archived,
-    unpublished,
     post,
   ]);
   stage.beginAt = stageBeginAt;

@@ -14,13 +14,12 @@ import { PlayerComparisonController } from "../src/career/infrastructure/http/pl
 import { ContractService } from "../src/roster/application/contract.service";
 import { PlayerService } from "../src/roster/application/player.service";
 import { PlayerController } from "../src/roster/infrastructure/http/player.controller";
-import { SeasonService } from "../src/season/application/season.service";
 import { MatchService } from "../src/tournament/application/match/match.service";
 import { MatchLineupService } from "../src/tournament/application/match/match-lineup.service";
 import { PlayerAwardService } from "../src/tournament/application/player-award.service";
 import { TournamentPrizeService } from "../src/tournament/application/tournament-prize.service";
 import { TOURNAMENT_QUERIES } from "../src/tournament/infrastructure/competition-queries.tokens";
-import { careerSources, zenSeasonAward } from "./career.fixture";
+import { careerSources } from "./career.fixture";
 
 const comparisonBody = z.object({
   comparison: z.object({
@@ -28,7 +27,6 @@ const comparisonBody = z.object({
       awards: z.array(z.looseObject({ id: z.string() })),
       earnings: z.looseObject({ totals: z.unknown() }),
       player: z.unknown(),
-      seasonAwards: z.unknown(),
       series: z.unknown(),
       teams: z.unknown(),
       titles: z.unknown(),
@@ -55,7 +53,6 @@ describe("GET /player/compare (e2e)", () => {
         { provide: MatchLineupService, useValue: {} },
         { provide: TOURNAMENT_QUERIES, useValue: {} },
         { provide: PlayerAwardService, useValue: {} },
-        { provide: SeasonService, useValue: {} },
         { provide: TournamentPrizeService, useValue: {} },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
       ],
@@ -124,7 +121,6 @@ describe("GET /player/compare (e2e)", () => {
 
     expect(comparison.a.earnings.totals).toStrictEqual([{ amount: 1500, currency: "USD" }]);
     expect(comparison.a.awards.map(({ id }) => id)).toStrictEqual(["major-mvp"]);
-    expect(comparison.a.seasonAwards).toStrictEqual([zenSeasonAward]);
   });
 
   it("leaves start.gg competition data out of the comparison", async () => {
@@ -142,7 +138,6 @@ describe("GET /player/compare (e2e)", () => {
 
     expect(comparison.a.titles).toStrictEqual([]);
     expect(comparison.a.teams).toStrictEqual([]);
-    expect(comparison.a.seasonAwards).toStrictEqual([]);
     expect(comparison.headToHead).toStrictEqual({ a: 0, b: 0 });
   });
 

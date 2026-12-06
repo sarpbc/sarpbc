@@ -1,11 +1,9 @@
 import type { CompetitionDeletionSummary } from "./competition-deletion";
-import type { CircuitScaleTier, CircuitStageFinishInput } from "./circuit";
 import type { ContractRole } from "./contract";
 import type { MatchLineupInput } from "./lineup";
 import type { PlayerAwardType } from "./player-award";
 import type { PlayerStatus } from "./player";
 import type { PrizeEntryPatch, ProposedPrizeEntry } from "./prize";
-import type { SeasonAwardType } from "./season";
 import type { StreamInput } from "./stream";
 import type { TeamAliasInput, TeamLogoVariant } from "./team";
 import type { Viewership } from "./viewership";
@@ -121,14 +119,6 @@ export type RosterChange =
       playerId: string;
       awardType: PlayerAwardType;
     }
-  | {
-      kind: "award_season_player";
-      seasonId: string;
-      playerId: string;
-      awardType: SeasonAwardType;
-      region?: string;
-      presentedBy?: string;
-    }
   | { kind: "set_event_streams"; eventId: string; streams: StreamInput[] }
   | { kind: "set_tournament_streams"; tournamentId: string; streams: StreamInput[] }
   | { kind: "set_match_streams"; matchId: string; streams: StreamInput[] }
@@ -136,15 +126,6 @@ export type RosterChange =
   | { kind: "set_tournament_roster"; tournamentId: string; teamId: string; playerIds: string[] }
   | { kind: "set_event_viewership"; eventId: string; viewership: Viewership }
   | { kind: "set_match_viewership"; matchId: string; viewership: Viewership }
-  | {
-      kind: "set_circuit_stage_scale";
-      circuitId: string;
-      tournamentId: string;
-      scale: CircuitScaleTier[];
-      worldwide?: boolean;
-      regionTeamIds?: string[];
-      finishes?: CircuitStageFinishInput[];
-    }
   | { kind: "delete_match"; matchId: string; reason: string }
   | {
       kind: "delete_team";

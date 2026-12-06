@@ -1,5 +1,4 @@
 import {
-  circuitPath,
   matchPath,
   newsPath,
   playerPath,
@@ -20,8 +19,6 @@ export const tournamentUrl = (tournament: { slug: string; event: { slug: string 
   `${frontUrl()}${tournamentStagePath(tournament.event.slug, tournament.slug)}`;
 
 export const eventUrl = (slug: string) => `${frontUrl()}${tournamentEventPath(slug)}`;
-
-export const circuitUrl = (slug: string) => `${frontUrl()}${circuitPath(slug)}`;
 
 export const newsUrl = (slug: string) => `${frontUrl()}${newsPath(slug)}`;
 

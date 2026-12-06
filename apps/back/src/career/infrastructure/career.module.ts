@@ -3,8 +3,6 @@ import { PlayerComparisonService } from "../application/player-comparison.servic
 import { ContractService } from "../../roster/application/contract.service";
 import { PlayerService } from "../../roster/application/player.service";
 import { RosterModule } from "../../roster/infrastructure/roster.module";
-import { SeasonService } from "../../season/application/season.service";
-import { SeasonModule } from "../../season/infrastructure/season.module";
 import { MatchService } from "../../tournament/application/match/match.service";
 import { PlayerAwardService } from "../../tournament/application/player-award.service";
 import type { TournamentQueries } from "../../tournament/application/ports";
@@ -15,7 +13,7 @@ import { PlayerComparisonController } from "./http/player-comparison.controller"
 
 @Module({
   controllers: [PlayerComparisonController],
-  imports: [RosterModule, TournamentModule, SeasonModule],
+  imports: [RosterModule, TournamentModule],
   providers: [
     {
       inject: [
@@ -25,7 +23,6 @@ import { PlayerComparisonController } from "./http/player-comparison.controller"
         MatchService,
         TournamentPrizeService,
         PlayerAwardService,
-        SeasonService,
       ],
       provide: PlayerComparisonService,
       useFactory: (
@@ -35,7 +32,6 @@ import { PlayerComparisonController } from "./http/player-comparison.controller"
         matches: MatchService,
         prizes: TournamentPrizeService,
         awards: PlayerAwardService,
-        seasons: SeasonService,
       ) =>
         new PlayerComparisonService({
           awards,
@@ -43,7 +39,6 @@ import { PlayerComparisonController } from "./http/player-comparison.controller"
           matches,
           players,
           prizes,
-          seasons,
           tournaments,
         }),
     },

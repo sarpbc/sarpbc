@@ -1,5 +1,4 @@
 import type {
-  CircuitStageScaleInput,
   PrizeEntry,
   ProposedPrizeEntry,
   RosterChange,
@@ -34,8 +33,6 @@ import type { ViewershipService } from "../../tournament/application/viewership.
 import type { ManualTournamentService } from "../../tournament/application/manual-tournament.service";
 import type { CompetitionDeletionService } from "../../tournament/application/competition-deletion.service";
 import type { SyncPandascoreTournamentUseCase } from "../../tournament/application/sync/sync-pandascore-tournament.use-case";
-import type { CircuitService } from "../../circuit/application/circuit.service";
-import type { SeasonService } from "../../season/application/season.service";
 import type { TournamentPrizeService } from "../../tournament/application/tournament-prize.service";
 import { assertPrizeDistribution } from "../../tournament/domain/prize-distribution";
 import type { RosterProposalTransaction, RosterProposalStore } from "./ports";
@@ -107,11 +104,6 @@ const keptIdOf = async (merged: Promise<{ kept: { id: string } }>) => {
   return kept.id;
 };
 
-const circuitStageInput = (
-  { scale, worldwide, regionTeamIds, finishes }: ChangeMap["set_circuit_stage_scale"],
-  sourceUrl: string,
-) => ({ finishes, regionTeamIds, scale, sourceUrl, worldwide }) satisfies CircuitStageScaleInput;
-
 const sourcedPrizes = (prizes: ProposedPrizeEntry[], sourceUrl: string) =>
   prizes.map((prize) => ({ ...prize, sourceUrl })) satisfies PrizeEntry[];
 
@@ -157,11 +149,7 @@ type Lineups = Pick<MatchLineupService, "requireProposable" | "set">;
 
 type Viewerships = Pick<ViewershipService, "requireProposable" | "set">;
 
-type Circuits = Pick<CircuitService, "requireStageSettings" | "setStageScale">;
-
 type TeamAliases = Pick<TeamAliasService, "requireProposable" | "add" | "update">;
-
-type Seasons = Pick<SeasonService, "requireAward" | "addAward">;
 
 type TournamentRosters = Pick<ManualTournamentService, "requireRoster" | "setRoster">;
 
@@ -193,9 +181,7 @@ export class RosterProposalService {
     private readonly streams: Streams,
     private readonly lineups: Lineups,
     private readonly viewerships: Viewerships,
-    private readonly circuits: Circuits,
     private readonly teamAliases: TeamAliases,
-    private readonly seasons: Seasons,
     private readonly tournamentRosters: TournamentRosters,
     private readonly competitionDeletions: CompetitionDeletions,
     private readonly pandascoreLinks: PandascoreLinks,
@@ -257,11 +243,9 @@ export class RosterProposalService {
     ];
 
     const names = await this.store.names({
-      circuits: ids("circuits"),
       events: ids("events"),
       matches: ids("matches"),
       players: ids("players"),
-      seasons: ids("seasons"),
       teams: ids("teams"),
       tournaments: ids("tournaments"),
       users: [
@@ -386,27 +370,6 @@ export class RosterProposalService {
           await this.awards.requireProposable(tournamentId, teamId, playerId);
         },
       },
-      award_season_player: {
-        apply: async ({ seasonId, playerId, awardType, region, presentedBy }, sourceUrl) =>
-          await idOf(
-            this.seasons.addAward(seasonId, {
-              awardType,
-              playerId,
-              presentedBy,
-              region,
-              sourceUrl,
-            }),
-          ),
-        check: async ({ seasonId, playerId, awardType, region, presentedBy }, sourceUrl) => {
-          await this.seasons.requireAward(seasonId, {
-            awardType,
-            playerId,
-            presentedBy,
-            region,
-            sourceUrl,
-          });
-        },
-      },
       create_contract: {
         apply: async ({ playerId, teamId, startDate, endDate, contractRole }, sourceUrl) =>
           await idOf(
@@ -528,24 +491,6 @@ export class RosterProposalService {
             this.players.leaveTeam(playerId, { effectiveDate, sourceUrl, status, teamId }),
             playerId,
           ),
-      },
-      set_circuit_stage_scale: {
-        apply: async (change, sourceUrl) =>
-          await after(
-            this.circuits.setStageScale(
-              change.circuitId,
-              change.tournamentId,
-              circuitStageInput(change, sourceUrl),
-            ),
-            change.circuitId,
-          ),
-        check: async (change, sourceUrl) => {
-          await this.circuits.requireStageSettings(
-            change.circuitId,
-            change.tournamentId,
-            circuitStageInput(change, sourceUrl),
-          );
-        },
       },
       set_event_streams: {
         apply: async ({ eventId, streams }, sourceUrl) =>
