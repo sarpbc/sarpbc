@@ -15,6 +15,12 @@ import { Player, Team } from "../../roster/infrastructure/roster-persistence";
 import { TournamentController } from "./http/tournament.controller";
 import { MatchController } from "./http/match.controller";
 import { EventController } from "./http/event.controller";
+import { PandascoreExclusionController } from "./http/pandascore-exclusion.controller";
+import { CompetitionDeletionService } from "../application/competition-deletion.service";
+import { PandascoreExclusionService } from "../application/pandascore-exclusion.service";
+import { CompetitionDeletionStore } from "./persistence/competition-deletion.store";
+import { PandascoreExclusionStore } from "./persistence/pandascore-exclusion.store";
+import { PandascoreExclusion } from "./persistence/pandascore-exclusion.entity";
 import { CompetitionEventQueries } from "./persistence/event.queries";
 import { EVENT_QUERIES, TOURNAMENT_QUERIES } from "./competition-queries.tokens";
 import { CompetitionAfterCommit } from "../application/after-commit";
@@ -54,7 +60,12 @@ import { CachedTournamentPrizesRead } from "./cache/cached-tournament-prizes.rea
 import { RedisService } from "../../infrastructure/redis/redis.service";
 
 @Module({
-  controllers: [TournamentController, EventController, MatchController],
+  controllers: [
+    TournamentController,
+    EventController,
+    MatchController,
+    PandascoreExclusionController,
+  ],
   exports: [
     TOURNAMENT_QUERIES,
     EVENT_QUERIES,
@@ -62,6 +73,7 @@ import { RedisService } from "../../infrastructure/redis/redis.service";
     SyncNewTournamentsUseCase,
     ManualTournamentService,
     ManualCatalogService,
+    CompetitionDeletionService,
     MatchService,
     MatchLineupService,
     StreamService,
@@ -79,6 +91,7 @@ import { RedisService } from "../../infrastructure/redis/redis.service";
       PlayerAward,
       TournamentPrize,
       MatchLineupPlayer,
+      PandascoreExclusion,
       Player,
       Team,
     ]),
@@ -133,18 +146,44 @@ import { RedisService } from "../../infrastructure/redis/redis.service";
         new CompetitionSyncService(tx, afterCommit, competitionDiagnostics),
     },
     {
+      inject: [EntityManager],
+      provide: PandascoreExclusionStore,
+      useFactory: (em: EntityManager) => new PandascoreExclusionStore(em),
+    },
+    {
+      inject: [PandascoreExclusionStore, MikroOrmCompetitionTransaction],
+      provide: PandascoreExclusionService,
+      useFactory: (reads: PandascoreExclusionStore, tx: MikroOrmCompetitionTransaction) =>
+        new PandascoreExclusionService(reads, tx),
+    },
+    {
+      inject: [EntityManager, MikroOrmCompetitionTransaction, CompetitionAfterCommit],
+      provide: CompetitionDeletionService,
+      useFactory: (
+        em: EntityManager,
+        tx: MikroOrmCompetitionTransaction,
+        afterCommit: CompetitionAfterCommit,
+      ) => new CompetitionDeletionService(new CompetitionDeletionStore(em), tx, afterCommit),
+    },
+    {
       inject: [RedisService],
       provide: RedisSyncCursor,
       useFactory: (redis: RedisService) => new RedisSyncCursor(redis),
     },
     {
-      inject: [PandascoreCompetitionFeed, CompetitionQueries, CompetitionSyncService],
+      inject: [
+        PandascoreCompetitionFeed,
+        CompetitionQueries,
+        CompetitionSyncService,
+        PandascoreExclusionStore,
+      ],
       provide: SyncAllTournamentsUseCase,
       useFactory: (
         feed: CompetitionFeed,
         reads: CompetitionQueries,
         sync: CompetitionSyncService,
-      ) => new SyncAllTournamentsUseCase(feed, reads, sync),
+        exclusions: PandascoreExclusionStore,
+      ) => new SyncAllTournamentsUseCase(feed, reads, sync, exclusions),
     },
     {
       inject: [PandascoreCompetitionFeed, CompetitionQueries, CompetitionSyncService],

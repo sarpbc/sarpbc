@@ -6,10 +6,12 @@ import type {
 } from "../ports";
 import type { CompetitionIncident, UpsertMatchCommand, UpsertTournamentCommand } from "../feed";
 import { assertPandascoreUpsertAllowed } from "../../domain/tournament-source";
-import type { AppliedTournament } from "./sync-applied";
+import { excludedImportError } from "../../domain/pandascore-exclusion";
+import type { AppliedTournament, TournamentImport } from "./sync-applied";
 import { applyDeletion, applyLeague, applySerie } from "./sync-catalog";
 import { applyMatches } from "./sync-matches";
 import { applyTournament, settleEndAt } from "./sync-tournament";
+import { syncExclusion } from "./sync-exclusions";
 
 type IncidentChange = Exclude<CompetitionIncident, { changeType: "deletion" }>;
 
@@ -19,31 +21,51 @@ export class CompetitionSyncService {
     private readonly afterCommit: CompetitionAfterCommit,
     private readonly diagnostics: CompetitionDiagnostics,
   ) {}
+  /**
+   * An explicit import: a tournament or serie staff deleted is refused until they lift its
+   * exclusion. With `linkTournamentId`, that manual stage becomes the PandaScore one, absorbing the
+   * stage the sync already imported for it. A tournament that may be a manual stage is left for
+   * staff to confirm.
+   */
   async upsertTournament(
     command: UpsertTournamentCommand,
     matches: UpsertMatchCommand[] = [],
     linkTournamentId?: string,
   ) {
     const result = await this.transaction.run(async (scope) => {
-      const { tournament, stageIds } = await applyTournament(
-        scope,
-        this.diagnostics,
-        command,
-        linkTournamentId,
-      );
+      const exclusion = await syncExclusion(scope.exclusions, command);
 
-      const applied = await applyMatches(scope, tournament, matches);
+      if (exclusion) {
+        throw excludedImportError(exclusion);
+      }
+
+      const applied = await applyTournament(scope, this.diagnostics, command, linkTournamentId);
+
+      if (applied.kind === "proposed") {
+        return { outcome: applied satisfies TournamentImport, settled: null };
+      }
+
+      const { tournament, stageIds, preclaims, merged } = applied;
+      const written = await applyMatches(scope, tournament, matches, preclaims);
       await settleEndAt(scope, tournament);
 
-      return { matches: applied, stageIds, tournament };
+      return {
+        outcome: {
+          claimedMatches: written.claimed,
+          createdMatches: written.created,
+          kind: "imported",
+          merged,
+          tournament,
+        } satisfies TournamentImport,
+        settled: { decidedMatchIds: written.decided, tournamentIds: stageIds },
+      };
     });
 
-    await this.afterCommit.settle({
-      decidedMatchIds: result.matches,
-      tournamentIds: result.stageIds,
-    });
+    if (result.settled) {
+      await this.afterCommit.settle(result.settled);
+    }
 
-    return result.tournament;
+    return result.outcome satisfies TournamentImport;
   }
   async applyIncident(incident: CompetitionIncident, backfill?: UpsertTournamentCommand | null) {
     const applied = await this.transaction.run(async (scope) =>
@@ -66,15 +88,19 @@ export class CompetitionSyncService {
   ) {
     switch (incident.kind) {
       case "tournament": {
-        const { tournament, stageIds } = await applyTournament(
-          scope,
-          this.diagnostics,
-          incident.command,
-        );
+        if (await syncExclusion(scope.exclusions, incident.command)) {
+          return null;
+        }
 
-        await settleEndAt(scope, tournament);
+        const applied = await applyTournament(scope, this.diagnostics, incident.command);
 
-        return { matches: [], stageIds };
+        if (applied.kind === "proposed") {
+          return null;
+        }
+
+        await settleEndAt(scope, applied.tournament);
+
+        return { matches: [], stageIds: applied.stageIds };
       }
 
       case "match": {
@@ -85,8 +111,9 @@ export class CompetitionSyncService {
 
         if (existing) {
           applied = { stageIds: [existing.id], tournament: existing };
-        } else if (backfill) {
-          applied = await applyTournament(scope, this.diagnostics, backfill);
+        } else if (backfill && !(await syncExclusion(scope.exclusions, backfill))) {
+          const backfilled = await applyTournament(scope, this.diagnostics, backfill);
+          applied = backfilled.kind === "applied" ? backfilled : null;
         }
 
         if (!applied) {
@@ -94,10 +121,10 @@ export class CompetitionSyncService {
         }
 
         assertPandascoreUpsertAllowed(applied.tournament, pandascoreId);
-        const matches = await applyMatches(scope, applied.tournament, [incident.command]);
+        const written = await applyMatches(scope, applied.tournament, [incident.command]);
         await settleEndAt(scope, applied.tournament);
 
-        return { matches, stageIds: applied.stageIds };
+        return { matches: written.decided, stageIds: applied.stageIds };
       }
 
       case "team": {
@@ -123,7 +150,11 @@ export class CompetitionSyncService {
       }
 
       case "serie": {
-        return await applySerie(scope.events, incident.command);
+        const serie = { kind: "serie", pandascoreId: incident.command.pandascoreId } as const;
+
+        return (await scope.exclusions.excluded(serie))
+          ? null
+          : await applySerie(scope.events, incident.command);
       }
 
       default: {

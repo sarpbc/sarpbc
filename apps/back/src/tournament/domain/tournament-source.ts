@@ -2,56 +2,8 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import { markStaffFields } from "../../common/domain/staff-fields";
 import type { StaffCorrected } from "../../common/domain/staff-fields";
 import type { DataSource } from "@sarpbc/types";
+import type { MatchStaffField } from "./match";
 import type { TournamentStaffField } from "./tournament";
-
-const PANDASCORE_STRUCTURE = [
-  "eventId",
-  "slug",
-  "format",
-  "teamIds",
-  "playerParticipants",
-  "rosters",
-  "hasBracket",
-] as const;
-
-/** On a PandaScore stage staff correct values, while its event, participants and bracket stay synced. */
-export const assertTournamentUpdateAllowed = (
-  source: DataSource,
-  patch: {
-    eventId?: string;
-    slug?: string;
-    format?: string;
-    teamIds?: string[];
-    playerParticipants?: string[][];
-    rosters?: readonly object[];
-    hasBracket?: boolean;
-  },
-) => {
-  switch (source) {
-    case "manual":
-    case "startgg": {
-      return;
-    }
-
-    case "pandascore": {
-      const structural = PANDASCORE_STRUCTURE.filter((field) => patch[field] !== undefined);
-
-      if (structural.length === 0) {
-        return;
-      }
-
-      throw new InvalidInputError(
-        `PandaScore manages the event, slug, format, participants and bracket of this stage; correct a roster with set_tournament_roster. Remove ${structural.join(", ")}.`,
-      );
-    }
-
-    default: {
-      const exhaustive: never = source;
-
-      throw new Error(`Unhandled source: ${String(exhaustive)}`);
-    }
-  }
-};
 
 export const assertPandascoreSyncAllowed = (source: DataSource) => {
   if (source !== "pandascore") {
@@ -76,6 +28,7 @@ export const claimForPandascore = (
     source: DataSource;
     pandascoreId: number | null;
     endAt: Date | null;
+    hasBracket: boolean;
   } & StaffCorrected<TournamentStaffField>,
   pandascoreId: number,
   providerEndAt: Date | null,
@@ -92,25 +45,24 @@ export const claimForPandascore = (
   if (tournament.endAt !== null && providerEndAt === null) {
     markStaffFields(tournament, ["endAt"]);
   }
+
+  if (tournament.hasBracket) {
+    markStaffFields(tournament, ["hasBracket"]);
+  }
 };
 
-export const assertTournamentDeletable = (source: DataSource) => {
-  switch (source) {
-    case "manual": {
-      return;
-    }
-
-    case "pandascore":
-    case "startgg": {
-      throw new InvalidInputError(
-        `Only manual stages can be deleted; this one is imported from ${source === "pandascore" ? "PandaScore" : "start.gg"}.`,
-      );
-    }
-
-    default: {
-      const exhaustive: never = source;
-
-      throw new Error(`Unhandled source: ${String(exhaustive)}`);
-    }
+/** The site's name, sides and bracket links stay; PandaScore then fills times, status and scores. */
+export const claimMatchForPandascore = (
+  match: { source: DataSource; pandascoreId: number | null } & StaffCorrected<MatchStaffField>,
+  pandascoreId: number,
+) => {
+  if (match.source !== "manual" || match.pandascoreId !== null) {
+    throw new InvalidInputError(
+      `Only manual matches can be linked to PandaScore; this one is source=${match.source}.`,
+    );
   }
+
+  match.source = "pandascore";
+  match.pandascoreId = pandascoreId;
+  markStaffFields(match, ["bracket", "name", "participants"]);
 };

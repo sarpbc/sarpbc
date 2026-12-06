@@ -157,6 +157,7 @@ const selectedGroups = computed(() => {
   <div class="flex w-full flex-col gap-2 md:hidden">
     <div v-if="roundOptions.length > 1" class="overflow-x-auto">
       <STabs
+        variant="subtle"
         v-model="selectedRound"
         :items="roundOptions"
         :ariaLabel="t('components.tournament.bracket.rounds')"

@@ -470,7 +470,8 @@
           "openMatch": "View {teamA} vs {teamB}",
           "tabs": {
             "pickem": "Pick'em",
-            "leaderboard": "Leaderboard"
+            "leaderboard": "Leaderboard",
+            "label": "Pick'em sections"
           },
           "leaderboard": {
             "yourRank": "Your rank: #{rank} of {total}, {points} pts",
@@ -682,8 +683,6 @@
         "kicker": "Player",
         "staffCareer": "Staff career",
         "viewStaffProfile": "View staff profile",
-        "compare": "Compare",
-        "compareCareers": "Compare careers",
         "controls": "Controls and settings",
         "seoDescriptionTail": "Stats, titles and upcoming matches on sarpbc.org.",
         "seoDescriptionTeam": "{name} plays Rocket League for {team}.",
@@ -767,7 +766,8 @@
           "matches": "Matches",
           "events": "Events",
           "trophies": "Trophies",
-          "earnings": "Earnings"
+          "earnings": "Earnings",
+          "roster": "Rosters"
         },
         "roster": {
           "empty": "No players currently listed.",
@@ -797,16 +797,15 @@
           }
         },
         "rosterHistory": {
-          "title": "Roster History",
-          "current": "Current",
-          "present": "Present",
-          "joinedLabel": "Joined",
-          "leftLabel": "Left",
-          "showAll": "Show Full History ({count})",
-          "showLess": "Show Less",
           "empty": "No roster history yet.",
           "emptyHint": "Lineups appear here once player contracts are recorded for this team.",
-          "error": "Could not load this team's roster history. Check your connection and try again."
+          "error": "Could not load this team's roster history. Check your connection and try again.",
+          "players": "Players",
+          "staff": "Staff",
+          "since": "since {date}",
+          "range": "{start} – {end}",
+          "benchOrLoan": "Benched or on loan",
+          "loading": "Loading the roster history"
         },
         "trophies": {
           "title": "Trophy Cabinet",
@@ -850,6 +849,10 @@
         },
         "kicker": "Team",
         "seoDescriptionWithRoster": "{name} Rocket League roster: {players}. Follow the team on sarpbc.org with upcoming matches, recent results and tournament appearances."
+      },
+      "roster": {
+        "seoTitle": "{name} roster history {'|'} sarpbc.org",
+        "seoDescription": "Every player who has played for {name} since {year}, {count} in all, with the dates each one joined and left."
       }
     },
     "tournaments": {

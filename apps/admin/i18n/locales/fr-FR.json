@@ -225,7 +225,7 @@
     },
     "proposals": {
       "title": "Propositions de roster",
-      "subtitle": "Changements sourcés de rosters, joueurs, équipes, répartitions des gains et récompenses, et suppressions de matchs ou d'équipes, proposés via le MCP. Rien n'est appliqué avant la validation d'un membre du staff.",
+      "subtitle": "Changements sourcés de rosters, joueurs, équipes, répartitions des gains et récompenses, et suppressions de matchs ou d'équipes, proposés via le MCP, ainsi que les liens vers une phase manuelle que la synchronisation PandaScore n'a pas pu établir seule. Rien n'est appliqué avant la validation d'un membre du staff.",
       "loadError": "Impossible de charger les propositions de roster.",
       "empty": "Aucune proposition de roster à examiner.",
       "approve": "Valider",
@@ -266,7 +266,10 @@
         "set_match_viewership": "Audience du match",
         "delete_match": "Suppression de match",
         "delete_team": "Suppression d'équipe",
-        "set_circuit_stage_scale": "Barème de points"
+        "set_circuit_stage_scale": "Barème de points",
+        "delete_tournament": "Suppression de phase",
+        "delete_event": "Suppression d'événement",
+        "link_pandascore": "Lien PandaScore"
       },
       "fields": {
         "playerId": "Joueur",
@@ -310,7 +313,12 @@
         "aliasPandascoreId": "Équipe PandaScore",
         "worldwide": "Étape mondiale",
         "regionTeams": "Équipes de la région",
-        "finish": "Place finale {placement}"
+        "finish": "Place finale {placement}",
+        "candidate": "Phase manuelle",
+        "pandascoreName": "Phase PandaScore",
+        "pandascoreId": "ID PandaScore",
+        "confidence": "Confiance",
+        "otherCandidates": "Autres phases possibles"
       },
       "playerStatus": {
         "active": "Actif",
@@ -334,7 +342,8 @@
         "noStreams": "Vider la liste",
         "noLineups": "Vider les alignements",
         "sourceOnly": "Source uniquement",
-        "noPlayers": "Retirer les joueurs"
+        "noPlayers": "Retirer les joueurs",
+        "candidate": "{name} ({confidence})"
       },
       "messages": {
         "bulkApproved": "{count} proposition validée et appliquée | {count} propositions validées et appliquées",
@@ -343,8 +352,11 @@
       },
       "deletionWarning": {
         "delete_match": "L'approbation supprime définitivement ce match, ses scores et ses statistiques de manches, et recalcule les classements et bilans d'équipe.",
-        "delete_team": "L'approbation supprime définitivement cette équipe, ou la fusionne avec l'équipe indiquée. Une équipe qui a encore des joueurs, des contrats, des participations, des matchs ou des gains est refusée."
-      }
+        "delete_team": "L'approbation supprime définitivement cette équipe, ou la fusionne avec l'équipe indiquée. Une équipe qui a encore des joueurs, des contrats, des participations, des matchs ou des gains est refusée.",
+        "delete_tournament": "L'approbation supprime définitivement cette phase avec ses matchs, manches, statistiques, participants, gains et récompenses, ainsi que son événement s'il s'agit de la dernière phase. Les joueurs, équipes, contrats et ligues sont conservés. Une phase PandaScore n'est plus importée.",
+        "delete_event": "L'approbation supprime définitivement cet événement avec toutes ses phases, matchs, manches, statistiques, participants, gains et récompenses. Les joueurs, équipes, contrats et ligues sont conservés. Un événement PandaScore n'est plus importé."
+      },
+      "pandascoreSync": "Synchronisation PandaScore"
     },
     "tournaments": {
       "title": "Tournois",
@@ -388,13 +400,8 @@
         "action": "Modifier le Tournoi",
         "title": "Modifier le Tournoi",
         "subtitleManual": "Mettez à jour les détails du tournoi et les équipes participantes.",
-        "subtitlePandascore": "Vous pouvez corriger le nom, le tier, la ligue, les dates et l’image. L’événement, le slug, le format, les participants et le bracket restent gérés par PandaScore ; un roster se corrige avec set_tournament_roster.",
+        "subtitlePandascore": "Tous les champs peuvent être corrigés. Une correction demande une source publique et prime sur les synchronisations PandaScore suivantes, y compris pour l’événement, le format, les participants et le bracket.",
         "saved": "Tournoi enregistré"
-      },
-      "delete": {
-        "title": "Supprimer la phase",
-        "confirm": "Supprimer la phase {name} ? Ses participants, ses récompenses et ses gains seront supprimés avec elle. Son événement est conservé. Cette action est irréversible.",
-        "confirmButton": "Supprimer"
       },
       "form": {
         "name": "Nom",
@@ -857,11 +864,6 @@
           "title": "Phases",
           "hint": "Pour ajouter ou déplacer un tournoi, ouvrez-le et choisissez cet événement dans son champ Événement.",
           "empty": "Cet événement n'a pas encore de phase. Il reste masqué sur le site public tant qu'aucune n'est ajoutée."
-        },
-        "delete": {
-          "title": "Supprimer l'événement",
-          "confirm": "Supprimer l'événement vide {name} ? Son URL publique ne fonctionnera plus. Cette action est irréversible.",
-          "confirmButton": "Supprimer"
         }
       },
       "leagues": {
@@ -940,6 +942,62 @@
         "save": "Enregistrer",
         "saved": "Source de l’effectif enregistrée",
         "saveError": "Impossible d’enregistrer la source de l’effectif"
+      },
+      "deletion": {
+        "title": {
+          "tournament": "Supprimer la phase",
+          "event": "Supprimer l'événement"
+        },
+        "action": {
+          "tournament": "Supprimer la phase",
+          "event": "Supprimer l'événement"
+        },
+        "confirm": {
+          "tournament": "Supprimer la phase {name} et tout ce qu'elle contient ? Cette action est irréversible.",
+          "event": "Supprimer l'événement {name}, toutes ses phases et tout ce qu'elles contiennent ? Cette action est irréversible."
+        },
+        "loading": "Chargement de ce qui sera supprimé",
+        "loadError": "Impossible de charger ce que cette suppression retire.",
+        "kept": "Les joueurs, équipes, contrats et ligues sont conservés.",
+        "excluded": "Ces données viennent de PandaScore et ne seront plus importées. Le staff peut lever l'exclusion depuis Tournois, Exclusions PandaScore.",
+        "summary": {
+          "events": "Événement",
+          "stages": "Phases",
+          "matches": "Matchs",
+          "games": "Manches",
+          "replays": "Replays",
+          "gameStats": "Statistiques de joueurs par manche",
+          "lineups": "Entrées de compositions",
+          "participants": "Participants",
+          "prizes": "Gains",
+          "awards": "Récompenses",
+          "streams": "Listes de streams",
+          "viewerships": "Chiffres d'audience",
+          "picks": "Pronostics",
+          "comments": "Commentaires",
+          "statsImports": "Imports de statistiques",
+          "circuitEntries": "Entrées de circuit"
+        }
+      },
+      "exclusions": {
+        "title": "Exclusions PandaScore",
+        "subtitle": "Les phases et événements supprimés par le staff ne sont plus importés depuis PandaScore. Levez une exclusion pour que la prochaine synchronisation ou un import les ramène.",
+        "loadError": "Impossible de charger les exclusions PandaScore.",
+        "empty": "Aucune phase ni aucun événement PandaScore n'est exclu.",
+        "columns": {
+          "name": "Nom",
+          "kind": "Type",
+          "pandascoreId": "ID PandaScore",
+          "excludedBy": "Supprimé par",
+          "createdAt": "Supprimé le"
+        },
+        "kinds": {
+          "tournament": "Phase",
+          "serie": "Événement"
+        },
+        "lift": "Lever l'exclusion",
+        "lifted": "{name} peut de nouveau être importé.",
+        "liftFailed": "Impossible de lever l'exclusion."
       }
     },
     "pickems": {

@@ -470,7 +470,8 @@
           "openMatch": "Ver {teamA} vs. {teamB}",
           "tabs": {
             "pickem": "Pick'em",
-            "leaderboard": "Clasificación"
+            "leaderboard": "Clasificación",
+            "label": "Secciones del pick'em"
           },
           "leaderboard": {
             "yourRank": "Tu posición: #{rank} de {total}, {points} pts",
@@ -682,8 +683,6 @@
         "kicker": "Jugador",
         "staffCareer": "Carrera en el staff",
         "viewStaffProfile": "Ver perfil de staff",
-        "compare": "Comparar",
-        "compareCareers": "Comparar carreras",
         "controls": "Controles y ajustes",
         "seoDescriptionTail": "Estadísticas, palmarés y próximos partidos en sarpbc.org.",
         "seoDescriptionTeam": "{name} juega a Rocket League con {team}.",
@@ -767,7 +766,8 @@
           "matches": "Partidos",
           "events": "Eventos",
           "trophies": "Trofeos",
-          "earnings": "Ganancias"
+          "earnings": "Ganancias",
+          "roster": "Rosters"
         },
         "roster": {
           "empty": "No hay jugadores en el roster actualmente.",
@@ -797,16 +797,15 @@
           }
         },
         "rosterHistory": {
-          "title": "Historial del roster",
-          "current": "Actual",
-          "present": "Actualidad",
-          "joinedLabel": "Llegada",
-          "leftLabel": "Salida",
-          "showAll": "Ver historial completo ({count})",
-          "showLess": "Ver menos",
           "empty": "Aún no hay historial del roster.",
           "emptyHint": "Las alineaciones aparecen aquí cuando se registran los contratos de los jugadores de este equipo.",
-          "error": "No se pudo cargar el historial del roster de este equipo. Revisa tu conexión e inténtalo de nuevo."
+          "error": "No se pudo cargar el historial del roster de este equipo. Revisa tu conexión e inténtalo de nuevo.",
+          "players": "Jugadores",
+          "staff": "Staff",
+          "since": "desde {date}",
+          "range": "{start} – {end}",
+          "benchOrLoan": "Suplente o cedido",
+          "loading": "Cargando el historial de la plantilla"
         },
         "trophies": {
           "title": "Vitrina de trofeos",
@@ -850,6 +849,10 @@
         },
         "kicker": "Equipo",
         "seoDescriptionWithRoster": "Roster de {name} en Rocket League: {players}. Sigue al equipo en sarpbc.org con sus próximos partidos, resultados recientes y participaciones en torneos."
+      },
+      "roster": {
+        "seoTitle": "{name}: historial de la plantilla {'|'} sarpbc.org",
+        "seoDescription": "Todos los jugadores que han pasado por {name} desde {year}, {count} en total, con las fechas de llegada y salida de cada uno."
       }
     },
     "tournaments": {

@@ -75,6 +75,19 @@ export class CompetitionMatchWriter implements MatchWriter {
 
     return row ? toMatch(row) : null;
   }
+  async unclaimed(tournamentId: string) {
+    const rows = await this.em.find(
+      MatchRow,
+      { pandascoreId: null, tournament: tournamentId },
+      { orderBy: { beginAt: "ASC", id: "ASC" }, populate: [...MATCH_WRITE_POPULATE] },
+    );
+
+    for (const row of rows) {
+      this.staged.set(row.id, row);
+    }
+
+    return rows.map(toMatch);
+  }
   async timings(tournamentId: string) {
     const rows = await this.em.findAll(MatchRow, { where: { tournament: tournamentId } });
     const byId = new Map(rows.map((row) => [row.id, row]));

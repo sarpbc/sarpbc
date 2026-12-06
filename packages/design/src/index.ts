@@ -66,6 +66,8 @@ export { default as Switch } from "./components/Switch.vue";
 
 export { default as Table } from "./components/Table.vue";
 
+export { default as TabLinks } from "./components/TabLinks.vue";
+
 export { default as Tabs } from "./components/Tabs.vue";
 
 export { default as Textarea } from "./components/Textarea.vue";

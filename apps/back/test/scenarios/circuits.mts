@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { CircuitScaleTier } from "@sarpbc/types";
 import { z } from "zod";
 import { mapSequentially } from "../../src/common/application/sequentially.ts";
-import { toolFailure } from "./support.mts";
+import { importedStage, toolFailure } from "./support.mts";
 import type {
   Application,
   CallTool,
@@ -137,8 +137,8 @@ export const verifyCircuits = async ({
 
   const finished = new Date(Date.now() - DAY);
 
-  const counted = await run(
-    async () =>
+  const counted = await run(async () =>
+    importedStage(
       await sync.upsertTournament({
         ...pandascoreStage({
           endAt: finished,
@@ -153,10 +153,11 @@ export const verifyCircuits = async ({
           { rank: 2, teamPandascoreId: 9803 },
         ],
       }),
+    ),
   );
 
-  const pending = await run(
-    async () =>
+  const pending = await run(async () =>
+    importedStage(
       await sync.upsertTournament(
         pandascoreStage({
           endAt: finished,
@@ -166,6 +167,7 @@ export const verifyCircuits = async ({
           teams,
         }),
       ),
+    ),
   );
 
   const response2 = await request(

@@ -4,6 +4,7 @@ import type {
   SitemapQueries,
   SlugSitemapRow,
   StageSitemapRow,
+  TeamSitemapRow,
   WeeklyDigestSitemapRow,
 } from "./ports";
 
@@ -14,7 +15,7 @@ export interface SitemapRows {
   matches: MatchSitemapRow[];
   playerSlugs: string[];
   staffSlugs: string[];
-  teamSlugs: string[];
+  teams: TeamSitemapRow[];
   circuits: SlugSitemapRow[];
   seasons: SlugSitemapRow[];
   countryCodes: string[];
@@ -48,8 +49,8 @@ export class MemorySitemapQueries implements SitemapQueries {
     return await Promise.resolve(this.rows.staffSlugs ?? []);
   }
 
-  async teamSlugs() {
-    return await Promise.resolve(this.rows.teamSlugs ?? []);
+  async teams() {
+    return await Promise.resolve(this.rows.teams ?? []);
   }
 
   async circuits() {

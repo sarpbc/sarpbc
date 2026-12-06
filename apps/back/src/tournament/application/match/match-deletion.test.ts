@@ -54,19 +54,35 @@ describe("MatchService deletion", () => {
     save: unused,
     timings: unused,
     tournament: unused,
+    unclaimed: unused,
   };
 
   const scope: CompetitionWriteScope = {
     get awards() {
       return unused();
     },
+    get comments() {
+      return unused();
+    },
+    get deletions() {
+      return unused();
+    },
     get events() {
+      return unused();
+    },
+    get exclusions() {
       return unused();
     },
     get lineups() {
       return unused();
     },
+    get linkProposals() {
+      return unused();
+    },
     matches,
+    get merges() {
+      return unused();
+    },
     get prizes() {
       return unused();
     },

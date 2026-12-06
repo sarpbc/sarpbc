@@ -63,3 +63,14 @@ export const byText = (a: string, b: string) => {
 };
 
 export const byJoined = (a: unknown[], b: unknown[]) => byText(a.join(","), b.join(","));
+
+/** The stage a sync imported; a link left for staff review fails the scenario. */
+export const importedStage = <T,>(
+  outcome: { kind: "imported"; tournament: T } | { kind: "proposed" },
+) => {
+  if (outcome.kind !== "imported") {
+    throw new Error("The PandaScore tournament was left for staff review instead of imported.");
+  }
+
+  return outcome.tournament;
+};

@@ -61,8 +61,10 @@ export const updateEvent = async (
     return;
   }
 
-  event.name = tournament.name;
-  event.league = tournament.league;
+  if (tournament.source !== "pandascore") {
+    event.name = tournament.name;
+    event.league = tournament.league;
+  }
 
   if (input.slug !== undefined) {
     event.slug = await explicitEventSlug(events, input.slug, event.id);

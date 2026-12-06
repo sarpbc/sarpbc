@@ -195,6 +195,14 @@ const tabTo = (tab: PickemDetailTab) => {
   }
 };
 
+const tabItems = computed(() =>
+  (["pickem", "leaderboard"] as const).map((tab) => ({
+    active: activeTab.value === tab,
+    label: t(`page.game.pickems.detail.tabs.${tab}`),
+    to: tabTo(tab),
+  })),
+);
+
 const submittingMatchId = ref<string | null>(null);
 
 const loginRedirectPath = () => ({
@@ -397,30 +405,16 @@ watch(
 <template>
   <HubPageBody caption-align="start">
     <template #caption>
-      <div class="flex w-full min-w-0 flex-col gap-1">
-        <h1 class="min-w-0 truncate">
-          {{ pageTitle }}
-        </h1>
-        <div v-if="tournament" class="flex w-full gap-2">
-          <SButton
-            :to="tabTo('pickem')"
-            :label="t('page.game.pickems.detail.tabs.pickem')"
-            variant="secondary"
-            size="sm"
-            :aria-current="activeTab === 'pickem' ? 'page' : undefined"
-            class="min-w-0 flex-1 items-center justify-center selectable"
-          />
-          <SButton
-            :to="tabTo('leaderboard')"
-            :label="t('page.game.pickems.detail.tabs.leaderboard')"
-            variant="secondary"
-            size="sm"
-            :aria-current="activeTab === 'leaderboard' ? 'page' : undefined"
-            class="min-w-0 flex-1 items-center justify-center selectable"
-          />
-        </div>
-      </div>
+      <h1 class="min-w-0 truncate">
+        {{ pageTitle }}
+      </h1>
     </template>
+
+    <HubTabNav
+      v-if="tournament"
+      :items="tabItems"
+      :ariaLabel="t('page.game.pickems.detail.tabs.label')"
+    />
 
     <HubCard
       v-if="tournamentPending && !tournament"

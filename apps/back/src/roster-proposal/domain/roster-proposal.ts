@@ -6,7 +6,8 @@ export class RosterProposal {
   change!: RosterChange;
   sourceUrl = "";
   status: RosterProposalStatus = "pending";
-  proposedById = "";
+  /** Null when the PandaScore sync proposed it. */
+  proposedById: string | null = null;
   reviewedById: string | null = null;
   reviewedAt: Date | null = null;
   entityId: string | null = null;

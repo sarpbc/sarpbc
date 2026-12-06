@@ -105,7 +105,7 @@ const failedSrcs = ref(new Set<string>());
         :sizes="spec.sizes"
         :loading="priority ? 'eager' : 'lazy'"
         :fetchpriority="priority ? 'high' : undefined"
-        :class="[spec.radius, imgClass, 'max-h-full max-w-full object-contain']"
+        :class="[spec.radius, imgClass, 'size-full object-contain']"
         @error="failedSrcs.add(src)"
       />
       <div

@@ -20,6 +20,7 @@ import { Tournament } from "../src/tournament/domain/tournament";
 import type { StreamEditSource, StreamOwner } from "../src/tournament/domain/stream";
 import { requireViewership } from "../src/tournament/domain/viewership";
 import type { ViewershipOwner } from "../src/tournament/domain/viewership";
+import type { TournamentImport } from "../src/tournament/application/sync/sync-applied";
 
 const teamGuard = async (id: string) => {
   if (id === "kc") {
@@ -34,6 +35,12 @@ const matchGuard = async (id: string) => {
 
   if (id === "pandascore-match") {
     throw new InvalidInputError("Final is synced from PandaScore and cannot be deleted");
+  }
+};
+
+const deletionGuard = async (id: string) => {
+  if (id === "missing-stage") {
+    throw new NotFoundError(`Tournament with id "${id}" was not found.`);
   }
 };
 
@@ -60,6 +67,8 @@ const awardError = (tournamentId: string, playerId: string) => {
 type FailureKey =
   | "awards.createForTeam"
   | "awards.requireProposable"
+  | "competitionDeletions.delete"
+  | "pandascoreLinks.executeByPandascoreId"
   | "lineups.set"
   | "logos.discard"
   | "logos.upload"
@@ -401,6 +410,61 @@ export const setupRosterProposalService = () => {
     },
   };
 
+  const emptySummary = {
+    awards: 0,
+    circuitEntries: 0,
+    comments: 0,
+    events: 0,
+    gameStats: 0,
+    games: 0,
+    lineups: 0,
+    matches: 0,
+    participants: 0,
+    picks: 0,
+    prizes: 0,
+    replays: 0,
+    stages: 1,
+    statsImports: 0,
+    streams: 0,
+    viewerships: 0,
+  };
+
+  const competitionDeletions = {
+    delete: async (target: { kind: "tournament" | "event"; id: string }) => {
+      throwIfFailing("competitionDeletions.delete");
+      await deletionGuard(target.id);
+
+      return { eventId: "kickoff", removedEvent: target.kind === "event" };
+    },
+    requireProposable: async (target: { kind: "tournament" | "event"; id: string }) => {
+      await deletionGuard(target.id);
+
+      if (target.id === "startgg-cup") {
+        throw new InvalidInputError("Deleting start.gg stages or events cannot be proposed");
+      }
+
+      return { ...emptySummary, matches: target.kind === "event" ? 46 : 12 };
+    },
+  };
+
+  const pandascoreLinks = {
+    executeByPandascoreId: async (pandascoreId: number, tournamentId?: string) => {
+      throwIfFailing("pandascoreLinks.executeByPandascoreId");
+
+      return {
+        claimedMatches: 0,
+        createdMatches: 0,
+        kind: "imported",
+        merged: null,
+        tournament: Object.assign(new Tournament(), { id: tournamentId ?? "", pandascoreId }),
+      } satisfies TournamentImport;
+    },
+  };
+
+  vi.spyOn(pandascoreLinks, "executeByPandascoreId");
+  vi.spyOn(competitionDeletions, "delete");
+  vi.spyOn(competitionDeletions, "requireProposable");
+
   const service = new RosterProposalService(
     store,
     rollingBack,
@@ -426,11 +490,14 @@ export const setupRosterProposalService = () => {
     teamAliases,
     seasons,
     tournamentRosters,
+    competitionDeletions,
+    pandascoreLinks,
   );
 
   return {
     awards,
     circuits,
+    competitionDeletions,
     contracts,
     failNext,
     lineups,
@@ -438,6 +505,7 @@ export const setupRosterProposalService = () => {
     matches,
     mergedPlayers,
     merges,
+    pandascoreLinks,
     players,
     prizes,
     saved,

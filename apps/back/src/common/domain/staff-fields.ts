@@ -30,7 +30,8 @@ const changedFields = <Field extends string>(
     next === undefined || sameValue(current, next) ? [] : [field],
   );
 
-const correctionSource = (recorded: string | null, given: string | null | undefined) => {
+/** The source a correction of provider data records: the one sent, else the entity's recorded one. */
+export const correctionSource = (recorded: string | null, given: string | null | undefined) => {
   const url = given === undefined ? recorded : parseDataSourceUrl(given);
 
   if (url === null) {

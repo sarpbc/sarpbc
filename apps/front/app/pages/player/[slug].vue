@@ -116,7 +116,9 @@ const birthday = computed(() =>
   currentPlayer.value.birthday ? new Date(currentPlayer.value.birthday) : null,
 );
 
-const { tab, tabItems, setTab } = useEntityTabs("player");
+const { tab, tabItems } = useEntityTabs("player", () =>
+  localePath(playerPath(player.value?.slug ?? slug.value)),
+);
 
 const title = computed(() => {
   const { name } = currentPlayer.value;
@@ -276,32 +278,12 @@ setBreadcrumbs(() => [
                   </SLink>
                 </dd>
               </div>
-              <div
-                class="flex h-row min-w-0 flex-row items-center justify-between gap-3 border-t border-separator"
-              >
-                <dt class="text-sm text-muted shrink-0">{{ t("page.player.slug.compare") }}</dt>
-                <dd class="min-w-0">
-                  <SLink
-                    :to="$localePath({ path: '/player/compare', query: { a: currentPlayer.slug } })"
-                    class="text-sm font-medium"
-                  >
-                    {{ t("page.player.slug.compareCareers") }}
-                  </SLink>
-                </dd>
-              </div>
             </dl>
           </div>
         </div>
       </HubCrossCard>
 
-      <div class="flex h-row items-center justify-center px-2">
-        <STabs
-          :model-value="tab"
-          :items="tabItems"
-          :ariaLabel="t('page.player.slug.tabsLabel')"
-          @update:model-value="setTab"
-        />
-      </div>
+      <HubTabNav :items="tabItems" :ariaLabel="t('page.player.slug.tabsLabel')" />
 
       <template v-if="tab === 'info'">
         <PlayerFormerTeams v-if="oldTeams && oldTeams.length > 0" :contracts="oldTeams" />

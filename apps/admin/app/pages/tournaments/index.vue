@@ -105,6 +105,12 @@ const handleSyncTournament = async (e: Event, tournamentId: string) => {
           :to="localePath('/tournaments/leagues')"
         />
         <SButton
+          variant="tertiary"
+          icon="i-fluent-prohibited-24-regular"
+          :label="$t('page.tournaments.exclusions.title')"
+          :to="localePath('/tournaments/pandascore-exclusions')"
+        />
+        <SButton
           variant="secondary"
           icon="i-fluent-add-24-regular"
           :label="$t('page.tournaments.create.action')"

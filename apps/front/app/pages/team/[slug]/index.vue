@@ -46,34 +46,10 @@ const {
   refresh: refreshMatches,
 } = useEntityMatches("team", teamId);
 
-const {
-  eras: rosterHistoryEras,
-  pending: rosterHistoryPending,
-  error: rosterHistoryError,
-  refresh: refreshRosterHistory,
-} = useTeamRosterHistory(teamId);
-
 const activeRoster = computed(() => selectActiveRosterPlayers(team.value?.players ?? []));
 const staff = computed(() => selectTeamStaff(team.value?.players ?? []));
 
-const teamNationalities = computed(() => {
-  if (!activeRoster.value.length) {
-    return [];
-  }
-
-  return activeRoster.value
-    .map((player) => player.nationality)
-    .filter((nationality): nationality is string => Boolean(nationality?.trim()));
-});
-
-const showRosterHistory = computed(
-  () =>
-    rosterHistoryPending.value ||
-    Boolean(rosterHistoryError.value) ||
-    rosterHistoryEras.value.length > 0,
-);
-
-const { tab, tabItems, setTab } = useEntityTabs("team");
+const { tab } = useEntityTabs("team", () => route.path);
 
 const title = computed(() =>
   team.value?.name
@@ -146,47 +122,11 @@ setBreadcrumbs(() =>
     </HubCard>
 
     <div v-else-if="team" class="w-full flex min-w-0 flex-col gap-8">
-      <HubCrossCard class="w-full min-w-0">
-        <div class="flex w-full min-w-0 flex-row items-center gap-6 px-6 py-8">
-          <TeamImg class="shrink-0" :team-name="team.name" :logo="team" size="lg" priority />
-          <div class="flex min-w-0 flex-col items-start gap-1">
-            <span class="text-xs text-muted">{{ t("page.team.slug.kicker") }}</span>
-            <h1
-              class="text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
-            >
-              {{ team.name }}
-            </h1>
-            <FlagNationalities
-              v-if="teamNationalities.length > 0"
-              :nationalities="teamNationalities"
-              size="md"
-              :fallback-to-continent="true"
-            />
-          </div>
-        </div>
-      </HubCrossCard>
-
-      <TeamRosterSection :players="activeRoster" />
-
-      <div class="flex h-row items-center justify-center px-2">
-        <STabs
-          :model-value="tab"
-          :items="tabItems"
-          :ariaLabel="t('page.team.slug.tabsLabel')"
-          @update:model-value="setTab"
-        />
-      </div>
+      <TeamProfileHeader :team="team" />
 
       <template v-if="tab === 'info'">
         <TeamStaffSection v-if="staff.length > 0" :staff="staff" />
         <TeamNameHistory v-if="team.aliases.length > 0" :aliases="team.aliases" />
-        <TeamRosterTimeline
-          v-if="showRosterHistory"
-          :eras="rosterHistoryEras"
-          :pending="rosterHistoryPending"
-          :has-error="Boolean(rosterHistoryError)"
-          @retry="refreshRosterHistory()"
-        />
         <TransferLatest :team="team.slug" />
         <TeamFaqSection
           :team="team"

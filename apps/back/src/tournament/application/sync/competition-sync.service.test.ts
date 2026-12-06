@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { present } from "../../../../test/doubles";
 import { CompetitionAfterCommit } from "../after-commit";
 import { CompetitionSyncService } from "./competition-sync.service";
+import type { TournamentImport } from "./sync-applied";
 import { League } from "../../domain/league";
 import type { Match } from "../../domain/match";
 import { Tournament } from "../../domain/tournament";
@@ -11,7 +12,8 @@ import { matchDecided } from "../../domain/match-decided";
 import { TournamentEvent, toEventRef } from "../../domain/tournament-event";
 import { Player } from "../../../roster/domain/player";
 import { Team } from "../../../roster/domain/team";
-import type { CompetitionTransaction, EventWriter } from "../ports";
+import type { ManualCandidate } from "../../domain/manual-counterpart";
+import type { CompetitionTransaction, CompetitionWriteScope, EventWriter } from "../ports";
 import type {
   CompetitionIncident,
   ProviderDeletion,
@@ -20,6 +22,9 @@ import type {
 } from "../feed";
 import {
   competitionScope,
+  deletionWriter,
+  linkProposals,
+  mergeWriter,
   matchWriter as matchWriterDouble,
   rosterIdentityWriter,
   tournamentWriter as tournamentWriterDouble,
@@ -28,6 +33,16 @@ import { recordingDiagnostics, recordingEvents } from "../ports.test-utils";
 import type { MatchTiming } from "../../domain/tournament-end";
 
 const copy = <T extends object>(type: new () => T, value: T) => Object.assign(new type(), value);
+
+const importedStage = async (pending: Promise<TournamentImport>) => {
+  const outcome = await pending;
+
+  if (outcome.kind !== "imported") {
+    throw new Error("The PandaScore tournament was left for staff review instead of imported.");
+  }
+
+  return outcome.tournament;
+};
 
 const memoryStore = () => {
   const tournaments = new Map<string, Tournament>();
@@ -41,6 +56,7 @@ const memoryStore = () => {
   const savedParticipants: ParticipantSnapshot[] = [];
   const placements: ReadonlyMap<string, number | null>[] = [];
   const savedMatches: Match[] = [];
+  const manualCandidates: ManualCandidate[] = [];
 
   const tournamentWriter = {
     byPandascoreId: async (id: number) => {
@@ -54,7 +70,7 @@ const memoryStore = () => {
 
       return found ? copy(Tournament, found) : null;
     },
-    manualCandidates: async () => [],
+    manualCandidates: async () => manualCandidates,
     participants: async () => tournamentParticipants,
     save: async (tournament: Tournament) => {
       savedTournamentIds.push(tournament.id);
@@ -134,12 +150,14 @@ const memoryStore = () => {
     },
     timings: async (id: string) => timings.get(id) ?? [],
     tournament: async (id: string) => tournaments.get(id) ?? null,
+    unclaimed: async () => [],
   };
 
   return {
     eventOf,
     eventWriter,
     events,
+    manualCandidates,
     matchParticipants,
     matchWriter,
     placements,
@@ -195,6 +213,7 @@ describe("Competition synchronization", () => {
   let cacheFailure: Error | null = null;
 
   const rosters = {
+    teamIdsByPandascoreIds: async () => new Map<number, string>(),
     upsertPlayer: async (player: { pandascoreId: number }) => {
       upsertedPlayers.push(player);
 
@@ -218,6 +237,7 @@ describe("Competition synchronization", () => {
   let diagnostics: ReturnType<typeof recordingDiagnostics>;
   let service: CompetitionSyncService;
   let store: ReturnType<typeof memoryStore>;
+  let scopeOverrides: Partial<CompetitionWriteScope> = {};
 
   const seedManual = (id: string, name = "RLCS Major Paris 2026 Playoffs") =>
     store.seedStage(store.seedEvent({ id: `event-${id}`, name, slug: id }), {
@@ -238,6 +258,7 @@ describe("Competition synchronization", () => {
           matches: matchWriterDouble(store.matchWriter),
           rosters: rosterIdentityWriter(rosters),
           tournaments: tournamentWriterDouble(store.tournamentWriter),
+          ...scopeOverrides,
         }),
       );
 
@@ -264,6 +285,7 @@ describe("Competition synchronization", () => {
     invalidated.length = 0;
     cacheFailure = null;
     store = memoryStore();
+    scopeOverrides = {};
     events = recordingEvents();
     diagnostics = recordingDiagnostics();
     service = new CompetitionSyncService(
@@ -279,14 +301,14 @@ describe("Competition synchronization", () => {
       pandascoreId: 99,
       source: "manual",
     });
-    await expect(service.upsertTournament({ name: "Provider", pandascoreId: 99 })).rejects.toThrow(
-      /source=manual/u,
-    );
+    await expect(
+      importedStage(service.upsertTournament({ name: "Provider", pandascoreId: 99 })),
+    ).rejects.toThrow(/source=manual/u);
     expect(store.savedTournamentIds).toStrictEqual([]);
   });
 
   it("creates the event of a new serie with a frozen slug and commits before invalidating", async () => {
-    const created = await service.upsertTournament(stageCommand({}));
+    const created = await importedStage(service.upsertTournament(stageCommand({})));
     expect(created).toMatchObject({ pandascoreId: 1, slug: "playoffs", source: "pandascore" });
     expect(store.eventOf(created.id)).toMatchObject({
       league: { name: "RLCS Major" },
@@ -298,27 +320,29 @@ describe("Competition synchronization", () => {
   });
 
   it("files every stage of a serie under one event with distinct stage slugs", async () => {
-    const first = await service.upsertTournament(stageCommand({ pandascoreId: 1 }));
-    const second = await service.upsertTournament(stageCommand({ pandascoreId: 2 }));
+    const first = await importedStage(service.upsertTournament(stageCommand({ pandascoreId: 1 })));
+    const second = await importedStage(service.upsertTournament(stageCommand({ pandascoreId: 2 })));
     expect(second.event.id).toBe(first.event.id);
     expect([first.slug, second.slug]).toStrictEqual(["playoffs", "playoffs-2"]);
     expect(store.events.size).toBe(1);
   });
 
   it("keeps the event slug and stage slug when PandaScore renames them", async () => {
-    const created = await service.upsertTournament(stageCommand({}));
+    const created = await importedStage(service.upsertTournament(stageCommand({})));
 
-    const sibling = await service.upsertTournament(
-      stageCommand({ name: "Swiss", pandascoreId: 2 }),
+    const sibling = await importedStage(
+      service.upsertTournament(stageCommand({ name: "Swiss", pandascoreId: 2 })),
     );
 
     log.length = 0;
 
-    const renamed = await service.upsertTournament(
-      stageCommand({
-        name: "Grand Finals",
-        serie: { ...parisSerie, fullName: "Paris Major 2026" },
-      }),
+    const renamed = await importedStage(
+      service.upsertTournament(
+        stageCommand({
+          name: "Grand Finals",
+          serie: { ...parisSerie, fullName: "Paris Major 2026" },
+        }),
+      ),
     );
 
     expect(renamed.slug).toBe("playoffs");
@@ -339,7 +363,7 @@ describe("Competition synchronization", () => {
       slug: "playoffs",
     });
     await expect(
-      service.upsertTournament(stageCommand({ name: "Group A" })),
+      importedStage(service.upsertTournament(stageCommand({ name: "Group A" }))),
     ).resolves.toMatchObject({
       imageUrl: "local-art",
       name: "Group A",
@@ -355,16 +379,18 @@ describe("Competition synchronization", () => {
       pandascoreId: 1,
       slug: "playoffs",
     });
-    const target = await service.upsertTournament(stageCommand({ pandascoreId: 2 }));
-    const moved = await service.upsertTournament(stageCommand({ pandascoreId: 1 }));
+    const target = await importedStage(service.upsertTournament(stageCommand({ pandascoreId: 2 })));
+    const moved = await importedStage(service.upsertTournament(stageCommand({ pandascoreId: 1 })));
     expect(moved.event.id).toBe(target.event.id);
     expect(moved.slug).toBe("playoffs-2");
     expect(store.events.has(elsewhere.id)).toBe(false);
   });
 
   it("gives a stage without serie its own event named after league and stage", async () => {
-    const created = await service.upsertTournament(
-      stageCommand({ beginAt: new Date("2025-02-01"), name: "Winter Cup", serie: undefined }),
+    const created = await importedStage(
+      service.upsertTournament(
+        stageCommand({ beginAt: new Date("2025-02-01"), name: "Winter Cup", serie: undefined }),
+      ),
     );
 
     expect(store.eventOf(created.id)).toMatchObject({
@@ -375,7 +401,7 @@ describe("Competition synchronization", () => {
   });
 
   it("renames the event of a serie and invalidates its stages", async () => {
-    const stage = await service.upsertTournament(stageCommand({}));
+    const stage = await importedStage(service.upsertTournament(stageCommand({})));
     log.length = 0;
     await service.applyIncident(
       serieIncident({
@@ -399,7 +425,7 @@ describe("Competition synchronization", () => {
   });
 
   it("re-keys a merged serie event when the target serie has no event", async () => {
-    const stage = await service.upsertTournament(stageCommand({}));
+    const stage = await importedStage(service.upsertTournament(stageCommand({})));
     await service.applyIncident(
       serieIncident({ changeType: "deletion", deletion: { intoId: 300, kind: "merged" } }),
     );
@@ -410,11 +436,16 @@ describe("Competition synchronization", () => {
   });
 
   it("moves the stages of a merged serie into the existing target event", async () => {
-    const target = await service.upsertTournament(
-      stageCommand({ pandascoreId: 9, serie: { fullName: "Paris Major 2026", pandascoreId: 300 } }),
+    const target = await importedStage(
+      service.upsertTournament(
+        stageCommand({
+          pandascoreId: 9,
+          serie: { fullName: "Paris Major 2026", pandascoreId: 300 },
+        }),
+      ),
     );
 
-    const merged = await service.upsertTournament(stageCommand({}));
+    const merged = await importedStage(service.upsertTournament(stageCommand({})));
     const oldEventId = merged.event.id;
     log.length = 0;
     await service.applyIncident(
@@ -435,26 +466,28 @@ describe("Competition synchronization", () => {
   it.each([{ byId: 300, entity: "serie", kind: "replaced" }, { kind: "deleted" }] as const)(
     "keeps an event on a $kind serie deletion",
     async (deletion) => {
-      const stage = await service.upsertTournament(stageCommand({}));
+      const stage = await importedStage(service.upsertTournament(stageCommand({})));
       await service.applyIncident(serieIncident({ changeType: "deletion", deletion }));
       expect(store.eventOf(stage.id)?.pandascoreSerieId).toBe(100);
     },
   );
 
   const upsertPastCup = async () => {
-    await service.upsertTournament({
-      expectedRoster: [
-        {
-          players: [
-            { name: "Player", pandascoreId: 1, slug: "player" },
-            { name: "Sub", pandascoreId: 3, slug: "sub" },
-          ],
-          team: { name: "Past team", pandascoreId: 8, slug: "past-team" },
-        },
-      ],
-      name: "Past Cup",
-      pandascoreId: 42,
-    });
+    await importedStage(
+      service.upsertTournament({
+        expectedRoster: [
+          {
+            players: [
+              { name: "Player", pandascoreId: 1, slug: "player" },
+              { name: "Sub", pandascoreId: 3, slug: "sub" },
+            ],
+            team: { name: "Past team", pandascoreId: 8, slug: "past-team" },
+          },
+        ],
+        name: "Past Cup",
+        pandascoreId: 42,
+      }),
+    );
   };
 
   describe("historical rosters", () => {
@@ -513,6 +546,20 @@ describe("Competition synchronization", () => {
         expect.objectContaining({ id: "participant", playerIds: ["staff-pick"], rosterSourceUrl }),
       );
     });
+
+    it("adds no team to participants staff corrected but still imports its players", async () => {
+      store.seedStage(store.seedEvent({ id: "past", slug: "past" }), {
+        id: "cup",
+        name: "Past Cup",
+        pandascoreId: 42,
+        staffFields: ["participants"],
+      });
+
+      await upsertPastCup();
+
+      expect(upsertedPlayers).toHaveLength(2);
+      expect(store.savedParticipants).toStrictEqual([]);
+    });
   });
 
   it("stores PandaScore final ranks as participant placements and clears missing ones", async () => {
@@ -523,15 +570,19 @@ describe("Competition synchronization", () => {
       }),
       Object.assign(new TournamentParticipant(), { id: "unknown-team", team: null }),
     );
-    await service.upsertTournament({
-      expectedRoster: [{ players: [], team: { name: "Winner", pandascoreId: 8, slug: "winner" } }],
-      name: "Playoffs",
-      pandascoreId: 42,
-      standings: [
-        { rank: 1, teamPandascoreId: 8 },
-        { rank: 2, teamPandascoreId: 99 },
-      ],
-    });
+    await importedStage(
+      service.upsertTournament({
+        expectedRoster: [
+          { players: [], team: { name: "Winner", pandascoreId: 8, slug: "winner" } },
+        ],
+        name: "Playoffs",
+        pandascoreId: 42,
+        standings: [
+          { rank: 1, teamPandascoreId: 8 },
+          { rank: 2, teamPandascoreId: 99 },
+        ],
+      }),
+    );
 
     const [placements] = store.placements;
     expect(placements?.get("dropped")).toBeNull();
@@ -542,7 +593,7 @@ describe("Competition synchronization", () => {
   });
 
   it("leaves placements untouched when the feed carries no standings", async () => {
-    await service.upsertTournament({ name: "Playoffs", pandascoreId: 42 });
+    await importedStage(service.upsertTournament({ name: "Playoffs", pandascoreId: 42 }));
     expect(store.placements).toStrictEqual([]);
   });
 
@@ -550,7 +601,7 @@ describe("Competition synchronization", () => {
     const offline = new Error("offline");
     cacheFailure = offline;
     await expect(
-      service.upsertTournament({ name: "Cup", pandascoreId: 42 }),
+      importedStage(service.upsertTournament({ name: "Cup", pandascoreId: 42 })),
     ).resolves.toMatchObject({ name: "Cup" });
     expect(diagnostics.errors).toStrictEqual([
       { cause: offline, message: "Tournament cache invalidation failed" },
@@ -562,7 +613,11 @@ describe("Competition synchronization", () => {
       const event = store.seedEvent({ name: "E", slug: "e" });
       store.seedStage(event, { id: "stage", name: "Playoffs", pandascoreId: 1, slug: "playoffs" });
       store.timings.set("stage", [finished("2025-03-01T10:00Z"), finished("2025-03-02T18:00Z")]);
-      const upsertTournamentResult = await service.upsertTournament(stageCommand({}));
+
+      const upsertTournamentResult = await importedStage(
+        service.upsertTournament(stageCommand({})),
+      );
+
       expect(upsertTournamentResult.endAt).toStrictEqual(new Date("2025-03-02T18:00Z"));
     });
 
@@ -573,7 +628,11 @@ describe("Competition synchronization", () => {
         finished("2025-03-01T10:00Z"),
         { beginAt: new Date("2025-03-03T10:00Z"), endAt: null, status: "not_started" },
       ]);
-      const upsertTournamentResult2 = await service.upsertTournament(stageCommand({}));
+
+      const upsertTournamentResult2 = await importedStage(
+        service.upsertTournament(stageCommand({})),
+      );
+
       expect(upsertTournamentResult2.endAt).toBeNull();
     });
 
@@ -582,21 +641,23 @@ describe("Competition synchronization", () => {
       store.seedStage(event, { id: "stage", name: "Playoffs", pandascoreId: 1, slug: "playoffs" });
       store.timings.set("stage", [finished("2025-03-01T10:00Z")]);
 
-      const synced = await service.upsertTournament(stageCommand({}), [
-        {
-          beginAt: new Date("2025-03-03T10:00Z"),
-          forfeit: false,
-          name: "Tiebreaker",
-          officialStreams: [],
-          opponentSlugs: [],
-          pandascoreId: 10,
-          previousMatches: [],
-          results: [],
-          status: "not_started",
-          tournamentPandascoreId: 1,
-          winnerPandascoreTeamId: null,
-        },
-      ]);
+      const synced = await importedStage(
+        service.upsertTournament(stageCommand({}), [
+          {
+            beginAt: new Date("2025-03-03T10:00Z"),
+            forfeit: false,
+            name: "Tiebreaker",
+            officialStreams: [],
+            opponentSlugs: [],
+            pandascoreId: 10,
+            previousMatches: [],
+            results: [],
+            status: "not_started",
+            tournamentPandascoreId: 1,
+            winnerPandascoreTeamId: null,
+          },
+        ]),
+      );
 
       expect(synced.endAt).toBeNull();
     });
@@ -634,12 +695,14 @@ describe("Competition synchronization", () => {
         tier: "s",
       });
 
-      const synced = await service.upsertTournament(
-        stageCommand({
-          beginAt: new Date("2025-03-01"),
-          endAt: new Date("2025-04-01"),
-          tier: "a",
-        }),
+      const synced = await importedStage(
+        service.upsertTournament(
+          stageCommand({
+            beginAt: new Date("2025-03-01"),
+            endAt: new Date("2025-04-01"),
+            tier: "a",
+          }),
+        ),
       );
 
       expect(synced).toMatchObject({
@@ -650,6 +713,33 @@ describe("Competition synchronization", () => {
       });
       expect(store.eventOf("stage")?.name).toBe("RLCS Paris Major");
     });
+
+    it("keeps the event, format and bracket staff corrected on a stage", async () => {
+      await importedStage(service.upsertTournament(stageCommand({ pandascoreId: 2 })));
+      const staffEvent = store.seedEvent({ id: "staff-event", name: "Staff event", slug: "s" });
+
+      store.seedStage(staffEvent, {
+        format: "2v2",
+        hasBracket: true,
+        id: "stage",
+        name: "Playoffs",
+        pandascoreId: 1,
+        slug: "playoffs",
+        staffFields: ["event", "format", "hasBracket"],
+      });
+
+      const synced = await importedStage(
+        service.upsertTournament(stageCommand({ hasBracket: false })),
+      );
+
+      expect(synced).toMatchObject({
+        event: { id: "staff-event" },
+        format: "2v2",
+        hasBracket: true,
+        slug: "playoffs",
+      });
+      expect(store.events.has("staff-event")).toBe(true);
+    });
   });
 
   describe("manual counterparts", () => {
@@ -657,16 +747,128 @@ describe("Competition synchronization", () => {
 
     it("links the manual tournament staff chose even when names differ", async () => {
       seedManual("manual", "MENA qualifier");
-      const linked = await service.upsertTournament(stageCommand({ beginAt }), [], "manual");
+
+      const linked = await importedStage(
+        service.upsertTournament(stageCommand({ beginAt }), [], "manual"),
+      );
+
       expect(linked).toMatchObject({ id: "manual", pandascoreId: 1, source: "pandascore" });
     });
 
-    it("refuses a link when PandaScore already has its own stage", async () => {
-      await service.upsertTournament(stageCommand({}));
+    it("folds the stage PandaScore already imported into the manual stage staff chose", async () => {
+      const duplicate = await importedStage(service.upsertTournament(stageCommand({})));
       seedManual("manual", "MENA qualifier");
-      await expect(
-        service.upsertTournament(stageCommand({ beginAt }), [], "manual"),
-      ).rejects.toThrow("already imported");
+      const removedStages: string[][] = [];
+      const removedEvents: string[] = [];
+      scopeOverrides = {
+        deletions: deletionWriter({
+          matchIds: async () => [],
+          removeAwards: async () => {},
+          removeBracketLinks: async () => {},
+          removeMatchResults: async () => {},
+          removeMatches: async () => {},
+          removeParticipants: async () => {},
+          removePicks: async () => {},
+          removePrizes: async () => {},
+          removeStages: async (ids) => {
+            removedStages.push([...ids]);
+
+            for (const id of ids) {
+              store.tournaments.delete(id);
+            }
+          },
+        }),
+        merges: mergeWriter({
+          matches: async () => [],
+          participants: async () => [],
+          removeEvent: async (id) => {
+            removedEvents.push(id);
+          },
+        }),
+      };
+
+      const outcome = await service.upsertTournament(stageCommand({ beginAt }), [], "manual");
+
+      expect(outcome).toMatchObject({
+        kind: "imported",
+        merged: { eventId: duplicate.event.id, removedEvent: true, stageId: duplicate.id },
+        tournament: { id: "manual", pandascoreId: 1, source: "pandascore" },
+      });
+      expect(removedStages).toStrictEqual([[duplicate.id]]);
+      expect(removedEvents).toStrictEqual([duplicate.event.id]);
+    });
+
+    const sameNameCandidate = (id: string) => ({
+      beginAt,
+      endAt: beginAt,
+      eventName: "RLCS Major Paris 2026",
+      id,
+      leagueId: null,
+      leagueName: null,
+      stageName: "Playoffs",
+      teamIds: [],
+    });
+
+    const withCandidates = (ids: string[]) => {
+      store.manualCandidates.push(...ids.map(sameNameCandidate));
+    };
+
+    it("links the only manual stage it clearly recognizes", async () => {
+      seedManual("manual", "Playoffs");
+      withCandidates(["manual"]);
+
+      const linked = await importedStage(service.upsertTournament(stageCommand({ beginAt })));
+
+      expect(linked).toMatchObject({ id: "manual", pandascoreId: 1, source: "pandascore" });
+    });
+
+    it("proposes an unclear link once for staff and imports nothing meanwhile", async () => {
+      seedManual("manual", "Playoffs");
+      seedManual("copy", "Playoffs");
+      withCandidates(["manual", "copy"]);
+      const proposed: unknown[] = [];
+      scopeOverrides = {
+        linkProposals: linkProposals({
+          propose: async (change) => {
+            proposed.push(change);
+          },
+          status: async () => (proposed.length > 0 ? "pending" : null),
+        }),
+      };
+
+      const first = await service.upsertTournament(stageCommand({ beginAt }));
+      const second = await service.upsertTournament(stageCommand({ beginAt }));
+
+      expect(first).toStrictEqual({
+        kind: "proposed",
+        link: { confidence: 0.925, created: true, pandascoreId: 1, tournamentId: "copy" },
+      });
+      expect(second).toMatchObject({ kind: "proposed", link: { created: false } });
+      expect(proposed).toStrictEqual([
+        {
+          candidates: [
+            { confidence: 0.925, tournamentId: "copy" },
+            { confidence: 0.925, tournamentId: "manual" },
+          ],
+          confidence: 0.925,
+          pandascoreId: 1,
+          pandascoreName: "RLCS Major Paris 2026 Playoffs",
+          tournamentId: "copy",
+        },
+      ]);
+      expect(store.savedTournamentIds).toStrictEqual([]);
+    });
+
+    it("imports a new stage once staff rejected the proposed link", async () => {
+      seedManual("manual", "Playoffs");
+      seedManual("copy", "Playoffs");
+      withCandidates(["manual", "copy"]);
+      scopeOverrides = { linkProposals: linkProposals({ status: async () => "rejected" }) };
+
+      const imported = await importedStage(service.upsertTournament(stageCommand({ beginAt })));
+
+      expect(imported).toMatchObject({ pandascoreId: 1, source: "pandascore" });
+      expect(["manual", "copy"]).not.toContain(imported.id);
     });
   });
 
@@ -684,10 +886,12 @@ describe("Competition synchronization", () => {
     });
 
     it("publishes MatchDecided for decided matches only", async () => {
-      await service.upsertTournament(stageCommand({}), [
-        matchCommand(10, "finished"),
-        matchCommand(11, "running"),
-      ]);
+      await importedStage(
+        service.upsertTournament(stageCommand({}), [
+          matchCommand(10, "finished"),
+          matchCommand(11, "running"),
+        ]),
+      );
       const decided = store.savedMatches.find((match) => match.pandascoreId === 10);
       expect(events.published).toStrictEqual([matchDecided(present(decided).id)]);
     });
@@ -696,7 +900,7 @@ describe("Competition synchronization", () => {
       const listener = new Error("listener");
       events.failWith(listener);
       await expect(
-        service.upsertTournament(stageCommand({}), [matchCommand(10, "finished")]),
+        importedStage(service.upsertTournament(stageCommand({}), [matchCommand(10, "finished")])),
       ).resolves.toMatchObject({ name: "Playoffs" });
       expect(diagnostics.errors).toContainEqual({
         cause: listener,

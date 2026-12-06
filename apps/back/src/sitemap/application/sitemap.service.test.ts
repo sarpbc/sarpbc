@@ -113,11 +113,14 @@ describe(SitemapService, () => {
     await expect(service.entries("matches")).resolves.toHaveLength(1);
   });
 
-  it("links players, staff and teams without an unknown modification date", async () => {
+  it("links players, staff, teams and the rosters of teams with contracts, without a modification date", async () => {
     const service = serviceOver({
       playerSlugs: ["zen"],
       staffSlugs: ["coach"],
-      teamSlugs: ["vitality"],
+      teams: [
+        { hasRoster: true, slug: "vitality" },
+        { hasRoster: false, slug: "new-team" },
+      ],
     });
 
     await expect(service.entries("players")).resolves.toStrictEqual([
@@ -128,6 +131,8 @@ describe(SitemapService, () => {
     ]);
     await expect(service.entries("teams")).resolves.toStrictEqual([
       { lastmod: null, path: "/team/vitality" },
+      { lastmod: null, path: "/team/vitality/roster" },
+      { lastmod: null, path: "/team/new-team" },
     ]);
   });
 });

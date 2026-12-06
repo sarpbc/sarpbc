@@ -139,7 +139,7 @@ export class SitemapStore implements SitemapQueries {
     return rows.map((row) => row.slug);
   }
 
-  async teamSlugs() {
+  async teams() {
     const appeared = this.em.createQueryBuilder(TournamentParticipant, "tp").select("tp.team");
     const contracted = this.em.createQueryBuilder(Contract, "c").select("c.team");
 
@@ -156,7 +156,15 @@ export class SitemapStore implements SitemapQueries {
       { fields: ["slug"] },
     );
 
-    return rows.map((row) => row.slug);
+    const rostered = await this.em.find(
+      Team,
+      { id: { $in: this.em.createQueryBuilder(Contract, "c").select("c.team") } },
+      { fields: ["id"] },
+    );
+
+    const rosteredIds = new Set(rostered.map((row) => row.id));
+
+    return rows.map((row) => ({ hasRoster: rosteredIds.has(row.id), slug: row.slug }));
   }
 
   async circuits() {

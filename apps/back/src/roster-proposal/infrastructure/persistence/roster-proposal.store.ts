@@ -23,7 +23,7 @@ const toProposal = (row: Row.RosterProposal) =>
     createdAt: row.createdAt,
     entityId: row.entityId,
     id: row.id,
-    proposedById: row.proposedBy.id,
+    proposedById: row.proposedBy?.id ?? null,
     reviewedAt: row.reviewedAt,
     reviewedById: row.reviewedBy?.id ?? null,
     sourceUrl: row.sourceUrl,
@@ -124,7 +124,7 @@ export const rosterProposalStore = (em: EntityManager, inTransaction = false) =>
       Object.assign(row, {
         change: model.change,
         entityId: model.entityId,
-        proposedBy: em.getReference(User, model.proposedById),
+        proposedBy: model.proposedById === null ? null : em.getReference(User, model.proposedById),
         reviewedAt: model.reviewedAt,
         reviewedBy:
           model.reviewedById !== null && model.reviewedById !== ""

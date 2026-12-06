@@ -1,20 +1,25 @@
 import type { ContractRole } from "@sarpbc/types";
 
-export interface TeamRosterEraMember {
+export interface RosterStint {
   contractId: string;
+  role: ContractRole;
+  startMs: number;
+  /** Null while the contract runs. */
+  endMs: number | null;
+}
+
+export interface RosterTimelineRow {
   playerId: string;
   name: string;
   slug: string;
   imageUrl: string | null;
-  role: ContractRole;
+  current: boolean;
+  stints: RosterStint[];
 }
 
-export interface TeamRosterEra {
-  id: string;
-  start: string;
-  end: string | null;
-  isCurrent: boolean;
-  members: TeamRosterEraMember[];
-  joined: TeamRosterEraMember[];
-  left: TeamRosterEraMember[];
+export interface TeamRosterTimeline {
+  startMs: number;
+  endMs: number;
+  players: RosterTimelineRow[];
+  staff: RosterTimelineRow[];
 }

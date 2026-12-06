@@ -142,7 +142,6 @@ export const mapEvent = ({ event, stages }: EventListing) => {
 
   return {
     beginAt: starts.length ? new Date(Math.min(...starts)) : null,
-    editable: !isEventSynced(event, stages),
     endAt: ends.length ? new Date(Math.max(...ends)) : null,
     id: event.id,
     league: event.league ? { id: event.league.id, name: event.league.name } : null,
@@ -151,6 +150,7 @@ export const mapEvent = ({ event, stages }: EventListing) => {
     sourceUrl: event.sourceUrl,
     stages: phases.map((phase) => ({ ...mapTournamentListItem(phase), tier: phase.tier })),
     streams: redistributableStreams(event.streams),
+    synced: isEventSynced(event, stages),
     url: eventUrl(event.slug),
     viewership: stages.length === 0 || phases.length > 0 ? event.viewership : null,
   };

@@ -5,8 +5,9 @@ import { Tournament } from "../../domain/tournament";
 import { TournamentEvent } from "../../domain/tournament-event";
 import { CachedTournamentRead } from "../cache/cached-tournament.read";
 import { EventController } from "./event.controller";
+import { CompetitionDeletionService } from "../../application/competition-deletion.service";
 import { tournamentQueries } from "../../../../test/competition-doubles";
-import { present } from "../../../../test/doubles";
+import { present, unconstructed } from "../../../../test/doubles";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { CompetitionAfterCommit } from "../../application/after-commit";
 import { StreamService } from "../../application/stream.service";
@@ -108,6 +109,7 @@ describe(EventController, () => {
     unusedStreams,
     unusedViewerships,
     new TournamentPlayerStatsService(stats),
+    unconstructed(CompetitionDeletionService),
   );
 
   beforeEach(() => {
@@ -277,9 +279,9 @@ describe(EventController, () => {
       { event: empty, stages: [] },
     );
     const listed = await controller.listManual();
-    expect(listed.events.map((e) => [e.id, e.editable, e.stages.length])).toStrictEqual([
-      ["event", true, 2],
-      ["empty", true, 0],
+    expect(listed.events.map((e) => [e.id, e.synced, e.stages.length])).toStrictEqual([
+      ["event", false, 2],
+      ["empty", false, 0],
     ]);
     expect(listed.events[0].stages[0]).toMatchObject({
       id: "playoffs",
@@ -287,14 +289,14 @@ describe(EventController, () => {
     });
   });
 
-  it("marks an event followed by the PandaScore sync as not editable", async () => {
+  it("marks an event followed by the PandaScore sync as synced", async () => {
     const synced = Object.assign(new TournamentEvent(), event, { pandascoreSerieId: 7 });
 
     events.listings.splice(0, events.listings.length, { event: synced, stages: [] });
     const findManualResult = await controller.findManual("event");
     expect(findManualResult.event).toMatchObject({
-      editable: false,
       id: "event",
+      synced: true,
     });
   });
 

@@ -48,5 +48,5 @@ export const mapEvent = <Stage extends EventStage>(event: TournamentEvent, stage
 export const mapStaffEvent = ({ event, stages }: EventListing) =>
   ({
     ...mapEvent(event, stages.map(mapTournamentListItem)),
-    editable: !isEventSynced(event, stages),
+    synced: isEventSynced(event, stages),
   }) satisfies ManualEvent;

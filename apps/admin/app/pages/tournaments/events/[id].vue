@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { ManualEvent } from "@sarpbc/types";
 import { getApiErrorMessage } from "@sarpbc/utils";
 
 const route = useRoute();
@@ -11,7 +10,7 @@ const reportError = useReportError();
 const eventId = computed(() => String(route.params.id));
 const formState = ref(eventToFormState(null));
 const isSaving = ref(false);
-const eventToDelete = ref<ManualEvent | null>(null);
+const eventToDelete = ref<{ kind: "event"; id: string } | null>(null);
 const streamsOpen = ref(false);
 const viewershipOpen = ref(false);
 const sourceOpen = ref(false);
@@ -120,12 +119,11 @@ const handleSubmit = async () => {
           @click="viewershipOpen = true"
         />
         <SButton
-          v-if="event.editable && event.stages.length === 0"
           icon="i-fluent-delete-24-regular"
           variant="secondary"
           danger
-          :label="$t('page.tournaments.events.delete.title')"
-          @click="eventToDelete = event"
+          :label="$t('page.tournaments.deletion.title.event')"
+          @click="eventToDelete = { id: event.id, kind: 'event' }"
         />
         <SButton
           icon="i-fluent-save-24-regular"
@@ -156,9 +154,9 @@ const handleSubmit = async () => {
             </h1>
             <p class="mt-1 text-sm text-muted">
               {{
-                event.editable
-                  ? $t("page.tournaments.events.edit.subtitle")
-                  : $t("page.tournaments.events.edit.synced")
+                event.synced
+                  ? $t("page.tournaments.events.edit.synced")
+                  : $t("page.tournaments.events.edit.subtitle")
               }}
             </p>
             <SourceLink :url="event.sourceUrl" class="mt-1" />
@@ -167,7 +165,7 @@ const handleSubmit = async () => {
           <form @submit.prevent="handleSubmit">
             <TournamentEventForm v-model="formState" :leagues="leagues" :disabled="isSaving">
               <SourceCorrectionField
-                v-if="!event.editable"
+                v-if="event.synced"
                 v-model="correctionSource"
                 :current="event.sourceUrl"
                 :disabled="isSaving"
@@ -243,12 +241,8 @@ const handleSubmit = async () => {
       :save="saveSource"
     />
 
-    <ConfirmDeleteModal
+    <TournamentDeletionModal
       v-model:target="eventToDelete"
-      :title="$t('page.tournaments.events.delete.title')"
-      :confirm-label="$t('page.tournaments.events.delete.confirmButton')"
-      :message="(target) => $t('page.tournaments.events.delete.confirm', { name: target.name })"
-      :remove="(target) => deleteEvent(target.id)"
       @deleted="navigateTo(localePath('/tournaments/events'))"
     />
   </NuxtLayout>

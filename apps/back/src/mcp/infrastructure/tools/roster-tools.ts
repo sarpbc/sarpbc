@@ -32,7 +32,10 @@ import {
 import { isRedistributable, sourceFromUrl } from "../../../common/domain/data-source";
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import { MAX_TEAM_LOGO_BYTES, MIN_TEAM_LOGO_PIXELS } from "../../../roster/domain/team-logo";
-import type { RosterProposalService } from "../../../roster-proposal/application/roster-proposal.service";
+import type {
+  ProposedChange,
+  RosterProposalService,
+} from "../../../roster-proposal/application/roster-proposal.service";
 import { defineTool } from "../define-tool";
 import {
   proposalSourceUrlSchema as sourceUrlSchema,
@@ -273,6 +276,41 @@ const LOGO_LIMITS = `at most ${MAX_TEAM_LOGO_BYTES / (1024 * 1024)} MB, at least
 export interface RosterToolServices {
   rosterProposalService: Pick<RosterProposalService, "propose" | "proposeTeamLogo" | "list">;
 }
+
+const DELETABLE_ENTITIES = ["match", "team", "tournament", "event"] as const;
+
+const deletionChange = (
+  entity: (typeof DELETABLE_ENTITIES)[number],
+  id: string,
+  reason: string,
+  mergeIntoTeamId: string | undefined,
+) => {
+  switch (entity) {
+    case "match": {
+      return { kind: "delete_match", matchId: id, reason } satisfies ProposedChange;
+    }
+
+    case "team": {
+      return { kind: "delete_team", mergeIntoTeamId, reason, teamId: id } satisfies ProposedChange;
+    }
+
+    case "tournament": {
+      return { kind: "delete_tournament", reason, tournamentId: id } satisfies ProposedChange;
+    }
+
+    case "event": {
+      return { eventId: id, kind: "delete_event", reason } satisfies ProposedChange;
+    }
+
+    default: {
+      const exhaustive: never = entity;
+
+      throw new Error(`Unhandled entity: ${String(exhaustive)}`);
+    }
+  }
+};
+
+const PANDASCORE_SYNC_AUTHOR = "PandaScore sync";
 
 const redistributableChange = (change: RosterChange, sourceUrl: string) => {
   if (
@@ -807,17 +845,13 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose deleting a match or a team that should not exist. Nothing is deleted until a staff member approves it in the admin app. Run list_roster_proposals first to avoid proposing it twice. A match, such as a series imported twice, is deleted with its scores, its incoming bracket links and its game stats, and standings and team records are recomputed from the remaining matches; PandaScore and start.gg matches are refused, and so are matches with pick'em picks, comments or bracket matches fed by them. Read get_tournament first. A team created by mistake, such as an empty duplicate, is deleted, and both the proposal and the approval are refused for a PandaScore team or a team with current players, contracts, tournament participations, matches or prizes. With mergeIntoTeamId, approval merges the team into that one instead, like merge: its references move there and it stays as a redirect. Run search_teams first. Deleting a match requires tournaments.manage, a team teams.manage.",
+        "Propose deleting a match, a team, a tournament stage or a whole event that should not exist. Nothing is deleted until a staff member approves it in the admin app. Run list_roster_proposals first to avoid proposing it twice. A match, such as a series imported twice, goes with its scores, incoming bracket links and game stats; PandaScore and start.gg matches are refused, and so are matches with pick'em picks, comments or bracket matches fed by them. A team created by mistake is deleted only when it is not from PandaScore and has no current players, contracts, tournament participations, matches or prizes; with mergeIntoTeamId, approval merges it into that team instead and it stays as a redirect. Run search_teams first. A stage, or an event with all its stages, such as a duplicate import, goes with its matches, games, stats, rosters, prizes, awards, streams, viewership, picks and comments, and an event left without stages goes too; players, teams, contracts and leagues stay. The proposal records a summary of what would be deleted. A deleted PandaScore stage or event is not imported again until staff lift its exclusion in the admin app. start.gg stages and events are refused. Read get_tournament or get_event first. Deleting a team requires teams.manage; the rest tournaments.manage.",
       handler: async ({ entity, id, reason, sourceUrl, mergeIntoTeamId }, user) => {
-        if (entity === "match" && mergeIntoTeamId !== undefined) {
+        if (entity !== "team" && mergeIntoTeamId !== undefined) {
           throw new InvalidInputError("mergeIntoTeamId only applies to a team");
         }
 
-        const change =
-          entity === "match"
-            ? ({ kind: "delete_match", matchId: id, reason } satisfies RosterChange)
-            : ({ kind: "delete_team", mergeIntoTeamId, reason, teamId: id } satisfies RosterChange);
-
+        const change = deletionChange(entity, id, reason, mergeIntoTeamId);
         requireChangePermission(user, change);
 
         return proposed(
@@ -826,8 +860,8 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         );
       },
       input: {
-        entity: z.enum(["match", "team"]).describe("What to delete."),
-        id: z.uuid().describe("UUID of the match or team to delete."),
+        entity: z.enum(DELETABLE_ENTITIES).describe("What to delete."),
+        id: z.uuid().describe("UUID of the match, team, tournament stage or event to delete."),
         mergeIntoTeamId: z
           .uuid()
           .optional()
@@ -875,7 +909,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
     }),
 
     defineTool({
-      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, circuits, deletions), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. Applied proposals carry the created or updated entityId.`,
+      description: `List every staff-reviewed proposal (players, teams, contracts, prizes, awards, streams, lineups, viewership, circuits, deletions, PandaScore links), ${DEFAULT_PROPOSAL_STATUS} by default, with its change, status, author and sourceUrl. Check pending proposals before proposing a change so the same change is not proposed twice. A link_pandascore proposal comes from the PandaScore sync (author "${PANDASCORE_SYNC_AUTHOR}") when it is unsure which manual stage a PandaScore tournament is: it names the best manual candidate, the PandaScore tournament and the confidence (0 to 1); approving it links them like sync_pandascore with pandascoreId and tournamentId. Applied proposals carry the created or updated entityId.`,
       handler: async ({ status }) => {
         const { proposals, names } = await rosterProposalService.list(
           status ?? DEFAULT_PROPOSAL_STATUS,
@@ -888,6 +922,10 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
             createdAt: proposal.createdAt,
             entityId: proposal.entityId,
             id: proposal.id,
+            proposedBy:
+              proposal.proposedById === null
+                ? PANDASCORE_SYNC_AUTHOR
+                : (names[proposal.proposedById] ?? proposal.proposedById),
             sourceUrl: proposal.sourceUrl,
             status: proposal.status,
           })),

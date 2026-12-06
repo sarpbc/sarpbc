@@ -22,8 +22,11 @@ const REQUIRED_PERMISSION: Record<RosterChange["kind"], StaffPermission> = {
   create_contract: "players.manage",
   create_player: "players.manage",
   create_team: "teams.manage",
+  delete_event: "tournaments.manage",
   delete_match: "tournaments.manage",
   delete_team: "teams.manage",
+  delete_tournament: "tournaments.manage",
+  link_pandascore: "tournaments.manage",
   merge_players: "players.manage",
   merge_teams: "teams.manage",
   remove_player_from_team: "players.manage",
@@ -44,4 +47,5 @@ const REQUIRED_PERMISSION: Record<RosterChange["kind"], StaffPermission> = {
   upload_team_logo: "teams.manage",
 };
 
-export const requiredPermission = (change: RosterChange) => REQUIRED_PERMISSION[change.kind];
+export const requiredPermission = (change: Pick<RosterChange, "kind">) =>
+  REQUIRED_PERMISSION[change.kind];

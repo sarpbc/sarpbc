@@ -1,4 +1,5 @@
-import type { SelectOption } from "@sarpbc/design";
+import type { TabLink } from "@sarpbc/design";
+import type { MaybeRefOrGetter } from "vue";
 import type { LocationQuery } from "vue-router";
 import type { EntityKind } from "~/types/entity";
 
@@ -20,47 +21,47 @@ interface ProfileTabQuery {
 const parseProfileTab = (value: LocationQuery[string] | number | undefined) =>
   PROFILE_TABS.find((tab) => tab === value) ?? "info";
 
-export const useEntityTabs = (kind: EntityKind) => {
+/** Links to the profile tabs of `profilePath`; none is current when `onProfile` is false. */
+export const useEntityTabs = (
+  kind: EntityKind,
+  profilePath: MaybeRefOrGetter<string>,
+  onProfile = true,
+) => {
   const route = useRoute();
-  const router = useRouter();
   const { t } = useI18n();
 
   const tab = computed(() => parseProfileTab(route.query.tab));
 
-  const tabItems = computed<SelectOption<string>[]>(() =>
-    PROFILE_TABS.map((value) => ({ label: t(`page.${kind}.slug.tabs.${value}`), value })),
-  );
-
-  const setTab = (value: string | number) => {
-    const next = parseProfileTab(value);
-
-    if (next === "info") {
-      void router.replace({ query: {} });
-
-      return;
+  const tabQuery = (value: EntityProfileTab) => {
+    if (value === "info") {
+      return {};
     }
 
-    const query: ProfileTabQuery = { tab: next };
+    const query: ProfileTabQuery = { tab: value };
 
-    if (next === "matches" || next === "events") {
-      const current = route.query[next];
+    if (value === "matches" || value === "events") {
+      const current = route.query[value];
 
       if (current !== undefined && current !== null && current !== "") {
-        query[next] = String(current);
+        query[value] = String(current);
       }
     }
 
-    void router.replace({ query });
+    return query;
   };
 
-  usePageOptionAgentTool({
-    choose: setTab,
-    control: () => t(`page.${kind}.slug.tabsLabel`),
-    current: tab,
-    options: tabItems,
-  });
+  const tabItems = computed(() =>
+    PROFILE_TABS.map(
+      (value) =>
+        ({
+          active: onProfile && tab.value === value,
+          label: t(`page.${kind}.slug.tabs.${value}`),
+          to: { path: toValue(profilePath), query: tabQuery(value) },
+        }) satisfies TabLink,
+    ),
+  );
 
-  return { setTab, tab, tabItems };
+  return { tab, tabItems };
 };
 
 export const useEntityListTab = (key: EntityListTabKey) => {

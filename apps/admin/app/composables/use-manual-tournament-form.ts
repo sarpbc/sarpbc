@@ -102,7 +102,9 @@ export const buildManualTournamentPayload = (
   return payload;
 };
 
-/** Sends only the details that changed, so an unchanged PandaScore value never counts as a correction. */
+const sortedKey = (values: readonly string[]) => values.toSorted().join(",");
+
+/** Sends only the fields that changed, so an unchanged PandaScore value never counts as a correction. */
 export const buildSyncedTournamentPayload = (
   state: ManualTournamentFormState,
   original: TournamentDetail,
@@ -132,10 +134,42 @@ export const buildSyncedTournamentPayload = (
     payload.endAt = state.endAt || null;
   }
 
+  if (state.eventId !== before.eventId) {
+    payload.eventId = state.eventId;
+  }
+
+  if (state.format !== before.format) {
+    payload.format = state.format;
+  }
+
+  if (state.hasBracket !== before.hasBracket) {
+    payload.hasBracket = state.hasBracket;
+  }
+
+  const teamIds = state.format === "1v1" ? [] : state.teamIds;
+
+  if (sortedKey(teamIds) !== sortedKey(before.teamIds)) {
+    payload.teamIds = teamIds;
+  }
+
+  const playerParticipants =
+    state.format === "3v3"
+      ? []
+      : state.playerParticipants.map((players) => players.map(({ id }) => id));
+
+  const groupsKey = (groups: string[][]) => sortedKey(groups.map(sortedKey));
+
+  if (
+    groupsKey(playerParticipants) !==
+    groupsKey(before.playerParticipants.map((players) => players.map(({ id }) => id)))
+  ) {
+    payload.playerParticipants = playerParticipants;
+  }
+
   return payload;
 };
 
-export const validateTournamentDetails = (state: ManualTournamentFormState) => {
+const validateTournamentDetails = (state: ManualTournamentFormState) => {
   if (!state.name.trim()) {
     return "nameRequired";
   }

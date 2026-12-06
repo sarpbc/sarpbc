@@ -15,11 +15,18 @@ interface SideRow {
 
 const NONE = "none";
 
-const { match, label, participants, stageMatches } = defineProps<{
+const {
+  match,
+  label,
+  participants,
+  stageMatches,
+  synced = false,
+} = defineProps<{
   match: TournamentDetailMatch;
   label: string;
   participants: TournamentDetailParticipant[];
   stageMatches: TournamentDetailMatch[];
+  synced?: boolean;
 }>();
 
 const open = defineModel<boolean>("open", { default: false });
@@ -28,8 +35,10 @@ const emit = defineEmits<{ saved: [] }>();
 const { t } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
+const { normalizeSourceUrl, sourceUrlError } = useSourceUrl();
 
 const sides = ref<SideRow[]>([]);
+const correctionSource = ref("");
 const saving = ref(false);
 
 const reset = () => {
@@ -42,6 +51,7 @@ const reset = () => {
       type: link?.type ?? "winner",
     };
   });
+  correctionSource.value = "";
 };
 
 watch(
@@ -105,7 +115,9 @@ const sideError = (index: number) => {
   return sameFeeder.value ? t("page.tournaments.bracket.sameFeeder") : null;
 };
 
-const canSave = computed(() => !sameParticipant.value && !sameFeeder.value);
+const canSave = computed(
+  () => !sameParticipant.value && !sameFeeder.value && !sourceUrlError(correctionSource.value),
+);
 
 const save = async () => {
   saving.value = true;
@@ -122,6 +134,7 @@ const save = async () => {
           ? []
           : [{ previousMatchId: side.previousMatchId, slot, type: side.type }];
       }),
+      sourceUrl: synced ? (normalizeSourceUrl(correctionSource.value) ?? undefined) : undefined,
     });
     toast.add({ color: "success", title: t("page.tournaments.bracket.saved") });
     open.value = false;
@@ -166,6 +179,13 @@ const save = async () => {
             />
           </SFormField>
         </fieldset>
+        <SourceCorrectionField
+          v-if="synced"
+          v-model="correctionSource"
+          :current="match.sourceUrl"
+          :disabled="saving"
+          class="sm:col-span-2"
+        />
       </div>
     </template>
 

@@ -1,16 +1,12 @@
 import { SITE_TIME_ZONE, endOfIsoDayIn, stageSlug } from "@sarpbc/utils";
-import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { Tournament } from "../domain/tournament";
 import type { TournamentStaffField } from "../domain/tournament";
-import { recordCorrection } from "../../common/domain/staff-fields";
+import { correctionSource, recordCorrection } from "../../common/domain/staff-fields";
 import { toEventRef } from "../domain/tournament-event";
-import {
-  assertTournamentDeletable,
-  assertTournamentUpdateAllowed,
-} from "../domain/tournament-source";
-import { assertLineupFitsFormat } from "../domain/tournament-format";
+import type { TournamentParticipant } from "../domain/tournament-participant";
+import { assertLineupFitsFormat, playerGroupKey } from "../domain/tournament-format";
 import type {
   CreateTournamentInput,
   ParticipantRosterInput,
@@ -47,7 +43,31 @@ const optionalEndDate = (value: string | null | undefined) =>
 const patchedDate = (value: string | null | undefined) =>
   value === undefined ? undefined : optionalDate(value);
 
-const correctSyncedStage = (tournament: Tournament, input: UpdateTournamentInput) => {
+const lineupKey = (teamIds: readonly string[], playerGroups: readonly (readonly string[])[]) =>
+  [teamIds.toSorted().join(","), playerGroups.map(playerGroupKey).toSorted().join(";")].join("|");
+
+const participantsChange = (
+  current: readonly TournamentParticipant[],
+  input: UpdateTournamentInput,
+) => {
+  const teamIds = current.flatMap((p) => (p.team ? [p.team.id] : []));
+  const playerGroups = current.flatMap((p) => (p.team ? [] : [p.players.map(({ id }) => id)]));
+
+  return [
+    lineupKey(teamIds, playerGroups),
+    input.teamIds === undefined && input.playerParticipants === undefined
+      ? undefined
+      : lineupKey(input.teamIds ?? teamIds, input.playerParticipants ?? playerGroups),
+  ] as const;
+};
+
+const flag = (value: boolean | undefined) => (value === undefined ? undefined : String(value));
+
+const correctSyncedStage = (
+  tournament: Tournament,
+  participants: readonly TournamentParticipant[],
+  input: UpdateTournamentInput,
+) => {
   recordCorrection<TournamentStaffField>(
     tournament,
     [
@@ -66,6 +86,10 @@ const correctSyncedStage = (tournament: Tournament, input: UpdateTournamentInput
           : optionalEndDate(input.endAt),
       ],
       ["league", tournament.league?.id ?? null, input.leagueId],
+      ["event", tournament.event.id, input.eventId],
+      ["format", tournament.format, input.format],
+      ["participants", ...participantsChange(participants, input)],
+      ["hasBracket", String(tournament.hasBracket), flag(input.hasBracket)],
     ],
     input.sourceUrl,
   );
@@ -166,11 +190,11 @@ export class ManualTournamentService {
         throw new NotFoundError(`Tournament with id "${id}" was not found.`);
       }
 
-      assertTournamentUpdateAllowed(tournament.source, input);
       const previousName = tournament.name;
+      const synced = tournament.source === "pandascore";
 
-      if (tournament.source === "pandascore") {
-        correctSyncedStage(tournament, input);
+      if (synced) {
+        correctSyncedStage(tournament, await tournaments.participants(tournament.id), input);
       }
 
       if (input.sourceUrl !== undefined) {
@@ -203,25 +227,32 @@ export class ManualTournamentService {
         tournament.league = await requireLeague(tournaments, input.leagueId);
       }
 
-      if (tournament.source !== "pandascore") {
-        await updateEvent(events, tournament, previousName, input);
-        await assertUpdatedLineup(tournaments, tournament, input);
+      await updateEvent(events, tournament, previousName, input);
+      await assertUpdatedLineup(tournaments, tournament, input);
 
-        if (input.teamIds !== undefined) {
-          await syncParticipants(tournaments, tournament, input.teamIds);
-        }
+      if (input.teamIds !== undefined) {
+        await syncParticipants(tournaments, tournament, input.teamIds);
+      }
 
-        if (input.playerParticipants !== undefined) {
-          await syncPlayerParticipants(tournaments, tournament, input.playerParticipants);
-        }
+      if (input.playerParticipants !== undefined) {
+        await syncPlayerParticipants(tournaments, tournament, input.playerParticipants);
+      }
 
-        if (input.rosters !== undefined) {
-          await setRosters(tournaments, tournament, input.rosters);
-        }
+      if (input.rosters !== undefined) {
+        await setRosters(
+          tournaments,
+          tournament,
+          synced
+            ? input.rosters.map((roster) => ({
+                ...roster,
+                sourceUrl: correctionSource(tournament.sourceUrl, roster.sourceUrl ?? undefined),
+              }))
+            : input.rosters,
+        );
+      }
 
-        if (input.hasBracket !== undefined) {
-          tournament.hasBracket = await bracketToggle(matches, tournament.id, input.hasBracket);
-        }
+      if (input.hasBracket !== undefined) {
+        tournament.hasBracket = await bracketToggle(matches, tournament.id, input.hasBracket);
       }
 
       await tournaments.save(tournament);
@@ -268,27 +299,6 @@ export class ManualTournamentService {
 
       tournament.pickemsEnabled = enabled;
       await tournaments.save(tournament);
-    });
-    await this.afterCommit.settle({ tournamentIds: [id] });
-  }
-  async delete(id: string) {
-    await this.transaction.run(async ({ tournaments, matches }) => {
-      const tournament = await tournaments.load(id);
-
-      if (!tournament) {
-        throw new NotFoundError(`Tournament with id "${id}" was not found.`);
-      }
-
-      assertTournamentDeletable(tournament.source);
-      const { length } = await matches.timings(id);
-
-      if (length > 0) {
-        throw new ConflictError(
-          `${tournament.name} still has ${length} ${length === 1 ? "match" : "matches"}; delete them first`,
-        );
-      }
-
-      await tournaments.remove(id);
     });
     await this.afterCommit.settle({ tournamentIds: [id] });
   }

@@ -40,6 +40,7 @@ import {
 import { OnThisDayFactSchema } from "./on-this-day/infrastructure/persistence/on-this-day-fact.entities";
 import { TimelineEntrySchema } from "./timeline/infrastructure/persistence/timeline-entry.entities";
 import { PlayerAwardSchema } from "./tournament/infrastructure/persistence/player-award.entities";
+import { PandascoreExclusionSchema } from "./tournament/infrastructure/persistence/pandascore-exclusion.entity";
 import { TournamentPrizeSchema } from "./tournament/infrastructure/persistence/tournament-prize.entities";
 import { MatchLineupPlayerSchema } from "./tournament/infrastructure/persistence/match-lineup.entities";
 import { ReplyNotificationSchema } from "./notification/infrastructure/persistence/reply-notification.entity";
@@ -96,6 +97,7 @@ export const mikroOrmEntities = [
   MatchSchema,
   BracketLinkSchema,
   MatchResultSchema,
+  PandascoreExclusionSchema,
   MatchGameSchema,
   MatchGamePlayerSchema,
   MatchGameReplaySchema,

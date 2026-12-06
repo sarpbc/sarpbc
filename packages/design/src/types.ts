@@ -18,6 +18,18 @@ export type BadgeColor = (typeof BADGE_COLORS)[number];
 
 export type KbdSize = "sm" | "md";
 
+/** primary: the page's sections, boxed. subtle: views inside one section, as plain labels. */
+export const TAB_VARIANTS = ["primary", "subtle"] as const;
+
+export type TabVariant = (typeof TAB_VARIANTS)[number];
+
+/** A tab that is a route; the app decides which one is current. */
+export interface TabLink {
+  active: boolean;
+  label: string;
+  to: string | object;
+}
+
 /** primary: every link by default (navigation, names, meta). secondary: a link inside running text, with a dashed underline. */
 export const LINK_VARIANTS = ["primary", "secondary"] as const;
 

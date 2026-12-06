@@ -1,66 +1,155 @@
 import { v4 } from "uuid";
 import { mapSequentially } from "../../../common/application/sequentially";
-import { isStaffField } from "../../../common/domain/staff-fields";
+import { isStaffField, markStaffFields } from "../../../common/domain/staff-fields";
 import { allocateSlug, eventSlug } from "@sarpbc/utils";
 import { Team } from "../../../roster/domain/team";
-import { ConflictError } from "../../../common/domain/errors/conflict-error";
 import { NotFoundError } from "../../../common/domain/errors/not-found-error";
 import { League } from "../../domain/league";
 import { counterpartSearchWindow, findManualCounterpart } from "../../domain/manual-counterpart";
+import type { CounterpartMatch, ProviderStage } from "../../domain/manual-counterpart";
 import { Tournament } from "../../domain/tournament";
 import { inferEndAt } from "../../domain/tournament-end";
-import { TournamentEvent, eventDisplayName, toEventRef } from "../../domain/tournament-event";
+import {
+  TournamentEvent,
+  eventDisplayName,
+  ownsEvent,
+  toEventRef,
+} from "../../domain/tournament-event";
 import { assertPandascoreUpsertAllowed, claimForPandascore } from "../../domain/tournament-source";
 import { placeStage } from "../event-placement";
 import type { UpsertTournamentCommand } from "../feed";
 import type { CompetitionDiagnostics, CompetitionWriteScope, EventWriter } from "../ports";
+import type { MergedDuplicate, ProposedLink } from "./sync-applied";
 import { applyLeague } from "./sync-catalog";
+import { mergeDuplicateStage } from "./sync-merge";
 
-const manualCounterpart = async (
+const providerStage = async (scope: CompetitionWriteScope, command: UpsertTournamentCommand) => {
+  const league = command.league
+    ? await scope.tournaments.leagueByPandascoreId(command.league.pandascoreId)
+    : null;
+
+  const leagueName = league?.name ?? command.league?.name ?? null;
+
+  const teams = await scope.rosters.teamIdsByPandascoreIds(
+    (command.expectedRoster ?? []).flatMap(({ team }) =>
+      team.pandascoreId === undefined ? [] : [team.pandascoreId],
+    ),
+  );
+
+  return {
+    beginAt: command.beginAt ?? null,
+    endAt: command.endAt ?? null,
+    eventName: eventDisplayName({
+      leagueName,
+      serieName: command.serie?.fullName ?? null,
+      stageName: command.name,
+    }),
+    leagueId: league?.id ?? null,
+    leagueName,
+    stageName: command.name,
+    teamIds: [...new Set(teams.values())],
+  } satisfies ProviderStage;
+};
+
+const providerName = ({ eventName, stageName }: ProviderStage) =>
+  eventName.toLowerCase().endsWith(stageName.toLowerCase())
+    ? eventName
+    : `${eventName} ${stageName}`;
+
+interface SyncTarget {
+  kind: "target";
+  tournament: Tournament | null;
+  claimed: boolean;
+  merge: { merged: MergedDuplicate; preclaims: ReadonlyMap<number, string> } | null;
+}
+
+const newStage = { claimed: false, kind: "target", merge: null, tournament: null } as const;
+
+const proposeLink = async (
   scope: CompetitionWriteScope,
   diagnostics: CompetitionDiagnostics,
   command: UpsertTournamentCommand,
-  league: League | null,
+  stage: ProviderStage,
+  match: Extract<CounterpartMatch, { kind: "ambiguous" }>,
 ) => {
-  const eventName = eventDisplayName({
-    leagueName: league?.name ?? null,
-    serieName: command.serie?.fullName ?? null,
-    stageName: command.name,
+  const status = await scope.linkProposals.status(command.pandascoreId);
+
+  if (status === "rejected") {
+    return newStage;
+  }
+
+  const { best } = match;
+
+  if (status === null) {
+    await scope.linkProposals.propose({
+      candidates: match.candidates.map(({ id, confidence }) => ({ confidence, tournamentId: id })),
+      confidence: best.confidence,
+      pandascoreId: command.pandascoreId,
+      pandascoreName: providerName(stage),
+      tournamentId: best.id,
+    });
+  }
+
+  diagnostics.warn("A PandaScore stage may be a manual one; staff review the link", {
+    confidence: best.confidence,
+    pandascoreId: command.pandascoreId,
+    tournamentId: best.id,
   });
 
-  const stage = {
-    beginAt: command.beginAt ?? null,
-    endAt: command.endAt ?? null,
-    eventName,
-    leagueId: league?.id ?? null,
-    stageName: command.name,
-  };
+  return {
+    kind: "proposed",
+    link: {
+      confidence: best.confidence,
+      created: status === null,
+      pandascoreId: command.pandascoreId,
+      tournamentId: best.id,
+    } satisfies ProposedLink,
+  } as const;
+};
 
+const claimManual = async (
+  scope: CompetitionWriteScope,
+  command: UpsertTournamentCommand,
+  manualId: string,
+) => {
+  const manual = await scope.tournaments.load(manualId);
+
+  if (!manual) {
+    throw new NotFoundError(`Tournament with id "${manualId}" was not found.`);
+  }
+
+  claimForPandascore(manual, command.pandascoreId, command.endAt ?? null);
+
+  return manual;
+};
+
+const counterpartTarget = async (
+  scope: CompetitionWriteScope,
+  diagnostics: CompetitionDiagnostics,
+  command: UpsertTournamentCommand,
+) => {
+  const stage = await providerStage(scope, command);
   const window = counterpartSearchWindow(stage);
 
   if (!window) {
-    return null;
+    return newStage;
   }
 
-  const candidates = await scope.tournaments.manualCandidates(window);
-  const match = findManualCounterpart(stage, candidates);
+  const match = findManualCounterpart(stage, await scope.tournaments.manualCandidates(window));
 
   switch (match.kind) {
     case "none": {
-      return null;
+      return newStage;
     }
 
-    case "unique": {
-      return match.id;
+    case "safe": {
+      const tournament = await claimManual(scope, command, match.best.id);
+
+      return { claimed: true, kind: "target", merge: null, tournament } satisfies SyncTarget;
     }
 
     case "ambiguous": {
-      diagnostics.warn("Several manual tournaments match a PandaScore stage; none linked", {
-        pandascoreId: command.pandascoreId,
-        tournamentIds: match.ids,
-      });
-
-      return null;
+      return await proposeLink(scope, diagnostics, command, stage, match);
     }
 
     default: {
@@ -75,41 +164,47 @@ const syncTarget = async (
   scope: CompetitionWriteScope,
   diagnostics: CompetitionDiagnostics,
   command: UpsertTournamentCommand,
-  league: League | null,
   linkTournamentId: string | undefined,
 ) => {
+  const link = linkTournamentId === undefined || linkTournamentId === "" ? null : linkTournamentId;
   const synced = await scope.tournaments.byPandascoreId(command.pandascoreId);
 
-  if (synced) {
-    if (
-      linkTournamentId !== undefined &&
-      linkTournamentId !== "" &&
-      synced.id !== linkTournamentId
-    ) {
-      throw new ConflictError(
-        `PandaScore tournament ${command.pandascoreId} is already imported as tournament ${synced.id}.`,
-      );
-    }
-
-    return synced;
+  if (synced && (link === null || synced.id === link)) {
+    return { claimed: false, kind: "target", merge: null, tournament: synced } satisfies SyncTarget;
   }
 
-  const manualId =
-    linkTournamentId ?? (await manualCounterpart(scope, diagnostics, command, league));
+  if (link !== null) {
+    const merge = synced ? await mergeDuplicateStage(scope, synced, link) : null;
+    const tournament = await claimManual(scope, command, link);
 
-  if (manualId === null || manualId === "") {
-    return null;
+    return { claimed: true, kind: "target", merge, tournament } satisfies SyncTarget;
   }
 
-  const manual = await scope.tournaments.load(manualId);
+  return await counterpartTarget(scope, diagnostics, command);
+};
 
-  if (!manual) {
-    throw new NotFoundError(`Tournament with id "${manualId}" was not found.`);
+const keepsStaffEvent = async (
+  events: EventWriter,
+  tournament: Tournament,
+  command: UpsertTournamentCommand,
+) => {
+  const serieEvent = command.serie ? await events.bySerieId(command.serie.pandascoreId) : null;
+
+  if (!serieEvent || serieEvent.id === tournament.event.id) {
+    return false;
   }
 
-  claimForPandascore(manual, command.pandascoreId, command.endAt ?? null);
+  const event = await events.load(tournament.event.id);
+  const stages = await events.stages(tournament.event.id);
 
-  return manual;
+  return (
+    event === null ||
+    !ownsEvent(
+      event,
+      stages.map(({ id }) => id),
+      tournament,
+    )
+  );
 };
 
 export const settleEndAt = async (scope: CompetitionWriteScope, tournament: Tournament) => {
@@ -222,7 +317,11 @@ const copyTournamentFields = (
   tournament.prizepool = command.prizepool ?? null;
   tournament.type = command.type ?? null;
   tournament.country = command.country ?? null;
-  tournament.hasBracket = command.hasBracket ?? false;
+
+  if (!isStaffField(tournament, "hasBracket")) {
+    tournament.hasBracket = command.hasBracket ?? false;
+  }
+
   tournament.winnerType = command.winnerType ?? null;
 
   if (!isStaffField(tournament, "league")) {
@@ -251,12 +350,36 @@ const dropEmptyPreviousEvent = async (
   await events.remove(previousEventId);
 };
 
+const syncEvent = async (
+  scope: CompetitionWriteScope,
+  tournament: Tournament,
+  previousEventId: string | null,
+  command: UpsertTournamentCommand,
+  league: League | null,
+) => {
+  const { event, renamed } = await resolveEvent(scope.events, previousEventId, command, league);
+
+  if (event.id === previousEventId) {
+    tournament.event = toEventRef(event);
+  } else {
+    await placeStage(scope.events, tournament, event);
+    await scope.tournaments.save(tournament);
+  }
+
+  if (previousEventId !== null && previousEventId !== "" && previousEventId !== event.id) {
+    await dropEmptyPreviousEvent(scope.events, previousEventId, event);
+  }
+
+  return renamed ? await scope.events.stages(event.id) : [];
+};
+
 const importExpectedRoster = async (
   scope: CompetitionWriteScope,
   tournament: Tournament,
   command: UpsertTournamentCommand,
 ) => {
   const participants = await scope.tournaments.participants(tournament.id);
+  const keepsParticipants = isStaffField(tournament, "participants");
 
   const pandascoreTeams = new Map(
     participants.flatMap((participant) =>
@@ -277,6 +400,10 @@ const importExpectedRoster = async (
       roster.players,
       async (player) => await scope.rosters.upsertPlayer(player),
     );
+
+    if (existingParticipant === undefined && keepsParticipants) {
+      return;
+    }
 
     const playerIds =
       existingParticipant !== undefined && existingParticipant.rosterSourceUrl !== null
@@ -325,38 +452,54 @@ export const applyTournament = async (
   command: UpsertTournamentCommand,
   linkTournamentId?: string,
 ) => {
+  const target = await syncTarget(scope, diagnostics, command, linkTournamentId);
+
+  if (target.kind === "proposed") {
+    return target;
+  }
+
   const league = command.league ? await applyLeague(scope, command.league) : null;
-  const existing = await syncTarget(scope, diagnostics, command, league, linkTournamentId);
+  const existing = target.tournament;
 
   if (existing) {
     assertPandascoreUpsertAllowed(existing, command.pandascoreId);
+  }
+
+  if (
+    existing &&
+    target.claimed &&
+    !isStaffField(existing, "event") &&
+    (await keepsStaffEvent(scope.events, existing, command))
+  ) {
+    markStaffFields(existing, ["event"]);
   }
 
   const tournament =
     existing ?? Object.assign(new Tournament(), { pandascoreId: command.pandascoreId });
 
   copyTournamentFields(tournament, command, league);
-  const previousEventId = existing?.event.id ?? null;
-  const { event, renamed } = await resolveEvent(scope.events, previousEventId, command, league);
 
-  if (event.id === previousEventId) {
-    tournament.event = toEventRef(event);
-  } else {
-    await placeStage(scope.events, tournament, event);
-  }
+  const siblings = isStaffField(tournament, "event")
+    ? []
+    : await syncEvent(scope, tournament, existing?.event.id ?? null, command, league);
 
   await scope.tournaments.save(tournament);
-
-  if (previousEventId !== null && previousEventId !== "" && previousEventId !== event.id) {
-    await dropEmptyPreviousEvent(scope.events, previousEventId, event);
-  }
-
   await importExpectedRoster(scope, tournament, command);
   await scope.tournaments.save(tournament);
-  const siblings = renamed ? await scope.events.stages(event.id) : [];
+
+  const merged = target.merge?.merged ?? null;
 
   return {
-    stageIds: [...new Set([tournament.id, ...siblings.map((stage) => stage.id)])],
+    kind: "applied" as const,
+    merged,
+    preclaims: target.merge?.preclaims ?? new Map<number, string>(),
+    stageIds: [
+      ...new Set([
+        tournament.id,
+        ...siblings.map((stage) => stage.id),
+        ...(merged ? [merged.stageId] : []),
+      ]),
+    ],
     tournament,
   };
 };

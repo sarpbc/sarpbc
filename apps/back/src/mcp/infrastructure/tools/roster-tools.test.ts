@@ -357,6 +357,35 @@ describe("delete proposals", () => {
     });
   });
 
+  it.each([
+    ["tournament", { kind: "delete_tournament", reason: "Imported twice", tournamentId: MATCH_ID }],
+    ["event", { eventId: MATCH_ID, kind: "delete_event", reason: "Imported twice" }],
+  ] as const)("records a pending %s deletion for review", async (entity, change) => {
+    const { rosterProposalService, call } = setup("admin");
+
+    const result = await call("propose_delete", { entity, id: MATCH_ID, reason: "Imported twice" });
+
+    expect(rosterProposalService.changes).toStrictEqual([proposed(change)]);
+    expect(jsonOf(result)).toMatchObject({ kind: change.kind, status: "pending" });
+  });
+
+  it("refuses mergeIntoTeamId outside a team deletion", async () => {
+    const { rosterProposalService, call } = setup("admin");
+
+    const result = await call("propose_delete", {
+      entity: "event",
+      id: MATCH_ID,
+      mergeIntoTeamId: KEPT_TEAM_ID,
+      reason: "Imported twice",
+    });
+
+    expect(result).toMatchObject({
+      content: [{ text: "mergeIntoTeamId only applies to a team" }],
+      isError: true,
+    });
+    expect(rosterProposalService.changes).toStrictEqual([]);
+  });
+
   it("requires the permission that reviews the deletion", async () => {
     const { rosterProposalService, call, tool } = setup("journalist");
 
@@ -375,6 +404,14 @@ describe("delete proposals", () => {
     });
 
     expect(callResult3.isError).toBe(true);
+
+    const callResult4 = await call("propose_delete", {
+      entity: "tournament",
+      id: MATCH_ID,
+      reason: "Duplicate",
+    });
+
+    expect(callResult4.isError).toBe(true);
     expect(rosterProposalService.changes).toStrictEqual([]);
     expect(tool("propose_delete").description).toContain(
       "Requires tournaments.manage or teams.manage.",

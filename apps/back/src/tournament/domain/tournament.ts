@@ -6,7 +6,16 @@ import type { Match } from "./match";
 import { effectiveStreams } from "./stream";
 import type { TournamentParticipant } from "./tournament-participant";
 
-export type TournamentStaffField = "name" | "tier" | "beginAt" | "endAt" | "league";
+export type TournamentStaffField =
+  | "name"
+  | "tier"
+  | "beginAt"
+  | "endAt"
+  | "league"
+  | "event"
+  | "format"
+  | "participants"
+  | "hasBracket";
 
 export class Tournament {
   id = v4();

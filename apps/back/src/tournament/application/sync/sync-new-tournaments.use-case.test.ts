@@ -44,7 +44,9 @@ const run = async () => {
   };
 
   const service = new SyncNewTournamentsUseCase(
-    new SyncAllTournamentsUseCase(feed, reads, sync),
+    new SyncAllTournamentsUseCase(feed, reads, sync, {
+      excludedIds: async () => ({ series: new Set<number>(), tournaments: new Set<number>() }),
+    }),
     new SyncPandascoreTournamentUseCase(feed, reads, sync),
     new SyncPandascoreIncidentsUseCase(
       feed,

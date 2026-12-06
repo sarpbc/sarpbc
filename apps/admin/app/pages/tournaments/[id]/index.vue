@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type {
+  CompetitionDeletionSummary,
   TournamentDetail,
   TournamentDetailMatch,
   TournamentMatchListItem,
@@ -41,7 +42,7 @@ const emptyBracketOpen = ref(false);
 const matchFormMatch = ref<TournamentDetailMatch | null>(null);
 const matchFormOpen = ref(false);
 const matchToDelete = ref<TournamentMatchListItem | null>(null);
-const stageToDelete = ref<TournamentDetail | null>(null);
+const stageToDelete = ref<{ kind: "tournament"; id: string } | null>(null);
 const awardsPanel = ref<{ refreshAwards: () => Promise<void> } | null>(null);
 const { syncingId, failedFor, iconFor, run: runTournamentSync } = useTournamentSyncFeedback();
 
@@ -67,9 +68,11 @@ const {
 
 const loadError = computed(() => tournamentError.value ?? matchesError.value);
 
-const leaveDeletedStage = async () => {
+const leaveDeletedStage = async ({ events }: CompetitionDeletionSummary) => {
   const eventId = tournament.value?.event.id;
-  await navigateTo(localePath(eventId ? `/tournaments/events/${eventId}` : "/tournaments"));
+  await navigateTo(
+    localePath(eventId && events === 0 ? `/tournaments/events/${eventId}` : "/tournaments"),
+  );
 };
 
 const reload = async () => {
@@ -92,13 +95,12 @@ const detailMatches = computed(
   () => new Map((tournament.value?.matches ?? []).map((match) => [match.id, match])),
 );
 
-const managesMatches = computed(
-  () => !!tournament.value && tournament.value.source !== "pandascore",
-);
-
 const canGenerateBracket = computed(
   () =>
-    managesMatches.value && tournament.value?.hasBracket === true && matches.value?.length === 0,
+    !!tournament.value &&
+    tournament.value.source !== "pandascore" &&
+    tournament.value.hasBracket &&
+    matches.value?.length === 0,
 );
 
 const matchLabel = (match: TournamentMatchListItem) => {
@@ -269,7 +271,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
           "
         />
         <SButton
-          v-if="managesMatches"
+          v-if="tournament"
           variant="secondary"
           icon="i-fluent-add-24-regular"
           :label="$t('page.tournaments.matchForm.createAction')"
@@ -291,12 +293,12 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
           @click="handleRefresh"
         />
         <SButton
-          v-if="tournament?.source === 'manual' && matches?.length === 0"
+          v-if="tournament"
           icon="i-fluent-delete-24-regular"
           variant="secondary"
           danger
-          :label="$t('page.tournaments.delete.title')"
-          @click="stageToDelete = tournament"
+          :label="$t('page.tournaments.deletion.title.tournament')"
+          @click="stageToDelete = { id: tournament.id, kind: 'tournament' }"
         />
       </div>
     </template>
@@ -432,7 +434,6 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
                 @click="openStreamScore(match)"
               />
               <SButton
-                v-if="managesMatches"
                 variant="secondary"
                 size="sm"
                 icon="i-fluent-organization-horizontal-24-regular"
@@ -481,14 +482,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
       @deleted="reload()"
     />
 
-    <ConfirmDeleteModal
-      v-model:target="stageToDelete"
-      :title="$t('page.tournaments.delete.title')"
-      :confirm-label="$t('page.tournaments.delete.confirmButton')"
-      :message="(target) => $t('page.tournaments.delete.confirm', { name: target.name })"
-      :remove="(target) => deleteTournament(target.id)"
-      @deleted="leaveDeletedStage()"
-    />
+    <TournamentDeletionModal v-model:target="stageToDelete" @deleted="leaveDeletedStage" />
 
     <TournamentMatchVods
       v-if="vodsMatch"
@@ -544,6 +538,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
       :label="bracketMatch.label"
       :participants="tournament.participants ?? []"
       :stage-matches="tournament.matches"
+      :synced="tournament.source === 'pandascore'"
       @saved="reload()"
     />
 

@@ -325,7 +325,7 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Correct the name, best-of length, score, status, dates, participants or bracket links of a match. A PandaScore match (pandascoreId set) accepts every correction except bracket links: it needs a sourceUrl (or a source already recorded on the match), and later syncs keep each corrected value instead of PandaScore's. sourceUrl alone is recorded as the match source. Scores replace all existing scores; on a finished match they also set the winner. A status other than finished clears the winner. participantIds replaces the participants of both sides in side order (null for an empty side, an empty list empties the match), for example to put the winner of a played feeder on the side its link feeds; changing the sides of a scored match needs its new results in the same call. previousMatches replaces every bracket link of the match, each on its slot; pass an empty list to clear them. A match without two participants stays not_started, without scores, winner or forfeit. On a forfeited match (forfeitedBy set), scores that make the forfeiting side the winner, sides that leave it out or a status other than finished clear the forfeit.",
+      "Correct the name, best-of length, score, status, dates, participants or bracket links of a match. On a PandaScore match (pandascoreId set) a correction needs a sourceUrl (or a source already recorded on the match) and wins over the sync: later syncs keep each corrected value, sides and bracket links included. sourceUrl alone is recorded as the match source. Scores replace all existing scores; on a finished match they also set the winner. A status other than finished clears the winner. participantIds replaces the participants of both sides in side order (null for an empty side, an empty list empties the match), for example to put the winner of a played feeder on the side its link feeds; changing the sides of a scored match needs its new results in the same call. previousMatches replaces every bracket link of the match, each on its slot; pass an empty list to clear them. A match without two participants stays not_started, without scores, winner or forfeit. On a forfeited match (forfeitedBy set), scores that make the forfeiting side the winner, sides that leave it out or a status other than finished clear the forfeit.",
     handler: async ({ matchId, beginAt, endAt, ...fields }) => {
       requireUpdateFields({ beginAt, endAt, ...fields });
 
@@ -500,7 +500,7 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Update a tournament. On a PandaScore-synced tournament, staff correct name, tier, beginAt, endAt and leagueId (and imageUrl or format freely); the event, slug, participants and bracket stay with the sync, and a roster is corrected with set_tournament_roster. A correction needs a sourceUrl (or a source already recorded on the stage), and later syncs keep each corrected value instead of PandaScore's; pass endAt null to hand the end date back to the sync. Manual tournaments accept all listed fields. eventId moves a manual tournament to another event as one of its stages; the event it leaves stays stored but drops off the site once it has no stage. A tournament that has an event of its own keeps that event's name, slug and league in step with its own; rename or re-slug a shared event with update_event. The response includes participants for manual and PandaScore tournaments.",
+      "Update a tournament. Every listed field works on manual and PandaScore tournaments. On a PandaScore tournament a correction needs a sourceUrl (or a source already recorded on the stage) and wins over the sync: later syncs keep each corrected value, including its event, format, participants, bracket flag and corrected rosters; pass endAt null to hand the end date back to the sync. eventId moves a tournament to another event as one of its stages; the event it leaves stays stored but drops off the site once it has no stage. A manual tournament that has an event of its own keeps that event's name, slug and league in step with its own; rename or re-slug a shared event with update_event. The response includes participants for manual and PandaScore tournaments.",
     handler: async ({ tournamentId, ...input }) => {
       const tournament = await manualTournamentService.update(tournamentId, input);
 
@@ -526,18 +526,18 @@ export const writeTools = ({
       ...describeFields(updateTournamentFields, {
         beginAt: "Start date (YYYY-MM-DD), or null.",
         endAt: "End date (YYYY-MM-DD), or null.",
-        eventId: "Event UUID to move this manual tournament to, from list_events or get_event.",
+        eventId: "Event UUID to move this tournament to, from list_events or get_event.",
         format:
           "Team size: 1v1, 2v2 or 3v3. The current participants (or the teamIds and playerParticipants sent with it) must fit the new format.",
         hasBracket:
-          "Manual tournaments only. true shows the stage as a bracket tree once its matches are linked; false is refused while any of its matches still has bracket links.",
+          "true shows the stage as a bracket tree once its matches are linked; false is refused while any of its matches still has bracket links.",
         imageUrl: "Cover image URL, or null.",
         leagueId: "League UUID, or null to clear the league.",
         name: "Tournament display name.",
         playerParticipants:
           "Replace the participants without a team (1v1 players, 2v2 duos) with this list; each entry lists the player UUIDs of one participant. Team participants are kept. The response lists each participant id.",
         rosters:
-          "Manual tournaments only. Replace the tournament roster of the listed participants (teamId of an existing participant, playerIds who played this tournament for the team, and optionally sourceUrl: the public page the roster comes from, null to clear it, never Liquipedia or BLAST.tv; omitted keeps the current source); other participants keep theirs. Applied after teamIds.",
+          "Replace the tournament roster of the listed participants (teamId of an existing participant, playerIds who played this tournament for the team, and optionally sourceUrl: the public page the roster comes from, null to clear it, never Liquipedia or BLAST.tv; omitted keeps the current source); other participants keep theirs. On a PandaScore tournament a roster without its own sourceUrl takes the correction source. Applied after teamIds.",
         slug: "URL slug of the event this tournament has of its own. Not allowed with eventId.",
         sourceUrl:
           "Public page the corrected values come from: the official rules, the organiser's announcement or a VOD; never Liquipedia, a mirror of it or BLAST.tv. Recorded as the stage source; null clears it.",
@@ -553,18 +553,30 @@ export const writeTools = ({
 
   defineTool({
     description:
-      "Run a PandaScore sync. With pandascoreId and tournamentId, link that manual tournament to its PandaScore tournament when the sync did not match it automatically: the manual tournament becomes the synced stage (keeping its id, URLs and image) and PandaScore fills its details and matches, so no duplicate is created; fails if that PandaScore tournament is already imported as another tournament. With pandascoreId only, import or refresh that PandaScore tournament (e.g. 21623 for EWC 2026 Group A), for one that exists on PandaScore but is missing from sarpbc. With tournamentId only, refresh that synced tournament. With neither, discover missing tournaments (reconcile past, upcoming and running) then apply PandaScore incidents (creations and updates).",
+      "Run a PandaScore sync. The sync links a PandaScore tournament to the manual stage it clearly is (same league, close name, overlapping dates, mostly the same teams) and proposes a link_pandascore for staff review when unsure; list_roster_proposals shows those. With pandascoreId and tournamentId, link that manual tournament to its PandaScore tournament: the manual tournament becomes the synced stage (keeping its id, URLs, image, event, match names, sides and bracket links), each PandaScore match claims the manual match with the same two teams in the same round and updates its times and scores, and PandaScore matches without one are created. If that PandaScore tournament was already imported as another stage, that duplicate is merged in: its games, stats, lineups, streams, viewership, VODs, comments and picks move to the matching manual matches, its other matches move into the manual stage, then the duplicate and its event, when left empty, are deleted, freeing the event slug; nothing is excluded from the sync. The result reports the matches claimed and created and what the merge moved. With pandascoreId only, import or refresh that PandaScore tournament (e.g. 21623 for EWC 2026 Group A), for one that exists on PandaScore but is missing from sarpbc. With tournamentId only, refresh that synced tournament. With neither, discover missing tournaments (reconcile past, upcoming and running) then apply PandaScore incidents (creations and updates).",
     handler: async ({ pandascoreId, tournamentId }) => {
       if (pandascoreId !== undefined) {
-        const tournament = await pandascoreTournamentSync.executeByPandascoreId(
+        const outcome = await pandascoreTournamentSync.executeByPandascoreId(
           pandascoreId,
           tournamentId,
         );
 
+        if (outcome.kind === "proposed") {
+          return {
+            entityId: outcome.link.tournamentId,
+            result: { proposedLink: outcome.link, scope: "proposed_link" },
+          };
+        }
+
+        const { tournament, claimedMatches, createdMatches, merged } = outcome;
+
         return {
           entityId: tournament.id,
           result: {
+            claimedMatches,
+            createdMatches,
             id: tournament.id,
+            merged,
             name: tournament.name,
             pandascoreId: tournament.pandascoreId,
             source: tournament.source,

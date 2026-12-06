@@ -1,9 +1,8 @@
 import { allocateSlug, eventSlug, toSlug } from "@sarpbc/utils";
-import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { League } from "../domain/league";
-import { TournamentEvent, assertEventEditable, isEventSynced } from "../domain/tournament-event";
+import { TournamentEvent, isEventSynced } from "../domain/tournament-event";
 import { recordCorrection } from "../../common/domain/staff-fields";
 import type { LeagueStaffField } from "../domain/league";
 import type { EventStaffField } from "../domain/tournament-event";
@@ -208,20 +207,5 @@ export class ManualCatalogService {
     await this.afterCommit.settle({ tournamentIds: stageIds });
 
     return await this.findEvent(id);
-  }
-  async deleteEvent(id: string) {
-    await this.transaction.run(async ({ events }) => {
-      const event = await requireEvent(events, id);
-      const stages = await events.stages(event.id);
-      assertEventEditable(event, stages);
-
-      if (stages.length > 0) {
-        throw new ConflictError(
-          `${event.name} still has ${stages.length} ${stages.length === 1 ? "stage" : "stages"}; delete or move them first`,
-        );
-      }
-
-      await events.remove(event.id);
-    });
   }
 }

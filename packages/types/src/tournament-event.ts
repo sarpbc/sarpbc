@@ -30,7 +30,8 @@ export interface TournamentEventDetail extends TournamentEvent<TournamentDetail>
 }
 
 export interface ManualEvent extends TournamentEvent<TournamentListItem> {
-  editable: boolean;
+  /** The PandaScore sync follows the event, so a staff correction needs a source. */
+  synced: boolean;
 }
 
 export interface EventInput {
