@@ -44,24 +44,3 @@ export const claimForPandascore = (
     markStaffFields(tournament, ["endAt"]);
   }
 };
-
-export const assertTournamentDeletable = (source: DataSource) => {
-  switch (source) {
-    case "manual": {
-      return;
-    }
-
-    case "pandascore":
-    case "startgg": {
-      throw new InvalidInputError(
-        `Only manual stages can be deleted; this one is imported from ${source === "pandascore" ? "PandaScore" : "start.gg"}.`,
-      );
-    }
-
-    default: {
-      const exhaustive: never = source;
-
-      throw new Error(`Unhandled source: ${String(exhaustive)}`);
-    }
-  }
-};

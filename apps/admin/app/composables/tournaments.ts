@@ -1,12 +1,15 @@
 import type {
   AppendReplayInput,
   AttachReplayInput,
+  CompetitionDeletionPreview,
   EventInput,
   League,
   LeagueInput,
   ManualEvent,
   MatchLineupInput,
   MatchLineupsResponse,
+  PandascoreExclusion,
+  PandascoreExclusionKind,
   PlayerAwardType,
   StatsImport,
   StatsPlayerAccounts,
@@ -205,6 +208,31 @@ export const deleteEvent = async (id: string) => {
 
 export const deleteTournament = async (id: string) => {
   await apiFetch(`/tournaments/${id}`, { method: "DELETE" });
+};
+
+export const getEventDeletionSummary = async (id: string) =>
+  await apiFetch<CompetitionDeletionPreview>(`/events/${id}/deletion-summary`, {
+    method: "GET",
+  });
+
+export const getTournamentDeletionSummary = async (id: string) =>
+  await apiFetch<CompetitionDeletionPreview>(`/tournaments/${id}/deletion-summary`, {
+    method: "GET",
+  });
+
+export const getPandascoreExclusions = async () => {
+  const res = await apiFetch<{ exclusions: PandascoreExclusion[] }>("/pandascore-exclusions", {
+    method: "GET",
+  });
+
+  return res.exclusions;
+};
+
+export const liftPandascoreExclusion = async (
+  kind: PandascoreExclusionKind,
+  pandascoreId: number,
+) => {
+  await apiFetch(`/pandascore-exclusions/${kind}/${pandascoreId}`, { method: "DELETE" });
 };
 
 export const createTournament = async (body: ManualTournamentInput) => {

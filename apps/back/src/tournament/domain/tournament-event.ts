@@ -1,7 +1,6 @@
 import { v4 } from "uuid";
 import type { TournamentEventRef, DataSource, Stream, Viewership } from "@sarpbc/types";
 import { isoDay } from "@sarpbc/utils";
-import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { nonBlank } from "../../common/domain/text";
 import type { League } from "./league";
 
@@ -23,17 +22,6 @@ export class TournamentEvent {
 
 export const isEventSynced = (event: TournamentEvent, stages: readonly { source: DataSource }[]) =>
   event.pandascoreSerieId !== null || stages.some((stage) => stage.source === "pandascore");
-
-export const assertEventEditable = (
-  event: TournamentEvent,
-  stages: readonly { source: DataSource }[],
-) => {
-  if (isEventSynced(event, stages)) {
-    throw new InvalidInputError(
-      "This event is managed by the PandaScore sync. Only manual events can be edited.",
-    );
-  }
-};
 
 /**
  * A manual tournament created without an event gets an event of its own, named after it. Only that

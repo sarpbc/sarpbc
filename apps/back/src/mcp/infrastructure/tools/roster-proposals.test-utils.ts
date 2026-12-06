@@ -1,5 +1,6 @@
-import type { RosterChange, RosterProposalStatus } from "@sarpbc/types";
+import type { RosterProposalStatus } from "@sarpbc/types";
 import type {
+  ProposedChange as ProposedRosterChange,
   RosterProposalList,
   RosterProposalService,
   TeamLogoProposal,
@@ -7,12 +8,12 @@ import type {
 import { RosterProposal } from "../../../roster-proposal/domain/roster-proposal";
 
 export interface ProposedChange {
-  change: RosterChange;
+  change: ProposedRosterChange;
   sourceUrl: string;
   proposedById: string;
 }
 
-export const proposed = (change: RosterChange, sourceUrl = "", proposedById = "u1") => ({
+export const proposed = (change: ProposedRosterChange, sourceUrl = "", proposedById = "u1") => ({
   change,
   proposedById,
   sourceUrl,
@@ -32,7 +33,7 @@ export class FakeRosterProposals implements Pick<
     this.failure = error;
   }
 
-  async propose(change: RosterChange, sourceUrl: string, proposedById: string) {
+  async propose(change: ProposedRosterChange, sourceUrl: string, proposedById: string) {
     this.throwPendingFailure();
     this.changes.push({ change, proposedById, sourceUrl });
 

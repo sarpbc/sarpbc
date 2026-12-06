@@ -40,7 +40,6 @@ export const memoryTournamentWriter = () => {
   const unknownPlayerIds = new Set<string>();
   const savedTournaments: Tournament[] = [];
   const savedParticipants: ParticipantSnapshot[] = [];
-  const removedTournamentIds: string[] = [];
   const removedParticipantIds: string[] = [];
   const placements: ReadonlyMap<string, number | null>[] = [];
 
@@ -61,15 +60,10 @@ export const memoryTournamentWriter = () => {
     playersByTeam,
     playersExist: async (ids: string[]) => ids.every((id) => !unknownPlayerIds.has(id)),
     referencesByParticipant,
-    remove: async (id: string) => {
-      removedTournamentIds.push(id);
-      tournaments.delete(id);
-    },
     removeParticipant: async (id: string) => {
       removedParticipantIds.push(id);
     },
     removedParticipantIds,
-    removedTournamentIds,
     save: async (tournament: Tournament) => {
       savedTournaments.push(tournament);
       tournaments.set(tournament.id, tournament);

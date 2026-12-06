@@ -1,5 +1,6 @@
 import { EntityManager } from "@mikro-orm/postgresql";
 import { RosterSyncWriter } from "../../../roster/infrastructure/roster-persistence";
+import { replyDeletion } from "../../../reply/infrastructure/composition";
 import type { CompetitionTransaction, CompetitionWriteScope } from "../../application/ports";
 import { CompetitionAwardWriter } from "./player-award.writer";
 import { CompetitionPrizeWriter } from "./tournament-prize.writer";
@@ -7,6 +8,8 @@ import { CompetitionLineupWriter } from "./match-lineup.writer";
 import { CompetitionTournamentWriter } from "./tournament.writer";
 import { CompetitionMatchWriter } from "./match.writer";
 import { CompetitionEventWriter } from "./event.writer";
+import { CompetitionDeletionStore } from "./competition-deletion.store";
+import { PandascoreExclusionStore } from "./pandascore-exclusion.store";
 
 const lazyWriteScope = (em: EntityManager) => {
   let tournaments: CompetitionTournamentWriter | undefined;
@@ -16,14 +19,27 @@ const lazyWriteScope = (em: EntityManager) => {
   let awards: CompetitionAwardWriter | undefined;
   let prizes: CompetitionPrizeWriter | undefined;
   let lineups: CompetitionLineupWriter | undefined;
+  let deletions: CompetitionDeletionStore | undefined;
+  let exclusions: PandascoreExclusionStore | undefined;
   const tournamentWriter = () => (tournaments ??= new CompetitionTournamentWriter(em));
 
   return {
     get awards() {
       return (awards ??= new CompetitionAwardWriter(em));
     },
+    comments: {
+      deleteForMatch: async (matchId: string) => {
+        await replyDeletion(em).deleteAllForTarget("match", matchId);
+      },
+    },
+    get deletions() {
+      return (deletions ??= new CompetitionDeletionStore(em));
+    },
     get events() {
       return (events ??= new CompetitionEventWriter(em));
+    },
+    get exclusions() {
+      return (exclusions ??= new PandascoreExclusionStore(em));
     },
     get lineups() {
       return (lineups ??= new CompetitionLineupWriter(em));

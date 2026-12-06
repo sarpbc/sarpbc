@@ -83,18 +83,10 @@ describe(ManualTournamentService, () => {
       },
     };
 
-    const trackedWriter = {
-      ...writer,
-      remove: async (id: string) => {
-        events.push("remove");
-        await writer.remove(id);
-      },
-    };
-
     const scoped = transactionOver({
       events: eventPort,
       matches: matchWriter,
-      tournaments: trackedWriter,
+      tournaments: writer,
     });
 
     service = new ManualTournamentService(
@@ -573,35 +565,5 @@ describe(ManualTournamentService, () => {
         InvalidInputError,
       );
     });
-  });
-
-  it("deletes a manual stage without matches and invalidates it after commit", async () => {
-    tournament.source = "manual";
-    await service.delete("ewc");
-    expect(writer.removedTournamentIds).toStrictEqual(["ewc"]);
-    expect(events).toStrictEqual(["remove", "commit", "invalidate"]);
-  });
-
-  it.each(["pandascore", "startgg"] as const)("refuses to delete a %s stage", async (source) => {
-    tournament.source = source;
-    await expect(service.delete("ewc")).rejects.toBeInstanceOf(InvalidInputError);
-    expect(writer.removedTournamentIds).toStrictEqual([]);
-  });
-
-  it("refuses to delete a stage that still has matches", async () => {
-    tournament.source = "manual";
-    matchWriter.timingsByTournament.set("ewc", [
-      { beginAt: null, endAt: null, status: "not_started" },
-    ]);
-    await expect(service.delete("ewc")).rejects.toThrow(
-      new ConflictError("Group A still has 1 match; delete them first"),
-    );
-    expect(writer.removedTournamentIds).toStrictEqual([]);
-    expect(cache.invalidated).toStrictEqual([]);
-  });
-
-  it("reports a missing stage", async () => {
-    writer.tournaments.clear();
-    await expect(service.delete("missing")).rejects.toBeInstanceOf(NotFoundError);
   });
 });

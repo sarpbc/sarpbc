@@ -86,7 +86,16 @@ describe(MatchLineupService, () => {
     get awards() {
       return unused();
     },
+    get comments() {
+      return unused();
+    },
+    get deletions() {
+      return unused();
+    },
     get events() {
+      return unused();
+    },
+    get exclusions() {
       return unused();
     },
     lineups: lineupWriter,

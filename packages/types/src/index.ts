@@ -243,6 +243,15 @@ export type {
 
 export { ROSTER_PROPOSAL_STATUSES } from "./roster-change";
 
+export { PANDASCORE_EXCLUSION_KINDS } from "./competition-deletion";
+
+export type {
+  CompetitionDeletionPreview,
+  CompetitionDeletionSummary,
+  PandascoreExclusion,
+  PandascoreExclusionKind,
+} from "./competition-deletion";
+
 export type {
   RosterChange,
   RosterProposal,

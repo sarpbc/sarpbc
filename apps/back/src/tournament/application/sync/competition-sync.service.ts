@@ -6,10 +6,12 @@ import type {
 } from "../ports";
 import type { CompetitionIncident, UpsertMatchCommand, UpsertTournamentCommand } from "../feed";
 import { assertPandascoreUpsertAllowed } from "../../domain/tournament-source";
+import { excludedImportError } from "../../domain/pandascore-exclusion";
 import type { AppliedTournament } from "./sync-applied";
 import { applyDeletion, applyLeague, applySerie } from "./sync-catalog";
 import { applyMatches } from "./sync-matches";
 import { applyTournament, settleEndAt } from "./sync-tournament";
+import { syncExclusion } from "./sync-exclusions";
 
 type IncidentChange = Exclude<CompetitionIncident, { changeType: "deletion" }>;
 
@@ -19,12 +21,19 @@ export class CompetitionSyncService {
     private readonly afterCommit: CompetitionAfterCommit,
     private readonly diagnostics: CompetitionDiagnostics,
   ) {}
+  /** An explicit import: a tournament or serie staff deleted is refused until they lift its exclusion. */
   async upsertTournament(
     command: UpsertTournamentCommand,
     matches: UpsertMatchCommand[] = [],
     linkTournamentId?: string,
   ) {
     const result = await this.transaction.run(async (scope) => {
+      const exclusion = await syncExclusion(scope.exclusions, command);
+
+      if (exclusion) {
+        throw excludedImportError(exclusion);
+      }
+
       const { tournament, stageIds } = await applyTournament(
         scope,
         this.diagnostics,
@@ -66,6 +75,10 @@ export class CompetitionSyncService {
   ) {
     switch (incident.kind) {
       case "tournament": {
+        if (await syncExclusion(scope.exclusions, incident.command)) {
+          return null;
+        }
+
         const { tournament, stageIds } = await applyTournament(
           scope,
           this.diagnostics,
@@ -85,7 +98,7 @@ export class CompetitionSyncService {
 
         if (existing) {
           applied = { stageIds: [existing.id], tournament: existing };
-        } else if (backfill) {
+        } else if (backfill && !(await syncExclusion(scope.exclusions, backfill))) {
           applied = await applyTournament(scope, this.diagnostics, backfill);
         }
 
@@ -123,7 +136,11 @@ export class CompetitionSyncService {
       }
 
       case "serie": {
-        return await applySerie(scope.events, incident.command);
+        const serie = { kind: "serie", pandascoreId: incident.command.pandascoreId } as const;
+
+        return (await scope.exclusions.excluded(serie))
+          ? null
+          : await applySerie(scope.events, incident.command);
       }
 
       default: {

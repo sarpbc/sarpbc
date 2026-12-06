@@ -51,6 +51,8 @@ import { SyncNewTournamentsUseCase } from "../../application/sync/sync-new-tourn
 import { SyncPandascoreTournamentUseCase } from "../../application/sync/sync-pandascore-tournament.use-case";
 import { TOURNAMENT_QUERIES } from "../competition-queries.tokens";
 import { ManualTournamentService } from "../../application/manual-tournament.service";
+import { CompetitionDeletionService } from "../../application/competition-deletion.service";
+import { CurrentUserId } from "../../../user/infrastructure/http/decorator/current-user.decorator";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { MatchService } from "../../application/match/match.service";
 import { StreamService } from "../../application/stream.service";
@@ -107,6 +109,7 @@ export class TournamentController {
     @Inject(GAME_STATS_STORE) private readonly gameStats: Pick<GameStatsStore, "byMatch">,
     private readonly viewershipService: ViewershipService,
     private readonly playerStatsService: TournamentPlayerStatsService,
+    private readonly deletionService: CompetitionDeletionService,
   ) {}
 
   @Get()
@@ -212,10 +215,17 @@ export class TournamentController {
 
   @RequirePermissions("tournaments.manage")
   @UseGuards(AuthGuard, PermissionGuard)
+  @Get(":id/deletion-summary")
+  async deletionSummary(@Param("id") id: string) {
+    return await this.deletionService.preview({ id, kind: "tournament" });
+  }
+
+  @RequirePermissions("tournaments.manage")
+  @UseGuards(AuthGuard, PermissionGuard)
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param("id") id: string) {
-    await this.manualTournamentService.delete(id);
+  async delete(@Param("id") id: string, @CurrentUserId() userId: string) {
+    await this.deletionService.delete({ id, kind: "tournament" }, userId);
   }
 
   @RequirePermissions("tournaments.manage")

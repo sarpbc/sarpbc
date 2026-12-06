@@ -57,7 +57,7 @@ export const applySerie = async (events: EventWriter, command: UpsertSerieComman
 const mergeSerie = async (scope: CompetitionWriteScope, serieId: number, intoId: number) => {
   const from = await scope.events.bySerieId(serieId);
 
-  if (!from) {
+  if (!from || (await scope.exclusions.excluded({ kind: "serie", pandascoreId: intoId }))) {
     return null;
   }
 

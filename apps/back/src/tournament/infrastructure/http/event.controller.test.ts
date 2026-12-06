@@ -5,8 +5,9 @@ import { Tournament } from "../../domain/tournament";
 import { TournamentEvent } from "../../domain/tournament-event";
 import { CachedTournamentRead } from "../cache/cached-tournament.read";
 import { EventController } from "./event.controller";
+import { CompetitionDeletionService } from "../../application/competition-deletion.service";
 import { tournamentQueries } from "../../../../test/competition-doubles";
-import { present } from "../../../../test/doubles";
+import { present, unconstructed } from "../../../../test/doubles";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { CompetitionAfterCommit } from "../../application/after-commit";
 import { StreamService } from "../../application/stream.service";
@@ -108,6 +109,7 @@ describe(EventController, () => {
     unusedStreams,
     unusedViewerships,
     new TournamentPlayerStatsService(stats),
+    unconstructed(CompetitionDeletionService),
   );
 
   beforeEach(() => {

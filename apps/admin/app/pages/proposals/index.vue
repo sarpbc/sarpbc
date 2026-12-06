@@ -13,8 +13,14 @@ const dateFormatter = useDateFormatter({ dateStyle: "medium", timeStyle: "short"
 
 const user = useUser();
 
-const isDeletion = ({ change }: RosterProposal) =>
-  change.kind === "delete_match" || change.kind === "delete_team";
+const DELETION_KINDS = new Set<RosterProposal["change"]["kind"]>([
+  "delete_match",
+  "delete_team",
+  "delete_tournament",
+  "delete_event",
+]);
+
+const isDeletion = ({ change }: RosterProposal) => DELETION_KINDS.has(change.kind);
 
 const canReview = (proposal: RosterProposal) =>
   hasPermission(user.value, requiredPermission(proposal.change));
@@ -380,11 +386,38 @@ const aliasRows = (
   ];
 };
 
+const competitionDeletionRows = (
+  change: Extract<RosterProposal["change"], { kind: "delete_tournament" | "delete_event" }>,
+) => {
+  const target =
+    change.kind === "delete_tournament"
+      ? { key: "tournamentId", value: change.tournamentId }
+      : { key: "eventId", value: change.eventId };
+
+  return [
+    {
+      key: target.key,
+      label: t(`page.proposals.fields.${target.key}`),
+      value: nameOf(target.value),
+    },
+    { key: "reason", label: t("page.proposals.fields.reason"), value: change.reason },
+    ...Object.entries(change.summary).flatMap(([key, count]) =>
+      count > 0
+        ? [{ key, label: t(`page.tournaments.deletion.summary.${key}`), value: String(count) }]
+        : [],
+    ),
+  ] satisfies ProposalRow[];
+};
+
 const changeRows = (proposal: RosterProposal) => {
   const { change } = proposal;
 
   if (change.kind === "set_tournament_prizes") {
     return prizesRows(change);
+  }
+
+  if (change.kind === "delete_tournament" || change.kind === "delete_event") {
+    return competitionDeletionRows(change);
   }
 
   if (change.kind === "update_tournament_prize") {

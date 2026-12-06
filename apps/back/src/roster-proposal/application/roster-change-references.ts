@@ -16,8 +16,10 @@ const playerReferences: ReferenceTable = {
   create_contract: (change) => [change.playerId],
   create_player: none,
   create_team: none,
+  delete_event: none,
   delete_match: none,
   delete_team: none,
+  delete_tournament: none,
   merge_players: (change) => [change.keptId, change.duplicateId],
   merge_teams: none,
   remove_player_from_team: (change) => [change.playerId],
@@ -46,11 +48,13 @@ const teamReferences: ReferenceTable = {
   create_contract: (change) => [change.teamId],
   create_player: (change) => (change.teamId === undefined ? [] : [change.teamId]),
   create_team: none,
+  delete_event: none,
   delete_match: none,
   delete_team: (change) =>
     change.mergeIntoTeamId !== undefined && change.mergeIntoTeamId !== ""
       ? [change.teamId, change.mergeIntoTeamId]
       : [change.teamId],
+  delete_tournament: none,
   merge_players: none,
   merge_teams: (change) => [change.keptId, change.duplicateId],
   remove_player_from_team: (change) => [change.teamId],

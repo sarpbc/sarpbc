@@ -1,5 +1,7 @@
 import type {
+  CompetitionDeletionSummary,
   DataSource,
+  PandascoreExclusion,
   PlayerAwardType,
   PlayerProfileAward,
   MatchLineupInput,
@@ -23,6 +25,11 @@ import type { MatchDecided } from "../domain/match-decided";
 import type { MatchReferences } from "../domain/match-deletion";
 import type { LineupRow } from "../domain/match-lineup";
 import type { StageBracket } from "../domain/bracket";
+import type { DeletionEvent } from "../domain/competition-deletion";
+import type {
+  PandascoreExclusionEntry,
+  PandascoreExclusionRef,
+} from "../domain/pandascore-exclusion";
 import type { UpsertPlayerCommand, UpsertTeamCommand } from "../../roster/application/imports";
 import type { Player } from "../../roster/domain/player";
 import type { EntityRef } from "../../common/domain/entity-ref";
@@ -107,7 +114,6 @@ export interface TournamentWriter {
   saveParticipant: (participant: ParticipantSnapshot) => Promise<void>;
   setPlacements: (placements: ReadonlyMap<string, number | null>) => Promise<void>;
   removeParticipant: (id: string) => Promise<void>;
-  remove: (id: string) => Promise<void>;
   participantReferences: (
     tournamentId: string,
     participantId: string,
@@ -249,6 +255,53 @@ export interface LineupWriter {
   replace: (matchId: string, lineups: MatchLineupInput[]) => Promise<void>;
 }
 
+export interface CompetitionDeletionQueries {
+  event: (id: string) => Promise<DeletionEvent | null>;
+  /** The event holding the stage, with every one of its stages. */
+  eventOfStage: (stageId: string) => Promise<DeletionEvent | null>;
+  /** Counts what deleting these stages removes, and the event's own rows when `eventId` goes too. */
+  summary: (scope: {
+    stageIds: readonly string[];
+    eventId: string | null;
+  }) => Promise<CompetitionDeletionSummary>;
+}
+
+/** Each step removes rows whose foreign keys would otherwise block the next one. */
+export interface CompetitionDeletionWriter extends Pick<
+  CompetitionDeletionQueries,
+  "event" | "eventOfStage"
+> {
+  matchIds: (stageIds: readonly string[]) => Promise<string[]>;
+  /** Links into or out of these matches. */
+  removeBracketLinks: (matchIds: readonly string[]) => Promise<void>;
+  removeMatchResults: (matchIds: readonly string[]) => Promise<void>;
+  removePicks: (matchIds: readonly string[]) => Promise<void>;
+  /** Their games, replays, game stat rows and lineups cascade. */
+  removeMatches: (matchIds: readonly string[]) => Promise<void>;
+  removeAwards: (stageIds: readonly string[]) => Promise<void>;
+  removePrizes: (stageIds: readonly string[]) => Promise<void>;
+  removeParticipants: (stageIds: readonly string[]) => Promise<void>;
+  /** Circuit entries and stats imports cascade; season path entries and facts lose their link. */
+  removeStages: (stageIds: readonly string[]) => Promise<void>;
+}
+
+/** Match comments go through the reply feature's deletion path, with their notifications and reports. */
+export interface MatchCommentDeletion {
+  deleteForMatch: (matchId: string) => Promise<void>;
+}
+
+export interface PandascoreExclusionWriter {
+  excluded: (ref: PandascoreExclusionRef) => Promise<boolean>;
+  /** Keeps the first record of an id already excluded. */
+  add: (entry: PandascoreExclusionEntry) => Promise<void>;
+  remove: (ref: PandascoreExclusionRef) => Promise<boolean>;
+}
+
+export interface PandascoreExclusionQueries {
+  list: () => Promise<PandascoreExclusion[]>;
+  excludedIds: () => Promise<{ tournaments: Set<number>; series: Set<number> }>;
+}
+
 export interface CompetitionWriteScope {
   tournaments: TournamentWriter;
   events: EventWriter;
@@ -257,6 +310,9 @@ export interface CompetitionWriteScope {
   awards: AwardWriter;
   prizes: PrizeWriter;
   lineups: LineupWriter;
+  deletions: CompetitionDeletionWriter;
+  comments: MatchCommentDeletion;
+  exclusions: PandascoreExclusionWriter;
 }
 
 export interface CompetitionTransaction {

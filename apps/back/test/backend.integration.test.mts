@@ -3022,16 +3022,9 @@ describe("backend integration", () => {
       );
 
       await check(
-        "staff delete an empty manual stage with its participants, awards and prizes",
+        "staff delete a double elimination stage and a multi-stage event with all their data, keep players, teams, contracts and the league, and lift the PandaScore exclusion",
         async () => {
-          await verifyStageDeletion({
-            memberCookie,
-            orm,
-            pandascoreStageId: competition.tournamentId,
-            playerIds: [competition.playerId, player.id],
-            request,
-            staffCookie,
-          });
+          await verifyStageDeletion({ memberCookie, orm, request, staffCookie });
         },
       );
 

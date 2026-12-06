@@ -1,5 +1,4 @@
 import { SITE_TIME_ZONE, endOfIsoDayIn, stageSlug } from "@sarpbc/utils";
-import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { Tournament } from "../domain/tournament";
@@ -7,7 +6,6 @@ import type { TournamentStaffField } from "../domain/tournament";
 import { correctionSource, recordCorrection } from "../../common/domain/staff-fields";
 import { toEventRef } from "../domain/tournament-event";
 import type { TournamentParticipant } from "../domain/tournament-participant";
-import { assertTournamentDeletable } from "../domain/tournament-source";
 import { assertLineupFitsFormat, playerGroupKey } from "../domain/tournament-format";
 import type {
   CreateTournamentInput,
@@ -301,27 +299,6 @@ export class ManualTournamentService {
 
       tournament.pickemsEnabled = enabled;
       await tournaments.save(tournament);
-    });
-    await this.afterCommit.settle({ tournamentIds: [id] });
-  }
-  async delete(id: string) {
-    await this.transaction.run(async ({ tournaments, matches }) => {
-      const tournament = await tournaments.load(id);
-
-      if (!tournament) {
-        throw new NotFoundError(`Tournament with id "${id}" was not found.`);
-      }
-
-      assertTournamentDeletable(tournament.source);
-      const { length } = await matches.timings(id);
-
-      if (length > 0) {
-        throw new ConflictError(
-          `${tournament.name} still has ${length} ${length === 1 ? "match" : "matches"}; delete them first`,
-        );
-      }
-
-      await tournaments.remove(id);
     });
     await this.afterCommit.settle({ tournamentIds: [id] });
   }

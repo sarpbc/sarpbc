@@ -24,6 +24,8 @@ import { RequirePermissions } from "../../../user/infrastructure/http/decorator/
 import { PermissionGuard } from "../../../user/infrastructure/http/user.guard";
 import type { EventQueries } from "../../application/ports";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
+import { CompetitionDeletionService } from "../../application/competition-deletion.service";
+import { CurrentUserId } from "../../../user/infrastructure/http/decorator/current-user.decorator";
 import { StreamService } from "../../application/stream.service";
 import { SetStreamsDto } from "./dto/set-streams.dto";
 import { SetSourceDto } from "../../../common/infrastructure/http/dto/set-source.dto";
@@ -51,6 +53,7 @@ export class EventController {
     private readonly streamService: StreamService,
     private readonly viewershipService: ViewershipService,
     private readonly playerStatsService: TournamentPlayerStatsService,
+    private readonly deletionService: CompetitionDeletionService,
   ) {}
 
   @Get()
@@ -143,10 +146,17 @@ export class EventController {
 
   @RequirePermissions("tournaments.manage")
   @UseGuards(AuthGuard, PermissionGuard)
+  @Get(":id/deletion-summary")
+  async deletionSummary(@Param("id") id: string) {
+    return await this.deletionService.preview({ id, kind: "event" });
+  }
+
+  @RequirePermissions("tournaments.manage")
+  @UseGuards(AuthGuard, PermissionGuard)
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param("id") id: string) {
-    await this.catalogService.deleteEvent(id);
+  async remove(@Param("id") id: string, @CurrentUserId() userId: string) {
+    await this.deletionService.delete({ id, kind: "event" }, userId);
   }
 
   @Get(":event/player-stats")

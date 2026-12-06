@@ -16,6 +16,7 @@ import { unconstructed } from "../../../../test/doubles";
 import { ManualCatalogService } from "../../application/manual-catalog.service";
 import { ManualTournamentService } from "../../application/manual-tournament.service";
 import { MatchService } from "../../application/match/match.service";
+import { CompetitionDeletionService } from "../../application/competition-deletion.service";
 import { PlayerAwardService } from "../../application/player-award.service";
 import type { TournamentQueries } from "../../application/ports";
 import { memoryRedis } from "../cache/memory-redis.test-utils";
@@ -77,6 +78,7 @@ const controllerWith = (
     unusedGameStats,
     unusedViewerships,
     playerStats,
+    unconstructed(CompetitionDeletionService),
   );
 
 describe("TournamentController stage reads", () => {

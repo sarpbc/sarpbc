@@ -266,7 +266,9 @@
         "award_season_player": "Season award",
         "delete_match": "Delete match",
         "delete_team": "Delete team",
-        "set_circuit_stage_scale": "Points scale"
+        "set_circuit_stage_scale": "Points scale",
+        "delete_tournament": "Stage deletion",
+        "delete_event": "Event deletion"
       },
       "fields": {
         "playerId": "Player",
@@ -343,7 +345,9 @@
       },
       "deletionWarning": {
         "delete_match": "Approving permanently deletes this match with its scores and game stats, and recomputes standings and team records.",
-        "delete_team": "Approving permanently deletes this team, or merges it into the named team. A team that still has players, contracts, participations, matches or prizes is refused."
+        "delete_team": "Approving permanently deletes this team, or merges it into the named team. A team that still has players, contracts, participations, matches or prizes is refused.",
+        "delete_tournament": "Approving permanently deletes this stage with its matches, games, stats, participants, prizes and awards, and its event when it is the last stage. Players, teams, contracts and leagues are kept. A PandaScore stage is no longer imported.",
+        "delete_event": "Approving permanently deletes this event with all its stages, matches, games, stats, participants, prizes and awards. Players, teams, contracts and leagues are kept. A PandaScore event is no longer imported."
       }
     },
     "tournaments": {
@@ -390,11 +394,6 @@
         "subtitleManual": "Update tournament details and participating teams.",
         "subtitlePandascore": "Every field can be corrected. A correction needs a public source and wins over later PandaScore syncs, including the event, format, participants and bracket.",
         "saved": "Tournament saved"
-      },
-      "delete": {
-        "title": "Delete Stage",
-        "confirm": "Delete the stage {name}? Its participants, awards and prizes are deleted with it. Its event stays. This cannot be undone.",
-        "confirmButton": "Delete"
       },
       "form": {
         "name": "Name",
@@ -857,11 +856,6 @@
           "title": "Stages",
           "hint": "To add or move a tournament, open it and pick this event in its Event field.",
           "empty": "This event has no stages yet. It stays hidden from the public site until one is added."
-        },
-        "delete": {
-          "title": "Delete Event",
-          "confirm": "Delete the empty event {name}? Its public URL stops working. This cannot be undone.",
-          "confirmButton": "Delete"
         }
       },
       "leagues": {
@@ -940,6 +934,62 @@
         "save": "Save",
         "saved": "Roster source saved",
         "saveError": "Could not save the roster source"
+      },
+      "deletion": {
+        "title": {
+          "tournament": "Delete Stage",
+          "event": "Delete Event"
+        },
+        "action": {
+          "tournament": "Delete stage",
+          "event": "Delete event"
+        },
+        "confirm": {
+          "tournament": "Delete the stage {name} with everything below? This cannot be undone.",
+          "event": "Delete the event {name} with all its stages and everything below? This cannot be undone."
+        },
+        "loading": "Loading what will be deleted",
+        "loadError": "Could not load what this deletion removes.",
+        "kept": "Players, teams, contracts and leagues are kept.",
+        "excluded": "This comes from PandaScore and will not be imported again. Staff can lift the exclusion from Tournaments, PandaScore exclusions.",
+        "summary": {
+          "events": "Event",
+          "stages": "Stages",
+          "matches": "Matches",
+          "games": "Games",
+          "replays": "Replays",
+          "gameStats": "Player game stats",
+          "lineups": "Lineup entries",
+          "participants": "Participants",
+          "prizes": "Prizes",
+          "awards": "Awards",
+          "streams": "Stream lists",
+          "viewerships": "Viewership figures",
+          "picks": "Pick'em picks",
+          "comments": "Comments",
+          "statsImports": "Stats imports",
+          "circuitEntries": "Circuit entries"
+        }
+      },
+      "exclusions": {
+        "title": "PandaScore Exclusions",
+        "subtitle": "Stages and events deleted by staff are not imported again from PandaScore. Lift an exclusion to let the next sync or an import bring it back.",
+        "loadError": "Could not load the PandaScore exclusions.",
+        "empty": "No PandaScore stage or event is excluded.",
+        "columns": {
+          "name": "Name",
+          "kind": "Type",
+          "pandascoreId": "PandaScore ID",
+          "excludedBy": "Deleted by",
+          "createdAt": "Deleted on"
+        },
+        "kinds": {
+          "tournament": "Stage",
+          "serie": "Event"
+        },
+        "lift": "Lift exclusion",
+        "lifted": "{name} can be imported again.",
+        "liftFailed": "Could not lift the exclusion."
       }
     },
     "pickems": {

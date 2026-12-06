@@ -146,6 +146,14 @@
   {
     "controller": "\"events\"",
     "verb": "GET",
+    "path": "\":id/deletion-summary\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"events\"",
+    "verb": "GET",
     "path": "\":id/streams\"",
     "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
@@ -590,6 +598,22 @@
     "status": null,
     "guards": [],
     "permissions": []
+  },
+  {
+    "controller": "\"pandascore-exclusions\"",
+    "verb": "DELETE",
+    "path": "\":kind/:pandascoreId\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"pandascore-exclusions\"",
+    "verb": "GET",
+    "path": "\"\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
   },
   {
     "controller": "\"pickem\"",
@@ -1438,6 +1462,14 @@
     "status": null,
     "guards": [],
     "permissions": []
+  },
+  {
+    "controller": "\"tournaments\"",
+    "verb": "GET",
+    "path": "\":id/deletion-summary\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
   },
   {
     "controller": "\"tournaments\"",

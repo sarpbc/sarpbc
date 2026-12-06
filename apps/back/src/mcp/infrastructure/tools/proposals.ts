@@ -41,6 +41,6 @@ export const requirePermission = (user: McpUser, permission: StaffPermission) =>
   }
 };
 
-export const requireChangePermission = (user: McpUser, change: RosterChange) => {
+export const requireChangePermission = (user: McpUser, change: Pick<RosterChange, "kind">) => {
   requirePermission(user, requiredPermission(change));
 };

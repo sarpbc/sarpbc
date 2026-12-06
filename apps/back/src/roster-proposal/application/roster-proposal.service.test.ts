@@ -34,6 +34,7 @@ describe(RosterProposalService, () => {
   let teamAliases: ReturnType<typeof setup>["teamAliases"];
   let tournamentRosters: ReturnType<typeof setup>["tournamentRosters"];
   let failNext: ReturnType<typeof setup>["failNext"];
+  let competitionDeletions: ReturnType<typeof setup>["competitionDeletions"];
   let mergedPlayers: ReturnType<typeof setup>["mergedPlayers"];
   let service: RosterProposalService;
 
@@ -58,6 +59,7 @@ describe(RosterProposalService, () => {
       tournamentRosters,
       failNext,
       mergedPlayers,
+      competitionDeletions,
       service,
     } = setup());
   });
@@ -72,6 +74,20 @@ describe(RosterProposalService, () => {
   const deleteMatch = async (matchId: string) =>
     await service.propose(
       { kind: "delete_match", matchId, reason: "Series imported twice" },
+      "",
+      "journalist",
+    );
+
+  const deleteStage = async (tournamentId: string) =>
+    await service.propose(
+      { kind: "delete_tournament", reason: "Duplicate of the manual Kick-Off", tournamentId },
+      "",
+      "journalist",
+    );
+
+  const deleteEvent = async (eventId: string) =>
+    await service.propose(
+      { eventId, kind: "delete_event", reason: "Imported twice by the sync" },
       "",
       "journalist",
     );
@@ -666,6 +682,69 @@ describe(RosterProposalService, () => {
     it("refuses to merge a team into itself or into a missing team", async () => {
       await expect(deleteTeam("kc-copy", "kc-copy")).rejects.toThrow("into itself");
       await expect(deleteTeam("kc-copy", "nope")).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe("stage and event deletions", () => {
+    it("records the summary computed when proposed and deletes nothing yet", async () => {
+      const stage = await deleteStage("ps-playoffs");
+      const event = await deleteEvent("kickoff-2");
+
+      expect(stage.change).toMatchObject({
+        kind: "delete_tournament",
+        summary: { matches: 12, stages: 1 },
+        tournamentId: "ps-playoffs",
+      });
+      expect(event.change).toMatchObject({ eventId: "kickoff-2", summary: { matches: 46 } });
+      expect(competitionDeletions.delete).not.toHaveBeenCalled();
+    });
+
+    it("refuses to propose deleting a missing or start.gg stage", async () => {
+      await expect(deleteStage("missing-stage")).rejects.toThrow(NotFoundError);
+      await expect(deleteStage("startgg-cup")).rejects.toThrow("start.gg");
+      expect(saved.size).toBe(0);
+    });
+
+    it("runs the staff cascade with the reviewer once a tournament manager approves", async () => {
+      const stage = await deleteStage("ps-playoffs");
+      const event = await deleteEvent("kickoff-2");
+
+      const approvedStage = await service.approve(stage.id, "admin");
+      const approvedEvent = await service.approve(event.id, "admin");
+
+      expect(staff.permissions).toStrictEqual(["tournaments.manage", "tournaments.manage"]);
+      expect(competitionDeletions.delete).toHaveBeenNthCalledWith(
+        1,
+        { id: "ps-playoffs", kind: "tournament" },
+        "admin",
+      );
+      expect(competitionDeletions.delete).toHaveBeenNthCalledWith(
+        2,
+        { id: "kickoff-2", kind: "event" },
+        "admin",
+      );
+      expect(approvedStage).toMatchObject({ entityId: "ps-playoffs", status: "applied" });
+      expect(approvedEvent).toMatchObject({ entityId: "kickoff-2", status: "applied" });
+    });
+
+    it("keeps the deletion pending when the cascade fails at approval", async () => {
+      const { id } = await deleteStage("ps-playoffs");
+      failNext("competitionDeletions.delete", new ConflictError("Concurrent write"));
+
+      await expect(service.approve(id, "admin")).rejects.toThrow(ConflictError);
+
+      expect(saved.get(id)).toMatchObject({ entityId: null, status: "pending" });
+    });
+
+    it("names the stage and the event a pending deletion targets", async () => {
+      await deleteStage("ps-playoffs");
+      await deleteEvent("kickoff-2");
+
+      await service.list("pending");
+
+      expect(store.names).toHaveBeenCalledWith(
+        expect.objectContaining({ events: ["kickoff-2"], tournaments: ["ps-playoffs"] }),
+      );
     });
   });
 

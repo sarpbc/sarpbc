@@ -37,6 +37,12 @@ const matchGuard = async (id: string) => {
   }
 };
 
+const deletionGuard = async (id: string) => {
+  if (id === "missing-stage") {
+    throw new NotFoundError(`Tournament with id "${id}" was not found.`);
+  }
+};
+
 const emptyPrizes = { prizepool: null, prizes: [], source: "manual" as const };
 
 const stored = (key: string) => ({ key, url: `https://cdn.sarpbc.test/${key}` });
@@ -60,6 +66,7 @@ const awardError = (tournamentId: string, playerId: string) => {
 type FailureKey =
   | "awards.createForTeam"
   | "awards.requireProposable"
+  | "competitionDeletions.delete"
   | "lineups.set"
   | "logos.discard"
   | "logos.upload"
@@ -401,6 +408,46 @@ export const setupRosterProposalService = () => {
     },
   };
 
+  const emptySummary = {
+    awards: 0,
+    circuitEntries: 0,
+    comments: 0,
+    events: 0,
+    gameStats: 0,
+    games: 0,
+    lineups: 0,
+    matches: 0,
+    participants: 0,
+    picks: 0,
+    prizes: 0,
+    replays: 0,
+    stages: 1,
+    statsImports: 0,
+    streams: 0,
+    viewerships: 0,
+  };
+
+  const competitionDeletions = {
+    delete: async (target: { kind: "tournament" | "event"; id: string }) => {
+      throwIfFailing("competitionDeletions.delete");
+      await deletionGuard(target.id);
+
+      return { eventId: "kickoff", removedEvent: target.kind === "event" };
+    },
+    requireProposable: async (target: { kind: "tournament" | "event"; id: string }) => {
+      await deletionGuard(target.id);
+
+      if (target.id === "startgg-cup") {
+        throw new InvalidInputError("Deleting start.gg stages or events cannot be proposed");
+      }
+
+      return { ...emptySummary, matches: target.kind === "event" ? 46 : 12 };
+    },
+  };
+
+  vi.spyOn(competitionDeletions, "delete");
+  vi.spyOn(competitionDeletions, "requireProposable");
+
   const service = new RosterProposalService(
     store,
     rollingBack,
@@ -426,11 +473,13 @@ export const setupRosterProposalService = () => {
     teamAliases,
     seasons,
     tournamentRosters,
+    competitionDeletions,
   );
 
   return {
     awards,
     circuits,
+    competitionDeletions,
     contracts,
     failNext,
     lineups,

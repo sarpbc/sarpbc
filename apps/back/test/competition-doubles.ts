@@ -1,11 +1,14 @@
 import type {
   AwardWriter,
+  CompetitionDeletionWriter,
   CompetitionWriteScope,
   EventQueries,
   EventWriter,
   LineupWriter,
   MatchQueries,
+  MatchCommentDeletion,
   MatchWriter,
+  PandascoreExclusionWriter,
   PrizeWriter,
   RosterIdentityWriter,
   TournamentQueries,
@@ -23,7 +26,6 @@ export const tournamentWriter = (overrides: Partial<TournamentWriter> = {}) => (
   participantReferences: unused,
   participants: unused,
   playersExist: unused,
-  remove: unused,
   removeParticipant: unused,
   save: unused,
   saveLeague: unused,
@@ -88,9 +90,40 @@ export const lineupWriter = (overrides: Partial<LineupWriter> = {}) => ({
   ...overrides,
 });
 
+export const deletionWriter = (overrides: Partial<CompetitionDeletionWriter> = {}) => ({
+  event: unused,
+  eventOfStage: unused,
+  matchIds: unused,
+  removeAwards: unused,
+  removeBracketLinks: unused,
+  removeMatchResults: unused,
+  removeMatches: unused,
+  removeParticipants: unused,
+  removePicks: unused,
+  removePrizes: unused,
+  removeStages: unused,
+  ...overrides,
+});
+
+const commentDeletion = (overrides: Partial<MatchCommentDeletion> = {}) => ({
+  deleteForMatch: unused,
+  ...overrides,
+});
+
+/** Nothing is excluded unless a test says so; adding or lifting an exclusion is declared. */
+export const exclusionWriter = (overrides: Partial<PandascoreExclusionWriter> = {}) => ({
+  add: unused,
+  excluded: async () => false,
+  remove: unused,
+  ...overrides,
+});
+
 export const competitionScope = (overrides: Partial<CompetitionWriteScope> = {}) => ({
   awards: awardWriter(),
+  comments: commentDeletion(),
+  deletions: deletionWriter(),
   events: eventWriter(),
+  exclusions: exclusionWriter(),
   lineups: lineupWriter(),
   matches: matchWriter(),
   prizes: prizeWriter(),
