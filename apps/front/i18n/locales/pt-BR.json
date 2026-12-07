@@ -1230,14 +1230,11 @@
     "profile": {
       "title": "Perfil",
       "description": "Gerencie seu perfil e suas configurações no sarpbc.org.",
-      "account": "Conta",
       "logout": "Sair",
       "logoutFailed": "Não foi possível sair. Tente de novo.",
-      "staff": "Staff",
+      "staff": "Console da staff",
       "staffMode": {
-        "title": "Modo staff",
-        "label": "Editar pelo site",
-        "description": "Mostra ações da staff, como corrigir uma partida, nas páginas públicas neste navegador"
+        "label": "Editar pelo site"
       },
       "editProfile": "Editar perfil",
       "username": {
@@ -1256,7 +1253,8 @@
         "markAllRead": "Marcar todas como lidas",
         "replied": "{user} respondeu em {target}",
         "empty": "Nenhuma notificação por enquanto."
-      }
+      },
+      "moreActions": "Ações da conta"
     },
     "authentication": {
       "login": "Entrar",
