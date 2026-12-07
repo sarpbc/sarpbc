@@ -366,16 +366,22 @@ export const verifyMatchStats = async ({
   );
   assert.ok(overall.games >= stageStats.games, "the overall leaderboard counts every stage game");
 
-  const openEraResponse = await request("GET", "/stats/players?era=open");
-  const openEra = openEraResponse.json(playerStats);
-  assert.ok(openEra.games >= stageStats.games, "the open era counts games played since 2020");
-  const preOpenEraResponse = await request("GET", "/stats/players?era=pre-open");
-  const preOpenEra = preOpenEraResponse.json(playerStats);
+  const thisYear = new Date().getUTCFullYear();
+  const recentResponse = await request("GET", "/stats/players?period=last-3-months");
+  const recent = recentResponse.json(playerStats);
+  assert.ok(recent.games >= stageStats.games, "the last three months count today's games");
+  const thisYearResponse = await request("GET", `/stats/players?period=${thisYear}`);
   assert.ok(
-    preOpenEra.games <= overall.games - stageStats.games,
-    "the pre-open era leaves out games played since 2020",
+    thisYearResponse.json(playerStats).games >= stageStats.games,
+    "the current year counts today's games",
   );
-  await request("GET", "/stats/players?era=rlcs-x", undefined, undefined, 400);
+  const lastYearResponse = await request("GET", `/stats/players?period=${thisYear - 1}`);
+  assert.ok(
+    lastYearResponse.json(playerStats).games <= overall.games - stageStats.games,
+    "a past year leaves out today's games",
+  );
+  await request("GET", "/stats/players?period=2014", undefined, undefined, 400);
+  await request("GET", "/stats/players?period=rlcs-x", undefined, undefined, 400);
 
   const byTeamResponse = await request("GET", "/stats/players?by=team");
   const byTeam = byTeamResponse.json(playerStats);
@@ -408,7 +414,19 @@ export const verifyMatchStats = async ({
     career.events.reduce((sum, line) => sum + line.games, 0),
     "the career sums every event",
   );
+
+  const pastCareerResponse = await request(
+    "GET",
+    `/player/${playerId}/stats?period=${thisYear - 1}`,
+  );
+
+  assert.equal(
+    pastCareerResponse.json(playerCareer).events.some((line) => line.event.id === event.id),
+    false,
+    "a past year leaves out the events played today",
+  );
   await request("GET", "/player/not-a-uuid/stats", undefined, undefined, 400);
+  await request("GET", `/player/${playerId}/stats?period=soon`, undefined, undefined, 400);
 
   const linksUrl = `/tournaments/${tournamentId}/stats-players`;
   await request("GET", linksUrl, undefined, undefined, 401);

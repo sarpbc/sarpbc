@@ -9,6 +9,7 @@ import type {
   ProfileEarnings,
   ProfileMatchListItem,
   StatsEra,
+  StatsPeriod,
 } from "@sarpbc/types";
 
 export const getPlayerFromSlug = async (slug: string) => {
@@ -118,5 +119,5 @@ export const getPlayerComparison = async (a: string, b: string, era: StatsEra | 
   return comparison;
 };
 
-export const getPlayerStats = async (playerId: string) =>
-  await apiFetch<PlayerCareerStats>(`/player/${playerId}/stats`);
+export const getPlayerStats = async (playerId: string, period: StatsPeriod) =>
+  await apiFetch<PlayerCareerStats>(`/player/${playerId}/stats`, { query: { period } });

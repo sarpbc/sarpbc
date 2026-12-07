@@ -1,9 +1,9 @@
+import type { StatsRange } from "./stats-period";
 import type {
   PlayerCareerStats,
   PlayerEventStats,
   PlayerStatCounts,
   PlayerStatLine,
-  StatsEra,
   StatsGrouping,
   TournamentPlayerStats,
   TournamentPlayerStatsResponse,
@@ -45,7 +45,7 @@ export type StatsScope =
   | { kind: "tournaments"; ids: string[] }
   | {
       kind: "redistributable";
-      era: StatsEra | null;
+      range: StatsRange;
       minGames: StatsMinGames;
     };
 

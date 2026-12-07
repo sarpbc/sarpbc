@@ -43,6 +43,11 @@
         "emptyHint": "As premiações aparecem aqui assim que a distribuição de prêmios de um torneio é registrada.",
         "splitHint": "Um prêmio dividido entre vários jogadores é repartido igualmente entre eles."
       }
+    },
+    "statsPeriod": {
+      "label": "Período",
+      "all": "Todo o período",
+      "last3Months": "Últimos 3 meses"
     }
   },
   "nationalities": {
@@ -673,7 +678,7 @@
           "byEvent": "Por torneio",
           "byEventCaption": "Estatísticas do jogador por torneio, da mais recente para a mais antiga",
           "event": "Torneio",
-          "empty": "Ainda não há estatísticas de partidas para este jogador.",
+          "empty": "Não há estatísticas de partidas deste jogador neste período.",
           "error": "Não foi possível carregar as estatísticas do jogador. Verifique sua conexão e tente novamente."
         }
       }

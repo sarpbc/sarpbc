@@ -12,7 +12,7 @@ export class PlayerStatsController {
   @Header("Cache-Control", "public, max-age=60")
   async players(@Query({ schema: PlayerStatsQueryDto }) query: PlayerStatsQueryInput) {
     return (await this.stats.overall(
-      query.era ?? null,
+      query.period,
       query.by,
     )) satisfies TournamentPlayerStatsResponse;
   }

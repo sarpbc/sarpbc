@@ -3,15 +3,18 @@ import { OVERALL_STATS_MIN_GAMES } from "@sarpbc/types";
 
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
+const { period, selected, options, setPeriod } = useStatsPeriod();
 
 const {
   data: stats,
   pending,
   error,
   refresh,
-} = await useAsyncData("player-stats-leaderboard", () => getPlayerStatsLeaderboard(), {
-  default: () => null,
-});
+} = await useAsyncData(
+  () => `player-stats-leaderboard-${period.value}`,
+  () => getPlayerStatsLeaderboard(period.value),
+  { default: () => null, watch: [period] },
+);
 
 setPageSeo({
   description: t("page.stats.seo.description"),
@@ -37,6 +40,16 @@ setPageSeo({
       :empty-title="t('page.stats.empty')"
       overall
       @retry="refresh()"
-    />
+    >
+      <template #filters>
+        <SSelect
+          :model-value="selected"
+          :items="options"
+          :aria-label="t('common.statsPeriod.label')"
+          class="w-48"
+          @update:model-value="setPeriod(String($event))"
+        />
+      </template>
+    </TournamentPlayerStats>
   </div>
 </template>

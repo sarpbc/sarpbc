@@ -13,6 +13,7 @@ const { playerId } = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
+const { period, selected, options: periodOptions, setPeriod } = useStatsPeriod();
 
 type View = "totals" | "perGame";
 
@@ -48,9 +49,9 @@ const {
   error,
   refresh,
 } = useLazyAsyncData<PlayerCareerStats | null>(
-  () => `player-stats-${playerId}`,
-  () => getPlayerStats(playerId),
-  { default: () => null },
+  () => `player-stats-${playerId}-${period.value}`,
+  () => getPlayerStats(playerId, period.value),
+  { default: () => null, watch: [period] },
 );
 
 const events = computed(() => stats.value?.events ?? []);
@@ -157,9 +158,18 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   <section :aria-labelledby="careerHeadingId">
     <HubRail>
       <template #caption>
-        <h2 :id="careerHeadingId">
-          {{ t("page.player.slug.stats.career") }}
-        </h2>
+        <div class="flex w-full items-end justify-between gap-2">
+          <h2 :id="careerHeadingId">
+            {{ t("page.player.slug.stats.career") }}
+          </h2>
+          <SSelect
+            :model-value="selected"
+            :items="periodOptions"
+            :aria-label="t('common.statsPeriod.label')"
+            class="w-40"
+            @update:model-value="setPeriod(String($event))"
+          />
+        </div>
       </template>
 
       <HubCard v-if="pending" aria-live="polite">

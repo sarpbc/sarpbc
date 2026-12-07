@@ -261,7 +261,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
 <template>
   <div class="flex w-full flex-col gap-2">
     <div
-      v-if="!overall && (hasStats || $slots.filters)"
+      v-if="$slots.filters || (!overall && hasStats)"
       class="flex flex-wrap items-center gap-2 px-2"
     >
       <slot name="filters" />
@@ -274,7 +274,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
       />
       <STabs
         variant="subtle"
-        v-if="hasStats"
+        v-if="!overall && hasStats"
         :model-value="view"
         :items="viewOptions"
         :ariaLabel="t('page.tournaments.stats.view')"

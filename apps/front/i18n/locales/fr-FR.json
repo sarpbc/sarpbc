@@ -43,6 +43,11 @@
         "emptyHint": "Les gains apparaissent ici dès que la répartition d’un tournoi est enregistrée.",
         "splitHint": "Un gain partagé par plusieurs joueurs est réparti à parts égales entre eux."
       }
+    },
+    "statsPeriod": {
+      "label": "Période",
+      "all": "Depuis toujours",
+      "last3Months": "3 derniers mois"
     }
   },
   "nationalities": {
@@ -673,7 +678,7 @@
           "byEvent": "Par tournoi",
           "byEventCaption": "Statistiques du joueur par tournoi, du plus récent au plus ancien",
           "event": "Tournoi",
-          "empty": "Aucune statistique de partie pour ce joueur pour le moment.",
+          "empty": "Aucune statistique de partie pour ce joueur sur cette période.",
           "error": "Impossible de charger les statistiques du joueur. Vérifiez votre connexion et réessayez."
         }
       }

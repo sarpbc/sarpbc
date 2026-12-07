@@ -204,6 +204,14 @@ export interface TournamentPlayerStatsResponse {
 
 export const OVERALL_STATS_MIN_GAMES = 10;
 
+/** Rocket League came out in July 2015. */
+export const STATS_FIRST_YEAR = 2015;
+
+export const STATS_ROLLING_PERIODS = ["all", "last-3-months"] as const;
+
+/** Every game, the last three months, or one calendar year (UTC). */
+export type StatsPeriod = (typeof STATS_ROLLING_PERIODS)[number] | number;
+
 export const STATS_ERAS = ["open", "pre-open"] as const;
 
 export type StatsEra = (typeof STATS_ERAS)[number];

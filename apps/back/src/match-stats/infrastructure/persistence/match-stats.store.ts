@@ -1,9 +1,7 @@
-import { OPEN_ERA_START } from "@sarpbc/types";
 import type {
   MatchGamePlayerStats,
   MatchGameStats,
   MatchGameTeamStats,
-  StatsEra,
   TournamentStatsGame,
 } from "@sarpbc/types";
 import { EntityManager } from "@mikro-orm/postgresql";
@@ -16,6 +14,7 @@ import type {
   StatsMinGames,
   StatsScope,
 } from "../../domain/player-stats";
+import type { StatsRange } from "../../domain/stats-period";
 import type {
   GameAttachment,
   GameRecord,
@@ -46,22 +45,23 @@ const PLAYED_ON = "coalesce(r.played_at, m.begin_at, t.begin_at)";
 
 const REDISTRIBUTABLE = "t.source <> 'startgg'";
 
-const eraFilter = (era: StatsEra) => {
-  switch (era) {
-    case "open": {
-      return `${PLAYED_ON} >= ?`;
-    }
+type SqlParam = string | number | Date;
 
-    case "pre-open": {
-      return `${PLAYED_ON} < ?`;
-    }
+const redistributableIn = ({ from, to }: StatsRange) => {
+  const filters = [REDISTRIBUTABLE];
+  const params: SqlParam[] = [];
 
-    default: {
-      const exhaustive: never = era;
-
-      return exhaustive;
-    }
+  if (from) {
+    filters.push(`${PLAYED_ON} >= ?`);
+    params.push(from);
   }
+
+  if (to) {
+    filters.push(`${PLAYED_ON} < ?`);
+    params.push(to);
+  }
+
+  return { filter: filters.join(" and "), params };
 };
 
 const scopeFilter = (scope: StatsScope) => {
@@ -70,18 +70,12 @@ const scopeFilter = (scope: StatsScope) => {
       return {
         filter: `m.tournament_id in (${scope.ids.map(() => "?").join(", ")})`,
         minGames: { count: 1, per: "team" as const },
-        params: scope.ids,
+        params: scope.ids satisfies SqlParam[],
       };
     }
 
     case "redistributable": {
-      return scope.era === null
-        ? { filter: REDISTRIBUTABLE, minGames: scope.minGames, params: [] }
-        : {
-            filter: `${REDISTRIBUTABLE} and ${eraFilter(scope.era)}`,
-            minGames: scope.minGames,
-            params: [OPEN_ERA_START],
-          };
+      return { ...redistributableIn(scope.range), minGames: scope.minGames };
     }
 
     default: {
@@ -94,7 +88,7 @@ const scopeFilter = (scope: StatsScope) => {
 
 const regularPlayers = (
   filter: string,
-  params: readonly string[],
+  params: readonly SqlParam[],
   { count: minGames, per }: StatsMinGames,
 ) => {
   switch (per) {
@@ -547,7 +541,9 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     } satisfies PlayerStatsSummary;
   }
 
-  async playerEvents(playerId: string) {
+  async playerEvents(playerId: string, range: StatsRange) {
+    const { filter, params } = redistributableIn(range);
+
     const rows = eventTallyRows.parse(
       await this.em.getConnection().execute(
         `select e.id as event_id, e.name as event_name, e.slug as event_slug,
@@ -561,9 +557,9 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
         ${STATS_FROM}
         join tournament_event e on e.id = t.event_id
         left join team tm on tm.id = part.team_id
-        where p.player_id = ? and ${REDISTRIBUTABLE}
+        where p.player_id = ? and ${filter}
         group by e.id, tm.id, lineup_id`,
-        [playerId],
+        [playerId, ...params],
       ),
     );
 

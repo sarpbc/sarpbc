@@ -43,6 +43,11 @@
         "emptyHint": "Preisgeld erscheint hier, sobald die Preisverteilung eines Turniers erfasst ist.",
         "splitHint": "Ein Preisgeld, das sich mehrere Spieler teilen, wird zu gleichen Teilen aufgeteilt."
       }
+    },
+    "statsPeriod": {
+      "label": "Zeitraum",
+      "all": "Gesamter Zeitraum",
+      "last3Months": "Letzte 3 Monate"
     }
   },
   "nationalities": {
@@ -673,7 +678,7 @@
           "byEvent": "Nach Turnier",
           "byEventCaption": "Spielerstatistiken pro Turnier, neueste zuerst",
           "event": "Turnier",
-          "empty": "Für diesen Spieler gibt es noch keine Spielstatistiken.",
+          "empty": "Keine Spielstatistiken für diesen Spieler in diesem Zeitraum.",
           "error": "Die Spielerstatistiken konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
         }
       }

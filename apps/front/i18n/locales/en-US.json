@@ -43,6 +43,11 @@
         "emptyHint": "Earnings appear here once a tournament's prize distribution is recorded.",
         "splitHint": "A prize shared by several players is split equally between them."
       }
+    },
+    "statsPeriod": {
+      "label": "Period",
+      "all": "All time",
+      "last3Months": "Last 3 months"
     }
   },
   "nationalities": {
@@ -673,7 +678,7 @@
           "byEvent": "By tournament",
           "byEventCaption": "Player stats per tournament, most recent first",
           "event": "Tournament",
-          "empty": "No game stats for this player yet.",
+          "empty": "No game stats for this player in this period.",
           "error": "Could not load the player stats. Check your connection and try again."
         }
       }

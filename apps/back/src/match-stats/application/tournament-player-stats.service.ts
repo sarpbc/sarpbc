@@ -1,12 +1,13 @@
 import { OVERALL_STATS_MIN_GAMES } from "@sarpbc/types";
 import type {
   DataSource,
-  StatsEra,
   StatsGrouping,
+  StatsPeriod,
   TournamentPlayerStatsResponse,
 } from "@sarpbc/types";
 import { isRedistributable } from "../../common/domain/data-source";
 import { playerStatsResponse } from "../domain/player-stats";
+import { statsRange } from "../domain/stats-period";
 import type { GameStatsStore } from "./ports";
 
 export interface StatsStage {
@@ -17,7 +18,10 @@ export interface StatsStage {
 const NO_STATS = { games: 0, tallies: [], unlinkedAccounts: 0 };
 
 export class TournamentPlayerStatsService {
-  constructor(private readonly games: Pick<GameStatsStore, "playerStats">) {}
+  constructor(
+    private readonly games: Pick<GameStatsStore, "playerStats">,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   async forStages(stages: readonly StatsStage[]) {
     const ids = stages.flatMap(({ id, source }) => (isRedistributable(source) ? [id] : []));
@@ -28,12 +32,12 @@ export class TournamentPlayerStatsService {
     ) satisfies TournamentPlayerStatsResponse;
   }
 
-  async overall(era: StatsEra | null, by: StatsGrouping) {
+  async overall(period: StatsPeriod, by: StatsGrouping) {
     return playerStatsResponse(
       await this.games.playerStats({
-        era,
         kind: "redistributable",
         minGames: { count: OVERALL_STATS_MIN_GAMES, per: by },
+        range: statsRange(period, this.now()),
       }),
       by,
     ) satisfies TournamentPlayerStatsResponse;
