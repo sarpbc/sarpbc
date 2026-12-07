@@ -4,6 +4,7 @@ import { EntityManager } from "@mikro-orm/postgresql";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { log } from "evlog";
 import { ManualGameService } from "../application/manual-game.service";
+import { PlayerCareerStatsService } from "../application/player-career-stats.service";
 import type { GameStatsStore, StatsCandidates } from "../application/ports";
 import { StatsImportService } from "../application/stats-import.service";
 import { StatsPlayerLinkService } from "../application/stats-player-link.service";
@@ -14,6 +15,7 @@ import { RedisModule } from "../../infrastructure/redis/redis.module";
 import { RedisService } from "../../infrastructure/redis/redis.service";
 import { CachedOverallPlayerStatsRead } from "./cache/cached-overall-player-stats.read";
 import { InterruptedImportsSweeper } from "./interrupted-imports.sweeper";
+import { PlayerCareerStatsController } from "./http/player-career-stats.controller";
 import { PlayerStatsController } from "./http/player-stats.controller";
 import { StatsGameController } from "./http/stats-game.controller";
 import { StatsImportController } from "./http/stats-import.controller";
@@ -40,6 +42,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     StatsPlayerLinkController,
     StatsGameController,
     PlayerStatsController,
+    PlayerCareerStatsController,
   ],
   exports: [
     GAME_STATS_STORE,
@@ -72,6 +75,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     { ...construct(MikroOrmStatsCandidates, [EntityManager]), provide: STATS_CANDIDATES },
     { ...construct(MikroOrmGameStatsStore, [EntityManager]), provide: GAME_STATS_STORE },
     construct(TournamentPlayerStatsService, [GAME_STATS_STORE]),
+    construct(PlayerCareerStatsService, [GAME_STATS_STORE]),
     construct(CachedOverallPlayerStatsRead, [TournamentPlayerStatsService, RedisService]),
     {
       inject: [EntityManager, STATS_CANDIDATES],

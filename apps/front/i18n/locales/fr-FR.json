@@ -618,6 +618,7 @@
         "tabs": {
           "info": "Infos",
           "matches": "Matchs",
+          "stats": "Stats",
           "events": "Événements",
           "trophies": "Trophées",
           "earnings": "Gains"
@@ -666,7 +667,15 @@
         "seoDescriptionTail": "Stats, palmarès et matchs à venir sur sarpbc.org.",
         "seoDescriptionTeam": "{name} joue sur Rocket League pour {team}.",
         "seoDescriptionNoTeam": "{name} est un joueur esport Rocket League, actuellement sans équipe.",
-        "seoLastResult": "Dernier résultat : {teamA} {scoreA}-{scoreB} {teamB} ({tournament})."
+        "seoLastResult": "Dernier résultat : {teamA} {scoreA}-{scoreB} {teamB} ({tournament}).",
+        "stats": {
+          "career": "Statistiques de carrière",
+          "byEvent": "Par tournoi",
+          "byEventCaption": "Statistiques du joueur par tournoi, du plus récent au plus ancien",
+          "event": "Tournoi",
+          "empty": "Aucune statistique de partie pour ce joueur pour le moment.",
+          "error": "Impossible de charger les statistiques du joueur. Vérifiez votre connexion et réessayez."
+        }
       }
     },
     "staff": {

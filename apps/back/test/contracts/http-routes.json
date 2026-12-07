@@ -658,6 +658,14 @@
   {
     "controller": "\"player\"",
     "verb": "GET",
+    "path": "\":id/stats\"",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
+    "controller": "\"player\"",
+    "verb": "GET",
     "path": "\":id/tournaments\"",
     "status": null,
     "guards": [],

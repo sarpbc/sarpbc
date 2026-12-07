@@ -310,6 +310,8 @@ setBreadcrumbs(() => [
         />
       </template>
 
+      <PlayerStatsSection v-else-if="tab === 'stats'" :player-id="playerId" />
+
       <EntityEventsSection
         kind="player"
         v-else-if="tab === 'events'"

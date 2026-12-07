@@ -4,7 +4,7 @@ import type {
   StatsRoster,
   TournamentStatsGame,
 } from "@sarpbc/types";
-import type { PlayerStatsSummary, StatsScope } from "../domain/player-stats";
+import type { PlayerEventTally, PlayerStatsSummary, StatsScope } from "../domain/player-stats";
 import type { CandidateMatch, GameLocation, ReplaySummary, Side } from "../domain/replay-matching";
 import type { StatsImport } from "../domain/stats-import";
 
@@ -100,6 +100,8 @@ export interface GameStatsStore {
   byMatch: (matchId: string) => Promise<MatchGameStats[]>;
   inTournament: (tournamentId: string) => Promise<TournamentStatsGame[]>;
   playerStats: (scope: StatsScope) => Promise<PlayerStatsSummary>;
+  /** One tally per event and team the player played redistributable games for. */
+  playerEvents: (playerId: string) => Promise<PlayerEventTally[]>;
   remove: (tournamentId: string, location: GameLocation) => Promise<TournamentStatsGame | null>;
   removeReplay: (
     tournamentId: string,

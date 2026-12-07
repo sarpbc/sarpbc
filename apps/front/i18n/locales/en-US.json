@@ -618,6 +618,7 @@
         "tabs": {
           "info": "Info",
           "matches": "Matches",
+          "stats": "Stats",
           "events": "Events",
           "trophies": "Trophies",
           "earnings": "Earnings"
@@ -666,7 +667,15 @@
         "seoDescriptionTail": "Stats, titles and upcoming matches on sarpbc.org.",
         "seoDescriptionTeam": "{name} plays Rocket League for {team}.",
         "seoDescriptionNoTeam": "{name} is a Rocket League esports player, currently without a team.",
-        "seoLastResult": "Last result: {teamA} {scoreA}-{scoreB} {teamB} ({tournament})."
+        "seoLastResult": "Last result: {teamA} {scoreA}-{scoreB} {teamB} ({tournament}).",
+        "stats": {
+          "career": "Career stats",
+          "byEvent": "By tournament",
+          "byEventCaption": "Player stats per tournament, most recent first",
+          "event": "Tournament",
+          "empty": "No game stats for this player yet.",
+          "error": "Could not load the player stats. Check your connection and try again."
+        }
       }
     },
     "staff": {

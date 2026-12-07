@@ -90,9 +90,20 @@ const stageTotals = z.looseObject({
   ),
 });
 
+const playerCareer = z.object({
+  career: z.looseObject({ games: z.number() }),
+  events: z.array(
+    z.looseObject({
+      event: z.object({ id: z.string(), name: z.string(), slug: z.string() }),
+      games: z.number(),
+      lastPlayedAt: z.string().nullable(),
+    }),
+  ),
+});
+
 const tournamentBody = z.object({
   tournament: z.looseObject({
-    event: z.looseObject({ slug: z.string() }),
+    event: z.looseObject({ id: z.string(), name: z.string(), slug: z.string() }),
     name: z.string(),
     participants: z.array(
       z.looseObject({ id: z.string(), team: z.looseObject({ name: z.string() }).nullish() }),
@@ -374,6 +385,30 @@ export const verifyMatchStats = async ({
     "a row split by team lists one team",
   );
   await request("GET", "/stats/players?by=season", undefined, undefined, 400);
+
+  const careerResponse = await request("GET", `/player/${playerId}/stats`);
+  const career = careerResponse.json(playerCareer);
+  const careerEvent = career.events.find((line) => line.event.id === event.id);
+  assert.deepEqual(
+    careerEvent && { ...careerEvent, lastPlayedAt: null },
+    {
+      event: { id: event.id, name: event.name, slug: event.slug },
+      games: veteran.games,
+      goalParticipation: veteran.goalParticipation,
+      lastPlayedAt: null,
+      perGame: veteran.perGame,
+      shootingPercentage: veteran.shootingPercentage,
+      teams: veteran.teams,
+      totals: veteran.totals,
+    },
+    "a player's event line matches their stage stats",
+  );
+  assert.equal(
+    career.career.games,
+    career.events.reduce((sum, line) => sum + line.games, 0),
+    "the career sums every event",
+  );
+  await request("GET", "/player/not-a-uuid/stats", undefined, undefined, 400);
 
   const linksUrl = `/tournaments/${tournamentId}/stats-players`;
   await request("GET", linksUrl, undefined, undefined, 401);
