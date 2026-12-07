@@ -231,7 +231,7 @@ setPageSeo({
           >
             <SLink
               :to="`${localePath(notification.targetPath)}${commentPermalinkHash(notification.reply.id)}`"
-              class="interactive-surface flex h-row-dense min-w-0 items-center gap-2.5 px-3 text-sm"
+              class="interactive-surface flex h-row-dense min-w-0 items-center gap-2.5 rounded-none px-3 text-sm"
               :class="notification.readAt ? 'text-default' : 'font-medium text-highlighted'"
               @click="onNotificationClick(notification)"
             >
