@@ -210,7 +210,7 @@ setPageSeo({
 <template>
   <div class="flex w-full flex-col gap-8">
     <div v-if="user" class="flex items-center gap-4">
-      <SAvatar :src="user.avatarUrl" :alt="user.userName" size="lg" />
+      <SAvatar :src="user.avatarUrl" :alt="user.userName" size="lg" class="[--size:3rem]" />
       <div class="min-w-0 flex-1">
         <h1 class="truncate text-xl font-medium tracking-tight text-highlighted" translate="no">
           {{ user.userName }}
