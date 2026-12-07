@@ -28,6 +28,7 @@ const auth = createBetterAuth(pool, {
   secret: config.betterAuthSecret,
   secureCookies: config.authCookie.secure,
   trustedOrigins: config.corsOrigins,
+  twitch: { clientId: "twitch-id", clientSecret: "twitch-secret" },
 });
 
 describe("production Better Auth", () => {
@@ -45,6 +46,12 @@ describe("production Better Auth", () => {
       sameSite: "lax",
       secure: true,
     });
+  });
+
+  it("offers Google and Twitch sign-in", async () => {
+    const { socialProviders } = await auth.$context;
+
+    expect(socialProviders.map(({ id }) => id)).toStrictEqual(["google", "twitch"]);
   });
 
   it("trusts the public site, its www alias and the staff app", async () => {

@@ -64,11 +64,11 @@ const onSubmit = async () => {
   }
 };
 
-const googleLogin = async () => {
+const socialLogin = async (provider: "google" | "twitch") => {
   await useAuthClient().signIn.social({
     callbackURL: window.location.origin,
     errorCallbackURL: new URL("/login", window.location.origin).href,
-    provider: "google",
+    provider,
   });
 };
 </script>
@@ -97,7 +97,16 @@ const googleLogin = async () => {
           :label="$t('page.authentication.continueWithGoogle')"
           variant="secondary"
           block
-          @click="googleLogin"
+          @click="socialLogin('google')"
+        />
+
+        <SButton
+          icon="i-logos-twitch"
+          :label="$t('page.authentication.continueWithTwitch')"
+          variant="secondary"
+          block
+          class="mt-3"
+          @click="socialLogin('twitch')"
         />
 
         <SSeparator :label="$t('page.authentication.or')" class="my-6" />

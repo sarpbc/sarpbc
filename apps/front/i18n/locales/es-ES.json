@@ -1265,6 +1265,7 @@
       "noAccount": "¿No tienes cuenta?",
       "register": "Registrarse",
       "continueWithGoogle": "Continuar con Google",
+      "continueWithTwitch": "Continuar con Twitch",
       "or": "o",
       "logIn": "Iniciar sesión",
       "loggingIn": "Iniciando sesión…",
@@ -1274,8 +1275,7 @@
       "errors": {
         "loginFailed": "No se pudo iniciar sesión. Revisa tu correo y tu contraseña e inténtalo de nuevo.",
         "signUpFailed": "No se pudo crear tu cuenta. Revisa tus datos e inténtalo de nuevo.",
-        "googleFailed": "Falló el inicio de sesión con Google. Inténtalo de nuevo o usa tu correo y contraseña.",
-        "googleLinkFailed": "No se pudo vincular Google a tu cuenta. Usa tu correo y contraseña."
+        "socialFailed": "Falló el inicio de sesión con {provider}. Inténtalo de nuevo o usa tu correo y contraseña."
       }
     },
     "login": {

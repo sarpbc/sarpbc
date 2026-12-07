@@ -1,3 +1,5 @@
+const providerName = (code: string) => (code === "twitch" ? "Twitch" : "Google");
+
 /**
  * Do not call `useI18n()` here — vue-i18n requires a component setup instance.
  * Use `nuxtApp.$i18n` from `@nuxtjs/i18n` instead.
@@ -13,14 +15,11 @@ export default defineNuxtPlugin((nuxtApp) => {
       return;
     }
 
-    const titleKey =
-      code === "google_link"
-        ? "page.authentication.errors.googleLinkFailed"
-        : "page.authentication.errors.googleFailed";
-
     toast.add({
       color: "danger",
-      title: i18n.t(titleKey),
+      title: i18n.t("page.authentication.errors.socialFailed", {
+        provider: providerName(code),
+      }),
     });
 
     const { authError: _authError, ...query } = route.query;

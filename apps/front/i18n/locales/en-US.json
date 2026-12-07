@@ -1265,6 +1265,7 @@
       "noAccount": "No account?",
       "register": "Register",
       "continueWithGoogle": "Continue with Google",
+      "continueWithTwitch": "Continue with Twitch",
       "or": "or",
       "logIn": "Log In",
       "loggingIn": "Logging in…",
@@ -1274,8 +1275,7 @@
       "errors": {
         "loginFailed": "Could not log in. Check your email and password and try again.",
         "signUpFailed": "Could not create your account. Check your details and try again.",
-        "googleFailed": "Google sign-in failed. Try again or use email and password.",
-        "googleLinkFailed": "Could not link Google to your account. Try email and password."
+        "socialFailed": "{provider} sign-in failed. Try again or use email and password."
       }
     },
     "login": {

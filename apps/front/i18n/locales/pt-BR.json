@@ -1265,6 +1265,7 @@
       "noAccount": "Não tem conta?",
       "register": "Cadastrar",
       "continueWithGoogle": "Continuar com o Google",
+      "continueWithTwitch": "Continuar com a Twitch",
       "or": "ou",
       "logIn": "Entrar",
       "loggingIn": "Entrando…",
@@ -1274,8 +1275,7 @@
       "errors": {
         "loginFailed": "Não foi possível entrar. Verifique seu e-mail e sua senha e tente de novo.",
         "signUpFailed": "Não foi possível criar sua conta. Verifique seus dados e tente de novo.",
-        "googleFailed": "Falha ao entrar com o Google. Tente de novo ou use e-mail e senha.",
-        "googleLinkFailed": "Não foi possível vincular o Google à sua conta. Use e-mail e senha."
+        "socialFailed": "Falha ao entrar com {provider}. Tente de novo ou use e-mail e senha."
       }
     },
     "login": {

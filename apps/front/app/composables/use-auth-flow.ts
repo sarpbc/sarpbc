@@ -1,5 +1,7 @@
 type AuthEvent = "user_logged_in" | "user_signed_up";
 
+export type SocialProvider = "google" | "twitch";
+
 export const useAuthFlow = () => {
   const route = useRoute();
   const localePath = useLocalePath();
@@ -52,14 +54,14 @@ export const useAuthFlow = () => {
     return true;
   };
 
-  const googleLogin = async () => {
+  const socialLogin = async (provider: SocialProvider) => {
     const { origin } = window.location;
 
     const { url } = await apiFetch<{ url: string }>("/auth/sign-in/social", {
       body: {
         callbackURL: new URL(redirectTarget(), origin).href,
-        errorCallbackURL: new URL("/?authError=google", origin).href,
-        provider: "google",
+        errorCallbackURL: new URL(`/?authError=${provider}`, origin).href,
+        provider,
       },
       method: "POST",
     });
@@ -67,5 +69,5 @@ export const useAuthFlow = () => {
     window.location.href = url;
   };
 
-  return { googleLogin, leaveIfSignedIn, submit };
+  return { leaveIfSignedIn, socialLogin, submit };
 };

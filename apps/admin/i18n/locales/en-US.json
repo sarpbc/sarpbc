@@ -1307,6 +1307,7 @@
       "email": "Email",
       "password": "Password",
       "continueWithGoogle": "Continue with Google",
+      "continueWithTwitch": "Continue with Twitch",
       "or": "or",
       "logIn": "Log In",
       "loggingIn": "Logging in…",
