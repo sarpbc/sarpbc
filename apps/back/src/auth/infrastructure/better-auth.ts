@@ -1,5 +1,6 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
+import type { BetterAuthOptions } from "better-auth";
 import { jwt } from "better-auth/plugins";
 import type { Pool } from "pg";
 import { mcpOAuth } from "./oauth/mcp-oauth.plugin";
@@ -54,15 +55,33 @@ export interface AuthCookieConfig {
   domain: string | undefined;
 }
 
+export interface OAuthCredentials {
+  clientId: string;
+  clientSecret: string;
+}
+
 export interface BetterAuthSettings {
   apiUrl: string;
   adminUrl: string;
   secret: string;
   trustedOrigins: string[];
-  google: { clientId: string; clientSecret: string };
+  google: OAuthCredentials;
+  twitch: OAuthCredentials | undefined;
   cookieDomain: string | undefined;
   secureCookies: boolean;
 }
+
+const socialProviders = ({ google, twitch }: BetterAuthSettings) => {
+  const providers: NonNullable<BetterAuthOptions["socialProviders"]> = {
+    google: { ...google, prompt: "select_account" },
+  };
+
+  if (twitch !== undefined) {
+    providers.twitch = twitch;
+  }
+
+  return providers;
+};
 
 export const createBetterAuth = (database: Pool, settings: BetterAuthSettings) => {
   const { issuer, resource } = mcpOAuthUrls(settings.apiUrl);
@@ -139,13 +158,7 @@ export const createBetterAuth = (database: Pool, settings: BetterAuthSettings) =
       ]),
       updateAge: SESSION_REFRESH_SECONDS,
     },
-    socialProviders: {
-      google: {
-        clientId: settings.google.clientId,
-        clientSecret: settings.google.clientSecret,
-        prompt: "select_account",
-      },
-    },
+    socialProviders: socialProviders(settings),
     telemetry: { enabled: false },
     trustedOrigins: settings.trustedOrigins,
     user: {

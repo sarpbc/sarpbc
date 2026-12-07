@@ -30,7 +30,7 @@ pnpm dev
 
 Local URLs: front `http://localhost:4000`, API `http://localhost:4001`, admin `http://localhost:4002`.
 
-Bring your own third-party keys (PandaScore, Google OAuth, Cloudflare Images). Respect each provider’s terms. See [NOTICE](NOTICE).
+Bring your own third-party keys (PandaScore, Google and Twitch OAuth, Cloudflare Images). Respect each provider’s terms. See [NOTICE](NOTICE).
 
 ## Branch and commit names
 

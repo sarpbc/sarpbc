@@ -10,7 +10,7 @@ setPageSeo({
   title: t("page.login.seoTitle"),
 });
 
-const { leaveIfSignedIn, submit, googleLogin } = useAuthFlow();
+const { leaveIfSignedIn, submit, socialLogin } = useAuthFlow();
 
 interface LoginState {
   email: string;
@@ -80,7 +80,16 @@ const signIn = async (event: Event) => {
           :label="$t('page.authentication.continueWithGoogle')"
           variant="secondary"
           block
-          @click="googleLogin"
+          @click="socialLogin('google')"
+        />
+
+        <SButton
+          icon="i-logos-twitch"
+          :label="$t('page.authentication.continueWithTwitch')"
+          variant="secondary"
+          block
+          class="mt-3"
+          @click="socialLogin('twitch')"
         />
 
         <SSeparator :label="$t('page.authentication.or')" class="my-6" />
