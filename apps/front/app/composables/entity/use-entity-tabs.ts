@@ -3,9 +3,12 @@ import type { MaybeRefOrGetter } from "vue";
 import type { LocationQuery } from "vue-router";
 import type { EntityKind } from "~/types/entity";
 
-const PROFILE_TABS = ["info", "matches", "events", "trophies", "earnings"] as const;
+const PROFILE_TABS = {
+  player: ["info", "matches", "stats", "events", "trophies", "earnings"],
+  team: ["info", "matches", "events", "trophies", "earnings"],
+} as const satisfies Record<EntityKind, readonly string[]>;
 
-export type EntityProfileTab = (typeof PROFILE_TABS)[number];
+export type EntityProfileTab = (typeof PROFILE_TABS)[EntityKind][number];
 
 export type EntityListTab = "upcoming" | "past";
 
@@ -18,8 +21,8 @@ interface ProfileTabQuery {
   [key: string]: string | undefined;
 }
 
-const parseProfileTab = (value: LocationQuery[string] | number | undefined) =>
-  PROFILE_TABS.find((tab) => tab === value) ?? "info";
+const parseProfileTab = (kind: EntityKind, value: LocationQuery[string] | number | undefined) =>
+  PROFILE_TABS[kind].find((tab) => tab === value) ?? "info";
 
 /** Links to the profile tabs of `profilePath`; none is current when `onProfile` is false. */
 export const useEntityTabs = (
@@ -30,7 +33,7 @@ export const useEntityTabs = (
   const route = useRoute();
   const { t } = useI18n();
 
-  const tab = computed(() => parseProfileTab(route.query.tab));
+  const tab = computed(() => parseProfileTab(kind, route.query.tab));
 
   const tabQuery = (value: EntityProfileTab) => {
     if (value === "info") {
@@ -51,7 +54,7 @@ export const useEntityTabs = (
   };
 
   const tabItems = computed(() =>
-    PROFILE_TABS.map(
+    PROFILE_TABS[kind].map(
       (value) =>
         ({
           active: onProfile && tab.value === value,

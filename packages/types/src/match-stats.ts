@@ -1,4 +1,5 @@
 import type { TeamLogos } from "./team";
+import type { TournamentEventRef } from "./tournament-event";
 
 export interface MatchGamePlayerStats {
   name: string;
@@ -167,15 +168,32 @@ export interface PlayerStatsCurrentTeam extends TeamLogos {
   slug: string;
 }
 
-export interface TournamentPlayerStats {
-  player: { id: string; name: string; slug: string; currentTeam: PlayerStatsCurrentTeam | null };
-  /** Most recently played for first. */
-  teams: TournamentPlayerStatsTeam[];
+export interface PlayerStatLine {
   games: number;
   totals: PlayerStatCounts;
   perGame: PlayerStatCounts;
   shootingPercentage: number | null;
   goalParticipation: number | null;
+}
+
+export interface TournamentPlayerStats extends PlayerStatLine {
+  player: { id: string; name: string; slug: string; currentTeam: PlayerStatsCurrentTeam | null };
+  /** Most recently played for first. */
+  teams: TournamentPlayerStatsTeam[];
+}
+
+export interface PlayerEventStats extends PlayerStatLine {
+  event: TournamentEventRef;
+  /** Most recently played for first. */
+  teams: TournamentPlayerStatsTeam[];
+  lastPlayedAt: string | null;
+}
+
+/** A player's game stats over every redistributable tournament. */
+export interface PlayerCareerStats {
+  career: PlayerStatLine;
+  /** Most recently played first. */
+  events: PlayerEventStats[];
 }
 
 export interface TournamentPlayerStatsResponse {
@@ -185,6 +203,14 @@ export interface TournamentPlayerStatsResponse {
 }
 
 export const OVERALL_STATS_MIN_GAMES = 10;
+
+/** Rocket League came out in July 2015. */
+export const STATS_FIRST_YEAR = 2015;
+
+export const STATS_ROLLING_PERIODS = ["all", "last-3-months"] as const;
+
+/** Every game, the last three months, or one calendar year (UTC). */
+export type StatsPeriod = (typeof STATS_ROLLING_PERIODS)[number] | number;
 
 export const STATS_ERAS = ["open", "pre-open"] as const;
 

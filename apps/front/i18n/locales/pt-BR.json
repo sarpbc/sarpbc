@@ -43,6 +43,11 @@
         "emptyHint": "As premiações aparecem aqui assim que a distribuição de prêmios de um torneio é registrada.",
         "splitHint": "Um prêmio dividido entre vários jogadores é repartido igualmente entre eles."
       }
+    },
+    "statsPeriod": {
+      "label": "Período",
+      "all": "Todo o período",
+      "last3Months": "Últimos 3 meses"
     }
   },
   "nationalities": {
@@ -618,6 +623,7 @@
         "tabs": {
           "info": "Info",
           "matches": "Partidas",
+          "stats": "Estatísticas",
           "events": "Eventos",
           "trophies": "Troféus",
           "earnings": "Premiações"
@@ -666,7 +672,15 @@
         "seoDescriptionTail": "Estatísticas, títulos e próximas partidas no sarpbc.org.",
         "seoDescriptionTeam": "{name} joga Rocket League pela {team}.",
         "seoDescriptionNoTeam": "{name} é um jogador de esports de Rocket League, atualmente sem time.",
-        "seoLastResult": "Último resultado: {teamA} {scoreA}-{scoreB} {teamB} ({tournament})."
+        "seoLastResult": "Último resultado: {teamA} {scoreA}-{scoreB} {teamB} ({tournament}).",
+        "stats": {
+          "career": "Estatísticas da carreira",
+          "byEvent": "Por torneio",
+          "byEventCaption": "Estatísticas do jogador por torneio, da mais recente para a mais antiga",
+          "event": "Torneio",
+          "empty": "Não há estatísticas de partidas deste jogador neste período.",
+          "error": "Não foi possível carregar as estatísticas do jogador. Verifique sua conexão e tente novamente."
+        }
       }
     },
     "staff": {

@@ -125,10 +125,14 @@ export type {
   AppendReplayInput,
   PlayerStatCounts,
   PlayerStatsCurrentTeam,
+  PlayerStatLine,
+  PlayerEventStats,
+  PlayerCareerStats,
   TournamentPlayerStats,
   TournamentPlayerStatsResponse,
   TournamentPlayerStatsTeam,
   StatsEra,
+  StatsPeriod,
   StatsGrouping,
 } from "./match-stats";
 
@@ -136,6 +140,8 @@ export {
   OPEN_ERA_START,
   OVERALL_STATS_MIN_GAMES,
   STATS_ERAS,
+  STATS_FIRST_YEAR,
+  STATS_ROLLING_PERIODS,
   STATS_GROUPINGS,
 } from "./match-stats";
 

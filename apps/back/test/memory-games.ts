@@ -112,6 +112,9 @@ export class MemoryGames implements GameStatsStore {
   async inTournament() {
     return this.saved.toSorted((a, b) => a.number - b.number).map(toTournamentGame);
   }
+  async playerEvents() {
+    return [];
+  }
   async playerStats() {
     return { games: 0, tallies: [], unlinkedAccounts: 0 };
   }

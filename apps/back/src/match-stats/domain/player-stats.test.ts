@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { playerStatsResponse } from "./player-stats";
-import type { PlayerTally } from "./player-stats";
+import { playerCareerStats, playerStatsResponse } from "./player-stats";
+import type { PlayerEventTally, PlayerTally } from "./player-stats";
 
 const vitality = { id: "team-vit", name: "Vitality", slug: "vitality" };
 const solary = { id: "team-sly", name: "Solary", slug: "solary" };
@@ -157,6 +157,80 @@ describe(playerStatsResponse, () => {
       games: 0,
       players: [],
       unlinkedAccounts: 0,
+    });
+  });
+});
+
+const worlds = { id: "worlds", name: "RLCS Worlds", slug: "rlcs-worlds" };
+const major = { id: "major", name: "RLCS Major", slug: "rlcs-major" };
+
+const eventTally = (
+  event: PlayerEventTally["event"],
+  team: PlayerEventTally["team"],
+  games: number,
+  teamGoals: number,
+  [goals, assists, saves, shots, demolitions]: [number, number, number, number, number],
+  lastPlayedAt: string | null,
+) => ({
+  event,
+  games,
+  lastPlayedAt: lastPlayedAt === null ? null : new Date(lastPlayedAt),
+  team,
+  teamGoals,
+  totals: { assists, demolitions, goals, saves, shots },
+});
+
+describe(playerCareerStats, () => {
+  it("sums a career and breaks it down by event, most recent first", () => {
+    const stats = playerCareerStats([
+      eventTally(major, solary, 4, 10, [4, 2, 6, 10, 1], "2026-03-01T00:00:00.000Z"),
+      eventTally(worlds, vitality, 3, 6, [2, 1, 3, 5, 2], "2026-09-01T00:00:00.000Z"),
+      eventTally(worlds, solary, 1, 2, [1, 0, 1, 1, 0], "2026-08-01T00:00:00.000Z"),
+    ]);
+
+    expect(stats).toStrictEqual({
+      career: {
+        games: 8,
+        goalParticipation: 55.6,
+        perGame: { assists: 0.38, demolitions: 0.38, goals: 0.88, saves: 1.25, shots: 2 },
+        shootingPercentage: 43.8,
+        totals: { assists: 3, demolitions: 3, goals: 7, saves: 10, shots: 16 },
+      },
+      events: [
+        {
+          event: worlds,
+          games: 4,
+          goalParticipation: 50,
+          lastPlayedAt: "2026-09-01T00:00:00.000Z",
+          perGame: { assists: 0.25, demolitions: 0.5, goals: 0.75, saves: 1, shots: 1.5 },
+          shootingPercentage: 50,
+          teams: [vitality, solary],
+          totals: { assists: 1, demolitions: 2, goals: 3, saves: 4, shots: 6 },
+        },
+        {
+          event: major,
+          games: 4,
+          goalParticipation: 60,
+          lastPlayedAt: "2026-03-01T00:00:00.000Z",
+          perGame: { assists: 0.5, demolitions: 0.25, goals: 1, saves: 1.5, shots: 2.5 },
+          shootingPercentage: 40,
+          teams: [solary],
+          totals: { assists: 2, demolitions: 1, goals: 4, saves: 6, shots: 10 },
+        },
+      ],
+    });
+  });
+
+  it("returns an empty career for a player without games", () => {
+    expect(playerCareerStats([])).toStrictEqual({
+      career: {
+        games: 0,
+        goalParticipation: null,
+        perGame: { assists: 0, demolitions: 0, goals: 0, saves: 0, shots: 0 },
+        shootingPercentage: null,
+        totals: { assists: 0, demolitions: 0, goals: 0, saves: 0, shots: 0 },
+      },
+      events: [],
     });
   });
 });

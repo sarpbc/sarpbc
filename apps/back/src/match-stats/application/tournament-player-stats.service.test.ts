@@ -4,26 +4,29 @@ import { TournamentPlayerStatsService } from "./tournament-player-stats.service"
 
 const scopes: StatsScope[] = [];
 
-const service = new TournamentPlayerStatsService({
-  playerStats: async (scope) => {
-    scopes.push(scope);
+const service = new TournamentPlayerStatsService(
+  {
+    playerStats: async (scope) => {
+      scopes.push(scope);
 
-    return {
-      games: 2,
-      tallies: [
-        {
-          games: 2,
-          lastPlayedAt: null,
-          player: { currentTeam: null, id: "zen", name: "zen", slug: "zen" },
-          team: { id: "team-vit", name: "Vitality", slug: "vitality" },
-          teamGoals: 6,
-          totals: { assists: 2, demolitions: 0, goals: 2, saves: 2, shots: 4 },
-        },
-      ],
-      unlinkedAccounts: 0,
-    };
+      return {
+        games: 2,
+        tallies: [
+          {
+            games: 2,
+            lastPlayedAt: null,
+            player: { currentTeam: null, id: "zen", name: "zen", slug: "zen" },
+            team: { id: "team-vit", name: "Vitality", slug: "vitality" },
+            teamGoals: 6,
+            totals: { assists: 2, demolitions: 0, goals: 2, saves: 2, shots: 4 },
+          },
+        ],
+        unlinkedAccounts: 0,
+      };
+    },
   },
-});
+  () => new Date("2026-06-07T00:00:00.000Z"),
+);
 
 describe(TournamentPlayerStatsService, () => {
   it("aggregates only the redistributable stages of an event", async () => {
@@ -51,22 +54,30 @@ describe(TournamentPlayerStatsService, () => {
   it("aggregates every redistributable tournament into the overall leaderboard", async () => {
     scopes.length = 0;
 
-    await expect(service.overall(null, "player")).resolves.toMatchObject({
+    await expect(service.overall("all", "player")).resolves.toMatchObject({
       games: 2,
       players: [{ games: 2 }],
     });
     expect(scopes).toStrictEqual([
-      { era: null, kind: "redistributable", minGames: { count: 10, per: "player" } },
+      {
+        kind: "redistributable",
+        minGames: { count: 10, per: "player" },
+        range: { from: null, to: null },
+      },
     ]);
   });
 
-  it("narrows the overall leaderboard to one era", async () => {
+  it("narrows the overall leaderboard to one period", async () => {
     scopes.length = 0;
 
-    await service.overall("open", "team");
+    await service.overall("last-3-months", "team");
 
     expect(scopes).toStrictEqual([
-      { era: "open", kind: "redistributable", minGames: { count: 10, per: "team" } },
+      {
+        kind: "redistributable",
+        minGames: { count: 10, per: "team" },
+        range: { from: new Date("2026-03-07T00:00:00.000Z"), to: null },
+      },
     ]);
   });
 });

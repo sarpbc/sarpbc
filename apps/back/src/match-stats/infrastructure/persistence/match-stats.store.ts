@@ -1,16 +1,20 @@
-import { OPEN_ERA_START } from "@sarpbc/types";
 import type {
   MatchGamePlayerStats,
   MatchGameStats,
   MatchGameTeamStats,
-  StatsEra,
   TournamentStatsGame,
 } from "@sarpbc/types";
 import { EntityManager } from "@mikro-orm/postgresql";
 import { z } from "zod";
 import { mapSequentially } from "../../../common/application/sequentially";
 import { TournamentParticipant } from "../../../tournament/infrastructure/competition-persistence";
-import type { PlayerStatsSummary, StatsMinGames, StatsScope } from "../../domain/player-stats";
+import type {
+  PlayerEventTally,
+  PlayerStatsSummary,
+  StatsMinGames,
+  StatsScope,
+} from "../../domain/player-stats";
+import type { StatsRange } from "../../domain/stats-period";
 import type {
   GameAttachment,
   GameRecord,
@@ -39,22 +43,25 @@ const STATS_FROM = `from match_game_player p
 
 const PLAYED_ON = "coalesce(r.played_at, m.begin_at, t.begin_at)";
 
-const eraFilter = (era: StatsEra) => {
-  switch (era) {
-    case "open": {
-      return `${PLAYED_ON} >= ?`;
-    }
+const REDISTRIBUTABLE = "t.source <> 'startgg'";
 
-    case "pre-open": {
-      return `${PLAYED_ON} < ?`;
-    }
+type SqlParam = string | number | Date;
 
-    default: {
-      const exhaustive: never = era;
+const redistributableIn = ({ from, to }: StatsRange) => {
+  const filters = [REDISTRIBUTABLE];
+  const params: SqlParam[] = [];
 
-      return exhaustive;
-    }
+  if (from) {
+    filters.push(`${PLAYED_ON} >= ?`);
+    params.push(from);
   }
+
+  if (to) {
+    filters.push(`${PLAYED_ON} < ?`);
+    params.push(to);
+  }
+
+  return { filter: filters.join(" and "), params };
 };
 
 const scopeFilter = (scope: StatsScope) => {
@@ -63,20 +70,12 @@ const scopeFilter = (scope: StatsScope) => {
       return {
         filter: `m.tournament_id in (${scope.ids.map(() => "?").join(", ")})`,
         minGames: { count: 1, per: "team" as const },
-        params: scope.ids,
+        params: scope.ids satisfies SqlParam[],
       };
     }
 
     case "redistributable": {
-      const redistributable = "t.source <> 'startgg'";
-
-      return scope.era === null
-        ? { filter: redistributable, minGames: scope.minGames, params: [] }
-        : {
-            filter: `${redistributable} and ${eraFilter(scope.era)}`,
-            minGames: scope.minGames,
-            params: [OPEN_ERA_START],
-          };
+      return { ...redistributableIn(scope.range), minGames: scope.minGames };
     }
 
     default: {
@@ -89,7 +88,7 @@ const scopeFilter = (scope: StatsScope) => {
 
 const regularPlayers = (
   filter: string,
-  params: readonly string[],
+  params: readonly SqlParam[],
   { count: minGames, per }: StatsMinGames,
 ) => {
   switch (per) {
@@ -139,6 +138,26 @@ const tallyRows = z.array(
     player_id: z.string(),
     player_name: z.string(),
     player_slug: z.string(),
+    saves: count,
+    shots: count,
+    team_goals: count,
+    team_id: z.string().nullable(),
+    team_name: z.string().nullable(),
+    team_slug: z.string().nullable(),
+  }),
+);
+
+const eventTallyRows = z.array(
+  z.object({
+    assists: count,
+    demolitions: count,
+    event_id: z.string(),
+    event_name: z.string(),
+    event_slug: z.string(),
+    games: count,
+    goals: count,
+    last_played_at: z.coerce.date().nullable(),
+    lineup_id: z.string().nullable(),
     saves: count,
     shots: count,
     team_goals: count,
@@ -520,6 +539,52 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
       })),
       unlinkedAccounts: summary?.unlinked_accounts ?? 0,
     } satisfies PlayerStatsSummary;
+  }
+
+  async playerEvents(playerId: string, range: StatsRange) {
+    const { filter, params } = redistributableIn(range);
+
+    const rows = eventTallyRows.parse(
+      await this.em.getConnection().execute(
+        `select e.id as event_id, e.name as event_name, e.slug as event_slug,
+          tm.id as team_id, tm.name as team_name, tm.slug as team_slug,
+          case when tm.id is null then part.id end as lineup_id,
+          count(distinct r.game_id) as games,
+          sum(p.goals) as goals, sum(p.assists) as assists, sum(p.saves) as saves,
+          sum(p.shots) as shots, sum(p.demolitions) as demolitions,
+          sum(case when p.side = 'blue' then r.blue_goals else r.orange_goals end) as team_goals,
+          max(${PLAYED_ON}) as last_played_at
+        ${STATS_FROM}
+        join tournament_event e on e.id = t.event_id
+        left join team tm on tm.id = part.team_id
+        where p.player_id = ? and ${filter}
+        group by e.id, tm.id, lineup_id`,
+        [playerId, ...params],
+      ),
+    );
+
+    const lineups = await this.lineupNames(
+      rows.flatMap(({ lineup_id }) => (lineup_id === null ? [] : [lineup_id])),
+    );
+
+    return rows.map((row) => ({
+      event: { id: row.event_id, name: row.event_name, slug: row.event_slug },
+      games: row.games,
+      lastPlayedAt: row.last_played_at,
+      team: {
+        id: row.team_id,
+        name: row.team_name ?? lineups.get(row.lineup_id ?? "") ?? "",
+        slug: row.team_slug,
+      },
+      teamGoals: row.team_goals,
+      totals: {
+        assists: row.assists,
+        demolitions: row.demolitions,
+        goals: row.goals,
+        saves: row.saves,
+        shots: row.shots,
+      },
+    })) satisfies PlayerEventTally[];
   }
 
   private async lineupNames(ids: string[]) {

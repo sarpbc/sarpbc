@@ -1,14 +1,27 @@
+import type { StatsRange } from "./stats-period";
 import type {
+  PlayerCareerStats,
+  PlayerEventStats,
   PlayerStatCounts,
-  StatsEra,
+  PlayerStatLine,
   StatsGrouping,
   TournamentPlayerStats,
   TournamentPlayerStatsResponse,
   TournamentPlayerStatsTeam,
+  TournamentEventRef,
 } from "@sarpbc/types";
 
 export interface PlayerTally {
   player: TournamentPlayerStats["player"];
+  team: TournamentPlayerStatsTeam;
+  games: number;
+  totals: PlayerStatCounts;
+  teamGoals: number;
+  lastPlayedAt: Date | null;
+}
+
+export interface PlayerEventTally {
+  event: TournamentEventRef;
   team: TournamentPlayerStatsTeam;
   games: number;
   totals: PlayerStatCounts;
@@ -32,7 +45,7 @@ export type StatsScope =
   | { kind: "tournaments"; ids: string[] }
   | {
       kind: "redistributable";
-      era: StatsEra | null;
+      range: StatsRange;
       minGames: StatsMinGames;
     };
 
@@ -66,25 +79,33 @@ interface PlayerRow {
 
 const playedTime = (date: Date | null) => date?.getTime() ?? Number.NEGATIVE_INFINITY;
 
-const toStats = ({ player, teams, games, totals, teamGoals }: PlayerRow) => {
+const statLine = (games: number, totals: PlayerStatCounts, teamGoals: number) => {
   const perGame = emptyCounts();
 
   for (const count of COUNTS) {
-    perGame[count] = round(totals[count] / games, 2);
+    perGame[count] = games === 0 ? 0 : round(totals[count] / games, 2);
   }
 
   return {
     games,
     goalParticipation: percentage(totals.goals + totals.assists, teamGoals),
     perGame,
-    player,
     shootingPercentage: percentage(totals.goals, totals.shots),
-    teams: [...teams.values()]
-      .toSorted((a, b) => playedTime(b.lastPlayedAt) - playedTime(a.lastPlayedAt))
-      .map(({ team }) => team),
     totals,
-  } satisfies TournamentPlayerStats;
+  } satisfies PlayerStatLine;
 };
+
+const latestFirst = (teams: Map<string, Pick<PlayerTally, "team" | "lastPlayedAt">>) =>
+  [...teams.values()]
+    .toSorted((a, b) => playedTime(b.lastPlayedAt) - playedTime(a.lastPlayedAt))
+    .map(({ team }) => team);
+
+const toStats = ({ player, teams, games, totals, teamGoals }: PlayerRow) =>
+  ({
+    ...statLine(games, totals, teamGoals),
+    player,
+    teams: latestFirst(teams),
+  }) satisfies TournamentPlayerStats;
 
 const teamKey = (team: PlayerTally["team"]) => team.id ?? team.name;
 
@@ -106,7 +127,9 @@ const rowKey = (tally: PlayerTally, by: StatsGrouping) => {
   }
 };
 
-const add = (row: PlayerRow, tally: PlayerTally) => {
+type Tallied = Pick<PlayerRow, "teams" | "games" | "totals" | "teamGoals">;
+
+const add = (row: Tallied, tally: Omit<PlayerTally, "player">) => {
   row.games += tally.games;
   row.teamGoals += tally.teamGoals;
 
@@ -157,4 +180,62 @@ export const playerStatsResponse = (
       ),
     unlinkedAccounts,
   } satisfies TournamentPlayerStatsResponse;
+};
+
+interface EventRow extends Tallied {
+  event: TournamentEventRef;
+  lastPlayedAt: Date | null;
+}
+
+export const playerCareerStats = (tallies: readonly PlayerEventTally[]) => {
+  const events = new Map<string, EventRow>();
+  const career = { games: 0, teamGoals: 0, totals: emptyCounts() };
+
+  for (const tally of tallies) {
+    let row = events.get(tally.event.id);
+
+    if (!row) {
+      row = {
+        event: tally.event,
+        games: 0,
+        lastPlayedAt: null,
+        teamGoals: 0,
+        teams: new Map(),
+        totals: emptyCounts(),
+      };
+      events.set(tally.event.id, row);
+    }
+
+    add(row, tally);
+
+    if (playedTime(tally.lastPlayedAt) > playedTime(row.lastPlayedAt)) {
+      row.lastPlayedAt = tally.lastPlayedAt;
+    }
+
+    career.games += tally.games;
+    career.teamGoals += tally.teamGoals;
+
+    for (const count of COUNTS) {
+      career.totals[count] += tally.totals[count];
+    }
+  }
+
+  return {
+    career: statLine(career.games, career.totals, career.teamGoals),
+    events: [...events.values()]
+      .toSorted(
+        (a, b) =>
+          playedTime(b.lastPlayedAt) - playedTime(a.lastPlayedAt) ||
+          a.event.name.localeCompare(b.event.name),
+      )
+      .map(
+        ({ event, teams, games, totals, teamGoals, lastPlayedAt }) =>
+          ({
+            ...statLine(games, totals, teamGoals),
+            event,
+            lastPlayedAt: lastPlayedAt?.toISOString() ?? null,
+            teams: latestFirst(teams),
+          }) satisfies PlayerEventStats,
+      ),
+  } satisfies PlayerCareerStats;
 };
