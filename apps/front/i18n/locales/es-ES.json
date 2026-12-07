@@ -1230,14 +1230,11 @@
     "profile": {
       "title": "Perfil",
       "description": "Gestiona tu perfil y tus ajustes de sarpbc.org.",
-      "account": "Cuenta",
       "logout": "Cerrar sesión",
       "logoutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
-      "staff": "Staff",
+      "staff": "Consola del staff",
       "staffMode": {
-        "title": "Modo staff",
-        "label": "Editar desde el sitio",
-        "description": "Muestra las acciones del staff, como corregir un partido, en las páginas públicas de este navegador"
+        "label": "Editar desde el sitio"
       },
       "editProfile": "Editar perfil",
       "username": {
@@ -1255,8 +1252,10 @@
         "title": "Notificaciones",
         "markAllRead": "Marcar todo como leído",
         "replied": "{user} respondió en {target}",
-        "empty": "Todavía no hay notificaciones."
-      }
+        "empty": "Todavía no hay notificaciones.",
+        "unread": "{n} nueva | {n} nuevas"
+      },
+      "moreActions": "Acciones de la cuenta"
     },
     "authentication": {
       "login": "Iniciar sesión",

@@ -23,13 +23,13 @@ const { count: unreadCount } = useUnreadNotificationCount();
   <SLink
     v-else
     :to="$localePath('/profile')"
-    class="relative truncate text-lg md:text-sm font-medium md:font-normal"
+    class="flex min-w-0 items-center gap-1.5 text-lg md:text-sm font-medium md:font-normal"
   >
-    {{ `${user.userName}` }}
+    <span class="truncate">{{ user.userName }}</span>
     <SBadge
       v-if="unreadCount > 0"
-      color="danger"
-      class="absolute -top-1 -right-2 min-w-4 justify-center tabular-nums"
+      color="info"
+      class="size-5 shrink-0 justify-center rounded-full p-0 text-xs tabular-nums"
       :aria-label="t('components.header.unreadNotifications', { count: unreadCount })"
     >
       {{ unreadCount > 9 ? "9+" : unreadCount }}

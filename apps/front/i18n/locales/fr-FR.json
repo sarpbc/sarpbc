@@ -1230,14 +1230,11 @@
     "profile": {
       "title": "Profil",
       "description": "Gérez votre profil et vos paramètres sur sarpbc.org.",
-      "account": "Compte",
       "logout": "Se déconnecter",
       "logoutFailed": "Déconnexion impossible. Réessayez.",
-      "staff": "Staff",
+      "staff": "Console staff",
       "staffMode": {
-        "title": "Mode staff",
-        "label": "Modifier depuis le site",
-        "description": "Affiche les actions du staff, comme la correction d'un match, sur les pages publiques dans ce navigateur"
+        "label": "Modifier depuis le site"
       },
       "editProfile": "Modifier le profil",
       "username": {
@@ -1255,8 +1252,10 @@
         "title": "Notifications",
         "markAllRead": "Tout marquer comme lu",
         "replied": "{user} a répondu sur {target}",
-        "empty": "Aucune notification pour l’instant."
-      }
+        "empty": "Aucune notification pour l’instant.",
+        "unread": "{n} nouvelle | {n} nouvelles"
+      },
+      "moreActions": "Actions du compte"
     },
     "authentication": {
       "login": "Connexion",

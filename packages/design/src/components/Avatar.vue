@@ -67,6 +67,7 @@ const initials = computed(() =>
     height: var(--size);
     overflow: hidden;
     background: var(--sb-bg-elevated);
+    box-shadow: inset 0 0 0 1px var(--sb-border);
     color: var(--sb-text-muted);
     font-size: calc(var(--size) * 0.4);
     font-weight: 500;

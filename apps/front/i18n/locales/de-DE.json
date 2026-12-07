@@ -1230,14 +1230,11 @@
     "profile": {
       "title": "Profil",
       "description": "Verwalte dein sarpbc.org Profil und deine Einstellungen.",
-      "account": "Konto",
       "logout": "Abmelden",
       "logoutFailed": "Abmelden fehlgeschlagen. Versuche es erneut.",
-      "staff": "Staff",
+      "staff": "Staff-Konsole",
       "staffMode": {
-        "title": "Staff-Modus",
-        "label": "Auf der Seite bearbeiten",
-        "description": "Zeigt in diesem Browser Staff-Aktionen auf öffentlichen Seiten an, etwa um ein Match zu korrigieren"
+        "label": "Auf der Seite bearbeiten"
       },
       "editProfile": "Profil bearbeiten",
       "username": {
@@ -1255,8 +1252,10 @@
         "title": "Benachrichtigungen",
         "markAllRead": "Alle als gelesen markieren",
         "replied": "{user} hat auf {target} geantwortet",
-        "empty": "Noch keine Benachrichtigungen."
-      }
+        "empty": "Noch keine Benachrichtigungen.",
+        "unread": "{n} neu | {n} neu"
+      },
+      "moreActions": "Kontoaktionen"
     },
     "authentication": {
       "login": "Anmelden",

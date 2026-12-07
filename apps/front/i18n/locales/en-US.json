@@ -1230,14 +1230,11 @@
     "profile": {
       "title": "Profile",
       "description": "Manage your sarpbc.org profile and settings.",
-      "account": "Account",
       "logout": "Logout",
       "logoutFailed": "Could not log out. Try again.",
-      "staff": "Staff",
+      "staff": "Staff console",
       "staffMode": {
-        "title": "Staff Mode",
-        "label": "Edit from the site",
-        "description": "Shows staff actions, such as correcting a match, on public pages in this browser"
+        "label": "Edit from the site"
       },
       "editProfile": "Edit Profile",
       "username": {
@@ -1255,8 +1252,10 @@
         "title": "Notifications",
         "markAllRead": "Mark All Read",
         "replied": "{user} replied on {target}",
-        "empty": "No notifications yet."
-      }
+        "empty": "No notifications yet.",
+        "unread": "{n} new | {n} new"
+      },
+      "moreActions": "Account actions"
     },
     "authentication": {
       "login": "Login",
