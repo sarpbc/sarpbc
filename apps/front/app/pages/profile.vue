@@ -261,7 +261,11 @@ setPageSeo({
           <SLink
             :to="`${localePath(notification.targetPath)}${commentPermalinkHash(notification.reply.id)}`"
             class="interactive-surface flex min-w-0 items-start gap-2.5 rounded-none px-3 py-2.5 text-sm"
-            :class="notification.readAt ? 'text-default' : 'bg-muted text-highlighted'"
+            :class="
+              notification.readAt
+                ? 'text-default'
+                : 'bg-elevated text-highlighted hover:bg-accented'
+            "
             @click="onNotificationClick(notification)"
           >
             <SAvatar :src="null" :alt="notification.reply.author.userName" size="sm" />
