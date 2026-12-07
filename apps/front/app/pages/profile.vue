@@ -2,6 +2,7 @@
 import * as z from "zod";
 import type { AppNotification } from "@sarpbc/types";
 import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
+import { commentPermalinkHash } from "~/utils/comment-permalink";
 
 const { t, locale } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
@@ -229,7 +230,7 @@ setPageSeo({
             class="border-t border-default first:border-t-0"
           >
             <SLink
-              :to="localePath(notification.targetPath)"
+              :to="`${localePath(notification.targetPath)}${commentPermalinkHash(notification.reply.id)}`"
               class="interactive-surface flex h-row-dense min-w-0 items-center gap-2.5 px-3 text-sm"
               :class="notification.readAt ? 'text-default' : 'font-medium text-highlighted'"
               @click="onNotificationClick(notification)"

@@ -1388,6 +1388,25 @@ describe("backend integration", () => {
           );
 
           assert.equal(response59.json(z.object({ count: z.number() })).count, 0);
+
+          const notificationCount = async () => {
+            const response = await request("GET", "/notifications", undefined, staffCookie);
+
+            return response.json(z.object({ notifications: z.array(notificationBody) }))
+              .notifications.length;
+          };
+
+          const setHidden = async (id: string, hiddenAt: Date | null) => {
+            await orm.em.fork().nativeUpdate(Reply, { id }, { hiddenAt });
+          };
+
+          await request("PATCH", `/replies/${childReply.id}/hide`, undefined, staffCookie, 204);
+          assert.equal(await notificationCount(), 0);
+          await setHidden(childReply.id, null);
+          await setHidden(rootReply.id, new Date());
+          assert.equal(await notificationCount(), 0);
+          await setHidden(rootReply.id, null);
+          assert.equal(await notificationCount(), 1);
           await request(
             "POST",
             `/replies/${rootReply.id}/report`,

@@ -7,21 +7,20 @@ import {
 } from "../../../reply/infrastructure/reply-persistence";
 import type { NotificationStore } from "../../application/ports";
 
-const hasTarget = () => REPLY_HAS_TARGET.map((target) => ({ reply: target }));
+const visibleFor = (recipientId: string) => ({
+  recipient: { id: recipientId },
+  reply: { $or: REPLY_HAS_TARGET, hiddenAt: null, replyTo: { hiddenAt: null } },
+});
 
 export class MikroNotificationStore implements NotificationStore {
   constructor(private readonly em: EntityManager) {}
 
   async findForRecipient(id: string, limit: number) {
-    const rows = await this.em.find(
-      ReplyNotification,
-      { $or: hasTarget(), recipient: { id } },
-      {
-        limit,
-        orderBy: { createdAt: "DESC" },
-        populate: ["reply", ...REPLY_POPULATE.map((relation) => `reply.${relation}` as const)],
-      },
-    );
+    const rows = await this.em.find(ReplyNotification, visibleFor(id), {
+      limit,
+      orderBy: { createdAt: "DESC" },
+      populate: ["reply", ...REPLY_POPULATE.map((relation) => `reply.${relation}` as const)],
+    });
 
     return rows.map((row) => ({
       createdAt: new Date(row.createdAt),
@@ -32,11 +31,7 @@ export class MikroNotificationStore implements NotificationStore {
   }
 
   async countUnread(id: string) {
-    return await this.em.count(ReplyNotification, {
-      $or: hasTarget(),
-      readAt: null,
-      recipient: { id },
-    });
+    return await this.em.count(ReplyNotification, { ...visibleFor(id), readAt: null });
   }
 
   async markRead(id: string, ids?: string[]) {

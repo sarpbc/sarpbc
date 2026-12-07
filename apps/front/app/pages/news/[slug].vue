@@ -181,12 +181,7 @@ setJsonLd("ld-json-news-article", () => {
         <MDC :lang="contentLang" :value="article.content" :class="NEWS_PROSE_CLASS" />
       </article>
 
-      <DiscussionCommentThread
-        v-if="newsType === 'article'"
-        target-type="newsArticle"
-        :target-id="article.id"
-        flush-top
-      />
+      <DiscussionCommentThread target-type="newsArticle" :target-id="article.id" flush-top />
     </div>
   </HubPageBody>
 </template>
