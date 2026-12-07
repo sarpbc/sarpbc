@@ -29,7 +29,7 @@ const { count: unreadCount } = useUnreadNotificationCount();
     <SBadge
       v-if="unreadCount > 0"
       color="danger"
-      class="min-w-4 shrink-0 justify-center tabular-nums"
+      class="size-5 shrink-0 justify-center rounded-full p-0 text-xs tabular-nums"
       :aria-label="t('components.header.unreadNotifications', { count: unreadCount })"
     >
       {{ unreadCount > 9 ? "9+" : unreadCount }}
