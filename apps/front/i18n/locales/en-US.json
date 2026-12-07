@@ -1252,7 +1252,8 @@
         "title": "Notifications",
         "markAllRead": "Mark All Read",
         "replied": "{user} replied on {target}",
-        "empty": "No notifications yet."
+        "empty": "No notifications yet.",
+        "unread": "{n} new | {n} new"
       },
       "moreActions": "Account actions"
     },

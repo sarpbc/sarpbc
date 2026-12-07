@@ -1252,7 +1252,8 @@
         "title": "Benachrichtigungen",
         "markAllRead": "Alle als gelesen markieren",
         "replied": "{user} hat auf {target} geantwortet",
-        "empty": "Noch keine Benachrichtigungen."
+        "empty": "Noch keine Benachrichtigungen.",
+        "unread": "{n} neu | {n} neu"
       },
       "moreActions": "Kontoaktionen"
     },

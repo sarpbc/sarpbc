@@ -1252,7 +1252,8 @@
         "title": "Notifications",
         "markAllRead": "Tout marquer comme lu",
         "replied": "{user} a répondu sur {target}",
-        "empty": "Aucune notification pour l’instant."
+        "empty": "Aucune notification pour l’instant.",
+        "unread": "{n} nouvelle | {n} nouvelles"
       },
       "moreActions": "Actions du compte"
     },
