@@ -28,7 +28,7 @@ const { count: unreadCount } = useUnreadNotificationCount();
     <span class="truncate">{{ user.userName }}</span>
     <SBadge
       v-if="unreadCount > 0"
-      color="danger"
+      color="info"
       class="size-5 shrink-0 justify-center rounded-full p-0 text-xs tabular-nums"
       :aria-label="t('components.header.unreadNotifications', { count: unreadCount })"
     >
