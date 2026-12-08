@@ -33,11 +33,11 @@ const draftArticle = (overrides: Partial<NewsArticleRecord>) => {
   return { ...base, ...overrides };
 };
 
-const short = (title: string, createdAt: string, isDraft = false) =>
+const short = (title: string, publishedAt: string, isDraft = false) =>
   draftArticle({
-    createdAt: new Date(createdAt),
     id: title,
     isDraft,
+    publishedAt: new Date(publishedAt),
     slug: title,
     title,
     type: "short",
@@ -67,6 +67,10 @@ describe("NewsService findPublishedShortsByWeek", () => {
         short("before", "2026-08-30T23:59:59.000Z"),
         short("monday", "2026-08-31T00:00:00.000Z"),
         short("sunday", "2026-09-06T23:59:59.000Z"),
+        {
+          ...short("drafted earlier", "2026-09-03T10:00:00.000Z"),
+          createdAt: new Date("2026-08-20T10:00:00.000Z"),
+        },
         short("draft", "2026-09-02T10:00:00.000Z", true),
         short("after", "2026-09-07T00:00:00.000Z"),
       ]),
@@ -76,7 +80,11 @@ describe("NewsService findPublishedShortsByWeek", () => {
 
     expect(week.start).toStrictEqual(new Date("2026-08-31T00:00:00.000Z"));
     expect(week.end).toStrictEqual(new Date("2026-09-07T00:00:00.000Z"));
-    expect(week.items.map(({ title }) => title)).toStrictEqual(["sunday", "monday"]);
+    expect(week.items.map(({ title }) => title)).toStrictEqual([
+      "sunday",
+      "drafted earlier",
+      "monday",
+    ]);
   });
 });
 

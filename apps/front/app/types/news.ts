@@ -4,7 +4,7 @@ export interface NewsArticleListItem {
   id: string;
   slug: string;
   title: string;
-  createdAt: string;
+  publishedAt: string;
   imageUrl: string | null;
   type: NewsType;
   /** Plain-text teaser from list endpoints; omitted on full article payloads. */

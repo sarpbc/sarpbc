@@ -46,7 +46,7 @@ export class MikroNewsStore implements NewsStore {
     const [rows, total] = await this.em.findAndCount(
       NewsArticle,
       type ? { isDraft: false, type } : { isDraft: false },
-      { limit, offset: page * limit, orderBy: { createdAt: "DESC" }, populate: ["author"] },
+      { limit, offset: page * limit, orderBy: { publishedAt: "DESC" }, populate: ["author"] },
     );
 
     return [rows.map(newsSnapshot), total] satisfies [NewsArticleRecord[], number];
@@ -54,8 +54,8 @@ export class MikroNewsStore implements NewsStore {
   async listWeek(start: Date, end: Date, limit: number) {
     const rows = await this.em.find(
       NewsArticle,
-      { createdAt: { $gte: start, $lt: end }, isDraft: false, type: WEEKLY_DIGEST_NEWS_TYPE },
-      { limit, orderBy: { createdAt: "DESC" }, populate: ["author"] },
+      { isDraft: false, publishedAt: { $gte: start, $lt: end }, type: WEEKLY_DIGEST_NEWS_TYPE },
+      { limit, orderBy: { publishedAt: "DESC" }, populate: ["author"] },
     );
 
     return rows.map(newsSnapshot);

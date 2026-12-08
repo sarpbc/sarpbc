@@ -17,7 +17,7 @@ const { article } = defineProps<{
       {{ article.title }}
     </h2>
     <p class="shrink-0 text-xs font-normal text-muted tabular-nums">
-      {{ formatLocaleTimeAgo(new Date(article.createdAt)) }}
+      {{ formatLocaleTimeAgo(new Date(article.publishedAt)) }}
     </p>
   </HubListItem>
 </template>

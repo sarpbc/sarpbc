@@ -25,7 +25,7 @@ export interface NewsArticleLd extends JsonLdNode {
 export interface BuildNewsArticleJsonLdInput {
   title: string;
   slug: string;
-  createdAt: string;
+  publishedAt: string;
   content: string;
   author?: string;
   imageUrl?: string | null;
@@ -51,7 +51,7 @@ export const buildNewsArticleJsonLd = (article: BuildNewsArticleJsonLdInput) => 
           name: authorName,
         }
       : undefined,
-    datePublished: article.createdAt,
+    datePublished: article.publishedAt,
     description,
     headline: article.title,
     image,

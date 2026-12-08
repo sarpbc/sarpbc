@@ -6,7 +6,7 @@ export interface SlugSitemapRow {
 }
 
 export interface WeeklyDigestSitemapRow {
-  createdAt: Date;
+  publishedAt: Date;
   lastmod: Date;
 }
 

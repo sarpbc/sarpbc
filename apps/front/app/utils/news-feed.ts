@@ -21,7 +21,7 @@ export const buildNewsFeed = (items: readonly NewsArticleListItem[]) => {
       }
 
       case "short": {
-        const week = isoWeekIdFromDate(new Date(item.createdAt));
+        const week = isoWeekIdFromDate(new Date(item.publishedAt));
 
         if (!seenWeeks.has(week)) {
           seenWeeks.add(week);
@@ -45,11 +45,11 @@ export const buildNewsFeed = (items: readonly NewsArticleListItem[]) => {
 export const newsFeedEntryDate = (entry: NewsFeedEntry) => {
   switch (entry.kind) {
     case "article": {
-      return new Date(entry.article.createdAt);
+      return new Date(entry.article.publishedAt);
     }
 
     case "shortWeek": {
-      return new Date(entry.latest.createdAt);
+      return new Date(entry.latest.publishedAt);
     }
 
     default: {

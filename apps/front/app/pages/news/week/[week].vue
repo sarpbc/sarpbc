@@ -89,7 +89,7 @@ setPageSeo({
         <div class="flex w-full flex-col gap-3">
           <div class="flex w-full min-w-0 flex-col gap-1">
             <p class="text-xs text-muted tabular-nums">
-              {{ formatLocaleTimeAgo(new Date(item.createdAt)) }}
+              {{ formatLocaleTimeAgo(new Date(item.publishedAt)) }}
             </p>
             <h2
               :lang="contentLocale(locale)"
