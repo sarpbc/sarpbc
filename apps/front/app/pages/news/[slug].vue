@@ -106,6 +106,21 @@ setJsonLd("ld-json-news-article", () => {
   <HubPageBody v-if="article">
     <div class="flex w-full flex-col gap-8">
       <article v-if="newsType === 'article'" class="flex w-full flex-col gap-6">
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+          <h1
+            :lang="contentLang"
+            class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl text-balance"
+          >
+            {{ article.title }}
+          </h1>
+          <div class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+            <p v-if="article.author">{{ article.author }}</p>
+            <p class="tabular-nums">
+              {{ longDateTimeFormatter(locale).format(new Date(article.publishedAt)) }}
+            </p>
+            <p>{{ t("page.news.readingTime", { minutes: minutes }) }}</p>
+          </div>
+        </div>
         <HubCrossCard v-if="article.imageUrl" class="w-full">
           <div
             class="aspect-[2/1] w-full overflow-hidden bg-elevated"
@@ -121,31 +136,14 @@ setJsonLd("ld-json-news-article", () => {
             />
           </div>
         </HubCrossCard>
-        <div class="flex w-full max-w-2xl flex-col gap-6">
-          <div class="flex w-full flex-col gap-2">
-            <h1
-              :lang="contentLang"
-              class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl text-balance"
-            >
-              {{ article.title }}
-            </h1>
-            <div class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-              <p v-if="article.author">{{ article.author }}</p>
-              <p class="tabular-nums">
-                {{ longDateTimeFormatter(locale).format(new Date(article.publishedAt)) }}
-              </p>
-              <p>{{ t("page.news.readingTime", { minutes: minutes }) }}</p>
-            </div>
-          </div>
-          <MDC
-            :lang="contentLang"
-            :value="article.content"
-            :class="[
-              NEWS_PROSE_CLASS,
-              'text-lg leading-relaxed [&>:first-child]:mt-0 [&>:last-child]:mb-0',
-            ]"
-          />
-        </div>
+        <MDC
+          :lang="contentLang"
+          :value="article.content"
+          :class="[
+            NEWS_PROSE_CLASS,
+            'max-w-2xl text-lg leading-relaxed [&>:first-child]:mt-0 [&>:last-child]:mb-0',
+          ]"
+        />
       </article>
 
       <article v-else class="w-full flex flex-col gap-4">

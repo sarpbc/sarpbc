@@ -36,7 +36,7 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
 
 <template>
   <SHoverCard v-model:open="open">
-    <SLink :to="href" v-bind="linkAttrs" variant="secondary" translate="no">
+    <SLink :to="href" v-bind="linkAttrs" variant="accent" translate="no">
       {{ label }}
     </SLink>
 
@@ -63,18 +63,23 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
       </div>
 
       <div v-else-if="team" class="flex w-72 flex-col">
-        <div class="flex min-w-0 items-center gap-3 px-3 py-2">
+        <NuxtLink
+          :to="href"
+          v-bind="linkAttrs"
+          class="flex min-w-0 items-center gap-3 px-3 py-2 text-highlighted transition-none hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
           <div
             class="flex size-10 shrink-0 items-center justify-center"
-            :class="{ 'bg-elevated': !logoSrc }"
+            :class="{ 'bg-muted': !logoSrc }"
           >
-            <img v-if="logoSrc" :src="logoSrc" :alt="team.name" class="size-full object-contain" />
+            <img v-if="logoSrc" :src="logoSrc" alt="" class="size-full object-contain" />
             <Icon v-else name="i-fluent-people-team-24-regular" class="size-5 text-muted" />
           </div>
-          <p class="truncate font-medium text-highlighted" translate="no">
+          <span class="flex-1 truncate font-medium" translate="no">
             {{ team.name }}
-          </p>
-        </div>
+          </span>
+          <Icon name="i-fluent-chevron-right-24-regular" class="size-4 shrink-0 text-muted" />
+        </NuxtLink>
 
         <ul v-if="roster.length > 0" class="grid grid-cols-3 border-t border-default">
           <li
@@ -88,7 +93,7 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
               class="flex h-full min-w-0 flex-col gap-2 p-2 text-muted transition-none hover:bg-elevated hover:text-highlighted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             >
               <div
-                class="flex aspect-3/2 w-full items-center justify-center overflow-hidden bg-elevated"
+                class="flex aspect-3/2 w-full items-center justify-center overflow-hidden bg-muted"
               >
                 <img
                   v-if="rosterPlayer.imageUrl"
