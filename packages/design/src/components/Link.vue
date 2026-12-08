@@ -48,5 +48,19 @@ const adapters = useDesignAdapters();
       text-decoration-color: currentColor;
     }
   }
+
+  .sb-link[data-variant="accent"] {
+    color: var(--sb-primary);
+    text-decoration: underline solid transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .sb-link[data-variant="accent"]:hover {
+      color: var(--sb-primary);
+      text-decoration-color: currentColor;
+    }
+  }
 }
 </style>

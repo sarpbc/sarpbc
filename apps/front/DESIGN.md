@@ -98,7 +98,7 @@ Radius comes from the public theme of `@sarpbc/design` (`@sarpbc/design/public.c
 
 Input fields keep a subtle 1px inset border (`--ui-border`), strengthened on hover (`--ui-border-accented`). All interactive elements use primary for keyboard focus, which takes precedence over hover. The global rules in `app/assets/css/main.css` cover native controls, links and `@sarpbc/design` components without changing their dimensions. Buttons and inline text links only receive the focus outline. Do not add thicker local focus rings. Forced-colors mode retains its system outline.
 
-Text links in news and legal prose, and player or team mentions, look like `SLink variant="secondary"`: muted text with a dashed underline that takes the text color on hover. Article cards connect directly to the discussion composer with a single shared border.
+Text links in rendered Markdown (news, legal, about) tell destinations apart. Links to sarpbc.org pages, and player or team mentions (`SLink variant="accent"`), use `--sb-primary` with no underline until hover. Links leaving sarpbc.org use `text-highlighted` with a dashed `text-dimmed` underline that takes the text color on hover. Article cards connect directly to the discussion composer with a single shared border.
 
 ---
 
@@ -205,7 +205,7 @@ Use `SButton` directly. Every button picks one rung of this ladder; its props ar
 - Labels inside a clickable row are text (`text-muted`), not badges or buttons. The row hover already signals the target.
 - **Hover:** clickable rows, tiles and cards use the `interactive-surface` utility (`bg-elevated` on hover and press, no transition), matching tertiary buttons. Do not add other hover fills.
 - **Selected:** toggles set `aria-pressed`, and in-page view switches set `aria-current="page"`. Both use the `selectable` utility, which adds `bg-elevated`, `text-highlighted` and a 1px inverted inner outline. Keyboard focus keeps priority. Do not mark a selection with primary color or thicker rings.
-- **Text links:** `SLink` — `primary` (the default) for navigation, entity names and meta; `secondary`, underlined with dashes, for links inside running text (auth switches, policies, sources). Both share the muted text color. `SNavigationMenu` items use the same link styles.
+- **Text links:** `SLink` — `primary` (the default) for navigation, entity names and meta; `secondary`, underlined with dashes, for links inside running text (auth switches, policies, sources); `accent`, in the primary color, for player and team mentions in articles. Both share the muted text color. `SNavigationMenu` items use the same link styles.
 
 #### `HubListItem` sizes
 

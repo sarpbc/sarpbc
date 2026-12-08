@@ -30,8 +30,8 @@ export interface TabLink {
   to: string | object;
 }
 
-/** primary: every link by default (navigation, names, meta). secondary: a link inside running text, with a dashed underline. */
-export const LINK_VARIANTS = ["primary", "secondary"] as const;
+/** primary: every link by default (navigation, names, meta). secondary: a link inside running text, with a dashed underline. accent: a link to a sarpbc.org page inside running text, in the primary color and underlined on hover. */
+export const LINK_VARIANTS = ["primary", "secondary", "accent"] as const;
 
 export type LinkVariant = (typeof LINK_VARIANTS)[number];
 

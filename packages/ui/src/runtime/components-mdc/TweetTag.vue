@@ -120,7 +120,7 @@ const postedAtLabel = computed(() =>
           :href="href"
           target="_blank"
           rel="noopener noreferrer"
-          class="relative flex min-w-0 items-center justify-center bg-elevated"
+          class="relative flex min-w-0 items-center justify-center bg-muted"
           :class="{ 'col-span-2': data.media.length === 3 && index === 0 }"
         >
           <img

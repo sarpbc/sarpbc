@@ -36,7 +36,7 @@ const fullName = computed(() =>
 
 <template>
   <SHoverCard v-model:open="open">
-    <SLink :to="href" v-bind="linkAttrs" variant="secondary" translate="no">
+    <SLink :to="href" v-bind="linkAttrs" variant="accent" translate="no">
       {{ label }}
     </SLink>
 
@@ -64,9 +64,7 @@ const fullName = computed(() =>
 
       <div v-else-if="player" class="flex w-72 flex-col">
         <div class="flex items-center gap-3 p-3">
-          <div
-            class="flex size-16 shrink-0 items-center justify-center overflow-hidden bg-elevated"
-          >
+          <div class="flex size-16 shrink-0 items-center justify-center overflow-hidden bg-muted">
             <img
               v-if="player.imageUrl"
               :src="player.imageUrl"
