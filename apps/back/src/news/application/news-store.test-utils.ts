@@ -4,6 +4,9 @@ import type { NewsTransaction, NewsWriteScope } from "./ports";
 
 type NewsArticleStore = NewsWriteScope["articles"];
 
+const byLatestPublication = (a: NewsArticleRecord, b: NewsArticleRecord) =>
+  (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0);
+
 export class MemoryNewsStore implements NewsArticleStore {
   commits = 0;
   commitFailure: Error | null = null;
@@ -48,7 +51,7 @@ export class MemoryNewsStore implements NewsArticleStore {
   async listPublished(page: number, limit: number, type?: NewsType) {
     const published = this.articles
       .filter((article) => !article.isDraft && (type === undefined || article.type === type))
-      .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      .toSorted(byLatestPublication);
 
     return await Promise.resolve<[NewsArticleRecord[], number]>([
       published.slice(page * limit, (page + 1) * limit),
@@ -63,10 +66,11 @@ export class MemoryNewsStore implements NewsArticleStore {
           (article) =>
             !article.isDraft &&
             article.type === "short" &&
-            article.createdAt >= start &&
-            article.createdAt < end,
+            article.publishedAt !== null &&
+            article.publishedAt >= start &&
+            article.publishedAt < end,
         )
-        .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .toSorted(byLatestPublication)
         .slice(0, limit),
     );
   }

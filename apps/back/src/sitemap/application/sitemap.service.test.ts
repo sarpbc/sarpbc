@@ -44,9 +44,9 @@ describe(SitemapService, () => {
   it("links each week of short news once, dated by its latest short", async () => {
     const service = serviceOver({
       weeklyDigests: [
-        { createdAt: new Date("2026-03-02T10:00:00.000Z"), lastmod: older },
-        { createdAt: new Date("2026-03-08T22:00:00.000Z"), lastmod },
-        { createdAt: new Date("2026-03-09T08:00:00.000Z"), lastmod: older },
+        { lastmod: older, publishedAt: new Date("2026-03-02T10:00:00.000Z") },
+        { lastmod, publishedAt: new Date("2026-03-08T22:00:00.000Z") },
+        { lastmod: older, publishedAt: new Date("2026-03-09T08:00:00.000Z") },
       ],
     });
 

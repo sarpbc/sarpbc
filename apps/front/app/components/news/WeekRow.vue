@@ -19,7 +19,7 @@ const { week, latest } = defineProps<{
       {{ t("page.home.latestShort", { title: latest.title }) }}
     </h2>
     <p class="shrink-0 text-xs font-normal text-muted tabular-nums">
-      {{ formatLocaleTimeAgo(new Date(latest.createdAt)) }}
+      {{ formatLocaleTimeAgo(new Date(latest.publishedAt)) }}
     </p>
   </HubListItem>
 </template>

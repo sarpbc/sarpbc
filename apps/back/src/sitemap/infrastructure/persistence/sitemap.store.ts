@@ -28,11 +28,11 @@ export class SitemapStore implements SitemapQueries {
     const rows = await this.em.find(
       NewsArticle,
       { isDraft: false },
-      { fields: ["slug", "createdAt", "updatedAt"] },
+      { fields: ["slug", "createdAt", "publishedAt", "updatedAt"] },
     );
 
     return rows.map((row) => ({
-      lastmod: new Date(row.updatedAt ?? row.createdAt),
+      lastmod: new Date(row.updatedAt ?? row.publishedAt ?? row.createdAt),
       slug: row.slug,
     }));
   }
@@ -41,12 +41,12 @@ export class SitemapStore implements SitemapQueries {
     const rows = await this.em.find(
       NewsArticle,
       { isDraft: false, type: WEEKLY_DIGEST_NEWS_TYPE },
-      { fields: ["createdAt", "updatedAt"] },
+      { fields: ["createdAt", "publishedAt", "updatedAt"] },
     );
 
     return rows.map((row) => ({
-      createdAt: new Date(row.createdAt),
-      lastmod: new Date(row.updatedAt ?? row.createdAt),
+      lastmod: new Date(row.updatedAt ?? row.publishedAt ?? row.createdAt),
+      publishedAt: new Date(row.publishedAt ?? row.createdAt),
     }));
   }
 

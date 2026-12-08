@@ -93,9 +93,9 @@ setJsonLd("ld-json-news-article", () => {
   return buildNewsArticleJsonLd({
     author: article.value.author,
     content: article.value.content,
-    createdAt: article.value.createdAt,
     imageUrl: article.value.imageUrl,
     locale: contentLang.value,
+    publishedAt: article.value.publishedAt,
     slug: article.value.slug,
     title: article.value.title,
   });
@@ -132,7 +132,7 @@ setJsonLd("ld-json-news-article", () => {
             <div class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               <p v-if="article.author">{{ article.author }}</p>
               <p class="tabular-nums">
-                {{ longDateTimeFormatter(locale).format(new Date(article.createdAt)) }}
+                {{ longDateTimeFormatter(locale).format(new Date(article.publishedAt)) }}
               </p>
               <p>{{ t("page.news.readingTime", { minutes: minutes }) }}</p>
             </div>
@@ -160,7 +160,7 @@ setJsonLd("ld-json-news-article", () => {
             <p v-if="article.author">{{ article.author }}</p>
             <span v-else aria-hidden="true" />
             <p class="shrink-0 tabular-nums">
-              {{ longDateTimeFormatter(locale).format(new Date(article.createdAt)) }}
+              {{ longDateTimeFormatter(locale).format(new Date(article.publishedAt)) }}
             </p>
           </div>
         </div>

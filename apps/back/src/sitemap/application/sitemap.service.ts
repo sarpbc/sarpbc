@@ -46,7 +46,7 @@ const latestByKey = (rows: { key: string; lastmod: Date }[]) => {
 const weekEntries = (digests: WeeklyDigestSitemapRow[]) =>
   [
     ...latestByKey(
-      digests.map(({ createdAt, lastmod }) => ({ key: isoWeekIdFromDate(createdAt), lastmod })),
+      digests.map(({ publishedAt, lastmod }) => ({ key: isoWeekIdFromDate(publishedAt), lastmod })),
     ),
   ].map(([week, lastmod]) => dated(newsWeekPath(week), lastmod)) satisfies SitemapEntry[];
 

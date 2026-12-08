@@ -71,10 +71,10 @@ const mapListArticle = (
 
   return {
     commentCount,
-    createdAt: article.createdAt,
     excerpt: excerptFromNewsContent(content),
     id: article.id,
     imageUrl: article.imageUrl,
+    publishedAt: article.publishedAt,
     slug: article.slug,
     title,
     type: article.type,
@@ -92,10 +92,10 @@ const mapArticle = (article: NewsArticleRecord, locale: SupportedLocale) => {
   return {
     author: article.author.userName,
     content,
-    createdAt: article.createdAt,
     id: article.id,
     imageUrl: article.imageUrl,
     isDraft: article.isDraft,
+    publishedAt: article.publishedAt,
     slug: article.slug,
     title,
     type: article.type,
