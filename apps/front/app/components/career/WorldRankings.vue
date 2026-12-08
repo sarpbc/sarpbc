@@ -1,5 +1,14 @@
 <script lang="ts" setup>
+import { Tooltip } from "@sarpbc/design";
+import { useMediaQuery } from "@vueuse/core";
+import type { FunctionalComponent } from "vue";
 import type { RankedPlayer, RankedTeam } from "~/utils/career/simulation";
+
+const canHover = useMediaQuery("(hover: hover)");
+
+// WARNING: a tap never opens a tooltip, so touch screens skip one tooltip tree per row on each rankings update.
+const RankingHint: FunctionalComponent<{ text: string }> = (props, { slots }) =>
+  canHover.value ? h(Tooltip, props, slots) : slots.default?.();
 
 type RankingKind = "teams" | "players";
 
@@ -239,6 +248,13 @@ const onTeamFocusOut = (event: FocusEvent, teamId: string) => {
           <li
             v-for="entry in section"
             :key="entry.team.id"
+            v-memo="[
+              entry.rank,
+              Math.round(entry.points),
+              entry.isPlayerTeam,
+              hoveredTeamId === entry.team.id,
+              index === 0 && extraTeams.length > 0,
+            ]"
             tabindex="0"
             :class="[
               teamRowClass(entry),
@@ -249,22 +265,22 @@ const onTeamFocusOut = (event: FocusEvent, teamId: string) => {
             @focusin="setHoveredTeam(entry.team.id)"
             @focusout="onTeamFocusOut($event, entry.team.id)"
           >
-            <STooltip :text="t('page.game.career.rankings.teamWorldRanking')">
+            <RankingHint :text="t('page.game.career.rankings.teamWorldRanking')">
               <span class="block text-right text-xs text-muted tabular-nums">
                 {{ entry.rank }}
               </span>
-            </STooltip>
+            </RankingHint>
             <span class="min-w-0 truncate" :class="entry.isPlayerTeam ? 'text-primary' : ''">
               {{ entry.team.name }}
             </span>
             <span class="block min-w-0 truncate text-muted">
               {{ t(`page.game.career.onboarding.regions.${entry.team.region}`) }}
             </span>
-            <STooltip :text="t('page.game.career.rankings.circuitPoints')">
+            <RankingHint :text="t('page.game.career.rankings.circuitPoints')">
               <span class="block text-right text-xs tabular-nums">
                 {{ Math.round(entry.points) }}
               </span>
-            </STooltip>
+            </RankingHint>
           </li>
         </ol>
       </template>
@@ -274,6 +290,13 @@ const onTeamFocusOut = (event: FocusEvent, teamId: string) => {
           <li
             v-for="entry in topPlayers"
             :key="playerKey(entry)"
+            v-memo="[
+              entry.rank,
+              Math.round(entry.rating),
+              entry.isUser,
+              hoveredTeamId === entry.teamId,
+              playerFooterItems.length > 0,
+            ]"
             tabindex="0"
             :class="[playerRowClass(entry), playerFooterItems.length ? 'last:border-b-0' : '']"
             @mouseenter="setHoveredTeam(entry.teamId)"
@@ -288,11 +311,11 @@ const onTeamFocusOut = (event: FocusEvent, teamId: string) => {
               {{ entry.name }}
             </span>
             <span class="block min-w-0 truncate text-muted">{{ entry.teamName }}</span>
-            <STooltip :text="t('page.game.career.rankings.playerRating')">
+            <RankingHint :text="t('page.game.career.rankings.playerRating')">
               <span class="block text-right text-xs tabular-nums">
                 {{ Math.round(entry.rating) }}
               </span>
-            </STooltip>
+            </RankingHint>
           </li>
         </ol>
         <ol v-if="playerFooterItems.length" class="flex flex-col border-t border-default">
@@ -319,11 +342,11 @@ const onTeamFocusOut = (event: FocusEvent, teamId: string) => {
                 {{ item.entry.name }}
               </span>
               <span class="block min-w-0 truncate text-muted">{{ item.entry.teamName }}</span>
-              <STooltip :text="t('page.game.career.rankings.playerRating')">
+              <RankingHint :text="t('page.game.career.rankings.playerRating')">
                 <span class="block text-right text-xs tabular-nums">
                   {{ Math.round(item.entry.rating) }}
                 </span>
-              </STooltip>
+              </RankingHint>
             </li>
           </template>
         </ol>
