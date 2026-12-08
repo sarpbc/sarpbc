@@ -66,16 +66,22 @@ const goBack = () => {
   }
 };
 
-// WARNING: both rankings sit beside the game, or below it on mobile, so they mount after the first paint to keep the tap that opens the game responsive.
+// WARNING: both rankings sit beside the game, or below it on mobile, so they mount after the next paint to keep the tap that reveals them responsive.
 const rankingsReady = ref(false);
 
-onMounted(() => {
+const mountRankingsAfterPaint = () => {
+  rankingsReady.value = false;
+
   requestAnimationFrame(() => {
     setTimeout(() => {
-      rankingsReady.value = true;
+      rankingsReady.value = showRankings.value;
     }, 0);
   });
-});
+};
+
+onMounted(mountRankingsAfterPaint);
+
+watch(showRankings, mountRankingsAfterPaint);
 </script>
 
 <template>
