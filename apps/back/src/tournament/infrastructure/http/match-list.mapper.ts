@@ -5,10 +5,9 @@ import type {
   ProfileMatchListItem,
   TournamentMatchListItem,
 } from "@sarpbc/types";
-import { isMatchFinished, isMatchLive } from "@sarpbc/utils";
+import { isMatchFinished, isMatchLive, isMatchStarted } from "@sarpbc/utils";
 import { Match, matchPublicSlug } from "../../domain/match";
 import { isRedistributable } from "../../../common/domain/data-source";
-import { isMatchBlockLive } from "../../application/match/match-blocks";
 import { mapParticipantRef } from "./participant-ref.mapper";
 
 export const mapMatchListItem = (match: Match) => {
@@ -29,6 +28,7 @@ export const mapMatchListItem = (match: Match) => {
         name: team.name,
       })),
     ),
+    pendingSides: match.pendingSideNames(),
     publicId: match.publicId,
     results: results.map((result) => ({
       participant: result.participant.id,
@@ -51,11 +51,11 @@ export const mapMatchListItem = (match: Match) => {
 };
 
 const matchBlockState = (match: Match, now: Date) => {
-  if (isMatchBlockLive(match, now)) {
+  if (isMatchLive(match, now)) {
     return "live" satisfies MatchBlockState;
   }
 
-  return isMatchFinished(match) || isMatchLive(match, now)
+  return isMatchFinished(match) || isMatchStarted(match, now)
     ? "finished"
     : ("upcoming" satisfies MatchBlockState);
 };
@@ -112,6 +112,7 @@ export const withPublicSlug = (match: Match) => ({
   officialStreams: match.officialStreams,
   pandascoreId: match.pandascoreId,
   participants: match.participants,
+  pendingSides: match.pendingSideNames(),
   previousMatches: match.previousMatches,
   publicId: match.publicId,
   results: match.results,

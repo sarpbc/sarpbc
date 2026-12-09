@@ -1,4 +1,9 @@
-import { isMatchFinished, isMatchLive, isNonEmptyDateInput, isNonEmptyString } from "@sarpbc/utils";
+import {
+  isMatchFinished,
+  isMatchStarted,
+  isNonEmptyDateInput,
+  isNonEmptyString,
+} from "@sarpbc/utils";
 import type { MatchLifecycle } from "@sarpbc/utils";
 import type { Match } from "~/types/matches";
 
@@ -29,7 +34,7 @@ export const isPickemTournamentActive = (tournament: PickemTournamentState, now 
 };
 
 export const isMatchLockedForPickem = (match: MatchLifecycle, now = Date.now()) =>
-  isMatchFinished(match) || isMatchLive(match, now);
+  isMatchFinished(match) || isMatchStarted(match, now);
 
 export const isPickemOpenForMatch = (match: Match, now = Date.now()) =>
   Boolean(match.tournament?.pickemsEnabled) && !isMatchLockedForPickem(match, now);

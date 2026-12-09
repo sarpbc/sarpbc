@@ -70,6 +70,18 @@ const teamB = computed(() => participants.value[1]);
 const participantLabel = (participant?: TournamentParticipant) =>
   (participant && participantName(participant)) || t("page.match.detail.unknownTeam");
 
+const openSlotLabel = useOpenSlotLabel();
+
+const sideCandidates = (index: number) =>
+  pendingSlotCandidates(participants.value, match.value?.pendingSides, index);
+
+const sideLabel = (index: number) => {
+  const participant = participants.value[index];
+  const candidates = sideCandidates(index);
+
+  return participant || !candidates ? participantLabel(participant) : openSlotLabel(candidates);
+};
+
 const isTbdTeam = (participant?: TournamentParticipant) =>
   !participant || !participantName(participant).trim();
 
@@ -212,8 +224,8 @@ const seoTitle = computed(() => {
   }
 
   return t("page.match.detail.seoTitle", {
-    teamA: participantLabel(teamA.value),
-    teamB: participantLabel(teamB.value),
+    teamA: sideLabel(0),
+    teamB: sideLabel(1),
     tournament: tournamentStageLabel(match.value.tournament),
   });
 });
@@ -224,8 +236,8 @@ const seoDescription = computed(() => {
   }
 
   const tournament = tournamentStageLabel(match.value.tournament);
-  const teamAName = participantLabel(teamA.value);
-  const teamBName = participantLabel(teamB.value);
+  const teamAName = sideLabel(0);
+  const teamBName = sideLabel(1);
 
   switch (matchStatus.value) {
     case "live": {
@@ -311,7 +323,7 @@ setBreadcrumbs(() => {
       unlocalizedPath: tournamentStagePath(tournament.event.slug, tournament.slug),
     },
     {
-      name: `${participantLabel(teamA.value)} vs ${participantLabel(teamB.value)}`,
+      name: `${sideLabel(0)} vs ${sideLabel(1)}`,
       unlocalizedPath: matchPath(current.publicId, current.slug),
     },
   ];
@@ -329,7 +341,7 @@ setJsonLd(
     return buildMatchSportsEvent({
       beginAt: match.value.beginAt,
       endAt: match.value.endAt,
-      name: `${participantLabel(teamA.value)} vs ${participantLabel(teamB.value)}`,
+      name: `${sideLabel(0)} vs ${sideLabel(1)}`,
       stage: {
         country: tournament.country,
         league: tournament.league,
@@ -344,8 +356,8 @@ setJsonLd(
 );
 
 const scoreboardLabel = computed(() => {
-  const a = participantLabel(teamA.value);
-  const b = participantLabel(teamB.value);
+  const a = sideLabel(0);
+  const b = sideLabel(1);
 
   if (!match.value || matchStatus.value === "upcoming" || concealed.value) {
     return `${a} vs ${b}`;
@@ -419,6 +431,7 @@ const scoreboardLabel = computed(() => {
           >
             <MatchTeamResult
               :participant="teamA"
+              :candidates="sideCandidates(0)"
               :winner="teamA && winnerParticipantId ? winnerParticipantId === teamA.id : undefined"
               class="min-w-0"
             />
@@ -454,6 +467,7 @@ const scoreboardLabel = computed(() => {
 
             <MatchTeamResult
               :participant="teamB"
+              :candidates="sideCandidates(1)"
               :winner="teamB && winnerParticipantId ? winnerParticipantId === teamB.id : undefined"
               class="min-w-0"
             />
@@ -506,7 +520,7 @@ const scoreboardLabel = computed(() => {
           <MatchRosterTable :participants="participants" :lineups="lineups" :startgg="startgg" />
         </HubRail>
 
-        <HubRail v-if="matchStatus !== 'finished' && headToHead && teamA && teamB">
+        <HubRail v-if="matchStatus !== 'finished' && headToHead?.totalMeetings && teamA && teamB">
           <template #caption>
             <div class="flex w-full items-center justify-between gap-2">
               {{ t("page.match.detail.sections.headToHead") }}

@@ -425,6 +425,42 @@ export const verifyMatchStats = async ({
     false,
     "a past year leaves out the events played today",
   );
+
+  const [stage] = z
+    .tuple([z.object({ format: z.enum(["1v1", "2v2", "3v3"]), type: z.string().nullable() })])
+    .parse(
+      await orm.em
+        .fork()
+        .getConnection()
+        .execute("select format, type from tournament where id = ?", [tournamentId]),
+    );
+
+  const playsEvent = async (query: string) => {
+    const filteredCareer = await request("GET", `/player/${playerId}/stats?${query}`);
+
+    return filteredCareer.json(playerCareer).events.some((line) => line.event.id === event.id);
+  };
+
+  const otherFormat = stage.format === "1v1" ? "2v2" : "1v1";
+  const ownVenue = stage.type === "offline" ? "lan" : "online";
+  const otherVenue = ownVenue === "lan" ? "online" : "lan";
+
+  assert.equal(await playsEvent(`format=${stage.format}`), true, "a format counts its stages");
+  assert.equal(await playsEvent(`format=${otherFormat}`), false, "a format leaves out the others");
+  assert.equal(
+    await playsEvent(`venue=${ownVenue}`),
+    true,
+    "a venue counts its stages, and a stage without a type counts as online",
+  );
+  assert.equal(await playsEvent(`venue=${otherVenue}`), false, "a venue leaves out the others");
+  const formatResponse = await request("GET", `/stats/players?format=${stage.format}`);
+  assert.ok(
+    formatResponse.json(playerStats).games >= stageStats.games,
+    "the leaderboard of a format counts its stage games",
+  );
+  await request("GET", "/stats/players?format=4v4", undefined, undefined, 400);
+  await request("GET", "/stats/players?venue=offline", undefined, undefined, 400);
+  await request("GET", `/player/${playerId}/stats?venue=lan-party`, undefined, undefined, 400);
   await request("GET", "/player/not-a-uuid/stats", undefined, undefined, 400);
   await request("GET", `/player/${playerId}/stats?period=soon`, undefined, undefined, 400);
 

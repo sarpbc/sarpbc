@@ -5,7 +5,9 @@ import type { Payload, Request } from "./support.mts";
 const team = z.looseObject({ id: z.string(), name: z.string() });
 
 const countriesBody = z.object({
-  countries: z.array(z.looseObject({ code: z.string(), playerCount: z.number() })),
+  countries: z.array(
+    z.looseObject({ code: z.string(), playerCount: z.number(), titleCount: z.number() }),
+  ),
 });
 
 const countryBody = z.object({
@@ -89,7 +91,7 @@ export const verifyCountries = async ({ request, staffCookie }: CountriesContext
 
   assert.deepEqual(
     countries.find(({ code }) => code === "TV"),
-    { code: "TV", playerCount: 2 },
+    { code: "TV", playerCount: 2, titleCount: 0 },
     "stored nationalities are trimmed and upper-cased into one code",
   );
   assert.ok(

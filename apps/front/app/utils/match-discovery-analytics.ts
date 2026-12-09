@@ -1,4 +1,4 @@
-import { isMatchFinished, isMatchLive } from "@sarpbc/utils";
+import { isMatchFinished, isMatchStarted } from "@sarpbc/utils";
 
 export type MatchDiscoverySource =
   | "matches_list"
@@ -42,5 +42,5 @@ export const resolveMatchDiscoveryStatus = (input: {
     return "finished";
   }
 
-  return isMatchLive(input, input.now ?? Date.now()) ? "live" : "upcoming";
+  return isMatchStarted(input, input.now ?? Date.now()) ? "live" : "upcoming";
 };

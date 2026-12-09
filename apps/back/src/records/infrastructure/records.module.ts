@@ -6,6 +6,7 @@ import { RecordQueries } from "./persistence/record.queries";
 
 @Module({
   controllers: [RecordBookController],
+  exports: [RecordBookService],
   providers: [
     {
       inject: [EntityManager],

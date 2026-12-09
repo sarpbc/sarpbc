@@ -16,7 +16,11 @@ export class CountryController {
     const countries = await this.countries.list();
 
     return {
-      countries: countries.map(({ code, players }) => ({ code, playerCount: players })),
+      countries: countries.map(({ code, players, titles }) => ({
+        code,
+        playerCount: players,
+        titleCount: titles,
+      })),
     } satisfies { countries: CountrySummary[] };
   }
 

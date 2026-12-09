@@ -14,6 +14,7 @@ const {
   icon = null,
   label = null,
   loading = false,
+  selected = false,
   size = "md",
   to = null,
   trailingIcon = null,
@@ -26,6 +27,7 @@ const {
   icon?: string | null;
   label?: string | null;
   loading?: boolean;
+  selected?: boolean;
   size?: ButtonSize;
   to?: string | object | null;
   trailingIcon?: string | null;
@@ -61,6 +63,7 @@ const onClick = (event: MouseEvent) => {
     :data-variant="variant"
     :data-size="size"
     :data-danger="danger || undefined"
+    :data-selected="selected || undefined"
     :data-block="block || undefined"
     :data-square="!hasLabel || undefined"
     :data-leading="hasLeading || undefined"
@@ -232,6 +235,12 @@ const onClick = (event: MouseEvent) => {
 
   .sb-button[data-variant="tertiary"] {
     --fill-hover: var(--sb-bg-elevated);
+  }
+
+  .sb-button[data-variant="tertiary"][data-selected] {
+    --fill: var(--sb-bg-elevated);
+    --ink: var(--sb-text-highlighted);
+    --ring: inset 0 0 0 1px var(--sb-border);
   }
 
   .sb-button[data-variant="tertiary"][data-danger] {

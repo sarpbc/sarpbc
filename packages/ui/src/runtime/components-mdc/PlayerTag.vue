@@ -95,7 +95,7 @@ const fullName = computed(() =>
             alt=""
             class="size-5 shrink-0 object-contain"
           />
-          <Icon v-else name="i-fluent-people-team-24-regular" class="size-5 shrink-0" />
+          <Icon v-else name="i-fluent-shield-24-regular" class="size-5 shrink-0" />
           <span class="truncate text-sm" translate="no">{{ player.team.name }}</span>
         </NuxtLink>
         <p v-else class="flex h-row items-center border-t border-default px-3 text-sm text-muted">

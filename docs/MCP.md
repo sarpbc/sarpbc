@@ -141,7 +141,7 @@ Every value carries a public source. `set_source` corrects only the source of a 
 
 `list_roster_proposals` (`players.manage`, `teams.manage` or `tournaments.manage`) lists proposals by `status` (`pending` by default, `applied` or `rejected`) with the names they reference. Check it together with `search_players` / `search_teams` before proposing, so a pending creation is not proposed twice; an applied creation carries the new `entityId`.
 
-A merged duplicate keeps its row and slug; its public page redirects to the kept entity and listings skip it. Merges are refused when both entities are distinct PandaScore records, when two players play for different current teams, or when two teams took part in the same tournament. If both teams still hold a prize on the same stage, the kept team's prize stays and gains the duplicate's players.
+A merged duplicate keeps its row and slug; its public page redirects to the kept entity and listings skip it. Merges are refused when two players are distinct PandaScore records or play for different current teams, or when two teams played each other. Two distinct PandaScore teams merge only when the duplicate's name is already a dated former name of the kept team: that former name takes the duplicate's PandaScore id, so the sync keeps routing it to the kept team. If both teams still hold a prize on the same stage, the kept team's prize stays and gains the duplicate's players.
 
 ## Data sources and start.gg
 

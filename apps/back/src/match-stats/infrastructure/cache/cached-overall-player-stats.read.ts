@@ -1,10 +1,11 @@
 import { log } from "evlog";
 import { z } from "zod";
-import type { StatsGrouping, StatsPeriod, TournamentPlayerStatsResponse } from "@sarpbc/types";
+import type { StatsFilter, StatsGrouping, TournamentPlayerStatsResponse } from "@sarpbc/types";
 import type { RedisService } from "../../../infrastructure/redis/redis.service";
 import type { TournamentPlayerStatsService } from "../../application/tournament-player-stats.service";
 
-const keyOf = (period: StatsPeriod, by: StatsGrouping) => `player-stats:overall:${period}:${by}`;
+const keyOf = ({ period, format, venue }: StatsFilter, by: StatsGrouping) =>
+  `player-stats:overall:${period}:${format ?? "all"}:${venue ?? "all"}:${by}`;
 
 const TTL_SECONDS = 60;
 
@@ -66,12 +67,12 @@ export class CachedOverallPlayerStatsRead {
     private readonly redis: Pick<RedisService, "get" | "set">,
   ) {}
 
-  async overall(period: StatsPeriod, by: StatsGrouping) {
-    const key = keyOf(period, by);
+  async overall(filter: StatsFilter, by: StatsGrouping) {
+    const key = keyOf(filter, by);
     let pending = this.pending.get(key);
 
     if (!pending) {
-      pending = this.load(key, period, by).finally(() => {
+      pending = this.load(key, filter, by).finally(() => {
         this.pending.delete(key);
       });
       this.pending.set(key, pending);
@@ -80,14 +81,14 @@ export class CachedOverallPlayerStatsRead {
     return (await pending) satisfies TournamentPlayerStatsResponse;
   }
 
-  private async load(key: string, period: StatsPeriod, by: StatsGrouping) {
+  private async load(key: string, filter: StatsFilter, by: StatsGrouping) {
     const cached = await this.readCached(key);
 
     if (cached) {
       return cached satisfies TournamentPlayerStatsResponse;
     }
 
-    const stats = await this.stats.overall(period, by);
+    const stats = await this.stats.overall(filter, by);
 
     try {
       await this.redis.set(key, JSON.stringify(stats), TTL_SECONDS);

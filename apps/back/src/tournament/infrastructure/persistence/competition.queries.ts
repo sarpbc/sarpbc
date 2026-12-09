@@ -1,5 +1,6 @@
 import { EntityManager } from "@mikro-orm/postgresql";
 import type { FilterQuery } from "@mikro-orm/core";
+import { MATCH_LIVE_WINDOW_MS } from "@sarpbc/utils";
 import type { DataSource } from "@sarpbc/types";
 import type { EntityRef } from "../../../common/domain/entity-ref";
 import { League } from "./league.entity";
@@ -48,6 +49,8 @@ const MATCH_LIST_POPULATE = [
   "participants.team",
   "participants.players",
   "results",
+  "previousMatches.previousMatch.participants.team",
+  "previousMatches.previousMatch.participants.players",
 ] as const;
 
 const MATCH_DETAIL_POPULATE = [
@@ -81,7 +84,7 @@ const scopeFilter = (scope: MatchListScopeFilters) => {
   } satisfies FilterQuery<Match>;
 };
 
-const kindFilter = (kind: MatchListKind, todayOnly: boolean, liveSince: Date | undefined) => {
+const kindFilter = (kind: MatchListKind, todayOnly: boolean) => {
   const now = new Date();
 
   switch (kind) {
@@ -98,14 +101,12 @@ const kindFilter = (kind: MatchListKind, todayOnly: boolean, liveSince: Date | u
     case "live": {
       const startOfDay = new Date(now);
       startOfDay.setHours(0, 0, 0, 0);
-      const floors = [todayOnly ? startOfDay : null, liveSince ?? null].filter((d) => d !== null);
-
-      const since =
-        floors.length > 0 ? new Date(Math.max(...floors.map((d) => d.getTime()))) : null;
+      const windowStart = new Date(now.getTime() - MATCH_LIVE_WINDOW_MS);
+      const since = todayOnly && startOfDay > windowStart ? startOfDay : windowStart;
 
       return {
         orderBy: { beginAt: "ASC" } as const,
-        where: { beginAt: since ? { $gte: since, $lte: now } : { $lte: now }, endAt: null },
+        where: { beginAt: { $gte: since, $lte: now }, endAt: null },
       };
     }
 
@@ -123,9 +124,9 @@ const kindFilter = (kind: MatchListKind, todayOnly: boolean, liveSince: Date | u
 
 const listQuery = (
   kind: MatchListKind,
-  { limit, offset = 0, todayOnly = false, liveSince, ...scope }: MatchListQueryOptions,
+  { limit, offset = 0, todayOnly = false, ...scope }: MatchListQueryOptions,
 ) => {
-  const { orderBy, where } = kindFilter(kind, todayOnly, liveSince);
+  const { orderBy, where } = kindFilter(kind, todayOnly);
 
   return {
     options: { limit, offset, orderBy, populate: [...MATCH_LIST_POPULATE] },

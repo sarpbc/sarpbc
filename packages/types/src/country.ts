@@ -5,6 +5,7 @@ import type { TeamSummary } from "./team";
 export interface CountrySummary {
   code: string;
   playerCount: number;
+  titleCount: number;
 }
 
 export interface CountryDetail {

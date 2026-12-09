@@ -172,6 +172,7 @@ export const mapTournamentDetail = (tournament: Tournament) => ({
     participants: match.participants.map((participant) =>
       mapParticipantRef(participant, mapTeamSummary),
     ),
+    pendingSides: match.pendingSideNames(),
     previousMatches: match.previousMatches.map((link) => ({
       previousMatch: link.previousMatch.id,
       slot: link.slot,

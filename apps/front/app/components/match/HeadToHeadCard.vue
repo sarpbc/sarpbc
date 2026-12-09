@@ -17,8 +17,6 @@ const {
   concealed?: boolean;
 }>();
 
-const hasMeetings = computed(() => headToHead.totalMeetings > 0);
-
 const dateFormatter = computed(() => mediumDateFormatter(locale.value));
 
 const meetingDate = (meeting: HeadToHead["recentMeetings"][number]) => {
@@ -42,7 +40,7 @@ const winnerLabel = (winnerTeamId: string | null) => {
 
 <template>
   <HubCard class="flex flex-col">
-    <HubListItem v-if="hasMeetings" size="default" class="min-w-0">
+    <HubListItem size="default" class="min-w-0">
       <span v-if="concealed" class="w-full text-xs font-medium text-muted">
         {{ t("components.spoiler.resultHidden") }}
       </span>
@@ -56,12 +54,6 @@ const winnerLabel = (winnerTeamId: string | null) => {
           })
         }}
       </span>
-    </HubListItem>
-
-    <HubListItem v-if="!hasMeetings" size="default">
-      <p class="text-xs text-pretty text-muted">
-        {{ t("page.match.detail.h2h.empty") }}
-      </p>
     </HubListItem>
 
     <HubListItem

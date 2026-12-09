@@ -7,73 +7,79 @@ const { entry } = defineProps<{
 }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
 
 const open = ref(false);
-const dialogId = computed(() => `tournament-roster-${entry.id}`);
-const titleId = computed(() => `tournament-roster-title-${entry.id}`);
 
 const soloPlayer = computed(() =>
   !entry.team && entry.players.length === 1 ? entry.players[0] : undefined,
 );
+
+const teamHref = computed(() => (entry.team ? localePath(teamPath(entry.team.slug)) : null));
+
+const tileClass =
+  "flex w-full items-center gap-2 px-2 h-row min-h-row border-r border-b border-separator text-default interactive-surface";
 </script>
 
 <template>
-  <SLink
-    v-if="soloPlayer"
-    :to="$localePath(playerPath(soloPlayer.slug))"
-    class="flex w-full items-center gap-2 px-2 h-row min-h-row border-r border-b border-separator interactive-surface"
-  >
+  <SLink v-if="soloPlayer" :to="$localePath(playerPath(soloPlayer.slug))" :class="tileClass">
     <TeamImg :team-name="entry.name" size="sm" />
     <span class="text-sm font-medium truncate">{{ entry.name }}</span>
   </SLink>
 
   <SHoverCard v-else v-model:open="open">
+    <SLink v-if="teamHref" :to="teamHref" :class="tileClass" translate="no">
+      <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" />
+      <span class="text-sm font-medium truncate">{{ entry.name }}</span>
+    </SLink>
     <SButton
+      v-else
       variant="tertiary"
       block
       class="h-row min-h-row justify-start gap-2 border-r border-b border-separator px-2 text-sm"
       :aria-label="t('page.tournaments.id.participants.openRoster', { team: entry.name })"
       aria-haspopup="dialog"
       :aria-expanded="open"
-      :aria-controls="dialogId"
     >
       <template #leading>
-        <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" />
+        <TeamImg :team-name="entry.name" size="sm" />
       </template>
       {{ entry.name }}
     </SButton>
 
     <template #content>
-      <div
-        :id="dialogId"
-        class="min-w-56 max-w-72 p-2 flex flex-col gap-2"
-        role="dialog"
-        :aria-labelledby="titleId"
-      >
+      <div class="flex w-72 flex-col">
         <SLink
-          v-if="entry.team"
-          :id="titleId"
-          :to="$localePath(teamPath(entry.team.slug))"
-          class="flex items-center gap-2 text-sm font-medium"
-          :aria-label="t('page.tournaments.id.participants.viewTeam', { team: entry.name })"
+          v-if="teamHref"
+          :to="teamHref"
+          class="flex min-w-0 items-center gap-3 px-3 py-2 text-highlighted transition-none hover:bg-elevated"
         >
-          <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="xs" />
-          <span class="truncate">{{ entry.name }}</span>
+          <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" />
+          <span class="flex-1 truncate font-medium" translate="no">{{ entry.name }}</span>
+          <Icon name="i-fluent-chevron-right-24-regular" class="size-4 shrink-0 text-muted" />
         </SLink>
-        <p v-else :id="titleId" class="truncate text-sm font-medium">{{ entry.name }}</p>
+        <p v-else class="truncate px-3 py-2 font-medium text-highlighted" translate="no">
+          {{ entry.name }}
+        </p>
 
-        <div v-if="entry.players.length" class="flex flex-col gap-1">
-          <SLink
+        <ul v-if="entry.players.length > 0" class="grid grid-cols-3">
+          <li
             v-for="player in entry.players"
             :key="player.id"
-            :to="$localePath(playerPath(player.slug))"
-            class="flex min-h-row-compact items-center gap-2 px-1 text-sm"
+            class="min-w-0 border-t border-r border-default nth-[3n]:border-r-0 last:border-r-0"
           >
-            <FlagIcon :nationality="player.nationality" size="sm" />
-            <span class="truncate">{{ player.name }}</span>
-          </SLink>
-        </div>
-        <p v-else class="text-sm text-muted">
+            <SLink
+              :to="$localePath(playerPath(player.slug))"
+              class="flex h-full min-w-0 flex-col gap-2 p-2 text-muted transition-none hover:bg-elevated hover:text-highlighted"
+            >
+              <PlayerImg :player-name="player.name" :img="player.imageUrl" size="lg" />
+              <span class="truncate text-center text-xs font-medium" translate="no">
+                {{ player.name }}
+              </span>
+            </SLink>
+          </li>
+        </ul>
+        <p v-else class="border-t border-default p-3 text-sm text-muted">
           {{ t("page.tournaments.id.participants.rosterEmpty") }}
         </p>
       </div>

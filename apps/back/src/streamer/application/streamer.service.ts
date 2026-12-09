@@ -105,7 +105,6 @@ export class StreamerService {
       .map((stream) => ({
         displayName: names.get(stream.login) ?? stream.displayName,
         login: stream.login,
-        title: stream.title,
         url: twitchChannelUrl(stream.login),
         viewerCount: stream.viewerCount,
       }))

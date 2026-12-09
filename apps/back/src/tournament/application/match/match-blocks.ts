@@ -1,45 +1,24 @@
 import type { MatchBlockSelector } from "@sarpbc/types";
-import { isMatchLive } from "@sarpbc/utils";
 import { mapSequentially } from "../../../common/application/sequentially";
 import type { Match } from "../../domain/match";
 import type { MatchQueries } from "../ports";
 import type { MatchListQueryOptions } from "./match-list-filters";
 
-export const MATCH_BLOCK_LIVE_WINDOW_MS = 6 * 60 * 60 * 1000;
-
 type ScopedMatchBlock = Extract<MatchBlockSelector, { kind: "tournament" | "team" }>;
 
 export type MatchBlockReads = Pick<MatchQueries, "byIds" | "page">;
-
-export const isMatchBlockLive = (match: Match, now: Date) => {
-  const { beginAt } = match;
-
-  return (
-    beginAt !== null &&
-    isMatchLive(match, now) &&
-    now.getTime() - beginAt.getTime() <= MATCH_BLOCK_LIVE_WINDOW_MS
-  );
-};
 
 const isScoped = (block: MatchBlockSelector): block is ScopedMatchBlock =>
   block.kind === "tournament" || block.kind === "team";
 
 const scopeKey = (block: ScopedMatchBlock) => `${block.kind}:${block.id}`;
 
-const findScope = async (
-  reads: MatchBlockReads,
-  block: ScopedMatchBlock,
-  limit: number,
-  now: Date,
-) => {
+const findScope = async (reads: MatchBlockReads, block: ScopedMatchBlock, limit: number) => {
   const scope: MatchListQueryOptions =
     block.kind === "tournament" ? { limit, tournamentId: block.id } : { limit, teamId: block.id };
 
   const [live, upcoming, results] = await Promise.all([
-    reads.page("live", {
-      ...scope,
-      liveSince: new Date(now.getTime() - MATCH_BLOCK_LIVE_WINDOW_MS),
-    }),
+    reads.page("live", scope),
     reads.page("upcoming", scope),
     reads.page("results", scope),
   ]);
@@ -73,7 +52,6 @@ const referencedMatchIds = (block: MatchBlockSelector) => {
 export const findMatchBlocks = async (
   reads: MatchBlockReads,
   blocks: readonly MatchBlockSelector[],
-  now: Date,
 ) => {
   const ids = [...new Set(blocks.flatMap(referencedMatchIds))];
 
@@ -97,7 +75,7 @@ export const findMatchBlocks = async (
   const scopedEntries = await mapSequentially(
     [...limits],
     async ([key, { block, limit }]) =>
-      [key, await findScope(reads, block, limit, now)] satisfies [string, Match[]],
+      [key, await findScope(reads, block, limit)] satisfies [string, Match[]],
   );
 
   const scoped = new Map(scopedEntries);

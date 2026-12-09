@@ -5,6 +5,7 @@ export type BracketZone = "upper" | "lower";
 
 export interface BracketFeeder {
   matchName: string;
+  candidates: [string, string] | undefined;
   type: BracketLinkType;
 }
 

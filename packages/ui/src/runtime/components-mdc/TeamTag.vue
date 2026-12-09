@@ -73,7 +73,7 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
             :class="{ 'bg-muted': !logoSrc }"
           >
             <img v-if="logoSrc" :src="logoSrc" alt="" class="size-full object-contain" />
-            <Icon v-else name="i-fluent-people-team-24-regular" class="size-5 text-muted" />
+            <Icon v-else name="i-fluent-shield-24-regular" class="size-5 text-muted" />
           </div>
           <span class="flex-1 truncate font-medium" translate="no">
             {{ team.name }}

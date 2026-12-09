@@ -19,9 +19,9 @@ setPageSeo({
       <HubCard v-if="pending && !streamers.length" aria-live="polite">
         <span class="sr-only">{{ t("common.loading") }}</span>
         <HubListItem v-for="index in 5" :key="index">
-          <div class="flex w-full min-w-0 flex-col gap-2">
+          <div class="flex w-full min-w-0 items-center justify-between gap-3">
             <SSkeleton class="h-3 w-32" />
-            <SSkeleton class="h-3 w-64 max-w-full" />
+            <SSkeleton class="h-3 w-8" />
           </div>
         </HubListItem>
       </HubCard>

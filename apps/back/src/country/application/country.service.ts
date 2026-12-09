@@ -3,11 +3,13 @@ import type { PlayerService } from "../../roster/application/player.service";
 import type { Player } from "../../roster/domain/player";
 
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
+import type { RecordBookService } from "../../records/application/record-book.service";
 import type { MatchService } from "../../tournament/application/match/match.service";
 
 export interface CountrySources {
   players: Pick<PlayerService, "nationalities" | "findByNationality">;
   matches: Pick<MatchService, "list">;
+  titles: Pick<RecordBookService, "countryTitles">;
 }
 
 export interface CountryMatchPage {
@@ -24,7 +26,12 @@ export class CountryService {
   constructor(private readonly sources: CountrySources) {}
 
   async list() {
-    return await this.sources.players.nationalities();
+    const [countries, titles] = await Promise.all([
+      this.sources.players.nationalities(),
+      this.sources.titles.countryTitles(),
+    ]);
+
+    return countries.map((country) => ({ ...country, titles: titles.get(country.code) ?? 0 }));
   }
 
   async detail(rawCode: string, page: CountryMatchPage) {

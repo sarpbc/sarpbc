@@ -2,6 +2,7 @@ import type {
   MatchGamePlayerStats,
   MatchGameStats,
   MatchGameTeamStats,
+  RecordVenue,
   TournamentStatsGame,
 } from "@sarpbc/types";
 import { EntityManager } from "@mikro-orm/postgresql";
@@ -14,7 +15,7 @@ import type {
   StatsMinGames,
   StatsScope,
 } from "../../domain/player-stats";
-import type { StatsRange } from "../../domain/stats-period";
+import type { StatsSelection } from "../../domain/stats-period";
 import type {
   GameAttachment,
   GameRecord,
@@ -47,9 +48,24 @@ const REDISTRIBUTABLE = "t.source <> 'startgg'";
 
 type SqlParam = string | number | Date;
 
-const redistributableIn = ({ from, to }: StatsRange) => {
+const TOURNAMENT_TYPES = {
+  lan: "offline",
+  online: "online",
+} as const satisfies Record<RecordVenue, string>;
+
+const redistributableIn = ({ range: { from, to }, format, venue }: StatsSelection) => {
   const filters = [REDISTRIBUTABLE];
   const params: SqlParam[] = [];
+
+  if (format) {
+    filters.push("t.format = ?");
+    params.push(format);
+  }
+
+  if (venue) {
+    filters.push(`coalesce(t.type, '${TOURNAMENT_TYPES.online}') = ?`);
+    params.push(TOURNAMENT_TYPES[venue]);
+  }
 
   if (from) {
     filters.push(`${PLAYED_ON} >= ?`);
@@ -75,7 +91,7 @@ const scopeFilter = (scope: StatsScope) => {
     }
 
     case "redistributable": {
-      return { ...redistributableIn(scope.range), minGames: scope.minGames };
+      return { ...redistributableIn(scope.selection), minGames: scope.minGames };
     }
 
     default: {
@@ -541,8 +557,8 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     } satisfies PlayerStatsSummary;
   }
 
-  async playerEvents(playerId: string, range: StatsRange) {
-    const { filter, params } = redistributableIn(range);
+  async playerEvents(playerId: string, selection: StatsSelection) {
+    const { filter, params } = redistributableIn(selection);
 
     const rows = eventTallyRows.parse(
       await this.em.getConnection().execute(

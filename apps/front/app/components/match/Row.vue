@@ -69,8 +69,14 @@ const schedule = computed(() => {
 const teamA = computed(() => match.participants?.[0]);
 const teamB = computed(() => match.participants?.[1]);
 
-const teamAName = computed(() => slotName(match.participants, 0) ?? t("components.match.tbd"));
-const teamBName = computed(() => slotName(match.participants, 1) ?? t("components.match.tbd"));
+const openSlotLabel = useOpenSlotLabel();
+
+const sideName = (index: number) =>
+  slotName(match.participants, index) ??
+  openSlotLabel(pendingSlotCandidates(match.participants, match.pendingSides, index));
+
+const teamAName = computed(() => sideName(0));
+const teamBName = computed(() => sideName(1));
 
 const { isConcealed } = useSpoilerFree();
 

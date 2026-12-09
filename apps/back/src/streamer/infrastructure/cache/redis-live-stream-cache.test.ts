@@ -17,7 +17,6 @@ import {
 const stream = {
   displayName: "Zen",
   login: "zenrll",
-  title: "ranked",
   url: "https://twitch.tv/zenrll",
   viewerCount: 900,
 };
@@ -65,7 +64,7 @@ describe(RedisLiveStreamCache, () => {
     redis.values.set(LIVE_STREAMS_KEY, "{not json");
 
     const source = new MemoryLiveStreamSource([
-      { displayName: "Zen", login: "zenrll", title: "ranked", viewerCount: 900 },
+      { displayName: "Zen", login: "zenrll", viewerCount: 900 },
     ]);
 
     const service = new StreamerService(

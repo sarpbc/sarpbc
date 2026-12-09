@@ -52,17 +52,21 @@ const hasRecentMatches = computed(() => (teamForm?.recent.length ?? 0) > 0);
     >
       <div class="flex w-full min-w-0 items-center justify-between gap-3 text-xs font-medium">
         <div class="flex min-w-0 items-center gap-2">
-          <SBadge
+          <span
             v-if="recentMatch.outcome && !concealed"
-            :color="recentMatch.outcome === 'win' ? 'success' : 'danger'"
-            class="inline-flex size-5 shrink-0 items-center justify-center p-0"
+            class="inline-flex size-5 shrink-0 items-center justify-center text-xs leading-none font-medium"
+            :class="
+              recentMatch.outcome === 'win'
+                ? 'bg-green-solid text-green-contrast'
+                : 'bg-red-solid text-red-contrast'
+            "
           >
             {{
               recentMatch.outcome === "win"
                 ? t("page.match.detail.win")
                 : t("page.match.detail.loss")
             }}
-          </SBadge>
+          </span>
           <span class="truncate text-muted">
             {{
               t("page.match.detail.formVs", {

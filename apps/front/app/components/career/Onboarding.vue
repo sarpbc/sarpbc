@@ -74,6 +74,18 @@ const localName = computed({
   set: (value: string) => emit("update:playerName", value),
 });
 
+const nameInput = useTemplateRef("nameInput");
+
+watch(
+  () => step,
+  (value) => {
+    if (value === "intro") {
+      void nextTick(() => nameInput.value?.focus());
+    }
+  },
+  { immediate: true },
+);
+
 const countriesForRegion = computed<readonly CareerCountry[]>(() =>
   region ? CAREER_COUNTRIES[region] : [],
 );
@@ -125,6 +137,7 @@ const chooseBackground = (value: string) => {
       <form class="mx-auto flex w-full max-w-xs flex-col gap-4" @submit.prevent="onIntroNext">
         <SFormField class="w-full" :label="t('page.game.career.onboarding.playerNameLabel')">
           <SInput
+            ref="nameInput"
             v-model="localName"
             class="w-full"
             :placeholder="t('page.game.career.onboarding.playerNamePlaceholder')"

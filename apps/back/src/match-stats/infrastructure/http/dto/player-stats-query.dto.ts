@@ -1,10 +1,9 @@
 import { STATS_GROUPINGS } from "@sarpbc/types";
 import { z } from "zod";
-import { StatsPeriodDto } from "./stats-period.dto";
+import { StatsFilterDto } from "./stats-filter.dto";
 
-export const PlayerStatsQueryDto = z.object({
+export const PlayerStatsQueryDto = StatsFilterDto.extend({
   by: z.enum(STATS_GROUPINGS).default("player"),
-  period: StatsPeriodDto,
 });
 
 export type PlayerStatsQueryInput = z.infer<typeof PlayerStatsQueryDto>;

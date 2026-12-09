@@ -19,6 +19,7 @@ const {
   caption = null,
   columns,
   data,
+  fit = false,
   loading = false,
   onSelect = null,
   rowId = null,
@@ -31,6 +32,7 @@ const {
   columns: TableColumn<T>[];
   // WARNING: pass data by reference: TanStack recomputes rows whenever its identity changes.
   data: T[];
+  fit?: boolean;
   loading?: boolean;
   onSelect?: ((event: MouseEvent, row: TableRow<T>) => void) | null;
   rowId?: ((row: T) => string) | null;
@@ -81,6 +83,17 @@ const sortBy = (header: Header<TableFeatureSet, T>) => {
 };
 
 const alignOf = (column: Column<TableFeatureSet, T>) => column.columnDef.meta?.align ?? "start";
+
+const fills = (column: Column<TableFeatureSet, T>) =>
+  (fit && column.columnDef.meta?.fill === true) || undefined;
+
+const fillShare = computed(() =>
+  fit
+    ? {
+        "--sb-table-fill": `${100 / Math.max(1, columns.filter(({ meta }) => meta?.fill).length)}%`,
+      }
+    : undefined,
+);
 
 const headerState = (all: boolean, some: boolean) => {
   if (all) {
@@ -141,8 +154,14 @@ const table = useTable<TableFeatureSet, T>({
 </script>
 
 <template>
-  <ScrollArea class="sb-table" orientation="both" :data-sticky="sticky || undefined">
-    <table class="sb-table__base">
+  <component
+    :is="fit ? 'div' : ScrollArea"
+    v-bind="fit ? {} : { orientation: 'both' }"
+    class="sb-table"
+    :data-fit="fit || undefined"
+    :data-sticky="sticky || undefined"
+  >
+    <table class="sb-table__base" :style="fillShare">
       <caption v-if="caption !== null" class="sb-table__caption">
         {{ caption }}
       </caption>
@@ -154,6 +173,7 @@ const table = useTable<TableFeatureSet, T>({
             scope="col"
             class="sb-table__th"
             :data-align="alignOf(header.column)"
+            :data-fill="fills(header.column)"
             :data-check="header.column.id === checkColumn.id || undefined"
             :aria-sort="ariaSort(header)"
           >
@@ -192,6 +212,7 @@ const table = useTable<TableFeatureSet, T>({
             :scope="cell.column.columnDef.meta?.rowHeader ? 'row' : undefined"
             class="sb-table__td"
             :data-align="alignOf(cell.column)"
+            :data-fill="fills(cell.column)"
             :data-check="cell.column.id === checkColumn.id || undefined"
           >
             <slot :name="`${cell.column.id}-cell`" :row="row">
@@ -207,7 +228,7 @@ const table = useTable<TableFeatureSet, T>({
         </tr>
       </tbody>
     </table>
-  </ScrollArea>
+  </component>
 </template>
 
 <style scoped>
@@ -253,6 +274,23 @@ const table = useTable<TableFeatureSet, T>({
     line-height: 1.25rem;
     text-align: start;
     white-space: nowrap;
+  }
+
+  .sb-table[data-fit] .sb-table__base {
+    width: 100%;
+  }
+
+  .sb-table[data-fit] .sb-table__th,
+  .sb-table[data-fit] .sb-table__td {
+    padding: 0 0.375rem;
+  }
+
+  .sb-table__th[data-fill],
+  .sb-table__td[data-fill] {
+    width: var(--sb-table-fill);
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .sb-table__th {

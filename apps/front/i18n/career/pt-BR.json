@@ -10,7 +10,8 @@
           "tagline": "Construa uma carreira profissional no Rocket League, do primeiro split até a aposentadoria.",
           "newCareer": "Nova carreira",
           "continue": "Continuar carreira",
-          "newCareerConfirm": "Começar uma nova carreira? O progresso atual será perdido.",
+          "newCareerConfirm": "Começar uma nova carreira?",
+          "newCareerConfirmBody": "Sua carreira atual e o progresso dela serão perdidos.",
           "features": {
             "competitions": {
               "title": "Splits, Majors e Mundial",
@@ -219,7 +220,8 @@
         },
         "actions": {
           "abandon": "Abandonar carreira",
-          "abandonConfirm": "Abandonar esta carreira? O progresso será perdido."
+          "abandonConfirm": "Abandonar esta carreira?",
+          "abandonConfirmBody": "Seu progresso será perdido e você voltará ao menu."
         },
         "events": {
           "split-01": {
@@ -731,10 +733,6 @@
               }
             }
           }
-        },
-        "realScene": {
-          "body": "Acompanhe os torneios, as equipes e os jogadores da cena real de Rocket League.",
-          "title": "A cena real"
         }
       }
     }

@@ -66,6 +66,7 @@ const confirmCopy = computed(() => {
     case "abandon": {
       return {
         action: t("page.game.career.actions.abandon"),
+        description: t("page.game.career.actions.abandonConfirmBody"),
         title: t("page.game.career.actions.abandonConfirm"),
       };
     }
@@ -73,12 +74,13 @@ const confirmCopy = computed(() => {
     case "newCareer": {
       return {
         action: t("page.game.career.menu.newCareer"),
+        description: t("page.game.career.menu.newCareerConfirmBody"),
         title: t("page.game.career.menu.newCareerConfirm"),
       };
     }
 
     case undefined: {
-      return { action: "", title: "" };
+      return { action: "", description: "", title: "" };
     }
 
     default: {
@@ -141,14 +143,13 @@ const handleContinue = () => {
       <CareerEnd :result="state.result" @share="handleShare" @play-again="handlePlayAgain" />
     </div>
 
-    <div v-if="!hydrated || state.phase === 'menu'" class="mx-auto w-full max-w-2xl pb-8">
-      <CareerRealScene />
-    </div>
-
     <SModal v-model:open="confirmOpen" :title="confirmCopy.title">
+      <template #body>
+        <p class="text-sm text-muted text-pretty">{{ confirmCopy.description }}</p>
+      </template>
       <template #footer>
-        <SButton danger :label="confirmCopy.action" @click="confirmPending" />
         <SButton variant="secondary" :label="t('common.cancel')" @click="confirmOpen = false" />
+        <SButton danger :label="confirmCopy.action" @click="confirmPending" />
       </template>
     </SModal>
   </section>

@@ -1,8 +1,15 @@
-import type { StatsPeriod } from "@sarpbc/types";
+import type { RecordVenue, StatsFilter, StatsPeriod, TournamentFormat } from "@sarpbc/types";
 
 export interface StatsRange {
   from: Date | null;
   to: Date | null;
+}
+
+/** The games a stats query counts; a null format or venue counts every one. */
+export interface StatsSelection {
+  range: StatsRange;
+  format: TournamentFormat | null;
+  venue: RecordVenue | null;
 }
 
 export const statsRange = (period: StatsPeriod, now: Date) => {
@@ -22,3 +29,6 @@ export const statsRange = (period: StatsPeriod, now: Date) => {
     to: new Date(Date.UTC(period + 1, 0, 1)),
   } satisfies StatsRange;
 };
+
+export const statsSelection = ({ period, format, venue }: StatsFilter, now: Date) =>
+  ({ format, range: statsRange(period, now), venue }) satisfies StatsSelection;

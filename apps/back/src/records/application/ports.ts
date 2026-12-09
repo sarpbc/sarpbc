@@ -16,6 +16,7 @@ export interface AlmanacPlayer {
   name: string;
   slug: string;
   birthday: string | null;
+  nationality: string | null;
 }
 
 export interface CountedRow {

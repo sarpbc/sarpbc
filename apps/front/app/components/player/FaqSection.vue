@@ -3,15 +3,24 @@ import type { EntityTrophyListItem } from "~/types/entity";
 import type { Player } from "@sarpbc/types";
 import { resolvePlayerNationalityDemonym } from "~/utils/player-nationality-demonym";
 import { buildFaqPage } from "~/utils/structuredData/faq-page";
-import { formatTrophyHighlightNames } from "~/utils/trophy-highlights";
+import { trophyHighlightNames } from "~/utils/trophy-highlights";
 
 const { player, trophies } = defineProps<{
   player: Player;
   trophies: EntityTrophyListItem[];
 }>();
 
-const { t, te } = useI18n();
+const { t, te, locale } = useI18n();
 const { setJsonLd } = useStructuredData();
+const { formatTotals } = usePrizeFormat();
+
+const { data: earningsTotals } = useAsyncData(
+  () => `player-faq-earnings-${player.id}`,
+  () => getPlayerEarnings(player.id),
+  { default: () => [], transform: (earnings) => earnings.totals },
+);
+
+const listFormat = computed(() => new Intl.ListFormat(locale.value, { type: "conjunction" }));
 
 const faqItems = computed(() => {
   const { name } = player;
@@ -40,14 +49,18 @@ const faqItems = computed(() => {
 
   const whoAnswer = whoAnswerText();
 
-  const trophyAnswer =
-    trophies.length > 0
-      ? t("page.player.slug.faq.trophies.answerWithWins", {
-          count: trophies.length,
-          name,
-          titles: formatTrophyHighlightNames(trophies),
-        })
-      : t("page.player.slug.faq.trophies.answerNone", { name });
+  const trophyAnswerText = () => {
+    if (trophies.length === 0) {
+      return t("page.player.slug.faq.trophies.answerNone", { name });
+    }
+
+    const titles = trophyHighlightNames(trophies);
+    const params = { count: trophies.length, name, titles: listFormat.value.format(titles) };
+
+    return titles.length === trophies.length
+      ? t("page.player.slug.faq.trophies.answerWithWins", params, trophies.length)
+      : t("page.player.slug.faq.trophies.answerWithRecentWins", params);
+  };
 
   const items = [
     {
@@ -67,9 +80,21 @@ const faqItems = computed(() => {
   }
 
   items.push({
-    answer: trophyAnswer,
+    answer: trophyAnswerText(),
     question: t("page.player.slug.faq.trophies.question", { name }),
   });
+
+  const earned = earningsTotals.value.filter(({ amount }) => amount > 0);
+
+  if (earned.length > 0) {
+    items.push({
+      answer: t("page.player.slug.faq.earnings.answer", {
+        amount: listFormat.value.format(formatTotals(earned)),
+        name,
+      }),
+      question: t("page.player.slug.faq.earnings.question", { name }),
+    });
+  }
 
   return items;
 });

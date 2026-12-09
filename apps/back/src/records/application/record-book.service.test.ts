@@ -13,15 +13,19 @@ const team = (id: string, name: string) =>
     slug: name.toLowerCase(),
   }) satisfies AlmanacTeam;
 
-const player = (id: string, name: string, birthday: string | null = null) =>
-  ({ birthday, id, name, slug: name.toLowerCase() }) satisfies AlmanacPlayer;
+const player = (
+  id: string,
+  name: string,
+  birthday: string | null = null,
+  nationality: string | null = null,
+) => ({ birthday, id, name, nationality, slug: name.toLowerCase() }) satisfies AlmanacPlayer;
 
 const falcons = team("t1", "Falcons");
 const karmine = team("t2", "Karmine");
-const vatira = player("p1", "Vatira", "2005-09-05");
-const atow = player("p2", "atow", "2003-01-20");
-const zen = player("p3", "zen", "2006-02-23");
-const exotiik = player("p4", "Exotiik");
+const vatira = player("p1", "Vatira", "2005-09-05", "FR");
+const atow = player("p2", "atow", "2003-01-20", "fr ");
+const zen = player("p3", "zen", "2006-02-23", "FR");
+const exotiik = player("p4", "Exotiik", null, "BE");
 
 const title = (overrides: Partial<EventTitle>) =>
   ({
@@ -201,5 +205,24 @@ describe(RecordBookService, () => {
     const online = await service.book("online");
 
     expect(online.winStreaks).toMatchObject([{ series: 1, team: { name: "Falcons" } }]);
+  });
+
+  it("counts each counted title once per nationality of its winning roster", async () => {
+    const service = new RecordBookService(
+      sources([
+        title({}),
+        title({ players: [zen, exotiik], team: falcons, venue: "online" }),
+        title({ national: true }),
+        title({ sources: ["startgg"] }),
+        title({ format: "1v1", players: [exotiik] }),
+      ]),
+    );
+
+    await expect(service.countryTitles()).resolves.toStrictEqual(
+      new Map([
+        ["FR", 2],
+        ["BE", 1],
+      ]),
+    );
   });
 });

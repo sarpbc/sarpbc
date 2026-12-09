@@ -4,6 +4,7 @@ import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { Player } from "../domain/player";
 import { Team } from "../domain/team";
+import { TeamAlias } from "../domain/team-alias";
 import type { RosterMergeWriteScope } from "./ports";
 import { present } from "../../../test/doubles";
 import { unusedContractWriter, unusedPhotoWriter } from "../../../test/roster-doubles";
@@ -22,6 +23,7 @@ describe(RosterMergeService, () => {
   let deleteTeam: MockInstance<RosterMergeWriteScope["teams"]["delete"]>;
   let movePlayer: MockInstance<RosterMergeWriteScope["references"]["movePlayer"]>;
   let moveTeam: MockInstance<RosterMergeWriteScope["references"]["moveTeam"]>;
+  let saveAlias: MockInstance<RosterMergeWriteScope["aliases"]["save"]>;
 
   beforeEach(() => {
     const vitality = Object.assign(new Team(), { id: "vitality", name: "Vitality" });
@@ -55,6 +57,7 @@ describe(RosterMergeService, () => {
       stages: [{ awards: 0, carried: ["roster"], matches: 1, tournamentId: "rlcs-major" }],
     };
     stores = {
+      aliases: { save: async () => {} },
       contracts: unusedContractWriter,
       photos: unusedPhotoWriter,
       players: {
@@ -83,6 +86,7 @@ describe(RosterMergeService, () => {
     movePlayer = vi.spyOn(stores.references, "movePlayer");
     moveTeam = vi.spyOn(stores.references, "moveTeam");
     foldSharedStages = vi.spyOn(stores.references, "foldSharedStages");
+    saveAlias = vi.spyOn(stores.aliases, "save");
     service = new RosterMergeService({ run: async (work) => await work(stores) });
   });
 
@@ -153,6 +157,37 @@ describe(RosterMergeService, () => {
       moveTeam.mock.invocationCallOrder[0] ?? 0,
     );
     expect(result.transfer).toBe(transfer);
+  });
+
+  it("keeps a distinct PandaScore team on the kept team's matching former name", async () => {
+    const formerName = Object.assign(new TeamAlias(), {
+      from: "2018-02-12",
+      id: "alias-kcorp",
+      name: " kcorp ",
+      sourceUrl: "https://example.com/rebrand",
+      to: "2021-12-07",
+    });
+
+    Object.assign(present(teams.get("kc")), { aliases: [formerName], pandascoreId: 3 });
+
+    const { kept, merged } = await service.mergeTeams("kc", "kc-dup");
+
+    expect(saveAlias).toHaveBeenCalledExactlyOnceWith("kc", formerName);
+    expect(formerName.pandascoreId).toBe(7);
+    expect(kept.pandascoreId).toBe(3);
+    expect(merged).toMatchObject({ mergedIntoId: "kc", pandascoreId: null });
+  });
+
+  it("refuses distinct PandaScore teams until the duplicate is a former name", async () => {
+    present(teams.get("kc")).pandascoreId = 3;
+
+    await expect(service.mergeTeams("kc", "kc-dup")).rejects.toThrow(
+      new ConflictError(
+        'Karmine Corp and KCorp are distinct PandaScore teams (3, 7). Add "KCorp" as a dated former name of Karmine Corp first; the merge then keeps PandaScore team 7 on it.',
+      ),
+    );
+    expect(saveAlias).not.toHaveBeenCalled();
+    expect(moveTeam).not.toHaveBeenCalled();
   });
 
   it("refuses teams that played each other and names the matches", async () => {
