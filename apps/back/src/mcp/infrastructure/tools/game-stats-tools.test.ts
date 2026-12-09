@@ -13,6 +13,7 @@ import type { Call } from "./call-log.test-utils";
 import { gameStatsTools, summarizeStatsImport } from "./game-stats-tools";
 
 const TOOLS = [
+  "set_game_stats_group",
   "import_game_stats",
   "get_game_stats_import",
   "list_unlinked_game_players",
@@ -46,6 +47,7 @@ const unmatched = (
 const statsImport: StatsImport = {
   createdAt: new Date("2026-06-02T10:00:00Z"),
   error: null,
+  eventId: "e1",
   finishedAt: new Date("2026-06-02T10:05:00Z"),
   groupId: "rlcs-x1",
   id: "import-1",
@@ -68,7 +70,6 @@ const statsImport: StatsImport = {
   startedAt: new Date("2026-06-02T10:00:01Z"),
   status: "completed",
   total: 6,
-  tournamentId: "t1",
 };
 
 const accounts: StatsPlayerAccounts = {
@@ -111,17 +112,22 @@ const fakeStatsImports = (imports: StatsImport[]) => {
 
   return {
     calls,
-    recent: async (tournamentId: string) => {
-      record("recent", tournamentId);
-
-      return imports;
-    },
-    request: async (tournamentId: string, group: string) => {
-      record("request", tournamentId, group);
+    request: async (eventId: string) => {
+      record("request", eventId);
 
       return { ...statsImport, items: [], status: "pending" as const };
     },
-  } satisfies Pick<StatsImportService, "request" | "recent"> & { calls: Call[] };
+    setGroup: async (eventId: string, group: string | null) => {
+      record("setGroup", eventId, group);
+
+      return { groupId: group, imports: [{ ...statsImport, status: "pending" as const }] };
+    },
+    state: async (eventId: string) => {
+      record("state", eventId);
+
+      return { groupId: imports.length > 0 ? "rlcs-x1" : null, imports };
+    },
+  } satisfies Pick<StatsImportService, "request" | "setGroup" | "state"> & { calls: Call[] };
 };
 
 const fakePlayerLinks = () => {
@@ -191,7 +197,7 @@ const setup = (
 
   const tools = gameStatsTools({ manualGameService, statsImportService, statsPlayerLinkService });
 
-  const call = async (name: string, input: Record<string, string | number | boolean>) => {
+  const call = async (name: string, input: Record<string, string | number | boolean | null>) => {
     const tool = tools.find((defined) => defined.name === name);
 
     if (!tool) {
@@ -208,7 +214,7 @@ const setup = (
 };
 
 describe(summarizeStatsImport, () => {
-  it("counts other-stage replays and lists only the ones staff should review", () => {
+  it("counts replays outside the event and lists only the ones staff should review", () => {
     const summary = summarizeStatsImport(statsImport, false);
 
     expect(summary.counts).toStrictEqual({
@@ -217,44 +223,59 @@ describe(summarizeStatsImport, () => {
       imported: 1,
       unmatched: 3,
     });
-    expect(summary.otherStages).toStrictEqual({ outside_match_window: 1, unknown_teams: 1 });
+    expect(summary.outsideEvent).toStrictEqual({ outside_match_window: 1, unknown_teams: 1 });
     expect(summary.toReview.map((entry) => entry.replayId)).toStrictEqual(["incomplete", "failed"]);
-    expect(summary.otherStageReplays).toBeNull();
+    expect(summary.outsideEventReplays).toBeNull();
     expect(summary.progress).toStrictEqual({ processed: 6, total: 6 });
   });
 
-  it("lists other-stage replays on request", () => {
+  it("lists replays outside the event on request", () => {
     expect(
-      summarizeStatsImport(statsImport, true).otherStageReplays?.map((entry) => entry.replayId),
+      summarizeStatsImport(statsImport, true).outsideEventReplays?.map((entry) => entry.replayId),
     ).toStrictEqual(["other-1", "other-2"]);
   });
 });
 
 describe("game stats tools", () => {
+  it("sets and clears the group of an event", async () => {
+    const { call, statsImportService } = setup("admin");
+
+    const set = await call("set_game_stats_group", { eventId: "e1", group: "rlcs-x1" });
+    expect(set.body).toStrictEqual({
+      groupId: "rlcs-x1",
+      import: { id: "import-1", status: "pending" },
+    });
+
+    await call("set_game_stats_group", { eventId: "e1", group: null });
+    expect(statsImportService.calls).toStrictEqual([
+      { args: ["e1", "rlcs-x1"], method: "setGroup" },
+      { args: ["e1", null], method: "setGroup" },
+    ]);
+  });
+
   it("starts an import and reports the latest one", async () => {
     const { call, statsImportService } = setup("admin");
 
-    const callResult = await call("import_game_stats", { group: "rlcs-x1", tournamentId: "t1" });
+    const callResult = await call("import_game_stats", { eventId: "e1" });
     expect(callResult.body).toStrictEqual({
       groupId: "rlcs-x1",
       id: "import-1",
       status: "pending",
     });
-    expect(statsImportService.calls).toContainEqual({
-      args: ["t1", "rlcs-x1"],
-      method: "request",
-    });
-    const { body } = await call("get_game_stats_import", { tournamentId: "t1" });
+    expect(statsImportService.calls).toContainEqual({ args: ["e1"], method: "request" });
+    const { body } = await call("get_game_stats_import", { eventId: "e1" });
     expect(body).toMatchObject({
+      groupId: "rlcs-x1",
       import: { id: "import-1", status: "completed", toReview: [{}, {}] },
     });
   });
 
-  it("answers null when the tournament has no import", async () => {
+  it("answers null when the event has no import", async () => {
     const { call } = setup("admin", []);
 
-    const callResult2 = await call("get_game_stats_import", { tournamentId: "t1" });
+    const callResult2 = await call("get_game_stats_import", { eventId: "e1" });
     expect(callResult2.body).toStrictEqual({
+      groupId: null,
       import: null,
     });
   });
@@ -381,6 +402,7 @@ describe("game stats tools", () => {
 
     const { result, text } = await call(name, {
       blueParticipantId: "p1",
+      eventId: "e1",
       gameNumber: 1,
       group: "rlcs-x1",
       matchId: "m1",

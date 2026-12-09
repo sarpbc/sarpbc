@@ -84,6 +84,7 @@ const TOOL_NAMES = [
   "set_tournament_roster",
   "propose_delete",
   "list_roster_proposals",
+  "set_game_stats_group",
   "import_game_stats",
   "get_game_stats_import",
   "list_unlinked_game_players",

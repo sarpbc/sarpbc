@@ -1,9 +1,9 @@
 import type { StatsImportItem, StatsImportStatus } from "@sarpbc/types";
-import type { Tournament } from "../../../tournament/infrastructure/competition-persistence";
+import type { TournamentEvent } from "../../../tournament/infrastructure/competition-persistence";
 
 export class MatchStatsImport {
   id!: string;
-  tournament!: Tournament;
+  event!: TournamentEvent;
   groupId!: string;
   status!: StatsImportStatus;
   total: number | null = null;

@@ -7,6 +7,7 @@ import { MatchStatsImport } from "./match-stats-import.entity";
 const toImport = (row: MatchStatsImport) => ({
   createdAt: row.createdAt,
   error: row.error,
+  eventId: row.event.id,
   finishedAt: row.finishedAt,
   groupId: row.groupId,
   id: row.id,
@@ -15,14 +16,13 @@ const toImport = (row: MatchStatsImport) => ({
   startedAt: row.startedAt,
   status: row.status,
   total: row.total,
-  tournamentId: row.tournament.id,
 });
 
 export class MikroOrmStatsImportStore implements StatsImportStore {
   constructor(private readonly em: EntityManager) {}
 
-  async create({ tournamentId, ...statsImport }: StatsImport) {
-    this.em.create(MatchStatsImport, { ...statsImport, tournament: tournamentId });
+  async create({ eventId, ...statsImport }: StatsImport) {
+    this.em.create(MatchStatsImport, { ...statsImport, event: eventId });
     await this.em.flush();
   }
 
@@ -46,14 +46,27 @@ export class MikroOrmStatsImportStore implements StatsImportStore {
     await this.em.flush();
   }
 
-  async latest(tournamentId: string, limit: number) {
+  async latest(eventId: string, limit: number) {
     const rows = await this.em.find(
       MatchStatsImport,
-      { tournament: tournamentId },
+      { event: eventId },
       { limit, orderBy: { createdAt: "DESC" } },
     );
 
     return rows.map(toImport);
+  }
+
+  async prune(eventId: string, keep: number) {
+    const kept = await this.em.find(
+      MatchStatsImport,
+      { event: eventId },
+      { fields: ["id"], limit: keep, orderBy: { createdAt: "DESC" } },
+    );
+
+    await this.em.nativeDelete(MatchStatsImport, {
+      event: eventId,
+      id: { $nin: kept.map(({ id }) => id) },
+    });
   }
 
   async failUnfinished(error: string) {

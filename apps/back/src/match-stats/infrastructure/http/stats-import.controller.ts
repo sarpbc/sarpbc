@@ -1,9 +1,13 @@
-import type { StatsImport as StatsImportResponse } from "@sarpbc/types";
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import type {
+  EventStatsSync as EventStatsSyncResponse,
+  StatsImport as StatsImportResponse,
+} from "@sarpbc/types";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { StatsImportService } from "../../application/stats-import.service";
+import type { EventStatsSync } from "../../application/stats-import.service";
 import type { StatsImport } from "../../domain/stats-import";
-import { RequestStatsImportDto } from "./dto/request-stats-import.dto";
-import type { RequestStatsImportInput } from "./dto/request-stats-import.dto";
+import { SetStatsGroupDto } from "./dto/set-stats-group.dto";
+import type { SetStatsGroupInput } from "./dto/set-stats-group.dto";
 import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
 const present = (statsImport: StatsImport) =>
@@ -14,24 +18,30 @@ const present = (statsImport: StatsImport) =>
     startedAt: statsImport.startedAt?.toISOString() ?? null,
   }) satisfies StatsImportResponse;
 
-@Controller("tournaments/:id/stats-imports")
+const presentSync = ({ groupId, imports }: EventStatsSync) =>
+  ({ groupId, imports: imports.map(present) }) satisfies EventStatsSyncResponse;
+
+@Controller("events/:id")
 @StaffOnly("tournaments.manage")
 export class StatsImportController {
   constructor(private readonly service: StatsImportService) {}
 
-  @Get()
-  async list(@Param("id") tournamentId: string) {
-    const imports = await this.service.recent(tournamentId);
-
-    return { imports: imports.map(present) };
+  @Get("stats-imports")
+  async list(@Param("id") eventId: string) {
+    return presentSync(await this.service.state(eventId));
   }
 
-  @Post()
+  @Post("stats-imports")
   @HttpCode(HttpStatus.ACCEPTED)
-  async request(
-    @Param("id") tournamentId: string,
-    @Body({ schema: RequestStatsImportDto }) dto: RequestStatsImportInput,
+  async request(@Param("id") eventId: string) {
+    return present(await this.service.request(eventId));
+  }
+
+  @Put("stats-group")
+  async setGroup(
+    @Param("id") eventId: string,
+    @Body({ schema: SetStatsGroupDto }) dto: SetStatsGroupInput,
   ) {
-    return present(await this.service.request(tournamentId, dto.group));
+    return presentSync(await this.service.setGroup(eventId, dto.group));
   }
 }

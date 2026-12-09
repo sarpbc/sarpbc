@@ -3,6 +3,7 @@ import type { StatsImportFailedReason, StatsImportItem } from "@sarpbc/types";
 import { mapSequentially } from "../../common/application/sequentially";
 import { ApplicationError } from "../../common/domain/errors/application-error";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
+import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { parseBallchasingRef } from "../domain/ballchasing-ref";
 import { assignReplays, byPlayedAt, firstReplay } from "../domain/replay-matching";
 import type {
@@ -18,11 +19,12 @@ import {
   hasBothTeams,
   platformAccounts,
   requireBallchasing,
-  requireTournament,
+  requireEvent,
 } from "./game-record";
 import type { ReplaySegment } from "./game-record";
 import type {
   BallchasingSource,
+  EventStatsGroups,
   GameStatsStore,
   StatsCandidates,
   StatsImportScheduler,
@@ -56,32 +58,131 @@ const scoresAgree = (segments: readonly GameSegment[], fetched: readonly ReplayS
 export const INTERRUPTED_IMPORT_ERROR =
   "The import stopped when the API restarted. Run it again; games already imported are skipped.";
 
+/** Replays can reach Ballchasing hours after a match; past this, staff sync by hand. */
+export const AUTO_SYNC_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** A PandaScore re-sync republishes every decided match, so automatic runs of an event are spaced. */
+export const AUTO_SYNC_SPACING_MS = 10 * 60 * 1000;
+
+export interface EventStatsSync {
+  groupId: string | null;
+  imports: StatsImport[];
+}
+
 export class StatsImportService {
   constructor(
     private readonly source: BallchasingSource | null,
     private readonly candidates: StatsCandidates,
+    private readonly groups: EventStatsGroups,
     private readonly games: GameStatsStore,
     private readonly imports: StatsImportStore,
     private readonly scheduler: StatsImportScheduler,
     private readonly reportFailure: (cause: unknown) => void,
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async request(tournamentId: string, group: string) {
-    requireBallchasing(this.source);
-    const groupId = parseBallchasingRef("group", group);
-    await requireTournament(this.candidates, tournamentId);
-    const [latest]: (StatsImport | undefined)[] = await this.imports.latest(tournamentId, 1);
+  async state(eventId: string) {
+    await requireEvent(this.candidates, eventId);
 
-    if (latest !== undefined && isActive(latest)) {
-      throw new ConflictError({
-        code: "stats_import_running",
-        message: "A stats import is already running for this tournament. Wait for it to finish.",
+    const [groupId, imports] = await Promise.all([
+      this.groups.group(eventId),
+      this.imports.latest(eventId, RECENT_IMPORTS),
+    ]);
+
+    return { groupId, imports } satisfies EventStatsSync;
+  }
+
+  /** Setting a group imports every finished match of the event right away. */
+  async setGroup(eventId: string, group: string | null) {
+    const groupId = group === null ? null : parseBallchasingRef("group", group);
+
+    if (groupId !== null) {
+      requireBallchasing(this.source);
+    }
+
+    await requireEvent(this.candidates, eventId);
+    await this.groups.setGroup(eventId, groupId);
+
+    if (groupId !== null) {
+      await this.start(eventId, groupId);
+    }
+
+    return await this.state(eventId);
+  }
+
+  async request(eventId: string) {
+    requireBallchasing(this.source);
+    await requireEvent(this.candidates, eventId);
+    const groupId = await this.groups.group(eventId);
+
+    if (groupId === null) {
+      throw new InvalidInputError({
+        code: "ballchasing_group_missing",
+        message: "Set the event's Ballchasing group first.",
       });
     }
 
+    const statsImport = await this.start(eventId, groupId);
+
+    if (statsImport === null) {
+      throw new ConflictError({
+        code: "stats_import_running",
+        message: "A stats import is already running for this event. Wait for it to finish.",
+      });
+    }
+
+    return statsImport;
+  }
+
+  /** Best effort, after a match is decided: imports its event when the match has no stats yet. */
+  async syncMatch(matchId: string) {
+    await this.startAutomatic(matchId);
+  }
+
+  /** Retries the events whose recent matches still lack stats, for replays uploaded late. */
+  async syncAwaiting() {
+    await this.startAutomatic();
+  }
+
+  async recent(eventId: string) {
+    return await this.imports.latest(eventId, RECENT_IMPORTS);
+  }
+
+  private async startAutomatic(matchId?: string) {
+    if (!this.source) {
+      return;
+    }
+
+    const now = this.now();
+
+    const due = await this.groups.awaitingStats(
+      new Date(now.getTime() - AUTO_SYNC_WINDOW_MS),
+      matchId,
+    );
+
+    await mapSequentially(due, async ({ eventId, groupId }) => {
+      const [latest]: (StatsImport | undefined)[] = await this.imports.latest(eventId, 1);
+
+      if (
+        latest === undefined ||
+        now.getTime() - latest.createdAt.getTime() >= AUTO_SYNC_SPACING_MS
+      ) {
+        await this.start(eventId, groupId);
+      }
+    });
+  }
+
+  private async start(eventId: string, groupId: string) {
+    const [latest]: (StatsImport | undefined)[] = await this.imports.latest(eventId, 1);
+
+    if (latest !== undefined && isActive(latest)) {
+      return null;
+    }
+
     const statsImport: StatsImport = {
-      createdAt: new Date(),
+      createdAt: this.now(),
       error: null,
+      eventId,
       finishedAt: null,
       groupId,
       id: v4(),
@@ -90,7 +191,6 @@ export class StatsImportService {
       startedAt: null,
       status: "pending",
       total: null,
-      tournamentId,
     };
 
     await this.imports.create(statsImport);
@@ -99,10 +199,6 @@ export class StatsImportService {
     });
 
     return statsImport;
-  }
-
-  async recent(tournamentId: string) {
-    return await this.imports.latest(tournamentId, RECENT_IMPORTS);
   }
 
   async failInterrupted() {
@@ -119,12 +215,12 @@ export class StatsImportService {
     }
 
     statsImport.status = "running";
-    statsImport.startedAt = new Date();
+    statsImport.startedAt = this.now();
     await this.imports.save(statsImport);
 
     try {
       const replays = await source.groupReplays(statsImport.groupId);
-      const matches = await this.candidates.matches(statsImport.tournamentId);
+      const matches = await this.candidates.eventMatches(statsImport.eventId);
       const replayIds = replays.map((replay) => replay.id);
 
       const [stored, excluded] = await Promise.all([
@@ -165,8 +261,15 @@ export class StatsImportService {
       }
     }
 
-    statsImport.finishedAt = new Date();
+    statsImport.finishedAt = this.now();
     await this.imports.save(statsImport);
+    await this.imports.prune(statsImport.eventId, RECENT_IMPORTS);
+
+    const groupId = await this.groups.group(statsImport.eventId);
+
+    if (groupId !== null && groupId !== statsImport.groupId) {
+      await this.start(statsImport.eventId, groupId);
+    }
   }
 
   private async process(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MemoryGames } from "../../../test/memory-games";
+import { mapSequentially } from "../../common/application/sequentially";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { IntegrationError } from "../../common/domain/errors/integration-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
@@ -11,7 +12,13 @@ import { FakeStatsCandidates } from "./fake-stats-candidates.test-utils";
 import { RecordingScheduler } from "./recording-scheduler.test-utils";
 import { SaveFailingGames } from "./save-failing-games.test-utils";
 import type { GameRecord, StatsImportStore } from "./ports";
-import { INTERRUPTED_IMPORT_ERROR, StatsImportService } from "./stats-import.service";
+import { MemoryEventGroups } from "./memory-event-groups.test-utils";
+import {
+  AUTO_SYNC_SPACING_MS,
+  AUTO_SYNC_WINDOW_MS,
+  INTERRUPTED_IMPORT_ERROR,
+  StatsImportService,
+} from "./stats-import.service";
 
 const KC = ["Vatira", "Atow", "Rise"];
 const BDS = ["M0nkey M00n", "Seikoo", "ExoTiiK"];
@@ -89,11 +96,21 @@ class MemoryImports implements StatsImportStore {
     this.rows.set(statsImport.id, structuredClone(statsImport));
     this.saves.push(structuredClone(statsImport));
   }
-  async latest(tournamentId: string, limit: number) {
+  async latest(eventId: string, limit: number) {
     return [...this.rows.values()]
-      .filter((row) => row.tournamentId === tournamentId)
+      .filter((row) => row.eventId === eventId)
       .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(0, limit);
+  }
+  async prune(eventId: string, keep: number) {
+    const latest = await this.latest(eventId, keep);
+    const kept = new Set(latest.map((row) => row.id));
+
+    for (const row of this.rows.values()) {
+      if (row.eventId === eventId && !kept.has(row.id)) {
+        this.rows.delete(row.id);
+      }
+    }
   }
   async failUnfinished(error: string) {
     let changed = 0;
@@ -108,6 +125,8 @@ class MemoryImports implements StatsImportStore {
     return changed;
   }
 }
+
+const NOW = new Date("2026-06-02T12:00:00Z");
 
 const setup = (options: { replays?: ReplaySummary[] } = {}) => {
   const source = new FakeBallchasing(
@@ -127,27 +146,98 @@ const setup = (options: { replays?: ReplaySummary[] } = {}) => {
     },
   ]);
 
+  const groups = new MemoryEventGroups();
   const imports = new MemoryImports();
   const failures: unknown[] = [];
   const scheduler = new RecordingScheduler();
+  const clock = { now: NOW };
 
-  const service = new StatsImportService(source, candidates, games, imports, scheduler, (cause) => {
-    failures.push(cause);
-  });
+  const service = new StatsImportService(
+    source,
+    candidates,
+    groups,
+    games,
+    imports,
+    scheduler,
+    (cause) => {
+      failures.push(cause);
+    },
+    () => clock.now,
+  );
 
-  return { failures, games, imports, scheduler, service, source };
+  return { clock, failures, games, groups, imports, scheduler, service, source };
 };
 
+const minutesAfter = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+describe("StatsImportService.setGroup", () => {
+  it("stores the group of a link and imports the event right away", async () => {
+    const { service, groups, imports, scheduler, source } = setup();
+    groups.groups.clear();
+
+    const sync = await service.setGroup("e1", "https://ballchasing.com/group/rlcs-day-2");
+
+    expect(groups.groups.get("e1")).toBe("rlcs-day-2");
+    expect(sync).toMatchObject({
+      groupId: "rlcs-day-2",
+      imports: [{ eventId: "e1", groupId: "rlcs-day-2", status: "pending" }],
+    });
+    expect(scheduler.tasks).toHaveLength(1);
+    await scheduler.tasks[0]?.();
+    expect(source.groupCalls).toStrictEqual(["rlcs-day-2"]);
+    expect([...imports.rows.values()][0]?.status).toBe("completed");
+  });
+
+  it("clears the group without importing", async () => {
+    const { service, groups, scheduler } = setup();
+
+    await expect(service.setGroup("e1", null)).resolves.toStrictEqual({
+      groupId: null,
+      imports: [],
+    });
+    expect(groups.groups.has("e1")).toBe(false);
+    expect(scheduler.tasks).toStrictEqual([]);
+  });
+
+  it("rejects unknown events and invalid groups, and keeps a running import", async () => {
+    const { service, scheduler } = setup();
+
+    await expect(service.setGroup("missing", "pilot-abc123")).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.setGroup("e1", "https://example.com")).rejects.toBeInstanceOf(
+      InvalidInputError,
+    );
+    await service.request("e1");
+    await service.setGroup("e1", "other-group");
+    expect(scheduler.tasks).toHaveLength(1);
+  });
+
+  it("imports the new group once a run of the previous group ends", async () => {
+    const { service, imports, scheduler, source } = setup();
+    const { id } = await service.request("e1");
+
+    await service.setGroup("e1", "other-group");
+    await service.run(id);
+
+    expect(scheduler.tasks).toHaveLength(2);
+    await scheduler.tasks[1]?.();
+    expect(source.groupCalls).toStrictEqual(["pilot-abc123", "other-group"]);
+    expect([...imports.rows.values()].map((row) => row.groupId)).toStrictEqual([
+      "pilot-abc123",
+      "other-group",
+    ]);
+  });
+});
+
 describe("StatsImportService.request", () => {
-  it("queues a pending import for a valid group link and schedules its run", async () => {
+  it("queues a pending import of the event's group and schedules its run", async () => {
     const { service, imports, scheduler } = setup();
 
-    const statsImport = await service.request("t1", "https://ballchasing.com/group/pilot-abc123");
+    const statsImport = await service.request("e1");
 
     expect(statsImport).toMatchObject({
+      eventId: "e1",
       groupId: "pilot-abc123",
       status: "pending",
-      tournamentId: "t1",
     });
     expect(imports.rows.get(statsImport.id)?.status).toBe("pending");
     expect(scheduler.tasks).toHaveLength(1);
@@ -155,15 +245,14 @@ describe("StatsImportService.request", () => {
     expect(imports.rows.get(statsImport.id)?.status).toBe("completed");
   });
 
-  it("rejects unknown tournaments, invalid groups and a second active import", async () => {
-    const { service } = setup();
+  it("rejects unknown events, events without a group and a second active import", async () => {
+    const { service, groups } = setup();
 
-    await expect(service.request("missing", "pilot-abc123")).rejects.toBeInstanceOf(NotFoundError);
-    await expect(service.request("t1", "https://example.com")).rejects.toBeInstanceOf(
-      InvalidInputError,
-    );
-    await service.request("t1", "pilot-abc123");
-    await expect(service.request("t1", "pilot-abc123")).rejects.toBeInstanceOf(ConflictError);
+    await expect(service.request("missing")).rejects.toBeInstanceOf(NotFoundError);
+    await service.request("e1");
+    await expect(service.request("e1")).rejects.toBeInstanceOf(ConflictError);
+    groups.groups.clear();
+    await expect(service.request("e1")).rejects.toBeInstanceOf(InvalidInputError);
   });
 
   it("explains a missing API key", async () => {
@@ -172,19 +261,76 @@ describe("StatsImportService.request", () => {
     const service = new StatsImportService(
       null,
       new FakeStatsCandidates(() => []),
+      new MemoryEventGroups(),
       new MemoryGames(),
       imports,
       new RecordingScheduler(),
       () => {},
     );
 
-    await expect(service.request("t1", "pilot-abc123")).rejects.toBeInstanceOf(IntegrationError);
+    await expect(service.request("e1")).rejects.toBeInstanceOf(IntegrationError);
+    await expect(service.setGroup("e1", "pilot-abc123")).rejects.toBeInstanceOf(IntegrationError);
+    await expect(service.syncAwaiting()).resolves.toBeUndefined();
+  });
+});
+
+describe("StatsImportService automatic sync", () => {
+  it("imports the event of a decided match that has no stats yet", async () => {
+    const { service, groups, imports } = setup();
+    groups.awaiting.set("m1", [{ eventId: "e1", groupId: "pilot-abc123" }]);
+
+    await service.syncMatch("m1");
+    await service.syncMatch("m2");
+
+    expect(groups.awaitingCalls).toStrictEqual([
+      { matchId: "m1", since: new Date(NOW.getTime() - AUTO_SYNC_WINDOW_MS) },
+      { matchId: "m2", since: new Date(NOW.getTime() - AUTO_SYNC_WINDOW_MS) },
+    ]);
+    expect([...imports.rows.values()]).toMatchObject([{ eventId: "e1", status: "pending" }]);
+  });
+
+  it("retries awaiting events, spaced from their latest import", async () => {
+    const { service, groups, imports, clock } = setup();
+    groups.awaiting.set("*", [
+      { eventId: "e1", groupId: "pilot-abc123" },
+      { eventId: "e2", groupId: "other-group" },
+    ]);
+
+    await service.syncAwaiting();
+    expect([...imports.rows.values()].map((row) => row.eventId)).toStrictEqual(["e1", "e2"]);
+
+    for (const row of imports.rows.values()) {
+      row.status = "completed";
+    }
+
+    clock.now = new Date(NOW.getTime() + AUTO_SYNC_SPACING_MS - 1);
+    await service.syncAwaiting();
+    expect(imports.rows.size).toBe(2);
+
+    clock.now = new Date(NOW.getTime() + AUTO_SYNC_SPACING_MS);
+    await service.syncAwaiting();
+    expect(imports.rows.size).toBe(4);
+  });
+
+  it("keeps only the latest imports of an event", async () => {
+    const { service, imports, clock } = setup();
+
+    await mapSequentially([0, 1, 2, 3, 4, 5, 6], async (step) => {
+      clock.now = minutesAfter(step * 20);
+      const { id } = await service.request("e1");
+      await service.run(id);
+    });
+
+    const recent = await service.recent("e1");
+
+    expect(imports.rows.size).toBe(5);
+    expect(recent.at(-1)?.createdAt).toStrictEqual(minutesAfter(40));
   });
 });
 
 const runImport = async () => {
   const context = setup();
-  const { id } = await context.service.request("t1", "pilot-abc123");
+  const { id } = await context.service.request("e1");
 
   await context.service.run(id);
 
@@ -240,7 +386,7 @@ describe("StatsImportService.run", () => {
   it("learns platform links from unique roster-name matches once", async () => {
     const { service, games } = setup({ replays: [game1, game2] });
 
-    const response = await service.request("t1", "pilot-abc123");
+    const response = await service.request("e1");
     await service.run(response.id);
 
     expect(games.saved[0].learnedLinks).toStrictEqual([
@@ -268,7 +414,7 @@ describe("StatsImportService.run", () => {
       { platform: "steam", platformId: "Seikoo-id", playerId: "other-platform" },
     ];
 
-    const response2 = await service.request("t1", "pilot-abc123");
+    const response2 = await service.request("e1");
     await service.run(response2.id);
 
     const [saved] = games.saved;
@@ -289,11 +435,11 @@ describe("StatsImportService.run", () => {
 
   it("skips already imported replays on a rerun without fetching their stats", async () => {
     const { service, games, imports, source } = setup();
-    const response3 = await service.request("t1", "pilot-abc123");
+    const response3 = await service.request("e1");
     await service.run(response3.id);
     source.statsCalls.splice(0);
 
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
     await service.run(id);
 
     expect(source.statsCalls).toStrictEqual([]);
@@ -307,12 +453,12 @@ describe("StatsImportService.run", () => {
 
   it("leaves a replay staff removed out of a later run, without fetching it", async () => {
     const { service, games, imports, source } = setup();
-    const response4 = await service.request("t1", "pilot-abc123");
+    const response4 = await service.request("e1");
     await service.run(response4.id);
     await games.remove("t1", { matchId: "m1", number: 2 });
     source.statsCalls.splice(0);
 
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
     await service.run(id);
 
     expect(source.statsCalls).toStrictEqual([]);
@@ -349,7 +495,7 @@ describe("StatsImportService.run", () => {
       ],
     });
 
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
     await service.run(id);
 
     expect(source.statsCalls).toStrictEqual([]);
@@ -370,7 +516,7 @@ describe("StatsImportService.run", () => {
     const { service, games, imports, source, failures } = setup();
     source.outcomes.set("r1", { ...statsFor(game1), blueGoals: 5 });
     source.outcomes.set("r2", null);
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
 
     await service.run(id);
 
@@ -388,7 +534,7 @@ describe("StatsImportService.run", () => {
       ...statsFor(game1),
       players: statsFor(game1).players.filter((player) => player.side === "blue"),
     });
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
 
     await service.run(id);
 
@@ -399,7 +545,7 @@ describe("StatsImportService.run", () => {
     const { service, imports, source, games } = setup({ replays: [game1, game2] });
     source.outcomes.set("r1", new IntegrationError("gone"));
     games.failNextSave(new Error("unique violation"));
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
 
     await service.run(id);
 
@@ -422,7 +568,7 @@ describe("StatsImportService.run", () => {
     source.groupFailure = new IntegrationError(
       "Ballchasing rejected the API key. Check BALLCHASING_API_KEY.",
     );
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
 
     await service.run(id);
 
@@ -436,7 +582,7 @@ describe("StatsImportService.run", () => {
   it("hides unexpected errors behind a generic message and reports them", async () => {
     const { service, imports, source, failures } = setup();
     source.groupFailure = new Error("socket hang up");
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
 
     await service.run(id);
 
@@ -446,7 +592,7 @@ describe("StatsImportService.run", () => {
 
   it("only runs pending imports", async () => {
     const { service, source } = setup();
-    const { id } = await service.request("t1", "pilot-abc123");
+    const { id } = await service.request("e1");
     await service.run(id);
     source.groupCalls.splice(0);
 
@@ -565,13 +711,14 @@ const importMajor = async (replays = majorReplays()) => {
   const service = new StatsImportService(
     source,
     candidates,
+    new MemoryEventGroups({ e1: "major-group" }),
     games,
     imports,
     new RecordingScheduler(),
     () => {},
   );
 
-  const { id } = await service.request("t1", "major-group");
+  const { id } = await service.request("e1");
   await service.run(id);
 
   return { games, items: imports.rows.get(id)?.items ?? [] };
@@ -671,10 +818,10 @@ describe("StatsImportService with a game split over several replays", () => {
 describe("StatsImportService maintenance", () => {
   it("marks unfinished imports as interrupted and lists recent ones", async () => {
     const { service } = setup();
-    await service.request("t1", "pilot-abc123");
+    await service.request("e1");
 
     await expect(service.failInterrupted()).resolves.toBe(1);
-    const [latest] = await service.recent("t1");
+    const [latest] = await service.recent("e1");
     expect(latest).toMatchObject({ error: INTERRUPTED_IMPORT_ERROR, status: "failed" });
   });
 });

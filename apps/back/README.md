@@ -41,9 +41,9 @@ Integration tests rebuild a fresh PostgreSQL database through these migrations a
 
 ## Game stats from Ballchasing
 
-Admins import per-game player stats from a Ballchasing group on a tournament's admin page. The flow, the matching rules and the rate limits are in [docs/GAME_STATS.md](../../docs/GAME_STATS.md).
+Admins set an event's Ballchasing group on its admin page; the API then imports per-game player stats after each match. The flow, the matching rules and the rate limits are in [docs/GAME_STATS.md](../../docs/GAME_STATS.md).
 
-Local setup only needs `BALLCHASING_API_KEY` in `apps/back/.env`, with your key from https://ballchasing.com/upload. Without it the import endpoint returns an error explaining what to set.
+Local setup only needs `BALLCHASING_API_KEY` in `apps/back/.env`, with your key from https://ballchasing.com/upload. Without it, setting a group or importing returns an error explaining what to set, and the automatic import does nothing.
 
 ## Live Twitch streamers
 

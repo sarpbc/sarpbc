@@ -46,6 +46,12 @@ export const requireTournament = async (candidates: StatsCandidates, tournamentI
   }
 };
 
+export const requireEvent = async (candidates: StatsCandidates, eventId: string) => {
+  if (!(await candidates.eventExists(eventId))) {
+    throw new NotFoundError("This event no longer exists. Reload the event list.");
+  }
+};
+
 export const hasBothTeams = (stats: ReplayStats) =>
   (["blue", "orange"] as const).every((side) =>
     stats.players.some((player) => player.side === side),

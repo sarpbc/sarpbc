@@ -694,6 +694,112 @@
       "comment": null
     },
     {
+      "name": "event_ballchasing_group",
+      "schema": "public",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["event_id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "event_ballchasing_group_event_id_unique",
+          "primary": false,
+          "unique": true
+        },
+        {
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "event_ballchasing_group_pkey",
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "triggers": [],
+      "foreignKeys": {
+        "event_ballchasing_group_event_id_foreign": {
+          "columnNames": ["event_id"],
+          "constraintName": "event_ballchasing_group_event_id_foreign",
+          "localTableName": "public.event_ballchasing_group",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.tournament_event",
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "comment": null
+    },
+    {
       "name": "image",
       "schema": "public",
       "columns": {
@@ -2605,6 +2711,23 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "event_id": {
+          "name": "event_id",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
         "finished_at": {
           "name": "finished_at",
           "type": "timestamptz(6)",
@@ -2740,26 +2863,17 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "integer"
-        },
-        "tournament_id": {
-          "name": "tournament_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 255,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "string"
         }
       },
       "indexes": [
+        {
+          "columnNames": ["event_id", "created_at"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "match_stats_import_event_id_created_at_index",
+          "primary": false,
+          "unique": false
+        },
         {
           "columnNames": ["id"],
           "composite": false,
@@ -2767,25 +2881,17 @@
           "keyName": "match_stats_import_pkey",
           "primary": true,
           "unique": true
-        },
-        {
-          "columnNames": ["tournament_id", "created_at"],
-          "composite": true,
-          "constraint": false,
-          "keyName": "match_stats_import_tournament_id_created_at_index",
-          "primary": false,
-          "unique": false
         }
       ],
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "match_stats_import_tournament_id_foreign": {
-          "columnNames": ["tournament_id"],
-          "constraintName": "match_stats_import_tournament_id_foreign",
+        "match_stats_import_event_id_foreign": {
+          "columnNames": ["event_id"],
+          "constraintName": "match_stats_import_event_id_foreign",
           "localTableName": "public.match_stats_import",
           "referencedColumnNames": ["id"],
-          "referencedTableName": "public.tournament",
+          "referencedTableName": "public.tournament_event",
           "updateRule": "cascade",
           "deleteRule": "cascade"
         }

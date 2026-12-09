@@ -56,6 +56,30 @@
     "permissions": []
   },
   {
+    "controller": "\"events/:id\"",
+    "verb": "GET",
+    "path": "\"stats-imports\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"events/:id\"",
+    "verb": "POST",
+    "path": "\"stats-imports\"",
+    "status": "HttpStatus.ACCEPTED",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"events/:id\"",
+    "verb": "PUT",
+    "path": "\"stats-group\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
     "controller": "\"events\"",
     "verb": "DELETE",
     "path": "\":id\"",
@@ -1156,22 +1180,6 @@
     "verb": "POST",
     "path": "\"\"",
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
-  },
-  {
-    "controller": "\"tournaments/:id/stats-imports\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
-  },
-  {
-    "controller": "\"tournaments/:id/stats-imports\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": "HttpStatus.ACCEPTED",
     "guards": ["AuthGuard", "PermissionGuard"],
     "permissions": ["\"tournaments.manage\""]
   },

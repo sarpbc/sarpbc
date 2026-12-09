@@ -38,6 +38,24 @@ export interface ReplayStats {
 export interface StatsCandidates {
   tournamentExists: (tournamentId: string) => Promise<boolean>;
   matches: (tournamentId: string) => Promise<CandidateMatch[]>;
+  eventExists: (eventId: string) => Promise<boolean>;
+  /** The matches of every stage of the event, whatever folder of the group their replays sit in. */
+  eventMatches: (eventId: string) => Promise<CandidateMatch[]>;
+}
+
+export interface EventGroup {
+  eventId: string;
+  groupId: string;
+}
+
+export interface EventStatsGroups {
+  group: (eventId: string) => Promise<string | null>;
+  setGroup: (eventId: string, groupId: string | null) => Promise<void>;
+  /**
+   * Events with a group and a decided, unforfeited match without stats that finished after
+   * `since`; with `matchId`, only that match's event when the match qualifies.
+   */
+  awaitingStats: (since: Date, matchId?: string) => Promise<EventGroup[]>;
 }
 
 export interface GamePlayerRecord extends ReplayPlayerStats {
@@ -123,7 +141,9 @@ export interface StatsImportStore {
   create: (statsImport: StatsImport) => Promise<void>;
   load: (id: string) => Promise<StatsImport | null>;
   save: (statsImport: StatsImport) => Promise<void>;
-  latest: (tournamentId: string, limit: number) => Promise<StatsImport[]>;
+  latest: (eventId: string, limit: number) => Promise<StatsImport[]>;
+  /** Deletes the event's imports older than its `keep` latest ones. */
+  prune: (eventId: string, keep: number) => Promise<void>;
   failUnfinished: (error: string) => Promise<number>;
 }
 

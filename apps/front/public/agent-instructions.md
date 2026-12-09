@@ -40,7 +40,7 @@ The NestJS MCP server is for **staff**. Clients sign in through OAuth with a sta
 
 `get_tournament` returns registered `participants` (participant id, team id, slug and name) for manual and PandaScore tournaments. `create_match` accepts those participant ids or team ids and slugs in `teams`. start.gg tournaments stay hidden.
 
-Staff with `tournaments.manage` also operate per-game stats from Ballchasing: `import_game_stats`, `get_game_stats_import`, `list_unlinked_game_players`, `link_game_player`, `attach_replay_to_game`, `remove_match_game` and `remove_game_replay`. These are write-permission staff tools; they do not make stats or game account ids public.
+Staff with `tournaments.manage` also operate per-game stats from Ballchasing: `set_game_stats_group`, `import_game_stats`, `get_game_stats_import`, `list_unlinked_game_players`, `link_game_player`, `attach_replay_to_game`, `remove_match_game` and `remove_game_replay`. These are write-permission staff tools; they do not make stats or game account ids public.
 
 Do not expose access or refresh tokens in public pages or user-facing answers.
 

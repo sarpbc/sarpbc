@@ -136,6 +136,7 @@ export type {
   StatsPeriod,
   StatsFilter,
   StatsGrouping,
+  EventStatsSync,
 } from "./match-stats";
 
 export {

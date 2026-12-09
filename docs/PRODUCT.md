@@ -142,13 +142,13 @@ After grilling:
 
 ### 3.4 Example Decision Table
 
-| Decision         | Outcome                                                       |
-| ---------------- | ------------------------------------------------------------- |
-| North star       | Weekly tournament-week return visits                          |
-| Now              | Match discovery polish, match detail v1.5, Air Riddle UX      |
-| Next             | Game stats pilot (staff group import), pick'em surfacing      |
-| Later            | Auto Ballchasing ingestion, push notifications, timeline game |
-| Game stats scope | Staff import a Ballchasing group per tournament — no cron     |
+| Decision         | Outcome                                                             |
+| ---------------- | ------------------------------------------------------------------- |
+| North star       | Weekly tournament-week return visits                                |
+| Now              | Match discovery polish, match detail v1.5, Air Riddle UX            |
+| Next             | Game stats pilot (staff group import), pick'em surfacing            |
+| Later            | Push notifications, timeline game                                   |
+| Game stats scope | Staff set a Ballchasing group per event; the API imports each match |
 
 ---
 
@@ -304,7 +304,7 @@ Epic
 1. Match discovery polish
 2. Match detail v1.5 (H2H, rosters, share cards)
 3. Air Riddle UX (parallel — cheap retention win)
-4. Game stats pilot (staff-triggered Ballchasing group import, see [GAME_STATS.md](GAME_STATS.md))
+4. Game stats pilot (per-event Ballchasing group, imported after each match, see [GAME_STATS.md](GAME_STATS.md))
 5. Pick'em surfacing at decision moments
 6. Notifications, rankings, fantasy — **Later**
 

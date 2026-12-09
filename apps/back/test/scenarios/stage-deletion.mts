@@ -241,9 +241,9 @@ export const verifyStageDeletion = async ({
     [playoffs.id, teams[0]?.id],
   );
   await execute(
-    `insert into "match_stats_import" ("id", "tournament_id", "group_id", "status", "created_at")
+    `insert into "match_stats_import" ("id", "event_id", "group_id", "status", "created_at")
     values (gen_random_uuid(), ?, 'deletion-group', 'finished', now())`,
-    [playoffs.id],
+    [event.id],
   );
   await execute(
     `update "match" set "streams" = '[{"url": "https://twitch.tv/rlesports"}]' where "id" = ?`,
@@ -276,7 +276,7 @@ export const verifyStageDeletion = async ({
       prizes: 1,
       replays: 1,
       stages: 1,
-      statsImports: 1,
+      statsImports: 0,
       streams: 1,
     },
   });
@@ -311,11 +311,16 @@ export const verifyStageDeletion = async ({
   assert.equal(await count(`"match_game_player" where "replay_id" = ?`, [replay.id]), 0);
   assert.deepEqual(
     await Promise.all(
-      ["tournament_participant", "player_award", "tournament_prize", "match_stats_import"].map(
+      ["tournament_participant", "player_award", "tournament_prize"].map(
         async (table) => await count(`"${table}" where "tournament_id" = ?`, [playoffs.id]),
       ),
     ),
-    [0, 0, 0, 0],
+    [0, 0, 0],
+  );
+  assert.equal(
+    await count(`"match_stats_import" where "event_id" = ?`, [event.id]),
+    1,
+    "stats imports belong to the event, which keeps a stage",
   );
   assert.equal(await count(`"match" where "id" = ?`, [swissMatch]), 1);
 
@@ -324,12 +329,14 @@ export const verifyStageDeletion = async ({
   assert.equal(eventPreview.summary.events, 1);
   assert.equal(eventPreview.summary.stages, 1);
   assert.equal(eventPreview.summary.matches, 1);
+  assert.equal(eventPreview.summary.statsImports, 1);
 
   await request("DELETE", `/events/${event.id}`, undefined, memberCookie, 403);
   await request("DELETE", `/events/${event.id}`, undefined, staffCookie, 204);
   await request("GET", `/events/manual/${event.id}`, undefined, staffCookie, 404);
   await request("GET", `/tournaments/${swiss.id}`, undefined, undefined, 404);
   assert.equal(await count(`"match" where "id" = ?`, [swissMatch]), 0);
+  assert.equal(await count(`"match_stats_import" where "event_id" = ?`, [event.id]), 0);
 
   assert.equal(await count(`"league" where "id" = ?`, [league.id]), 1);
   assert.equal(await count(`"team" where "id" in (?)`, [ids(teams)]), 4);
