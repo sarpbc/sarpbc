@@ -1,6 +1,11 @@
 import { EntityManager } from "@mikro-orm/postgresql";
 import { isMatchFinished } from "@sarpbc/utils";
-import { Match, Tournament } from "../../../tournament/infrastructure/competition-persistence";
+import type { FilterQuery } from "@mikro-orm/core";
+import {
+  Match,
+  Tournament,
+  TournamentEvent,
+} from "../../../tournament/infrastructure/competition-persistence";
 import type { StatsCandidates } from "../../application/ports";
 import { MatchGameReplay } from "./match-game-replay.entity";
 import { nameOf } from "./participant-name";
@@ -12,12 +17,22 @@ export class MikroOrmStatsCandidates implements StatsCandidates {
     return (await this.em.count(Tournament, { id: tournamentId })) > 0;
   }
 
+  async eventExists(eventId: string) {
+    return (await this.em.count(TournamentEvent, { id: eventId })) > 0;
+  }
+
   async matches(tournamentId: string) {
-    const matches = await this.em.find(
-      Match,
-      { tournament: tournamentId },
-      { populate: ["participants.team", "participants.players", "results.participant"] },
-    );
+    return await this.load({ tournament: tournamentId });
+  }
+
+  async eventMatches(eventId: string) {
+    return await this.load({ tournament: { event: eventId } });
+  }
+
+  private async load(where: FilterQuery<Match>) {
+    const matches = await this.em.find(Match, where, {
+      populate: ["participants.team", "participants.players", "results.participant"],
+    });
 
     const stored = await this.em.find(
       MatchGameReplay,

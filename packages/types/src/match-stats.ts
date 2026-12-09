@@ -139,7 +139,7 @@ export type StatsImportItem =
 
 export interface StatsImport {
   id: string;
-  tournamentId: string;
+  eventId: string;
   groupId: string;
   status: StatsImportStatus;
   total: number | null;
@@ -149,6 +149,12 @@ export interface StatsImport {
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
+}
+
+/** An event's Ballchasing group, synced after each match, and its latest imports, newest first. */
+export interface EventStatsSync {
+  groupId: string | null;
+  imports: StatsImport[];
 }
 
 export interface PlayerStatCounts {

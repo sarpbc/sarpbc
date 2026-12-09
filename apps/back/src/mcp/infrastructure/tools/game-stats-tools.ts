@@ -10,27 +10,27 @@ import type { StatsPlayerLinkService } from "../../../match-stats/application/st
 import type { StatsImport } from "../../../match-stats/domain/stats-import";
 import { attachReplayFields } from "../../../match-stats/infrastructure/http/dto/attach-replay.dto";
 import { linkStatsPlayerFields } from "../../../match-stats/infrastructure/http/dto/link-stats-player.dto";
-import { requestStatsImportFields } from "../../../match-stats/infrastructure/http/dto/request-stats-import.dto";
+import { setStatsGroupFields } from "../../../match-stats/infrastructure/http/dto/set-stats-group.dto";
 import { defineTool } from "../define-tool";
 import { describeFields } from "./tool-input";
 
-const OTHER_STAGE_REASONS: readonly StatsImportUnmatchedReason[] = [
+const OUTSIDE_EVENT_REASONS: readonly StatsImportUnmatchedReason[] = [
   "unknown_teams",
   "outside_match_window",
 ];
 
-const isOtherStage = (item: StatsImportItem) =>
-  item.status === "unmatched" && OTHER_STAGE_REASONS.includes(item.reason);
+const isOutsideEvent = (item: StatsImportItem) =>
+  item.status === "unmatched" && OUTSIDE_EVENT_REASONS.includes(item.reason);
 
-export const summarizeStatsImport = (statsImport: StatsImport, includeOtherStages: boolean) => {
+export const summarizeStatsImport = (statsImport: StatsImport, includeOutsideEvent: boolean) => {
   const counts = { already_imported: 0, failed: 0, imported: 0, unmatched: 0 };
-  const otherStages = Object.fromEntries(OTHER_STAGE_REASONS.map((reason) => [reason, 0]));
+  const outsideEvent = Object.fromEntries(OUTSIDE_EVENT_REASONS.map((reason) => [reason, 0]));
 
   for (const item of statsImport.items) {
     counts[item.status] += 1;
 
-    if (item.status === "unmatched" && isOtherStage(item)) {
-      otherStages[item.reason] += 1;
+    if (item.status === "unmatched" && isOutsideEvent(item)) {
+      outsideEvent[item.reason] += 1;
     }
   }
 
@@ -41,12 +41,12 @@ export const summarizeStatsImport = (statsImport: StatsImport, includeOtherStage
     finishedAt: statsImport.finishedAt?.toISOString() ?? null,
     groupId: statsImport.groupId,
     id: statsImport.id,
-    otherStageReplays: includeOtherStages ? statsImport.items.filter(isOtherStage) : null,
-    otherStages,
+    outsideEvent,
+    outsideEventReplays: includeOutsideEvent ? statsImport.items.filter(isOutsideEvent) : null,
     progress: { processed: statsImport.processed, total: statsImport.total },
     status: statsImport.status,
     toReview: statsImport.items.filter(
-      (item) => (item.status === "unmatched" || item.status === "failed") && !isOtherStage(item),
+      (item) => (item.status === "unmatched" || item.status === "failed") && !isOutsideEvent(item),
     ),
   };
 };
@@ -56,8 +56,11 @@ const filterAccounts = (accounts: StatsPlayerAccounts, includeLinked: boolean) =
     ? accounts
     : { ...accounts, players: accounts.players.filter((account) => account.player === null) };
 
+const importStatus = (statsImport: StatsImport | null | undefined) =>
+  statsImport ? { id: statsImport.id, status: statsImport.status } : null;
+
 export interface GameStatsToolServices {
-  statsImportService: Pick<StatsImportService, "request" | "recent">;
+  statsImportService: Pick<StatsImportService, "setGroup" | "request" | "state">;
   statsPlayerLinkService: Pick<StatsPlayerLinkService, "accounts" | "link">;
   manualGameService: Pick<ManualGameService, "attach" | "appendReplay" | "remove" | "removeReplay">;
 }
@@ -68,25 +71,43 @@ export const gameStatsTools = ({
   manualGameService,
 }: GameStatsToolServices) => {
   const tournamentId = z.string().min(1).describe("Tournament UUID from get_tournaments.");
+  const eventId = z.string().min(1).describe("Event UUID from get_event or list_events.");
 
   return [
     defineTool({
       description:
-        "Start importing per-game player stats from a Ballchasing group into a tournament. The import runs in the background: poll get_game_stats_import until its status is completed or failed. Already stored games are skipped, and replays staff removed stay out. Fails when an import is already running for the tournament.",
-      handler: async ({ tournamentId: id, group }) => {
-        const statsImport = await statsImportService.request(id, group);
+        "Set the Ballchasing group of an event, or clear it with null. The group's folders (days, group stage, playoffs) are all read, and each replay is matched to a match of any stage of the event. Setting it imports every finished match right away; afterwards the API imports each match once it is decided and retries recent matches without stats every 15 minutes, for replays uploaded late. Clearing it stops the automatic import and keeps the stats already stored.",
+      handler: async ({ eventId: id, group }) => {
+        const sync = await statsImportService.setGroup(id, group);
+
+        return {
+          entityId: id,
+          result: { groupId: sync.groupId, import: importStatus(sync.imports[0]) },
+        };
+      },
+      input: {
+        eventId,
+        ...describeFields(setStatsGroupFields, {
+          group: "Ballchasing group link (https://ballchasing.com/group/…) or group id, or null.",
+        }),
+      },
+      name: "set_game_stats_group",
+      permission: "tournaments.manage",
+      write: true,
+    }),
+
+    defineTool({
+      description:
+        "Import the event's Ballchasing group now, without waiting for the automatic import. The import runs in the background: poll get_game_stats_import until its status is completed or failed. Already stored games are skipped, and replays staff removed stay out. Fails when the event has no group or an import is already running for it.",
+      handler: async ({ eventId: id }) => {
+        const statsImport = await statsImportService.request(id);
 
         return {
           entityId: statsImport.id,
           result: { groupId: statsImport.groupId, id: statsImport.id, status: statsImport.status },
         };
       },
-      input: {
-        tournamentId,
-        ...describeFields(requestStatsImportFields, {
-          group: "Ballchasing group link (https://ballchasing.com/group/…) or group id.",
-        }),
-      },
+      input: { eventId },
       name: "import_game_stats",
       permission: "tournaments.manage",
       write: true,
@@ -94,21 +115,25 @@ export const gameStatsTools = ({
 
     defineTool({
       description:
-        "Latest Ballchasing stats import of a tournament: status, progress, counts per outcome and the replays staff should review (unmatched or failed, with matchId when known and the reason). Replays that belong to other stages (unknown_teams, outside_match_window) are only counted in otherStages unless includeOtherStages is true. Fix a reviewable replay with attach_replay_to_game, or leave it when the reason is expected (match_not_finished waits for the result; excluded_by_staff was removed on purpose). Returns import null when the tournament has none.",
-      handler: async ({ tournamentId: id, includeOtherStages }) => {
-        const [latest]: (StatsImport | undefined)[] = await statsImportService.recent(id);
+        "An event's Ballchasing group and its latest stats import: status, progress, counts per outcome and the replays staff should review (unmatched or failed, with matchId when known and the reason). Replays that fit no match of the event (unknown_teams, outside_match_window) are only counted in outsideEvent unless includeOutsideEvent is true. Fix a reviewable replay with attach_replay_to_game, or leave it when the reason is expected (match_not_finished waits for the result and is imported automatically; excluded_by_staff was removed on purpose). Returns import null when the event has none.",
+      handler: async ({ eventId: id, includeOutsideEvent }) => {
+        const { groupId, imports } = await statsImportService.state(id);
+        const [latest]: (StatsImport | undefined)[] = imports;
 
         return {
+          groupId,
           import:
-            latest === undefined ? null : summarizeStatsImport(latest, includeOtherStages ?? false),
+            latest === undefined
+              ? null
+              : summarizeStatsImport(latest, includeOutsideEvent ?? false),
         };
       },
       input: {
-        includeOtherStages: z
+        eventId,
+        includeOutsideEvent: z
           .boolean()
           .optional()
-          .describe("Also list the replays counted in otherStages. Defaults to false."),
-        tournamentId,
+          .describe("Also list the replays counted in outsideEvent. Defaults to false."),
       },
       name: "get_game_stats_import",
       permission: "tournaments.manage",

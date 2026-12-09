@@ -20,6 +20,8 @@ import { PlayerStatsController } from "./http/player-stats.controller";
 import { StatsGameController } from "./http/stats-game.controller";
 import { StatsImportController } from "./http/stats-import.controller";
 import { StatsPlayerLinkController } from "./http/stats-player-link.controller";
+import { EventBallchasingGroup } from "./persistence/event-ballchasing-group.entity";
+import { MikroOrmEventStatsGroups } from "./persistence/event-stats-groups.store";
 import { MatchGame } from "./persistence/match-game.entity";
 import { MatchGameExclusion } from "./persistence/match-game-exclusion.entity";
 import { MatchGamePlayer } from "./persistence/match-game-player.entity";
@@ -31,6 +33,7 @@ import { MikroOrmPlayerLinkStore } from "./persistence/player-link.store";
 import { MikroOrmStatsCandidates } from "./persistence/stats-candidates.store";
 import { MikroOrmStatsImportStore } from "./persistence/stats-import.store";
 import { StatsImportRunner } from "./stats-import.runner";
+import { StatsSyncJobs } from "./stats-sync.jobs";
 import { construct } from "../../common/infrastructure/construct";
 
 const BALLCHASING_SOURCE = Symbol("BallchasingSource");
@@ -54,6 +57,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
   imports: [
     RedisModule,
     MikroOrmModule.forFeature([
+      EventBallchasingGroup,
       MatchGame,
       MatchGameExclusion,
       MatchGamePlayer,
@@ -103,6 +107,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
         new StatsImportService(
           source,
           candidates,
+          new MikroOrmEventStatsGroups(em),
           games,
           new MikroOrmStatsImportStore(em),
           runner,
@@ -115,6 +120,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
         ),
     },
     StatsImportRunner,
+    StatsSyncJobs,
     InterruptedImportsSweeper,
   ],
 })

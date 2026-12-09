@@ -2,7 +2,7 @@ import type { StatsImportItem, StatsImportStatus } from "@sarpbc/types";
 
 export interface StatsImport {
   id: string;
-  tournamentId: string;
+  eventId: string;
   groupId: string;
   status: StatsImportStatus;
   total: number | null;

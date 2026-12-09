@@ -671,16 +671,18 @@
       },
       "statsImport": {
         "title": "Stats des games",
-        "hint": "Importez les stats des joueurs, game par game, depuis un groupe Ballchasing contenant les replays de ce tournoi, sous-groupes compris. Un replay n’est rattaché que si les équipes, les rosters et la date désignent un seul match et que les games concordent avec son score. Relancer le même groupe ignore les games déjà importées.",
+        "hint": "Les stats des joueurs, game par game, viennent du groupe Ballchasing de l’événement de cette phase et sont importées automatiquement après chaque match. Les replays listés ici sont ceux de cette phase, plus ceux que l’import n’a pu rattacher à aucun match de l’événement.",
         "group": "Groupe Ballchasing",
+        "groupLine": "Groupe Ballchasing {group}",
+        "noGroup": "Cet événement n’a pas encore de groupe Ballchasing.",
+        "editGroup": "Le définir sur la page de l’événement",
         "groupPlaceholder": "https://ballchasing.com/group/…",
-        "submit": "Importer les stats",
         "started": "Import des stats lancé",
         "startError": "Impossible de lancer l’import des stats",
         "loading": "Chargement…",
         "loadError": "Impossible de charger les imports de stats.",
         "retry": "Réessayer",
-        "empty": "Aucune stat importée pour ce tournoi.",
+        "empty": "Aucune stat importée pour cet événement.",
         "summary": "Groupe {group}, demandé le {date}",
         "progress": "{processed} replays traités sur {total}",
         "game": "{match}, game {number}",
@@ -701,10 +703,10 @@
           "excluded_by_staff": "Le staff a retiré cette game. L’import l’ignore ; rattachez-la pour la rétablir.",
           "duplicate_replay": "La même game a été envoyée deux fois ; l’autre copie est utilisée.",
           "missing_date": "Le replay n’a pas de date, le match ne peut donc pas être confirmé.",
-          "unknown_teams": "Aucun match de ce tournoi n’oppose ces deux équipes. Vérifiez les rosters et les noms d’équipe.",
+          "unknown_teams": "Aucun match de cet événement n’oppose ces deux équipes. Vérifiez les rosters et les noms d’équipe.",
           "outside_match_window": "Les équipes correspondent, mais la date du replay ne tombe dans aucun créneau de match. Vérifiez les dates des matchs.",
           "ambiguous_match": "Plusieurs matchs correspondent à ce replay. Vérifiez les dates des matchs.",
-          "match_not_finished": "Le match n’est pas terminé ou son score n’a pas été saisi. Relancez l’import une fois le résultat connu.",
+          "match_not_finished": "Le match n’est pas terminé ou son score n’a pas été saisi. Il sera importé automatiquement une fois le résultat connu.",
           "match_has_other_stats": "Ce match a déjà des stats issues d’autres replays.",
           "incomplete_series": "Il y a moins de replays que de games au score, l’ordre des games est donc inconnu. Ajoutez les replays manquants au groupe.",
           "inconsistent_series": "Les replays ne concordent pas avec le score ou le format du match. Vérifiez le score."
@@ -716,6 +718,17 @@
           "player_mismatch": "Il manque une équipe dans les stats du replay.",
           "save_failed": "Les stats n’ont pas pu être enregistrées. Relancez l’import."
         }
+      },
+      "statsSync": {
+        "title": "Stats des games",
+        "hint": "Collez le groupe Ballchasing de l’événement. Tous ses dossiers sont lus, qu’ils découpent l’événement par jour ou par phase, et chaque replay est rattaché à son match, quelle que soit la phase. Enregistrer le groupe importe tout de suite les matchs déjà terminés. Ensuite, chaque match est importé dès qu’il se termine, et les matchs encore sans stats sont retentés toutes les 15 minutes pendant 3 jours, car les replays sont souvent mis en ligne en retard.",
+        "save": "Enregistrer le groupe",
+        "saved": "Groupe Ballchasing enregistré, import lancé",
+        "cleared": "Groupe Ballchasing retiré. Les stats déjà importées sont conservées.",
+        "saveError": "Impossible d’enregistrer le groupe Ballchasing",
+        "clear": "Retirer le groupe",
+        "open": "Ouvrir sur Ballchasing",
+        "importNow": "Importer maintenant"
       },
       "statsLinks": {
         "title": "Joueurs non reliés",

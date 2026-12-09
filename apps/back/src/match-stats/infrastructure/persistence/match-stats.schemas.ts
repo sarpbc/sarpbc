@@ -3,7 +3,7 @@ import type { StatsImportItem, StatsImportStatus } from "@sarpbc/types";
 import { Player } from "../../../roster/infrastructure/roster-persistence";
 import {
   Match,
-  Tournament,
+  TournamentEvent,
   TournamentParticipant,
 } from "../../../tournament/infrastructure/competition-persistence";
 import type { Side } from "../../domain/replay-matching";
@@ -13,6 +13,7 @@ import { MatchGameReplay } from "./match-game-replay.entity";
 import { PlayerPlatformLink } from "./player-platform-link.entity";
 import { MatchGameExclusion } from "./match-game-exclusion.entity";
 import { MatchStatsImport } from "./match-stats-import.entity";
+import { EventBallchasingGroup } from "./event-ballchasing-group.entity";
 
 export const MatchGameSchema = defineEntity({
   class: MatchGame,
@@ -86,10 +87,11 @@ export const MatchGameExclusionSchema = defineEntity({
 
 export const MatchStatsImportSchema = defineEntity({
   class: MatchStatsImport,
-  indexes: [{ properties: ["tournament", "createdAt"] }],
+  indexes: [{ properties: ["event", "createdAt"] }],
   properties: {
     createdAt: p.datetime().type("timestamptz"),
     error: p.text().nullable(),
+    event: p.manyToOne(TournamentEvent).deleteRule("cascade"),
     finishedAt: p.datetime().type("timestamptz").nullable(),
     groupId: p.text(),
     id: p.uuid().primary(),
@@ -98,6 +100,16 @@ export const MatchStatsImportSchema = defineEntity({
     startedAt: p.datetime().type("timestamptz").nullable(),
     status: p.text().$type<StatsImportStatus>(),
     total: p.integer().nullable(),
-    tournament: p.manyToOne(Tournament).deleteRule("cascade"),
   },
+});
+
+export const EventBallchasingGroupSchema = defineEntity({
+  class: EventBallchasingGroup,
+  properties: {
+    event: p.manyToOne(TournamentEvent).deleteRule("cascade"),
+    groupId: p.text(),
+    id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
+    updatedAt: p.datetime().type("timestamptz").defaultRaw("now()"),
+  },
+  uniques: [{ properties: ["event"] }],
 });

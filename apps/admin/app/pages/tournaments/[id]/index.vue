@@ -321,7 +321,11 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
             @saved="refreshTournament()"
           />
 
-          <TournamentStatsImportPanel :tournament-id="tournamentId" :matches="displayMatches" />
+          <TournamentStatsImportPanel
+            :tournament-id="tournamentId"
+            :event-id="tournament.event.id"
+            :matches="displayMatches"
+          />
         </template>
 
         <p class="text-sm text-muted">

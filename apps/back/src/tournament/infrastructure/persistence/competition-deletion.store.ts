@@ -59,7 +59,7 @@ const SUMMARY_SQL = (stages: string) => `
       + (select count(*) from "e" where jsonb_array_length("streams") > 0) as "streams",
     (select count(*) from "pickem_choice" where "match_id" in (select "id" from "m")) as "picks",
     (select count(*) from "reply" where "match_id" in (select "id" from "m")) as "comments",
-    (select count(*) from "match_stats_import" where "tournament_id" in (select "id" from "s")) as "stats_imports"`;
+    (select count(*) from "match_stats_import" where "event_id" = ?) as "stats_imports"`;
 
 const toDeletionEvent = (row: TournamentEventRow, stages: TournamentRow[]) =>
   ({
@@ -102,7 +102,7 @@ export class CompetitionDeletionStore
     const [row] = summaryRows.parse(
       await this.em
         .getConnection()
-        .execute(SUMMARY_SQL(placeholders(stageIds)), [...stageIds, eventId]),
+        .execute(SUMMARY_SQL(placeholders(stageIds)), [...stageIds, eventId, eventId]),
     );
 
     return {

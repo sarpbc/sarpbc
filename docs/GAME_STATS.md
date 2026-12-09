@@ -1,18 +1,27 @@
 # Game stats pilot
 
-Stats fans leave a sarpbc.org match page for Ballchasing or Octane. The pilot shows per-game player stats on the match page for one pilot tournament. Success metric: the share of the pilot tournament's finished matches that have stats attached.
+Stats fans leave a sarpbc.org match page for Ballchasing or Octane. The pilot shows per-game player stats on the match page. Success metric: the share of finished matches, in events with a Ballchasing group, that have stats attached.
 
-Scope: goals, saves, assists, shots and demolitions inflicted, per player and per game. Out of scope: automatic ingestion, rankings, fantasy, notifications and any other stat.
+Scope: goals, saves, assists, shots and demolitions inflicted, per player and per game, imported automatically once staff give an event its Ballchasing group. Out of scope: rankings, fantasy, notifications and any other stat.
 
 ## Flow
 
-1. A staff member with `tournaments.manage` (admins only) pastes a Ballchasing group link or id on the tournament page in the admin app.
-2. `POST /tournaments/:id/stats-imports` records a `pending` import and returns `202`. The API then runs it in the same process. The admin page polls `GET /tournaments/:id/stats-imports` every 3 seconds while the import is `pending` or `running`.
+1. A staff member with `tournaments.manage` (admins only) pastes the event's Ballchasing group link or id on the event page in the admin app (`PUT /events/:id/stats-group`, `{ group }`, or `null` to clear it). One group serves the whole event: its child groups may split it by day ("Day 1", "Day 2") or by stage ("Group Stage", "Playoffs"), in any depth, and every replay is matched against the matches of all the event's stages, so the folder layout does not matter.
+2. Saving a group records a `pending` import and runs it in the same process, which imports every match already finished. Afterwards an import starts on its own (see Automatic import), and `POST /events/:id/stats-imports` starts one at once (`202`). `GET /events/:id/stats-imports` returns the group and the latest five imports; the admin pages poll it every 3 seconds while an import is `pending` or `running`. The event page shows the whole report, and each stage page the replays placed on its matches plus those placed on no match.
 3. The API lists the group's replays and the replays of every nested child group, page by page.
-4. Each replay is matched to a game from the list metadata alone (see Matching). A game cut by a crash and restarted has one replay per segment. Only matched games that are not already stored are requested in detail, every segment before the save.
+4. Each replay is matched to a game of one of the event's matches from the list metadata alone (see Matching). A game cut by a crash and restarted has one replay per segment. Only matched games that are not already stored are requested in detail, every segment before the save.
 5. `GET /api/replays/{id}` returns the stats Ballchasing computed. The import fails a game when a request or a response validation fails (`fetch_failed`), when a replay's `status` is not `"ok"` (`replay_not_ready`), when its team goals do not add up to the list (`score_mismatch`), or when a team has no players (`player_mismatch`). The list score of a restarted replay carries the goals scored before the crash, while its detail counts only its own goals. The check therefore compares the list score of segment k with the sum of the detail goals of segments 1 to k; for a game of one replay this is the plain comparison. A failure fails every segment of the game with the same reason.
 6. The game, its replays, one row per player per replay and the platform links they teach (see Players) are saved in a single transaction (`save_failed` otherwise).
 7. The report lists every replay as imported, already imported (at the match and number where it is stored), unmatched (with the reason) or failed (with the reason). An unmatched or failed replay placed on a match also carries that match and the team on the blue side.
+
+## Automatic import
+
+- **After a match.** `MatchDecided` (staff result, PandaScore sync or pick'em winner) starts an import of the match's event when the event has a group and the match is decided, not forfeited, without stats and finished within the last 3 days.
+- **Late uploads.** Every 15 minutes, each event with a group and such a match gets an import, since replays often reach Ballchasing after the match.
+- **Spacing.** A PandaScore re-sync republishes `MatchDecided` for every decided match, so an automatic import never starts within 10 minutes of the event's previous one, nor while one is running. A match older than 3 days without stats is left to staff (`Import Now`).
+- **Group change.** When staff change the group while an import runs, a new import of the new group starts when it ends.
+- **Retention.** Each import keeps only the event's latest five; older reports are deleted.
+- Without `BALLCHASING_API_KEY`, the automatic import does nothing.
 
 Running the same group again is safe. `match_game_replay.ballchasing_id` is unique, and replays that are already stored are skipped before their details are requested.
 
@@ -65,9 +74,11 @@ The client spaces calls for the regular tier: 500 ms between calls of each kind 
 
 One detail call per replay makes 1,000 calls an hour enough for about 200 best-of-5 series on the regular tier, before the list and group calls, which have their own limits. A tournament above that needs a second run after the hour, or a patron key.
 
+Every automatic run lists the whole group again: for a group of ten child folders, about 12 group calls and 11 list calls. At one run per 10 minutes per event, that is about 70 of each an hour for a live event, so a regular key covers about six live events at once; detail calls are made only for new games.
+
 The `429` behaviour that motivated this choice was measured on the replay file endpoint (`GET /replays/{id}/file`), on the regular tier, during the live test: from about the third file it answered `429` with `retry-after: 0`, and the earlier flat 60-second cooldown gave about 54 files an hour. The detail endpoint's behaviour under load has not been measured.
 
-- **Replay availability (RLCS).** Ballchasing has only what someone uploaded. Nothing guarantees that a tournament's replays exist, or when they appear, and this pilot has not checked a real RLCS group. Groups can be private, and a private group answers `404` to other keys. The pilot therefore relies on a staff member finding or building one group per tournament. Ballchasing's "pro" tag is never used.
+- **Replay availability (RLCS).** Ballchasing has only what someone uploaded. Nothing guarantees that a tournament's replays exist, or when they appear, and this pilot has not checked a real RLCS group. Groups can be private, and a private group answers `404` to other keys. The pilot therefore relies on a staff member finding or building one group per event, whose child groups may hold its days or stages. Ballchasing's "pro" tag is never used.
 
 ## Storage
 
@@ -79,7 +90,8 @@ No specialised database is needed. Volumes are tiny: a 3v3 game is six rows, and
 - Goals and sides are stored in the game's orientation, set by its first replay. A replay whose blue team is the game's orange participant has its goals and its rows' sides swapped when it is saved.
 - `player_platform_link`: one row per game account (`platform`, `platform_id`, unique together) with its `player_id`. It cascades with the player. The `player` table itself stores no platform id.
 - `match_game_exclusion`: one row per Ballchasing replay id that staff removed, so the import leaves it out. A manual attach of that replay deletes the row.
-- `match_stats_import`: one row per staff request. It holds the status, the progress and the JSON report of the import. The report is an operational log, not queryable stats.
+- `event_ballchasing_group`: the Ballchasing group of an event, one row per event, cascading with it.
+- `match_stats_import`: one row per import of an event, the latest five kept. It holds the group, the status, the progress and the JSON report of the import. The report is an operational log, not queryable stats.
 
 Match games were not modelled before. The match only stored the series score and per-game VOD links in JSON. This replaces the earlier `MatchReplay.statsJson` blob with relational rows, so the stats can be aggregated later without a migration.
 
@@ -94,5 +106,5 @@ The match page shows a "Game Stats" section when a match has imported games, wit
 ## What remains
 
 - A live import of the 2026 World Championship stored 1,224 player rows, 79 of them unlinked, which motivated platform links. Platform links have not yet been exercised against that live data.
-- Pilot runbook: choose the tournament, build or find its group, run the import, review unmatched replays and measure coverage.
-- Possible later work: an in-app retry for a single replay, automatic ingestion, and aggregated player stats.
+- Pilot runbook: choose the event, build or find its group, set it, review unmatched replays and measure coverage.
+- Possible later work: an in-app retry for a single replay and aggregated player stats.

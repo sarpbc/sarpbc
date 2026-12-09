@@ -3,6 +3,7 @@ import type {
   AttachReplayInput,
   CompetitionDeletionPreview,
   EventInput,
+  EventStatsSync,
   League,
   LeagueInput,
   ManualEvent,
@@ -267,17 +268,17 @@ export const setTournamentPrizes = async (tournamentId: string, prizes: Tourname
     method: "PUT",
   });
 
-export const getStatsImports = async (tournamentId: string) =>
-  await unwrap(
-    apiFetch<{ imports: StatsImport[] }>(`/tournaments/${tournamentId}/stats-imports`),
-    "imports",
-  );
+export const getEventStatsSync = async (eventId: string) =>
+  await apiFetch<EventStatsSync>(`/events/${eventId}/stats-imports`);
 
-export const requestStatsImport = async (tournamentId: string, group: string) =>
-  await apiFetch<StatsImport>(`/tournaments/${tournamentId}/stats-imports`, {
+export const setEventStatsGroup = async (eventId: string, group: string | null) =>
+  await apiFetch<EventStatsSync>(`/events/${eventId}/stats-group`, {
     body: { group },
-    method: "POST",
+    method: "PUT",
   });
+
+export const requestEventStatsImport = async (eventId: string) =>
+  await apiFetch<StatsImport>(`/events/${eventId}/stats-imports`, { method: "POST" });
 
 export const getStatsPlayerAccounts = async (tournamentId: string) =>
   await apiFetch<StatsPlayerAccounts>(`/tournaments/${tournamentId}/stats-players`);

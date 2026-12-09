@@ -36,6 +36,7 @@ const replayIds = z.array(z.looseObject({ ballchasingId: z.string() }));
 const deletedGame = z.looseObject({ number: z.number(), replays: replayIds });
 
 const statsImports = z.object({
+  groupId: z.string().nullable(),
   imports: z.array(
     z.looseObject({ error: z.string().nullable(), processed: z.number(), status: z.string() }),
   ),
@@ -152,6 +153,9 @@ export const verifyMatchStats = async ({
   const { MikroOrmStatsCandidates } =
     await import("../../src/match-stats/infrastructure/persistence/stats-candidates.store.ts");
 
+  const { MikroOrmEventStatsGroups } =
+    await import("../../src/match-stats/infrastructure/persistence/event-stats-groups.store.ts");
+
   const { MikroOrmStatsImportStore } =
     await import("../../src/match-stats/infrastructure/persistence/stats-import.store.ts");
 
@@ -169,16 +173,43 @@ export const verifyMatchStats = async ({
 
   const { Player } = await import("../../src/roster/infrastructure/persistence/player.entity.ts");
   const { tournamentId, participantId, rivalParticipantId, playerId, matchId } = competition;
-  const importsUrl = `/tournaments/${tournamentId}/stats-imports`;
 
-  await request("POST", importsUrl, { group: "pilot-group" }, memberCookie, 403);
+  const [{ event_id: eventId }] = z
+    .tuple([z.object({ event_id: z.string() })])
+    .parse(
+      await orm.em
+        .fork()
+        .getConnection()
+        .execute("select event_id from tournament where id = ?", [tournamentId]),
+    );
 
-  const response = await request("POST", importsUrl, { group: "pilot-group" }, staffCookie, 500);
+  const importsUrl = `/events/${eventId}/stats-imports`;
+  const groupUrl = `/events/${eventId}/stats-group`;
+
+  await request("PUT", groupUrl, { group: "pilot-group" }, memberCookie, 403);
+
+  const response = await request("PUT", groupUrl, { group: "pilot-group" }, staffCookie, 500);
   const unconfigured = response.json(errorBody);
 
   assert.equal(unconfigured.code, "ballchasing_not_configured");
+  await request("POST", importsUrl, undefined, staffCookie, 500);
+  const cleared = await request("PUT", groupUrl, { group: null }, staffCookie);
+  assert.deepEqual(cleared.json(statsImports), { groupId: null, imports: [] });
   const response2 = await request("GET", importsUrl, undefined, staffCookie);
-  assert.deepEqual(response2.json(statsImports).imports, []);
+  assert.deepEqual(response2.json(statsImports), { groupId: null, imports: [] });
+
+  const groups = () => new MikroOrmEventStatsGroups(orm.em.fork());
+  await groups().setGroup(eventId, "pilot-group");
+  await groups().setGroup(eventId, "pilot-group-2");
+  assert.equal(await groups().group(eventId), "pilot-group-2");
+  assert.deepEqual(await groups().awaitingStats(new Date(0)), [
+    { eventId, groupId: "pilot-group-2" },
+  ]);
+  assert.deepEqual(await groups().awaitingStats(new Date(0), matchId), [
+    { eventId, groupId: "pilot-group-2" },
+  ]);
+  assert.deepEqual(await groups().awaitingStats(new Date(0), randomUUID()), []);
+  assert.deepEqual(await groups().awaitingStats(new Date(Date.now() + 86_400_000)), []);
 
   const stat = { assists: 0, demolitions: 1, goals: 1, platform: "epic", saves: 2, shots: 3 };
 
@@ -216,6 +247,11 @@ export const verifyMatchStats = async ({
   const game = record({ ballchasingId: "integration-replay-1", number: 1, players: firstPlayers });
 
   await new MikroOrmGameStatsStore(orm.em.fork()).save(game);
+  assert.deepEqual(
+    await groups().awaitingStats(new Date(0)),
+    [],
+    "a match with stats awaits nothing",
+  );
   await assert.rejects(
     new MikroOrmGameStatsStore(orm.em.fork()).save({ ...game, number: 2 }),
     "the Ballchasing replay id is unique",
@@ -265,11 +301,19 @@ export const verifyMatchStats = async ({
   assert.equal(candidate.participants.length, 2);
   assert.equal(candidate.scores.size, 2);
   assert.equal(candidate.finished, true);
+  const eventMatches = await new MikroOrmStatsCandidates(orm.em.fork()).eventMatches(eventId);
+
+  assert.deepEqual(
+    eventMatches.map(({ id }) => id),
+    matchesResult.map(({ id }) => id),
+    "the event holds the stage matches",
+  );
 
   const imports = new MikroOrmStatsImportStore(orm.em.fork());
   await imports.create({
     createdAt: new Date(),
     error: null,
+    eventId,
     finishedAt: null,
     groupId: "pilot-group",
     id: "00000000-0000-4000-8000-000000000021",
@@ -278,12 +322,33 @@ export const verifyMatchStats = async ({
     startedAt: new Date(),
     status: "running",
     total: 3,
-    tournamentId,
   });
   assert.equal(await new MikroOrmStatsImportStore(orm.em.fork()).failUnfinished("restarted"), 1);
+  await imports.create({
+    createdAt: new Date(Date.now() - 60_000),
+    error: null,
+    eventId,
+    finishedAt: new Date(),
+    groupId: "pilot-group",
+    id: "00000000-0000-4000-8000-000000000022",
+    items: [],
+    processed: 0,
+    startedAt: new Date(),
+    status: "completed",
+    total: 0,
+  });
+
+  await new MikroOrmStatsImportStore(orm.em.fork()).prune(eventId, 1);
 
   const response4 = await request("GET", importsUrl, undefined, staffCookie);
-  const [listed] = response4.json(statsImports).imports;
+
+  const {
+    groupId: listedGroup,
+    imports: [listed, ...older],
+  } = response4.json(statsImports);
+
+  assert.equal(listedGroup, "pilot-group-2");
+  assert.deepEqual(older, [], "pruning keeps the latest import");
 
   assert.equal(listed.status, "failed");
   assert.equal(listed.error, "restarted");

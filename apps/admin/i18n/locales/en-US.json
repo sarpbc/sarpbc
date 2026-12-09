@@ -671,16 +671,18 @@
       },
       "statsImport": {
         "title": "Game Stats",
-        "hint": "Import per-game player stats from a Ballchasing group of this tournament's replays, including its subgroups. Replays are attached only when the teams, rosters and date point to a single match and the games agree with its score. Running the same group again skips games already imported.",
+        "hint": "Per-game player stats come from the Ballchasing group of this stage's event and are imported automatically after each match. The replays listed here are the ones of this stage, plus the ones the import could not place on any match of the event.",
         "group": "Ballchasing group",
+        "groupLine": "Ballchasing group {group}",
+        "noGroup": "This event has no Ballchasing group yet.",
+        "editGroup": "Set on the event page",
         "groupPlaceholder": "https://ballchasing.com/group/…",
-        "submit": "Import Stats",
         "started": "Stats import started",
         "startError": "Could not start the stats import",
         "loading": "Loading…",
         "loadError": "Could not load the stats imports.",
         "retry": "Try Again",
-        "empty": "No stats imported for this tournament yet.",
+        "empty": "No stats imported for this event yet.",
         "summary": "Group {group}, requested {date}",
         "progress": "{processed} of {total} replays processed",
         "game": "{match}, game {number}",
@@ -701,10 +703,10 @@
           "excluded_by_staff": "Staff removed this game. The import leaves it out; attach it again to bring it back.",
           "duplicate_replay": "Same game uploaded twice; the other copy is used.",
           "missing_date": "The replay has no date, so the match cannot be confirmed.",
-          "unknown_teams": "No match in this tournament has both teams. Check the rosters and team names.",
+          "unknown_teams": "No match in this event has both teams. Check the rosters and team names.",
           "outside_match_window": "The teams match, but the replay date is outside every match time. Check the match dates.",
           "ambiguous_match": "Several matches fit this replay. Check the match dates.",
-          "match_not_finished": "The match is not finished or has no recorded score. Import again once the result is in.",
+          "match_not_finished": "The match is not finished or has no recorded score. It is imported automatically once the result is in.",
           "match_has_other_stats": "This match already has stats from other replays.",
           "incomplete_series": "Fewer replays than games in the score, so game numbers are unknown. Add the missing replays to the group.",
           "inconsistent_series": "The replays do not agree with the match score or format. Check the score."
@@ -716,6 +718,17 @@
           "player_mismatch": "The replay stats are missing a team.",
           "save_failed": "The stats could not be saved. Run the import again."
         }
+      },
+      "statsSync": {
+        "title": "Game Stats",
+        "hint": "Paste the event's Ballchasing group. All its folders are read, whether they split the event by day or by stage, and each replay is attached to the match it belongs to in any stage. Saving the group imports every finished match right away. After that, each match is imported once it ends, and matches still missing stats are retried every 15 minutes for 3 days, since replays are often uploaded late.",
+        "save": "Save Group",
+        "saved": "Ballchasing group saved, import started",
+        "cleared": "Ballchasing group removed. Stats already imported are kept.",
+        "saveError": "Could not save the Ballchasing group",
+        "clear": "Remove Group",
+        "open": "Open on Ballchasing",
+        "importNow": "Import Now"
       },
       "statsLinks": {
         "title": "Unlinked players",

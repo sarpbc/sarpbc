@@ -1,18 +1,20 @@
 <script lang="ts" setup>
-import type { StatsImportItem, StatsImportStatus, TournamentMatchListItem } from "@sarpbc/types";
+import type { StatsImportItem, TournamentMatchListItem } from "@sarpbc/types";
 import { participantName } from "@sarpbc/utils";
 import { useIntervalFn } from "@vueuse/core";
 
 const POLL_MS = 3000;
 
-const { tournamentId, matches } = defineProps<{
+const { tournamentId, eventId, matches } = defineProps<{
   tournamentId: string;
+  eventId: string;
   matches: TournamentMatchListItem[];
 }>();
 
 const { t, locale } = useI18n();
 const toast = useToast();
 const reportError = useReportError();
+const localePath = useLocalePath();
 
 const dateFormatter = computed(
   () => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeStyle: "short" }),
@@ -21,21 +23,28 @@ const dateFormatter = computed(
 const formatDate = (value: Date | string | null) =>
   value ? dateFormatter.value.format(new Date(value)) : "—";
 
-const group = ref("");
-const submitting = ref(false);
+const requesting = ref(false);
 
 const {
-  data: imports,
+  data: sync,
   pending,
   error,
   refresh,
 } = await useLazyAsyncData(
-  () => `admin-tournament-${tournamentId}-stats-imports`,
-  () => getStatsImports(tournamentId),
-  { server: false, watch: [() => tournamentId] },
+  () => `admin-event-${eventId}-stats-sync`,
+  () => getEventStatsSync(eventId),
+  { server: false, watch: [() => eventId] },
 );
 
-const latest = computed(() => imports.value?.[0] ?? null);
+const latest = computed(() => sync.value?.imports[0] ?? null);
+
+const stageMatchIds = computed(() => new Set(matches.map((match) => match.id)));
+
+const stageItems = computed(() =>
+  (latest.value?.items ?? []).filter(
+    (item) => item.matchId === null || stageMatchIds.value.has(item.matchId),
+  ),
+);
 
 const active = computed(
   () => latest.value?.status === "pending" || latest.value?.status === "running",
@@ -69,34 +78,9 @@ const poll = useIntervalFn(() => refresh(), POLL_MS, { immediate: false });
 
 watch(active, (isActive) => (isActive ? poll.resume() : poll.pause()), { immediate: true });
 
-const COUNT_ORDER = [
-  ["imported", "imported"],
-  ["already", "already_imported"],
-  ["unmatched", "unmatched"],
-  ["failed", "failed"],
-] as const satisfies readonly (readonly [string, StatsImportItem["status"]])[];
-
-const counts = computed(() => {
-  const items = latest.value?.items ?? [];
-
-  return COUNT_ORDER.map(([key, status]) => ({
-    key,
-    value: items.filter((item) => item.status === status).length,
-  }));
-});
-
 const attention = computed(() =>
-  (latest.value?.items ?? []).filter(
-    (item) => item.status === "unmatched" || item.status === "failed",
-  ),
+  stageItems.value.filter((item) => item.status === "unmatched" || item.status === "failed"),
 );
-
-const STATUS_COLORS = {
-  completed: "success",
-  failed: "danger",
-  pending: "info",
-  running: "info",
-} as const satisfies Record<StatsImportStatus, string>;
 
 const labelOf = (match: TournamentMatchListItem) => {
   const [a, b] = match.participants ?? [];
@@ -132,22 +116,17 @@ const itemReason = (item: StatsImportItem) =>
     ? t(`page.tournaments.statsImport.${item.status}.${item.reason}`)
     : "";
 
-const submit = async () => {
-  if (!group.value.trim()) {
-    return;
-  }
-
-  submitting.value = true;
+const importNow = async () => {
+  requesting.value = true;
 
   try {
-    const created = await requestStatsImport(tournamentId, group.value.trim());
-    imports.value = [created, ...(imports.value ?? [])];
-    group.value = "";
+    await requestEventStatsImport(eventId);
+    await refresh();
     toast.add({ color: "success", title: t("page.tournaments.statsImport.started") });
   } catch (requestError) {
     reportError(requestError, t("page.tournaments.statsImport.startError"));
   } finally {
-    submitting.value = false;
+    requesting.value = false;
   }
 };
 </script>
@@ -159,29 +138,11 @@ const submit = async () => {
       <p class="text-sm text-muted">{{ t("page.tournaments.statsImport.hint") }}</p>
     </div>
 
-    <form class="flex flex-col gap-2 sm:flex-row sm:items-end" @submit.prevent="submit">
-      <SFormField :label="t('page.tournaments.statsImport.group')" class="flex-1">
-        <SInput
-          v-model="group"
-          :placeholder="t('page.tournaments.statsImport.groupPlaceholder')"
-          :disabled="active"
-          class="w-full"
-        />
-      </SFormField>
-      <SButton
-        type="submit"
-        icon="i-fluent-arrow-download-24-regular"
-        :loading="submitting"
-        :disabled="active || !group.trim()"
-        :label="t('page.tournaments.statsImport.submit')"
-      />
-    </form>
-
-    <p v-if="pending && !imports" class="text-sm text-muted" aria-live="polite">
+    <p v-if="pending && !sync" class="text-sm text-muted" aria-live="polite">
       {{ t("page.tournaments.statsImport.loading") }}
     </p>
 
-    <div v-else-if="error && !imports" class="flex flex-col items-start gap-2">
+    <div v-else-if="error && !sync" class="flex flex-col items-start gap-2">
       <p class="text-sm text-error">{{ t("page.tournaments.statsImport.loadError") }}</p>
       <SButton
         variant="secondary"
@@ -191,42 +152,35 @@ const submit = async () => {
       />
     </div>
 
-    <p v-else-if="!latest" class="text-sm text-muted">
+    <div v-else class="flex flex-wrap items-center gap-2 text-sm">
+      <span :class="sync?.groupId ? 'text-default' : 'text-muted'">
+        {{
+          sync?.groupId
+            ? t("page.tournaments.statsImport.groupLine", { group: sync.groupId })
+            : t("page.tournaments.statsImport.noGroup")
+        }}
+      </span>
+      <SLink :to="localePath(`/tournaments/events/${eventId}`)">
+        {{ t("page.tournaments.statsImport.editGroup") }}
+      </SLink>
+      <SButton
+        v-if="sync?.groupId"
+        variant="secondary"
+        size="sm"
+        icon="i-fluent-arrow-download-24-regular"
+        :loading="requesting"
+        :disabled="active"
+        :label="t('page.tournaments.statsSync.importNow')"
+        @click="importNow"
+      />
+    </div>
+
+    <p v-if="sync && !latest" class="text-sm text-muted">
       {{ t("page.tournaments.statsImport.empty") }}
     </p>
 
-    <div v-else class="flex flex-col gap-3" aria-live="polite">
-      <div class="flex flex-wrap items-center gap-2 text-sm">
-        <SBadge
-          :color="STATUS_COLORS[latest.status]"
-          :label="t(`page.tournaments.statsImport.status.${latest.status}`)"
-        />
-        <span class="text-muted">
-          {{
-            t("page.tournaments.statsImport.summary", {
-              group: latest.groupId,
-              date: formatDate(latest.createdAt),
-            })
-          }}
-        </span>
-        <span v-if="latest.total !== null && active" class="tabular-nums text-muted">
-          {{
-            t("page.tournaments.statsImport.progress", {
-              processed: latest.processed,
-              total: latest.total,
-            })
-          }}
-        </span>
-      </div>
-
-      <p v-if="latest.error" class="text-sm text-error">{{ latest.error }}</p>
-
-      <dl v-if="latest.items.length > 0" class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-        <div v-for="{ key, value } in counts" :key="key" class="border border-default p-2">
-          <dt class="text-muted">{{ t(`page.tournaments.statsImport.counts.${key}`) }}</dt>
-          <dd class="text-lg font-semibold tabular-nums">{{ value }}</dd>
-        </div>
-      </dl>
+    <div v-else-if="latest" class="flex flex-col gap-3" aria-live="polite">
+      <TournamentStatsImportSummary :stats-import="latest" :items="stageItems" />
 
       <div v-if="attention.length > 0" class="flex flex-col gap-1">
         <h3 class="text-sm font-medium">{{ t("page.tournaments.statsImport.attention") }}</h3>

@@ -51,6 +51,7 @@ import {
 import { RosterProposalSchema } from "./roster-proposal/infrastructure/persistence/roster-proposal.entity";
 import { TwitchStreamerSchema } from "./streamer/infrastructure/persistence/twitch-streamer.entity";
 import {
+  EventBallchasingGroupSchema,
   MatchGameExclusionSchema,
   MatchGameSchema,
   MatchGamePlayerSchema,
@@ -91,6 +92,7 @@ export const mikroOrmEntities = [
   MatchGameReplaySchema,
   MatchGameExclusionSchema,
   MatchStatsImportSchema,
+  EventBallchasingGroupSchema,
   PlayerPlatformLinkSchema,
   PlayerAwardSchema,
   TournamentPrizeSchema,
