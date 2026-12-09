@@ -64,6 +64,12 @@ const match = z.strictObject({
   name: z.string(),
   numberOfGames: z.number().nullable(),
   participants: z.array(participantRef),
+  pendingSides: z.array(
+    z.strictObject({
+      candidates: z.tuple([z.string(), z.string()]),
+      slot: z.literal(BRACKET_SLOTS),
+    }),
+  ),
   previousMatches: z.array(
     z.strictObject({
       previousMatch: z.string(),

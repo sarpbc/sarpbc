@@ -19,7 +19,6 @@ const tracked = (login: string, displayName: string | null = null) => ({
 const live = (login: string, viewerCount: number) => ({
   displayName: login.toUpperCase(),
   login,
-  title: `${login} ranked`,
   viewerCount,
 });
 
@@ -56,14 +55,12 @@ describe(StreamerService, () => {
       {
         displayName: "Zen",
         login: "zenrll",
-        title: "zenrll ranked",
         url: "https://twitch.tv/zenrll",
         viewerCount: 900,
       },
       {
         displayName: "KAYDOP",
         login: "kaydop",
-        title: "kaydop ranked",
         url: "https://twitch.tv/kaydop",
         viewerCount: 100,
       },

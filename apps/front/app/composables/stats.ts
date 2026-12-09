@@ -1,8 +1,26 @@
-import { STATS_FIRST_YEAR, STATS_ROLLING_PERIODS } from "@sarpbc/types";
-import type { StatsPeriod, TournamentPlayerStatsResponse } from "@sarpbc/types";
+import {
+  RECORD_VENUES,
+  STATS_FIRST_YEAR,
+  STATS_ROLLING_PERIODS,
+  TOURNAMENT_FORMATS,
+} from "@sarpbc/types";
+import type { StatsFilter, StatsPeriod, TournamentPlayerStatsResponse } from "@sarpbc/types";
 
-export const getPlayerStatsLeaderboard = async (period: StatsPeriod) =>
-  await apiFetch<TournamentPlayerStatsResponse>("/stats/players", { query: { period } });
+const ALL = "all";
+
+export const statsFilterQuery = ({ period, format, venue }: StatsFilter) => ({
+  format: format ?? undefined,
+  period,
+  venue: venue ?? undefined,
+});
+
+export const statsFilterKey = ({ period, format, venue }: StatsFilter) =>
+  `${period}-${format ?? ALL}-${venue ?? ALL}`;
+
+export const getPlayerStatsLeaderboard = async (filter: StatsFilter) =>
+  await apiFetch<TournamentPlayerStatsResponse>("/stats/players", {
+    query: statsFilterQuery(filter),
+  });
 
 const parseStatsPeriod = (value: string, currentYear: number): StatsPeriod => {
   const rolling = STATS_ROLLING_PERIODS.find((period) => period === value);
@@ -16,42 +34,86 @@ const parseStatsPeriod = (value: string, currentYear: number): StatsPeriod => {
   return year >= STATS_FIRST_YEAR && year <= currentYear ? year : currentYear;
 };
 
-/** The stats period chosen in the `period` query, the current year by default. */
-export const useStatsPeriod = () => {
+/**
+ * The stats filter chosen in the `period`, `format` and `venue` queries: the current year,
+ * every format and every venue by default.
+ */
+export const useStatsFilter = () => {
   const route = useRoute();
   const router = useRouter();
   const { t } = useI18n();
 
   const currentYear = new Date().getUTCFullYear();
 
-  const period = computed(() =>
-    parseStatsPeriod(routeQueryString(route.query.period), currentYear),
-  );
+  const filter = computed<StatsFilter>(() => {
+    const format = routeQueryString(route.query.format);
+    const venue = routeQueryString(route.query.venue);
 
-  const selected = computed(() => String(period.value));
-
-  const options = computed(() => [
-    { label: t("common.statsPeriod.all"), value: "all" },
-    { label: t("common.statsPeriod.last3Months"), value: "last-3-months" },
-    ...Array.from({ length: currentYear - STATS_FIRST_YEAR + 1 }, (_, index) => {
-      const year = String(currentYear - index);
-
-      return { label: year, value: year };
-    }),
-  ]);
-
-  const setPeriod = async (value: string) => {
-    await router.replace({
-      query: { ...route.query, period: value === String(currentYear) ? undefined : value },
-    });
-  };
-
-  usePageOptionAgentTool({
-    choose: setPeriod,
-    control: () => t("common.statsPeriod.label"),
-    current: selected,
-    options,
+    return {
+      format: TOURNAMENT_FORMATS.find((option) => option === format) ?? null,
+      period: parseStatsPeriod(routeQueryString(route.query.period), currentYear),
+      venue: RECORD_VENUES.find((option) => option === venue) ?? null,
+    };
   });
 
-  return { options, period, selected, setPeriod };
+  const replaceQuery = async (key: keyof StatsFilter, value: string | undefined) => {
+    await router.replace({ query: { ...route.query, [key]: value } });
+  };
+
+  const fields = [
+    computed(() => ({
+      choose: async (value: string) => {
+        await replaceQuery("period", value === String(currentYear) ? undefined : value);
+      },
+      id: "period",
+      label: t("common.statsPeriod.label"),
+      options: [
+        { label: t("common.statsPeriod.all"), value: ALL },
+        { label: t("common.statsPeriod.last3Months"), value: "last-3-months" },
+        ...Array.from({ length: currentYear - STATS_FIRST_YEAR + 1 }, (_, index) => {
+          const year = String(currentYear - index);
+
+          return { label: year, value: year };
+        }),
+      ],
+      selected: String(filter.value.period),
+    })),
+    computed(() => ({
+      choose: async (value: string) => {
+        await replaceQuery("format", value === ALL ? undefined : value);
+      },
+      id: "format",
+      label: t("common.statsFormat.label"),
+      options: [
+        { label: t("common.statsFormat.all"), value: ALL },
+        ...TOURNAMENT_FORMATS.map((format) => ({ label: format, value: format })),
+      ],
+      selected: filter.value.format ?? ALL,
+    })),
+    computed(() => ({
+      choose: async (value: string) => {
+        await replaceQuery("venue", value === ALL ? undefined : value);
+      },
+      id: "venue",
+      label: t("common.statsVenue.label"),
+      options: [
+        { label: t("common.statsVenue.all"), value: ALL },
+        ...RECORD_VENUES.map((venue) => ({ label: t(`common.statsVenue.${venue}`), value: venue })),
+      ],
+      selected: filter.value.venue ?? ALL,
+    })),
+  ];
+
+  for (const control of fields) {
+    usePageOptionAgentTool({
+      choose: async (value: string) => {
+        await control.value.choose(value);
+      },
+      control: () => control.value.label,
+      current: () => control.value.selected,
+      options: () => control.value.options,
+    });
+  }
+
+  return { controls: computed(() => fields.map((field) => field.value)), filter };
 };

@@ -1,4 +1,4 @@
-import type { StatsRange } from "./stats-period";
+import type { StatsSelection } from "./stats-period";
 import type {
   PlayerCareerStats,
   PlayerEventStats,
@@ -45,7 +45,7 @@ export type StatsScope =
   | { kind: "tournaments"; ids: string[] }
   | {
       kind: "redistributable";
-      range: StatsRange;
+      selection: StatsSelection;
       minGames: StatsMinGames;
     };
 

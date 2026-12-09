@@ -109,17 +109,13 @@ const offerRowClass = (teamId: string, withBottomBorder: boolean) => {
   const highlighted = hoveredTeamId === teamId;
 
   return [
-    "grid grid-cols-[minmax(0,1fr)_max-content] items-center border-l-2",
-    "hover:border-l-primary hover:bg-elevated",
+    "grid grid-cols-[minmax(0,1fr)_max-content] items-center hover:bg-elevated",
     withBottomBorder ? "border-b border-default" : "",
-    highlighted ? "border-l-primary bg-elevated" : "border-l-transparent",
+    highlighted ? "bg-elevated" : "",
   ];
 };
 
-const retireRowClass = [
-  "grid grid-cols-[minmax(0,1fr)_max-content] items-center border-l-2 border-l-transparent",
-  "hover:bg-elevated",
-];
+const retireRowClass = "grid grid-cols-[minmax(0,1fr)_max-content] items-center hover:bg-elevated";
 
 const onRowLeave = (event: MouseEvent, teamId: string) => {
   const { currentTarget: current, relatedTarget: next } = event;

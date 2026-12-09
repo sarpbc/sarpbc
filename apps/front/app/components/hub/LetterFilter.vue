@@ -42,7 +42,8 @@ useAgentTool(
         size="sm"
         :to="to('')"
         :aria-current="!active ? 'page' : undefined"
-        class="h-7 shrink-0 justify-center px-2 pointer-coarse:h-10 selectable"
+        :selected="!active"
+        class="h-7 shrink-0 justify-center px-2 pointer-coarse:h-10"
       >
         {{ t("common.all") }}
       </SButton>
@@ -53,7 +54,8 @@ useAgentTool(
         size="sm"
         :to="to(letter)"
         :aria-current="active === letter ? 'page' : undefined"
-        class="h-7 min-w-6 flex-1 justify-center px-0.5 pointer-coarse:h-10 pointer-coarse:min-w-10 selectable"
+        :selected="active === letter"
+        class="h-7 min-w-6 flex-1 justify-center px-0.5 pointer-coarse:h-10 pointer-coarse:min-w-10"
       >
         {{ letter }}
       </SButton>

@@ -5,6 +5,7 @@ import type {
   MatchListItem,
   MatchVod,
   ParticipantRef,
+  PendingMatchSide,
   Stream,
 } from "@sarpbc/types";
 import type { ThemedLogo } from "@sarpbc/utils";
@@ -28,6 +29,7 @@ export interface MatchRowItem {
   slug: string;
   beginAt?: Date | string | null;
   participants?: ParticipantRef<ThemedLogo & { name: string }>[];
+  pendingSides?: PendingMatchSide[];
   results?: MatchResult[];
   forfeitedBy: string | null;
   tournament?: { id: string };
@@ -123,6 +125,7 @@ export interface Match {
   updatedAt: Date;
   tournament: Tournament;
   previousMatches?: BracketLink[];
+  pendingSides?: PendingMatchSide[];
   watchStreams?: Stream[];
   vods?: MatchVod[];
 }

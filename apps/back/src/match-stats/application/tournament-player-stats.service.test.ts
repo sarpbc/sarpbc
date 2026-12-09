@@ -54,7 +54,9 @@ describe(TournamentPlayerStatsService, () => {
   it("aggregates every redistributable tournament into the overall leaderboard", async () => {
     scopes.length = 0;
 
-    await expect(service.overall("all", "player")).resolves.toMatchObject({
+    await expect(
+      service.overall({ format: null, period: "all", venue: null }, "player"),
+    ).resolves.toMatchObject({
       games: 2,
       players: [{ games: 2 }],
     });
@@ -62,21 +64,25 @@ describe(TournamentPlayerStatsService, () => {
       {
         kind: "redistributable",
         minGames: { count: 10, per: "player" },
-        range: { from: null, to: null },
+        selection: { format: null, range: { from: null, to: null }, venue: null },
       },
     ]);
   });
 
-  it("narrows the overall leaderboard to one period", async () => {
+  it("narrows the overall leaderboard to one period, format and venue", async () => {
     scopes.length = 0;
 
-    await service.overall("last-3-months", "team");
+    await service.overall({ format: "2v2", period: "last-3-months", venue: "online" }, "team");
 
     expect(scopes).toStrictEqual([
       {
         kind: "redistributable",
         minGames: { count: 10, per: "team" },
-        range: { from: new Date("2026-03-07T00:00:00.000Z"), to: null },
+        selection: {
+          format: "2v2",
+          range: { from: new Date("2026-03-07T00:00:00.000Z"), to: null },
+          venue: "online",
+        },
       },
     ]);
   });

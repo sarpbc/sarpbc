@@ -23,8 +23,14 @@
     "loading": "Carregando...",
     "errorPage": {
       "backHome": "Voltar ao início",
-      "notFound": "Não encontrado",
-      "serverError": "Erro no servidor"
+      "notFound": "Página não encontrada",
+      "error": "Algo deu errado",
+      "notFoundMessage": "Esta página não existe ou foi movida. Confira o endereço ou continue por uma das seções abaixo.",
+      "serverErrorMessage": "O sarpbc.org não conseguiu carregar esta página. Tente novamente em instantes e volte mais tarde se o problema continuar.",
+      "errorMessage": "Não foi possível exibir esta página. Tente novamente ou volte ao início.",
+      "statusLabel": "Erro {code}",
+      "explore": "Explorar o sarpbc.org",
+      "searchHint": "Pressione {key} para buscar jogadores, times e torneios."
     },
     "placement": {
       "one": "{n}º",
@@ -40,14 +46,23 @@
         "undated": "Data a definir",
         "error": "Não foi possível carregar as premiações. Verifique sua conexão e tente de novo.",
         "empty": "Nenhuma premiação registrada ainda.",
-        "emptyHint": "As premiações aparecem aqui assim que a distribuição de prêmios de um torneio é registrada.",
-        "splitHint": "Um prêmio dividido entre vários jogadores é repartido igualmente entre eles."
+        "emptyHint": "As premiações aparecem aqui assim que a distribuição de prêmios de um torneio é registrada."
       }
     },
     "statsPeriod": {
       "label": "Período",
       "all": "Todo o período",
       "last3Months": "Últimos 3 meses"
+    },
+    "statsFormat": {
+      "label": "Formato",
+      "all": "Todos os formatos"
+    },
+    "statsVenue": {
+      "label": "Local",
+      "all": "LAN e online",
+      "lan": "LAN",
+      "online": "Online"
     }
   },
   "nationalities": {
@@ -193,6 +208,7 @@
       "results": "Resultados",
       "liveShort": "Ao vivo",
       "tbd": "A definir",
+      "eitherTeam": "{teamA} ou {teamB}",
       "live": "Ao vivo",
       "viewAll": "Ver todas as partidas",
       "forfeit": "W.O.",
@@ -324,7 +340,7 @@
     "streamer": {
       "title": "Ao vivo na Twitch",
       "viewers": "{count} espectador | {count} espectadores",
-      "linkLabel": "{name} está ao vivo na Twitch com {viewers}: {title}"
+      "linkLabel": "{name} está ao vivo na Twitch com {viewers}"
     }
   },
   "timeAgo": {
@@ -606,7 +622,7 @@
         "matches": {
           "sectionTitle": "Partidas",
           "error": "Não foi possível carregar as partidas deste jogador. Verifique sua conexão e tente de novo.",
-          "tabs": {
+          "headings": {
             "upcoming": "Próximas",
             "past": "Anteriores"
           },
@@ -633,7 +649,7 @@
           "error": "Não foi possível carregar os eventos deste jogador. Verifique sua conexão e tente de novo.",
           "live": "Ao vivo agora",
           "winner": "Campeão",
-          "tabs": {
+          "headings": {
             "upcoming": "Próximos",
             "past": "Anteriores"
           },
@@ -661,8 +677,13 @@
           },
           "trophies": {
             "question": "Quais torneios {name} venceu?",
-            "answerWithWins": "{name} venceu {count} título(s) em torneios, incluindo {titles}.",
+            "answerWithWins": "{name} venceu {count} título em torneios: {titles}. | {name} venceu {count} títulos em torneios: {titles}.",
+            "answerWithRecentWins": "{name} venceu {count} títulos em torneios. Os mais recentes: {titles}.",
             "answerNone": "{name} ainda não tem título em torneios registrado."
+          },
+          "earnings": {
+            "question": "Quanto {name} ganhou na carreira?",
+            "answer": "{name} ganhou {amount} em premiações de torneios na carreira."
           }
         },
         "kicker": "Jogador",
@@ -677,6 +698,7 @@
           "career": "Estatísticas da carreira",
           "byEvent": "Por torneio",
           "byEventCaption": "Estatísticas do jogador por torneio, da mais recente para a mais antiga",
+          "careerCaption": "Estatísticas de carreira do jogador, no total e por partida",
           "event": "Torneio",
           "empty": "Não há estatísticas de partidas deste jogador neste período.",
           "error": "Não foi possível carregar as estatísticas do jogador. Verifique sua conexão e tente novamente."
@@ -705,7 +727,7 @@
           "error": "Não foi possível carregar os eventos deste membro da staff. Verifique sua conexão e tente de novo.",
           "live": "Ao vivo agora",
           "winner": "Campeão",
-          "tabs": {
+          "headings": {
             "upcoming": "Próximos",
             "past": "Anteriores"
           },
@@ -811,7 +833,7 @@
           "error": "Não foi possível carregar os eventos deste time. Verifique sua conexão e tente de novo.",
           "live": "Ao vivo agora",
           "winner": "Campeão",
-          "tabs": {
+          "headings": {
             "upcoming": "Próximos",
             "past": "Anteriores"
           },
@@ -827,7 +849,7 @@
         "matches": {
           "sectionTitle": "Partidas",
           "error": "Não foi possível carregar as partidas deste time. Verifique sua conexão e tente de novo.",
-          "tabs": {
+          "headings": {
             "upcoming": "Próximas",
             "past": "Anteriores"
           },
@@ -897,7 +919,6 @@
           "emptyPlayers": "Jogadores ainda não anunciados.",
           "emptyHint": "Volte quando os participantes do torneio forem confirmados.",
           "openRoster": "Mostrar roster da {team}",
-          "viewTeam": "Ver {team}",
           "rosterEmpty": "Roster ainda não disponível."
         },
         "hero": {
@@ -1083,7 +1104,6 @@
         },
         "h2h": {
           "record": "{teamA} {teamAWins} - {teamBWins} {teamB}",
-          "empty": "Esses times ainda não se enfrentaram",
           "score": "{scoreA}-{scoreB}",
           "winner": "Vitória da {team}",
           "draw": "Empate"
@@ -1312,7 +1332,13 @@
         "total": "{count} país | {count} países",
         "error": "Não foi possível carregar os países. Verifique sua conexão e tente de novo.",
         "empty": "Nenhum país ainda.",
-        "emptyHint": "Os países aparecem aqui assim que a equipe do sarpbc.org registra a nacionalidade de um jogador."
+        "emptyHint": "Os países aparecem aqui assim que a equipe do sarpbc.org registra a nacionalidade de um jogador.",
+        "titlesRule": "Os troféus contam os títulos conquistados por um elenco com um jogador dessa nacionalidade.",
+        "columns": {
+          "country": "País",
+          "players": "Jogadores",
+          "titles": "Troféus"
+        }
       },
       "detail": {
         "notFound": "Nenhum jogador deste país está listado no sarpbc.org.",

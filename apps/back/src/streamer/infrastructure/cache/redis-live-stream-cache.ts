@@ -12,7 +12,6 @@ export const LOCK_TTL_SECONDS = 30;
 const liveStream = z.object({
   displayName: z.string(),
   login: z.string(),
-  title: z.string(),
   url: z.string(),
   viewerCount: z.number(),
 } satisfies Record<keyof LiveStreamer, z.ZodType>);

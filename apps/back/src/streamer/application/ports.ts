@@ -10,7 +10,6 @@ export interface TrackedStreamerStore {
 export interface SourceStream {
   login: string;
   displayName: string;
-  title: string;
   viewerCount: number;
 }
 

@@ -22,9 +22,15 @@
     "close": "Close",
     "loading": "Loading...",
     "errorPage": {
-      "backHome": "Back to home",
-      "notFound": "Not Found",
-      "serverError": "Server Error"
+      "backHome": "Back to Home",
+      "notFound": "Page Not Found",
+      "error": "Something Went Wrong",
+      "notFoundMessage": "This page does not exist or has moved. Check the address or pick up from one of the sections below.",
+      "serverErrorMessage": "sarpbc.org could not load this page. Try again in a moment, and come back later if it keeps failing.",
+      "errorMessage": "This page could not be displayed. Try again or go back to the home page.",
+      "statusLabel": "Error {code}",
+      "explore": "Explore sarpbc.org",
+      "searchHint": "Press {key} to search players, teams and tournaments."
     },
     "placement": {
       "one": "{n}st",
@@ -40,14 +46,23 @@
         "undated": "Date TBD",
         "error": "Could not load earnings. Check your connection and try again.",
         "empty": "No prize money recorded yet.",
-        "emptyHint": "Earnings appear here once a tournament's prize distribution is recorded.",
-        "splitHint": "A prize shared by several players is split equally between them."
+        "emptyHint": "Earnings appear here once a tournament's prize distribution is recorded."
       }
     },
     "statsPeriod": {
       "label": "Period",
       "all": "All time",
       "last3Months": "Last 3 months"
+    },
+    "statsFormat": {
+      "label": "Format",
+      "all": "All formats"
+    },
+    "statsVenue": {
+      "label": "Venue",
+      "all": "LAN and online",
+      "lan": "LAN",
+      "online": "Online"
     }
   },
   "nationalities": {
@@ -193,6 +208,7 @@
       "results": "Results",
       "liveShort": "Live",
       "tbd": "To Be Determined",
+      "eitherTeam": "{teamA} or {teamB}",
       "live": "Live",
       "viewAll": "View all matches",
       "forfeit": "Forfeit",
@@ -324,7 +340,7 @@
     "streamer": {
       "title": "Live on Twitch",
       "viewers": "{count} viewer | {count} viewers",
-      "linkLabel": "{name} is live on Twitch with {viewers}: {title}"
+      "linkLabel": "{name} is live on Twitch with {viewers}"
     }
   },
   "timeAgo": {
@@ -606,7 +622,7 @@
         "matches": {
           "sectionTitle": "Matches",
           "error": "Could not load this player's matches. Check your connection and try again.",
-          "tabs": {
+          "headings": {
             "upcoming": "Upcoming",
             "past": "Past"
           },
@@ -633,7 +649,7 @@
           "error": "Could not load this player's events. Check your connection and try again.",
           "live": "Live Now",
           "winner": "Winner",
-          "tabs": {
+          "headings": {
             "upcoming": "Upcoming",
             "past": "Past"
           },
@@ -661,8 +677,13 @@
           },
           "trophies": {
             "question": "What tournaments has {name} won?",
-            "answerWithWins": "{name} has won {count} tournament title(s), including {titles}.",
+            "answerWithWins": "{name} has won {count} tournament title: {titles}. | {name} has won {count} tournament titles: {titles}.",
+            "answerWithRecentWins": "{name} has won {count} tournament titles. Most recent: {titles}.",
             "answerNone": "{name} has not won a tournament title on record yet."
+          },
+          "earnings": {
+            "question": "How much has {name} earned in their career?",
+            "answer": "{name} has earned {amount} in tournament prize money."
           }
         },
         "kicker": "Player",
@@ -677,6 +698,7 @@
           "career": "Career stats",
           "byEvent": "By tournament",
           "byEventCaption": "Player stats per tournament, most recent first",
+          "careerCaption": "Player career stats, in total and per game",
           "event": "Tournament",
           "empty": "No game stats for this player in this period.",
           "error": "Could not load the player stats. Check your connection and try again."
@@ -705,7 +727,7 @@
           "error": "Could not load this staff member's events. Check your connection and try again.",
           "live": "Live Now",
           "winner": "Winner",
-          "tabs": {
+          "headings": {
             "upcoming": "Upcoming",
             "past": "Past"
           },
@@ -811,7 +833,7 @@
           "error": "Could not load this team's events. Check your connection and try again.",
           "live": "Live Now",
           "winner": "Winner",
-          "tabs": {
+          "headings": {
             "upcoming": "Upcoming",
             "past": "Past"
           },
@@ -827,7 +849,7 @@
         "matches": {
           "sectionTitle": "Matches",
           "error": "Could not load this team's matches. Check your connection and try again.",
-          "tabs": {
+          "headings": {
             "upcoming": "Upcoming",
             "past": "Past"
           },
@@ -897,7 +919,6 @@
           "emptyPlayers": "Players not announced yet.",
           "emptyHint": "Check back when the tournament roster is confirmed.",
           "openRoster": "Show {team} roster",
-          "viewTeam": "View {team}",
           "rosterEmpty": "Roster not available yet."
         },
         "hero": {
@@ -1083,7 +1104,6 @@
         },
         "h2h": {
           "record": "{teamA} {teamAWins} - {teamBWins} {teamB}",
-          "empty": "No previous meetings between these teams yet",
           "score": "{scoreA}-{scoreB}",
           "winner": "{team} won",
           "draw": "Draw"
@@ -1312,7 +1332,13 @@
         "total": "{count} country | {count} countries",
         "error": "Couldn't load the countries. Check your connection and try again.",
         "empty": "No countries yet.",
-        "emptyHint": "Countries appear here once sarpbc.org staff record a player's nationality."
+        "emptyHint": "Countries appear here once sarpbc.org staff record a player's nationality.",
+        "titlesRule": "Trophies count the event titles won by a roster with a player of that nationality.",
+        "columns": {
+          "country": "Country",
+          "players": "Players",
+          "titles": "Trophies"
+        }
       },
       "detail": {
         "notFound": "No player from this country is listed on sarpbc.org.",

@@ -1,6 +1,6 @@
 import type { BracketSlot, TournamentDetailMatch } from "@sarpbc/types";
 import { getMatchWinnerParticipantId } from "./graph";
-import type { BracketConnector, BracketLayoutMatch, BracketZone } from "./types";
+import type { BracketConnector, BracketFeeder, BracketLayoutMatch, BracketZone } from "./types";
 
 export const buildConnectors = (matches: TournamentDetailMatch[], matchIds: Set<string>) =>
   matches.flatMap((match) =>
@@ -27,8 +27,11 @@ const sideFeeder = (
 ) => {
   const link = match.previousMatches?.find((candidate) => candidate.slot === slot);
   const matchName = link === undefined ? undefined : names.get(link.previousMatch);
+  const candidates = match.pendingSides?.find((side) => side.slot === slot)?.candidates;
 
-  return link === undefined || matchName === undefined ? undefined : { matchName, type: link.type };
+  return link === undefined || matchName === undefined
+    ? undefined
+    : ({ candidates, matchName, type: link.type } satisfies BracketFeeder);
 };
 
 export const matchNames = (matches: readonly TournamentDetailMatch[]) =>

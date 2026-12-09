@@ -82,6 +82,7 @@ export type {
   BracketLinkType,
   BracketSlot,
   MatchSides,
+  PendingMatchSide,
   EmptyBracketSize,
   CountedMatchListItem,
   MatchListItem,
@@ -133,6 +134,7 @@ export type {
   TournamentPlayerStatsTeam,
   StatsEra,
   StatsPeriod,
+  StatsFilter,
   StatsGrouping,
 } from "./match-stats";
 

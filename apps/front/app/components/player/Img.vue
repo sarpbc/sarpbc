@@ -77,7 +77,11 @@ watch(
       @error="failed = true"
     />
     <div v-else :class="[spec.box, spec.radius, 'flex items-center justify-center bg-muted']">
-      <Icon name="i-fluent-image-24-regular" :class="[spec.icon, 'text-muted']" />
+      <Icon
+        name="i-fluent-person-24-regular"
+        aria-hidden="true"
+        :class="[spec.icon, 'text-muted']"
+      />
     </div>
   </div>
 </template>

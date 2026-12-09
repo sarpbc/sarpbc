@@ -135,7 +135,7 @@ export class MatchController {
   async findBlocks(@Query("block") block?: string | string[]) {
     const blocks = parseMatchBlockKeys(block);
     const now = new Date();
-    const found = await this.matchService.findBlocks([...blocks.values()], now);
+    const found = await this.matchService.findBlocks([...blocks.values()]);
 
     const commentCounts = await this.replyService.countByTargetIds("match", [
       ...new Set(found.flat().map((match) => match.id)),

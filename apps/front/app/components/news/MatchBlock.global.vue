@@ -54,8 +54,11 @@ const dateFormatter = computed(
     }),
 );
 
+const openSlotLabel = useOpenSlotLabel();
+
 const teamName = (item: MatchBlockItem, index: number) =>
-  slotName(item.participants, index) ?? t("components.match.tbd");
+  slotName(item.participants, index) ??
+  openSlotLabel(pendingSlotCandidates(item.participants, item.pendingSides, index));
 
 const summary = (item: MatchBlockItem) => {
   if (

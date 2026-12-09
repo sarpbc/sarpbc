@@ -104,14 +104,11 @@ const entryMeta = (entry: EarningsEntry) => {
         </template>
 
         <p
-          v-if="owner === 'player' || hasStartgg"
-          class="flex min-h-row flex-col justify-center gap-0.5 border-b border-separator px-2 py-2 text-xs text-muted"
+          v-if="hasStartgg"
+          class="flex min-h-row items-center gap-1 border-b border-separator px-2 py-2 text-xs text-muted"
         >
-          <span v-if="owner === 'player'">{{ t("common.prizes.earnings.splitHint") }}</span>
-          <span v-if="hasStartgg">
-            {{ t("common.prizes.dataFrom") }}
-            <SLink :to="STARTGG_URL" external target="_blank">start.gg</SLink>
-          </span>
+          {{ t("common.prizes.dataFrom") }}
+          <SLink :to="STARTGG_URL" external target="_blank">start.gg</SLink>
         </p>
       </HubCard>
 

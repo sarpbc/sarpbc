@@ -54,6 +54,7 @@ const titlePlayerRows = z.array(
     birthday: nullableText,
     id: z.string(),
     name: z.string(),
+    nationality: nullableText,
     slug: z.string(),
     stage_id: z.string(),
   }),
@@ -78,6 +79,7 @@ type TitleRow = z.infer<typeof titleRows>[number];
 const VENUES = new Map<string | null, RecordVenue>([
   ["offline", "lan"],
   ["online", "online"],
+  [null, "online"],
 ]);
 
 const venueOf = (type: string | null) => VENUES.get(type) ?? null;
@@ -117,7 +119,7 @@ export class RecordQueries implements RecordSources {
       this.em.execute(
         `${EVENT_TITLES}
         select "title"."id" as "stage_id", "p"."id", "p"."name", "p"."slug",
-          to_char("p"."birthday", 'YYYY-MM-DD') as "birthday"
+          to_char("p"."birthday", 'YYYY-MM-DD') as "birthday", "p"."nationality"
         from "title"
         join "tournament_participant_players" "tpp"
           on "tpp"."tournament_participant_id" = "title"."winner_id"
@@ -137,8 +139,8 @@ export class RecordQueries implements RecordSources {
           format: row.format,
           national: row.team_national === true,
           players: (playersByStage.get(row.id) ?? []).map(
-            ({ id, name, slug, birthday }) =>
-              ({ birthday, id, name, slug }) satisfies AlmanacPlayer,
+            ({ id, name, slug, birthday, nationality }) =>
+              ({ birthday, id, name, nationality, slug }) satisfies AlmanacPlayer,
           ),
           sources: [row.source],
           stage: {

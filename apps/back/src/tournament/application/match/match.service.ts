@@ -123,8 +123,8 @@ export class MatchService {
     return await this.reads.list(kind, { ...options, limit: Math.min(limit, MAX_PAGE_SIZE) });
   }
 
-  async findBlocks(blocks: readonly MatchBlockSelector[], now: Date) {
-    return await findMatchBlocks(this.reads, blocks, now);
+  async findBlocks(blocks: readonly MatchBlockSelector[]) {
+    return await findMatchBlocks(this.reads, blocks);
   }
 
   async findRecentlyEnded({

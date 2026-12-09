@@ -13,7 +13,7 @@ const { playerId } = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
-const { period, selected, options: periodOptions, setPeriod } = useStatsPeriod();
+const { controls, filter } = useStatsFilter();
 
 type View = "totals" | "perGame";
 
@@ -40,6 +40,8 @@ const COUNTS: ReadonlySet<Column> = new Set<Count>([
   "demolitions",
 ]);
 
+const VIEWS: readonly View[] = ["totals", "perGame"];
+
 const careerHeadingId = "player-career-stats-title";
 const eventsHeadingId = "player-event-stats-title";
 
@@ -49,9 +51,9 @@ const {
   error,
   refresh,
 } = useLazyAsyncData<PlayerCareerStats | null>(
-  () => `player-stats-${playerId}-${period.value}`,
-  () => getPlayerStats(playerId, period.value),
-  { default: () => null, watch: [period] },
+  () => `player-stats-${playerId}-${statsFilterKey(filter.value)}`,
+  () => getPlayerStats(playerId, filter.value),
+  { default: () => null, watch: [filter] },
 );
 
 const events = computed(() => stats.value?.events ?? []);
@@ -120,34 +122,52 @@ const display = (line: PlayerStatLine, column: Column, lineView: View) => {
   }
 };
 
-const careerRows = computed(() => {
+const statHeader = (column: Column) => () =>
+  h(
+    "abbr",
+    {
+      "aria-label": t(`page.tournaments.stats.columns.${column}.label`),
+      class: "no-underline",
+      title: t(`page.tournaments.stats.columns.${column}.label`),
+    },
+    t(`page.tournaments.stats.columns.${column}.short`),
+  );
+
+interface CareerRow {
+  line: PlayerStatLine;
+  view: View;
+}
+
+const careerRows = computed<CareerRow[]>(() => {
   const line = career.value;
 
-  return line === null
-    ? []
-    : COLUMNS.map((column) => ({
-        id: column,
-        label: t(`page.tournaments.stats.metric.${column}`),
-        perGame: COUNTS.has(column) ? display(line, column, "perGame") : null,
-        total: display(line, column, "totals"),
-      }));
+  return line === null ? [] : VIEWS.map((lineView) => ({ line, view: lineView }));
 });
 
+const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
+  {
+    cell: ({ row }) => t(`page.tournaments.stats.${row.original.view}`),
+    header: () => h("span", { class: "sr-only" }, t("page.player.slug.stats.career")),
+    id: "view",
+    meta: { fill: true, rowHeader: true },
+  },
+  ...COLUMNS.map<TableColumn<CareerRow>>((column) => ({
+    cell: ({ row }) =>
+      row.original.view === "totals" || COUNTS.has(column)
+        ? display(row.original.line, column, row.original.view)
+        : "",
+    header: statHeader(column),
+    id: column,
+    meta: { align: "end" },
+  })),
+]);
+
 const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
-  { header: t("page.player.slug.stats.event"), id: "event", meta: { rowHeader: true } },
-  { header: t("page.tournaments.stats.team"), id: "team" },
+  { header: t("page.player.slug.stats.event"), id: "event", meta: { fill: true, rowHeader: true } },
+  { header: t("page.tournaments.stats.team"), id: "team", meta: { fill: true } },
   ...COLUMNS.map<TableColumn<PlayerEventStats>>((column) => ({
     cell: ({ row }) => display(row.original, column, view.value),
-    header: () =>
-      h(
-        "abbr",
-        {
-          "aria-label": t(`page.tournaments.stats.columns.${column}.label`),
-          class: "no-underline",
-          title: t(`page.tournaments.stats.columns.${column}.label`),
-        },
-        t(`page.tournaments.stats.columns.${column}.short`),
-      ),
+    header: statHeader(column),
     id: column,
     meta: { align: "end" },
   })),
@@ -158,24 +178,17 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   <section :aria-labelledby="careerHeadingId">
     <HubRail>
       <template #caption>
-        <div class="flex w-full items-end justify-between gap-2">
-          <h2 :id="careerHeadingId">
-            {{ t("page.player.slug.stats.career") }}
-          </h2>
-          <SSelect
-            :model-value="selected"
-            :items="periodOptions"
-            :aria-label="t('common.statsPeriod.label')"
-            class="w-40"
-            @update:model-value="setPeriod(String($event))"
-          />
-        </div>
+        <h2 :id="careerHeadingId">
+          {{ t("page.player.slug.stats.career") }}
+        </h2>
       </template>
 
+      <StatsFilters :controls="controls" class="px-2 pb-2" />
+
       <HubCard v-if="pending" aria-live="polite">
-        <HubListItem v-for="index in 8" :key="index" class="justify-between gap-4">
+        <HubListItem v-for="index in 3" :key="index" class="justify-between gap-4">
           <SSkeleton class="h-3.5 w-32" />
-          <SSkeleton class="h-3.5 w-16" />
+          <SSkeleton class="h-3.5 w-64" />
         </HubListItem>
       </HubCard>
 
@@ -192,28 +205,12 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
       </HubCard>
 
       <HubCard v-else>
-        <HubListItem class="justify-end gap-4" aria-hidden="true">
-          <span class="w-20 text-right text-xs text-muted">
-            {{ t("page.tournaments.stats.totals") }}
-          </span>
-          <span class="w-20 text-right text-xs text-muted">
-            {{ t("page.tournaments.stats.perGame") }}
-          </span>
-        </HubListItem>
-        <dl>
-          <HubListItem v-for="row in careerRows" :key="row.id" class="gap-4">
-            <dt class="min-w-0 flex-1 truncate text-sm text-muted">{{ row.label }}</dt>
-            <dd class="w-20 text-right text-sm font-medium text-highlighted tabular-nums">
-              {{ row.total }}
-            </dd>
-            <dd class="w-20 text-right text-sm text-muted tabular-nums">
-              <template v-if="row.perGame !== null">
-                {{ row.perGame }}
-                <span class="sr-only">{{ t("page.tournaments.stats.perGame") }}</span>
-              </template>
-            </dd>
-          </HubListItem>
-        </dl>
+        <STable
+          :caption="t('page.player.slug.stats.careerCaption')"
+          :columns="careerColumns"
+          :data="careerRows"
+          fit
+        />
       </HubCard>
     </HubRail>
   </section>
@@ -240,17 +237,19 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
           :caption="t('page.player.slug.stats.byEventCaption')"
           :columns="columns"
           :data="events"
+          fit
         >
           <template #event-cell="{ row }">
             <SLink
               :to="$localePath(tournamentEventPath(row.original.event.slug))"
-              class="block max-w-56 truncate"
+              :title="row.original.event.name"
+              class="block truncate"
             >
               {{ row.original.event.name }}
             </SLink>
           </template>
           <template #team-cell="{ row }">
-            <span v-if="row.original.teams[0]" class="block max-w-40 truncate">
+            <span v-if="row.original.teams[0]" class="block truncate">
               <SLink
                 v-if="row.original.teams[0].slug"
                 :to="$localePath(teamPath(row.original.teams[0].slug))"

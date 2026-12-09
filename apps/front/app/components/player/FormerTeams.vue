@@ -38,7 +38,7 @@ const roleLabel = (role: ContractRole) => t(`common.contractRole.${role}`);
               {{ contract.team.name }}
             </SLink>
             <div class="flex flex-wrap gap-x-3 text-sm text-muted">
-              <span>{{ roleLabel(contract.role) }}</span>
+              <span v-if="contract.role !== 'active'">{{ roleLabel(contract.role) }}</span>
               <span>
                 {{ formatContractDate(contract.startDate) }}
                 {{ t("page.player.slug.contractTo") }}

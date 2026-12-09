@@ -16,16 +16,26 @@ const toMillis = (value: Instant) => new Date(value).getTime();
 export const isMatchFinished = (match: MatchLifecycle) =>
   Boolean(match.endAt) || match.status === "finished";
 
+/** How long a begun match without a result still counts as live; staff may never close a manual match. */
+export const MATCH_LIVE_WINDOW_MS = 6 * 60 * 60 * 1000;
+
+const beginMillis = ({ beginAt }: MatchLifecycle) =>
+  beginAt === null || beginAt === undefined || beginAt === "" || beginAt === 0
+    ? null
+    : toMillis(beginAt);
+
+/** Began and has no result yet, however long ago. */
+export const isMatchStarted = (match: MatchLifecycle, now: Instant) => {
+  const begin = beginMillis(match);
+
+  return !isMatchFinished(match) && begin !== null && begin <= toMillis(now);
+};
+
 export const isMatchLive = (match: MatchLifecycle, now: Instant) => {
-  const { beginAt } = match;
+  const begin = beginMillis(match);
 
   return (
-    !isMatchFinished(match) &&
-    beginAt !== null &&
-    beginAt !== undefined &&
-    beginAt !== "" &&
-    beginAt !== 0 &&
-    toMillis(beginAt) <= toMillis(now)
+    isMatchStarted(match, now) && begin !== null && toMillis(now) - begin <= MATCH_LIVE_WINDOW_MS
   );
 };
 

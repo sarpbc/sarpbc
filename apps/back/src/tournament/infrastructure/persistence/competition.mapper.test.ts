@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { mikroOrmEntities } from "../../../mikro-orm.entities";
 import { Player, Team } from "../../../roster/infrastructure/roster-persistence";
 import { toMatch, toMatchSlug, toParticipant, toTournament } from "./competition.mapper";
+import { BracketLink } from "./bracket-link.entity";
 import { Match } from "./match.entity";
 import { Tournament } from "./tournament.entity";
 import { TournamentEvent } from "./tournament-event.entity";
@@ -137,5 +138,42 @@ describe("names in force on the date", () => {
     expect(toMatch(match).participants[0]?.team?.name).toBe("Fixture Now");
     expect(toTournament(tournament).participants[0]?.team?.name).toBe("Fixture Origins");
     expect(toMatchSlug(match)).toMatch(/^fixture-now-vs-opponent-/u);
+  });
+});
+
+const bracket = () => {
+  const tournament = stage();
+  const feeder = Object.assign(new Match(), { name: "Semifinal", tournament });
+  feeder.participants.add(entry(tournament, "karmine-corp"));
+  feeder.participants.add(entry(tournament, "vitality"));
+
+  const final = Object.assign(new Match(), { firstSideEmpty: true, name: "Final", tournament });
+  final.participants.add(entry(tournament, "falcons"));
+  final.previousMatches.add(
+    Object.assign(new BracketLink(), {
+      match: final,
+      previousMatch: feeder,
+      slot: 0,
+      type: "winner",
+    }),
+  );
+
+  return { feeder, final };
+};
+
+describe("pending sides", () => {
+  it("names both teams of an undecided feeder on the side it feeds", () => {
+    const { final } = bracket();
+
+    expect(toMatch(final).pendingSideNames()).toStrictEqual([
+      { candidates: ["karmine-corp", "vitality"], slot: 0 },
+    ]);
+  });
+
+  it("leaves the side unknown once the feeder has a winner", () => {
+    const { feeder, final } = bracket();
+    feeder.winner = feeder.participants.getItems()[0] ?? null;
+
+    expect(toMatch(final).pendingSides).toStrictEqual([]);
   });
 });

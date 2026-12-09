@@ -128,6 +128,7 @@ export interface TeamParticipationMerge {
 }
 
 export interface RosterMergeWriteScope extends RosterWriteScope {
+  aliases: Pick<TeamAliasWriter, "save">;
   references: RosterReferenceMover & TeamParticipationMerge;
 }
 

@@ -14,5 +14,4 @@ export interface MatchListQueryOptions extends MatchListScopeFilters {
   limit?: number;
   offset?: number;
   todayOnly?: boolean;
-  liveSince?: Date;
 }

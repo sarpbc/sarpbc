@@ -85,7 +85,6 @@ const hasStartgg = computed(() => streams.some((stream) => stream.source === "st
       <li v-for="row in rows" :key="row.url">
         <HubListItem
           :to="row.url"
-          size="double"
           target="_blank"
           rel="noopener noreferrer"
           :aria-label="row.label"

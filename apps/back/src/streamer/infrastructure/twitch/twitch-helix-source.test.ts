@@ -96,7 +96,6 @@ describe(TwitchHelixSource, () => {
       {
         displayName: "ZENRLL",
         login: "zenrll",
-        title: "zenrll live",
         viewerCount: 42,
       },
     ]);

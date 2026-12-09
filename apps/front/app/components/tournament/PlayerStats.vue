@@ -237,8 +237,14 @@ const display = (row: TournamentPlayerStats, column: Column) => {
 const hasStats = computed(() => (stats?.players.length ?? 0) > 0);
 
 const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
-  { header: t("page.tournaments.stats.player"), id: "player", meta: { rowHeader: true } },
-  ...(overall ? [] : [{ header: t("page.tournaments.stats.team"), id: "team" }]),
+  {
+    header: t("page.tournaments.stats.player"),
+    id: "player",
+    meta: { fill: true, rowHeader: true },
+  },
+  ...(overall
+    ? []
+    : [{ header: t("page.tournaments.stats.team"), id: "team", meta: { fill: true } }]),
   ...COLUMNS.map<TableColumn<TournamentPlayerStats>>((column) => ({
     cell: ({ row }) => display(row.original, column),
     header: () =>
@@ -348,10 +354,11 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
         :caption="caption"
         :columns="columns"
         :data="pageRows"
+        fit
         class="hidden md:block"
       >
         <template #player-cell="{ row }">
-          <span v-if="overall" class="flex max-w-48 items-center gap-2">
+          <span v-if="overall" class="flex min-w-0 items-center gap-2">
             <TeamImg
               :team-name="row.original.player.currentTeam?.name"
               :logo="row.original.player.currentTeam"
@@ -364,13 +371,13 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
           <SLink
             v-else
             :to="$localePath(playerPath(row.original.player.slug))"
-            class="block max-w-40 truncate"
+            class="block truncate"
           >
             {{ row.original.player.name }}
           </SLink>
         </template>
         <template #team-cell="{ row }">
-          <span v-if="row.original.teams[0]" class="flex max-w-48 items-center gap-1">
+          <span v-if="row.original.teams[0]" class="flex min-w-0 items-center gap-1">
             <SLink
               v-if="row.original.teams[0].slug"
               :to="$localePath(teamPath(row.original.teams[0].slug))"

@@ -4,8 +4,9 @@ import type { TournamentParticipant } from "~/types/tournament";
 
 const { t } = useI18n();
 
-const { participant, winner } = defineProps<{
+const { participant, candidates, winner } = defineProps<{
   participant: TournamentParticipant | undefined;
+  candidates: readonly [string, string] | undefined;
   winner: boolean | undefined;
 }>();
 
@@ -49,6 +50,9 @@ const nameClass = computed(() => {
       <TeamImg :team-name="name" size="md" />
       {{ name }}
     </span>
+    <span v-else-if="candidates" class="block text-center text-balance text-muted wrap-anywhere">{{
+      t("components.match.eitherTeam", { teamA: candidates[0], teamB: candidates[1] })
+    }}</span>
     <span v-else class="block truncate text-center text-muted">{{
       t("page.match.detail.unknownTeam")
     }}</span>

@@ -1,6 +1,6 @@
 import { isNonEmptyDateInput } from "@sarpbc/utils";
 
-export const formatTrophyHighlightNames = (
+export const trophyHighlightNames = (
   trophies: readonly { displayName: string; endAt: Date | string | null }[],
   limit = 3,
 ) => {
@@ -27,5 +27,5 @@ export const formatTrophyHighlightNames = (
     }
   }
 
-  return names.join(", ");
+  return names;
 };

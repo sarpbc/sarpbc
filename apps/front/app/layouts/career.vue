@@ -23,7 +23,10 @@ const localePath = useLocalePath();
         <SLink :to="localePath('/game/career')" class="text-sm font-medium text-highlighted">
           {{ $t("page.game.career.title") }}
         </SLink>
-        <SettingsLanguageToggle class="ml-auto" />
+        <div class="ml-auto flex items-center gap-2">
+          <SettingsLanguageToggle />
+          <SettingsThemeSelect />
+        </div>
       </div>
     </header>
     <div class="w-full flex-1 flex flex-col items-center px-2 xl:px-0 py-6">

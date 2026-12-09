@@ -7,7 +7,9 @@ import type { TournamentParticipant as TournamentParticipantRow } from "./tourna
 import type { Tournament as TournamentRow } from "./tournament.entity";
 import type { Match as MatchRow } from "./match.entity";
 import { League } from "../../domain/league";
+import { placeSides } from "../../domain/bracket";
 import { Match, matchPublicSlug } from "../../domain/match";
+import type { PendingSide } from "../../domain/match";
 import { Tournament } from "../../domain/tournament";
 import { TournamentParticipant } from "../../domain/tournament-participant";
 import { TournamentEvent, toEventRef } from "../../domain/tournament-event";
@@ -108,6 +110,33 @@ export const toParticipant = (row: TournamentParticipantRow, at?: Date | null) =
 
 const matchDate = (row: MatchRow) => row.beginAt ?? stageDate(row.tournament);
 
+const toPendingSides = (row: MatchRow, participants: readonly TournamentParticipant[]) => {
+  if (!row.previousMatches.isInitialized()) {
+    return [];
+  }
+
+  const sides = placeSides(participants, row.firstSideEmpty);
+
+  return row.previousMatches.getItems().flatMap(({ previousMatch: feeder, slot }) => {
+    if (
+      sides[slot] !== null ||
+      !wrap(feeder).isInitialized() ||
+      feeder.winner !== null ||
+      !feeder.participants.isInitialized()
+    ) {
+      return [];
+    }
+
+    const [first, second, ...others] = feeder.participants
+      .getItems()
+      .flatMap((participant) => toParticipant(participant, matchDate(row)) ?? []);
+
+    return first !== undefined && second !== undefined && others.length === 0
+      ? [{ candidates: [first, second], slot } satisfies PendingSide]
+      : [];
+  });
+};
+
 const toTournamentSummary = (row: TournamentRow) => ({
   beginAt: row.beginAt,
   country: row.country,
@@ -144,6 +173,7 @@ export const toMatch = (row: MatchRow) => {
     officialStreams: row.officialStreams ?? [],
     pandascoreId: row.pandascoreId,
     participants,
+    pendingSides: toPendingSides(row, participants),
     previousMatches: row.previousMatches.isInitialized()
       ? row.previousMatches.getItems().map((r) => ({
           id: r.id,

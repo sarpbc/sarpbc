@@ -3,6 +3,7 @@ import type { ProfileMatchListItem } from "@sarpbc/types";
 import {
   isMatchFinished,
   isMatchLive,
+  isMatchStarted,
   isNonEmptyDateInput,
   isNonEmptyString,
   tournamentStagePath,
@@ -80,12 +81,15 @@ const isLive = (match: ProfileMatchListItem, now: number) =>
   (isNonEmptyString(match.status) && LIVE_STATUSES.has(match.status)) || isMatchLive(match, now);
 
 const splitMatches = (matches: ProfileMatchListItem[], now: number) => {
-  const past = matches.filter((match) => isMatchFinished(match));
-  const open = matches.filter((match) => !isMatchFinished(match));
+  const live = matches.filter((match) => isLive(match, now));
+
+  const past = matches.filter(
+    (match) => isMatchFinished(match) || (isMatchStarted(match, now) && !isLive(match, now)),
+  );
 
   return sections(
-    open.filter((match) => isLive(match, now)),
-    open.filter((match) => !isLive(match, now)),
+    live,
+    matches.filter((match) => !live.includes(match) && !past.includes(match)),
     past,
   );
 };

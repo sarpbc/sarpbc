@@ -14,7 +14,6 @@ const SIZES = {
     box: "size-24",
     height: 96,
     icon: "size-10",
-    initial: "text-5xl",
     radius: "rounded-lg",
     sizes: "96px",
     width: 96,
@@ -23,7 +22,6 @@ const SIZES = {
     box: "size-7",
     height: 28,
     icon: "size-4",
-    initial: "text-sm",
     radius: "rounded-xs",
     sizes: "28px",
     width: 28,
@@ -32,7 +30,6 @@ const SIZES = {
     box: "size-16",
     height: 64,
     icon: "size-8",
-    initial: "text-3xl",
     radius: "rounded-md",
     sizes: "64px",
     width: 64,
@@ -41,7 +38,6 @@ const SIZES = {
     box: "size-10",
     height: 40,
     icon: "size-5",
-    initial: "text-lg",
     radius: "rounded-sm",
     sizes: "40px",
     width: 40,
@@ -50,7 +46,6 @@ const SIZES = {
     box: "size-24 sm:h-auto sm:min-h-0 sm:w-32 md:w-40 sm:self-stretch",
     height: 160,
     icon: "size-12",
-    initial: "text-5xl",
     radius: "rounded-lg",
     sizes: "(max-width: 640px) 96px, (max-width: 768px) 128px, 160px",
     width: 160,
@@ -59,7 +54,6 @@ const SIZES = {
     box: "size-4",
     height: 16,
     icon: "size-2.5",
-    initial: "text-[10px]",
     radius: "rounded-xs",
     sizes: "16px",
     width: 16,
@@ -80,14 +74,6 @@ const variants = computed(() => {
         { fallbackClass: "hidden dark:flex", imgClass: "hidden dark:block", src: dark },
       ];
 });
-
-const initial = computed(() =>
-  teamName
-    ? shortTeamName(teamName)
-        .match(/[\p{L}\p{N}]/u)?.[0]
-        ?.toUpperCase()
-    : undefined,
-);
 
 const spec = computed(() => SIZES[size]);
 const failedSrcs = ref(new Set<string>());
@@ -112,15 +98,19 @@ const failedSrcs = ref(new Set<string>());
         v-else
         :class="[spec.box, spec.radius, fallbackClass, 'items-center justify-center bg-muted']"
       >
-        <span
-          v-if="initial"
+        <Icon
+          v-if="teamName"
+          name="i-fluent-shield-24-regular"
           role="img"
           :aria-label="`${teamName} logo`"
-          :class="[spec.initial, 'font-medium leading-none text-muted']"
-        >
-          {{ initial }}
-        </span>
-        <Icon v-else name="i-fluent-people-team-24-regular" :class="[spec.icon, 'text-muted']" />
+          :class="[spec.icon, 'text-muted']"
+        />
+        <Icon
+          v-else
+          name="i-fluent-shield-question-24-regular"
+          aria-hidden="true"
+          :class="[spec.icon, 'text-dimmed']"
+        />
       </div>
     </template>
   </div>

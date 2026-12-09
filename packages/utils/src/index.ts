@@ -175,6 +175,8 @@ export {
 export {
   isMatchFinished,
   isMatchLive,
+  isMatchStarted,
+  MATCH_LIVE_WINDOW_MS,
   winnerFromResults,
   type MatchLifecycle,
 } from "./match-lifecycle";

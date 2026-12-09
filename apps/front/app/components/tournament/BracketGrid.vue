@@ -2,6 +2,7 @@
 import { participantLogo, participantName } from "@sarpbc/utils";
 import type { BracketFeeder, BracketSectionLayout } from "~/utils/bracket/types";
 import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
+import { shortTeamName } from "~/utils/short-team-name";
 import {
   BRACKET_COLUMN_GAP,
   BRACKET_MATCH_HEIGHT,
@@ -72,6 +73,15 @@ type LayoutMatch = BracketSectionLayout["matches"][number];
 const feederLabel = (feeder: BracketFeeder | undefined) => {
   if (!feeder) {
     return null;
+  }
+
+  if (feeder.candidates) {
+    const [teamA, teamB] = feeder.candidates;
+
+    return t("components.match.eitherTeam", {
+      teamA: shortTeamName(teamA),
+      teamB: shortTeamName(teamB),
+    });
   }
 
   switch (feeder.type) {

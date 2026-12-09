@@ -1,3 +1,5 @@
+import type { TournamentFormat } from "./competition";
+import type { RecordVenue } from "./records";
 import type { TeamLogos } from "./team";
 import type { TournamentEventRef } from "./tournament-event";
 
@@ -211,6 +213,13 @@ export const STATS_ROLLING_PERIODS = ["all", "last-3-months"] as const;
 
 /** Every game, the last three months, or one calendar year (UTC). */
 export type StatsPeriod = (typeof STATS_ROLLING_PERIODS)[number] | number;
+
+/** The games a leaderboard or a career counts; a null format or venue counts every one. */
+export interface StatsFilter {
+  period: StatsPeriod;
+  format: TournamentFormat | null;
+  venue: RecordVenue | null;
+}
 
 export const STATS_ERAS = ["open", "pre-open"] as const;
 

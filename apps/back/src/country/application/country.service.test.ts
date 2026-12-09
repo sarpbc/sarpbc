@@ -14,12 +14,12 @@ import { CountryService } from "./country.service";
 const firstPage = { limit: 25, offset: 0 };
 
 describe(CountryService, () => {
-  it("lists the nationalities stored on player profiles", async () => {
+  it("lists the nationalities stored on player profiles with their titles", async () => {
     const { sources } = countrySources();
 
     await expect(new CountryService(sources).list()).resolves.toStrictEqual([
-      { code: "FR", players: 4 },
-      { code: "US", players: 1 },
+      { code: "FR", players: 4, titles: 3 },
+      { code: "US", players: 1, titles: 0 },
     ]);
   });
 

@@ -9,7 +9,13 @@ import type {
   YoungestChampionRecord,
 } from "@sarpbc/types";
 import { RECORD_TABLE_SIZE } from "@sarpbc/types";
-import { SITE_TIME_ZONE, calendarDayIn, formatIsoDay, parseIsoDay } from "@sarpbc/utils";
+import {
+  SITE_TIME_ZONE,
+  calendarDayIn,
+  countryCode,
+  formatIsoDay,
+  parseIsoDay,
+} from "@sarpbc/utils";
 import { isRedistributable } from "../../common/domain/data-source";
 import { ageOn, countTitles, longestWinStreaks, rankTop } from "../domain/records";
 import type {
@@ -117,6 +123,29 @@ export class RecordBookService {
       winStreaks: await this.winStreaks(allSeries.filter(isCounted(venue))),
       youngestChampions: youngestChampions(titles),
     } satisfies RecordBook;
+  }
+
+  /** Titles per nationality code: a title counts once for each country among its winning roster. */
+  async countryTitles() {
+    const allTitles = await this.sources.eventTitles();
+    const titles = allTitles.filter(isCounted(null));
+    const counts = new Map<string, number>();
+
+    for (const { players } of titles) {
+      const codes = new Set(
+        players.flatMap(({ nationality }) => {
+          const code = countryCode(nationality);
+
+          return code === null || code === "" ? [] : [code];
+        }),
+      );
+
+      for (const code of codes) {
+        counts.set(code, (counts.get(code) ?? 0) + 1);
+      }
+    }
+
+    return counts;
   }
 
   private async winStreaks(series: AlmanacSeries[]) {

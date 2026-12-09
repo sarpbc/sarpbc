@@ -18,6 +18,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
+const { formatPlacement } = usePrizeFormat();
 
 const headingId = computed(() => `${kind}-trophies-title`);
 
@@ -43,12 +44,12 @@ const formatEndDate = (value: Date | string | null) => {
 
       <HubCard v-if="pending" aria-live="polite">
         <HubListItem v-for="index in 3" :key="index">
-          <div class="flex w-full min-w-0 items-center gap-2">
-            <SSkeleton class="size-5 shrink-0" />
+          <div class="flex w-full min-w-0 items-center gap-4">
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <SSkeleton class="h-3.5 w-40" />
               <SSkeleton class="h-3 w-24" />
             </div>
+            <SSkeleton class="h-3.5 w-8 shrink-0" />
           </div>
         </HubListItem>
       </HubCard>
@@ -64,8 +65,7 @@ const formatEndDate = (value: Date | string | null) => {
           :to="$localePath(trophy.path)"
           class="min-w-0"
         >
-          <div class="flex w-full min-w-0 items-center gap-2">
-            <Icon name="i-fluent-trophy-24-regular" class="size-5 shrink-0 text-primary" />
+          <div class="flex w-full min-w-0 items-center gap-4">
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium text-highlighted">
                 {{ trophy.displayName }}
@@ -81,6 +81,9 @@ const formatEndDate = (value: Date | string | null) => {
                 {{ formatEndDate(trophy.endAt) }}
               </time>
             </div>
+            <span class="shrink-0 text-sm font-medium text-highlighted tabular-nums">
+              {{ formatPlacement(1) }}
+            </span>
           </div>
         </HubListItem>
       </HubCard>

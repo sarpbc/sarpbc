@@ -203,9 +203,8 @@ const teamRowClass = (entry: RankedTeam) => {
 
   return [
     rankingGridClass,
-    "h-row-compact min-h-row-compact border-b border-default border-l-2 text-left text-sm",
-    "hover:border-l-primary hover:bg-elevated",
-    highlighted ? "border-l-primary bg-elevated" : "border-l-transparent",
+    "h-row-compact min-h-row-compact border-b border-default text-left text-sm hover:bg-elevated",
+    highlighted ? "bg-elevated" : "",
     entry.isPlayerTeam ? "bg-elevated font-medium" : "",
   ];
 };
@@ -215,9 +214,8 @@ const playerRowClass = (entry: RankedPlayer) => {
 
   return [
     rankingGridClass,
-    "h-row-compact min-h-row-compact border-b border-default border-l-2 text-sm",
-    "hover:border-l-primary hover:bg-elevated",
-    highlighted ? "border-l-primary bg-elevated" : "border-l-transparent",
+    "h-row-compact min-h-row-compact border-b border-default text-sm hover:bg-elevated",
+    highlighted ? "bg-elevated" : "",
     entry.isUser ? "bg-elevated font-medium" : "",
   ];
 };

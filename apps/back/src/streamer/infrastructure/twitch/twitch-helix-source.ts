@@ -12,7 +12,6 @@ const streamsResponse = z.object({
   data: z.array(
     z.object({
       game_id: z.string(),
-      title: z.string(),
       type: z.string(),
       user_login: z.string(),
       user_name: z.string(),
@@ -44,7 +43,6 @@ export class TwitchHelixSource implements LiveStreamSource {
       .map((stream) => ({
         displayName: stream.user_name,
         login: stream.user_login,
-        title: stream.title,
         viewerCount: stream.viewer_count,
       }));
   }

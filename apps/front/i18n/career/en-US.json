@@ -10,7 +10,8 @@
           "tagline": "Build a pro Rocket League career, from your first split to the day you retire.",
           "newCareer": "New Career",
           "continue": "Continue Career",
-          "newCareerConfirm": "Start a new career? Current progress will be lost.",
+          "newCareerConfirm": "Start a new career?",
+          "newCareerConfirmBody": "Your current career and its progress will be lost.",
           "features": {
             "competitions": {
               "title": "Splits, Majors and Worlds",
@@ -219,7 +220,8 @@
         },
         "actions": {
           "abandon": "Abandon Career",
-          "abandonConfirm": "Abandon this career? Progress will be lost."
+          "abandonConfirm": "Abandon this career?",
+          "abandonConfirmBody": "Your progress will be lost and you will return to the menu."
         },
         "events": {
           "split-01": {
@@ -731,10 +733,6 @@
               }
             }
           }
-        },
-        "realScene": {
-          "body": "Follow the tournaments, teams and players of the real Rocket League scene.",
-          "title": "The real scene"
         }
       }
     }

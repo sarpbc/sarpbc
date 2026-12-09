@@ -12,6 +12,7 @@ import type {
   TeamParticipationMerge,
 } from "../../application/ports";
 import { writeScope } from "./roster.transaction";
+import { MikroTeamAliasStore } from "./team-alias.store";
 
 export interface RosterMergeParticipants extends TeamParticipationMerge {
   movers: readonly RosterReferenceMover[];
@@ -91,6 +92,7 @@ export class MikroRosterMergeTransaction implements RosterMergeTransaction {
     return await this.em.transactional(async (tx) => {
       const result = await work({
         ...writeScope(tx),
+        aliases: new MikroTeamAliasStore(tx),
         references: rosterReferences(tx, this.participantsFor(tx)),
       });
 

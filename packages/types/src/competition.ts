@@ -27,6 +27,12 @@ export interface BracketLinkInput {
 /** Participant id on each side of a match, null for an empty side. */
 export type MatchSides = [string | null, string | null];
 
+/** Empty side fed by an undecided match: the names of the two participants that can still take it. */
+export interface PendingMatchSide {
+  slot: BracketSlot;
+  candidates: [string, string];
+}
+
 export const EMPTY_BRACKET_SIZES = [4, 8, 16] as const;
 
 export type EmptyBracketSize = (typeof EMPTY_BRACKET_SIZES)[number];
@@ -104,6 +110,7 @@ export interface TournamentDetailMatch {
   forfeitedBy: string | null;
   previousMatches: { previousMatch: string; type: BracketLinkType; slot: BracketSlot }[];
   sides: MatchSides;
+  pendingSides: PendingMatchSide[];
   sourceUrl: string | null;
 }
 
@@ -144,6 +151,7 @@ export interface MatchListItem {
   slug: string;
   beginAt: string | null;
   participants: ParticipantRef<TeamLogos & { name: string }>[];
+  pendingSides: PendingMatchSide[];
   results: { participant: string; score: number }[];
   forfeitedBy: string | null;
   tournament: {

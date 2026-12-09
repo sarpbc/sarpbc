@@ -55,8 +55,12 @@ export const countrySources = () => {
     ],
   };
 
+  const titles: CountrySources["titles"] = {
+    countryTitles: async () => new Map([["FR", 3]]),
+  };
+
   const list = vi.spyOn(matches, "list");
-  const sources: CountrySources = { matches, players };
+  const sources: CountrySources = { matches, players, titles };
 
   return { list, sources };
 };

@@ -22,7 +22,7 @@ const { side = "top", text } = defineProps<{
         <slot />
       </TooltipTrigger>
       <TooltipPortal>
-        <TooltipContent class="sb-tooltip" :side="side" :side-offset="4" :collision-padding="8">
+        <TooltipContent class="sb-tooltip" :side="side" :side-offset="6" :collision-padding="8">
           {{ text }}
         </TooltipContent>
       </TooltipPortal>
@@ -35,13 +35,36 @@ const { side = "top", text } = defineProps<{
 @layer components {
   .sb-tooltip {
     z-index: 50;
-    border-radius: var(--sb-radius-overlay);
     max-width: 20rem;
-    padding: 0.25rem 0.5rem;
-    background: var(--sb-bg-inverted);
-    color: var(--sb-text-inverted);
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--sb-radius-control);
+    background: var(--sb-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--sb-border),
+      0 4px 12px rgb(0 0 0 / 0.12);
+    color: var(--sb-text-highlighted);
     font-size: 0.75rem;
+    font-weight: 500;
     line-height: 1rem;
+    overflow-wrap: anywhere;
+    transform-origin: var(--reka-tooltip-content-transform-origin);
+  }
+
+  .sb-tooltip[data-state="delayed-open"] {
+    animation: sb-tooltip-in var(--sb-duration-fast) var(--sb-ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-tooltip {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes sb-tooltip-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
   }
 }
 </style>

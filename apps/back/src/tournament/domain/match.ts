@@ -5,6 +5,7 @@ import type {
   BracketSlot,
   MatchSides,
   MatchVod,
+  PendingMatchSide,
   Stream,
   TournamentEventRef,
   DataSource,
@@ -22,6 +23,12 @@ export interface BracketLink {
   previousMatch: { id: string };
   type: "winner" | "loser";
   slot: BracketSlot;
+}
+
+/** Empty side a bracket link feeds from an undecided match, with the two participants that can still take it. */
+export interface PendingSide {
+  slot: BracketSlot;
+  candidates: [TournamentParticipant, TournamentParticipant];
 }
 
 export interface MatchResult {
@@ -72,6 +79,7 @@ export class Match {
   forfeitedBy: TournamentParticipant | null = null;
   numberOfGames: number | null = null;
   previousMatches: BracketLink[] = [];
+  pendingSides: PendingSide[] = [];
   firstSideEmpty = false;
   results: MatchResult[] = [];
   officialStreams: OfficialMatchStream[] = [];
@@ -153,6 +161,12 @@ export class Match {
     const [first, second] = this.sides();
 
     return [first?.id ?? null, second?.id ?? null] satisfies MatchSides;
+  }
+  pendingSideNames() {
+    return this.pendingSides.map(({ slot, candidates: [first, second] }) => ({
+      candidates: [participantName(first), participantName(second)],
+      slot,
+    })) satisfies PendingMatchSide[];
   }
   assertUndecidedWithoutBothSides() {
     if (this.participants.length >= 2) {

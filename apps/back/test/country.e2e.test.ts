@@ -50,8 +50,8 @@ describe("country pages (e2e)", () => {
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
       countries: [
-        { code: "FR", playerCount: 4 },
-        { code: "US", playerCount: 1 },
+        { code: "FR", playerCount: 4, titleCount: 3 },
+        { code: "US", playerCount: 1, titleCount: 0 },
       ],
     });
   });
