@@ -1,11 +1,11 @@
 # Replay analysis
 
-Ballchasing gives five numbers per player and game (goals, assists, saves, shots, demolitions). The sarpbc.org rating needs more: touches, possession, boost, speed and positioning. A separate worker, `apps/replay-worker` (Rust, [boxcars](https://github.com/nickbabcock/boxcars)), downloads each replay file once, measures these per player and sends them back to the API. The API never waits for it.
+Ballchasing reports per-player totals: goals, assists, saves, shots, demolitions, in-game score, play time and stolen big pads, which feed the rating (see [GAME_STATS.md](GAME_STATS.md#rating)). It does not report where players were. A separate worker, `apps/replay-worker` (Rust, [boxcars](https://github.com/nickbabcock/boxcars)), downloads each replay file once, measures touches, possession, boost, speed, positioning and a position heatmap per player, and sends them back to the API. The API never waits for it.
 
 ## Storage decision
 
 - **Replay files are kept** in R2 under `replays/<ballchasingId>.replay`. A file is the only source a new statistic or a fixed definition can be computed from, and Ballchasing only serves it at about 54 files an hour (measured on the regular tier, see [GAME_STATS.md](GAME_STATS.md)). Keeping it means a re-analysis never downloads it again.
-- **Derived statistics are stored** in PostgreSQL, as 19 nullable columns and a `heatmap` (JSON) on `match_game_player`. They stay `null` until a replay is analysed.
+- **Derived statistics are stored** in PostgreSQL, as 16 nullable columns and a `heatmap` (JSON) on `match_game_player`. They stay `null` until a replay is analysed.
 - **Decoded frames are never stored.** The full boxcars JSON of a game is 17 to 25 MB, against 3 KB for the result.
 
 Measured volumes:
@@ -42,23 +42,6 @@ Each analysed player row holds a heatmap: the live-play time spent in each cell 
 - `GET /player/:id/heatmap` sums a player's rows over one stage (`stage`), one event (`event`) or the career under the stats filter (`period`, `format`, `venue`), counting only redistributable stages like the leaderboards. The stage and event stats pages show it for a chosen player, and the player page under its career stats.
 
 Replays analysed with parser version 1 have no heatmap: queue their events again with `reanalyse`.
-
-## Rating (version 0)
-
-Tournament player stats carry a `rating`, computed on read from the rows that have analysed statistics. For each player, each component is the player's rate per second played divided by the rate of every analysed player of the same request; the rating is the weighted sum, so 1.00 is the average player of that tournament.
-
-| Component          | Weight |
-| ------------------ | ------ |
-| Goals              | 0.25   |
-| Saves              | 0.20   |
-| Assists            | 0.15   |
-| Shots              | 0.10   |
-| Touches            | 0.10   |
-| Possession seconds | 0.10   |
-| Demolitions        | 0.05   |
-| Stolen big pads    | 0.05   |
-
-A player under 10 analysed minutes has no rating (`null`), and so has every player of a tournament without analysed replays. The weights are a first guess, to be tuned against staff judgement once a few events are analysed. Career stats carry no rating.
 
 ## Deployment
 

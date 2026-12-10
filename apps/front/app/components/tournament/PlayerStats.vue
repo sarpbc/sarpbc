@@ -47,11 +47,11 @@ type View = "totals" | "perGame";
 
 type Count = keyof PlayerStatCounts;
 
-type Column = "games" | Count | "shootingPercentage" | "goalParticipation";
+type Column = "rating" | "games" | Count | "shootingPercentage" | "goalParticipation";
 
 type SortKey = "player" | "team" | Column;
 
-const COLUMNS: readonly Column[] = [
+const STAT_COLUMNS: readonly Column[] = [
   "games",
   "goals",
   "assists",
@@ -63,11 +63,18 @@ const COLUMNS: readonly Column[] = [
 ];
 
 const PERCENTAGES: ReadonlySet<Column> = new Set(["shootingPercentage", "goalParticipation"]);
+
+const hasRatings = computed(() => stats?.players.some((row) => row.rating !== null) ?? false);
+
+const shownColumns = computed<readonly Column[]>(() =>
+  hasRatings.value ? ["rating", ...STAT_COLUMNS] : STAT_COLUMNS,
+);
+
 const ALL_TEAMS = "all";
 
 const view = ref<View>("totals");
 const team = ref(ALL_TEAMS);
-const sort = ref<TableSort>({ desc: true, id: "goals" });
+const sort = ref<TableSort>({ desc: true, id: "rating" });
 
 const setView = (value: string) => {
   if (value === "totals" || value === "perGame") {
@@ -75,7 +82,7 @@ const setView = (value: string) => {
   }
 };
 
-const isColumn = (id: string): id is Column => COLUMNS.some((column) => column === id);
+const isColumn = (id: string): id is Column => shownColumns.value.some((column) => column === id);
 
 const metric = computed<Column>({
   get: () => (isColumn(sort.value.id) ? sort.value.id : "goals"),
@@ -91,7 +98,7 @@ const setMetric = (id: string) => {
 };
 
 const metricOptions = computed(() =>
-  COLUMNS.map((column) => ({
+  shownColumns.value.map((column) => ({
     label: t(`page.tournaments.stats.metric.${column}`),
     value: column,
   })),
@@ -159,6 +166,10 @@ watch(
 
 const value = (row: TournamentPlayerStats, column: Column) => {
   switch (column) {
+    case "rating": {
+      return row.rating;
+    }
+
     case "games": {
       return row.games;
     }
@@ -251,6 +262,10 @@ const display = (row: TournamentPlayerStats, column: Column) => {
     return percentFormat.value.format(current / 100);
   }
 
+  if (column === "rating") {
+    return averageFormat.value.format(current);
+  }
+
   return view.value === "perGame" && column !== "games"
     ? averageFormat.value.format(current)
     : numberFormat.value.format(current);
@@ -267,7 +282,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
   ...(overall
     ? []
     : [{ header: t("page.tournaments.stats.team"), id: "team", meta: { fill: true } }]),
-  ...COLUMNS.map<TableColumn<TournamentPlayerStats>>((column) => ({
+  ...shownColumns.value.map<TableColumn<TournamentPlayerStats>>((column) => ({
     cell: ({ row }) => display(row.original, column),
     header: () =>
       h(

@@ -27,6 +27,7 @@ import type {
   PlatformAccount,
   PlayerLink,
   ReplayAppend,
+  ReplayPlayerStats,
 } from "../../application/ports";
 import type { GameLocation, Side } from "../../domain/replay-matching";
 import { MatchGame } from "./match-game.entity";
@@ -194,12 +195,11 @@ const tallyRows = z.array(
     rated_assists: count,
     rated_demolitions: count,
     rated_goals: count,
-    rated_possession: amount,
     rated_saves: count,
+    rated_score: count,
     rated_seconds: amount,
     rated_shots: count,
     rated_stolen_big_pads: count,
-    rated_touches: count,
     saves: count,
     shots: count,
     team_goals: count,
@@ -219,14 +219,11 @@ const matchHeatmapRows = z.array(
     player_id: z.string().nullable(),
     player_name: z.string().nullable(),
     player_slug: z.string().nullable(),
-    seconds_played: amount,
     side: z.enum(["blue", "orange"]),
   }),
 );
 
-const playerHeatmapRows = z.array(
-  z.object({ game_id: z.string(), heatmap: heatmapCells, seconds_played: amount }),
-);
+const playerHeatmapRows = z.array(z.object({ game_id: z.string(), heatmap: heatmapCells }));
 
 const heatmapScopeFilter = (scope: HeatmapScope) => {
   switch (scope.kind) {
@@ -449,6 +446,44 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     return new Set(rows.map((row) => row.ballchasingId));
   }
 
+  async withoutRatingInputs(replayIds: string[]) {
+    if (replayIds.length === 0) {
+      return new Set<string>();
+    }
+
+    const rows = await this.em.find(
+      MatchGamePlayer,
+      { replay: { ballchasingId: { $in: replayIds } }, secondsPlayed: null },
+      { fields: ["replay.ballchasingId"] },
+    );
+
+    return new Set(rows.map((row) => row.replay.ballchasingId));
+  }
+
+  async fillRatingInputs(replayId: string, players: readonly ReplayPlayerStats[]) {
+    await this.em.transactional(async (em) => {
+      const replay = await em.findOne(MatchGameReplay, { ballchasingId: replayId });
+
+      if (!replay) {
+        return;
+      }
+
+      await mapSequentially(players, async (player) => {
+        await em.nativeUpdate(
+          MatchGamePlayer,
+          player.platformId === null
+            ? { name: player.name, platformId: null, replay }
+            : { platform: player.platform, platformId: player.platformId, replay },
+          {
+            score: player.score,
+            secondsPlayed: player.secondsPlayed,
+            stolenBigPads: player.stolenBigPads,
+          },
+        );
+      });
+    });
+  }
+
   async attachment(replayId: string) {
     const replay = await this.em.findOne(
       MatchGameReplay,
@@ -602,8 +637,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           coalesce(sum(p.saves) ${RATED}, 0) as rated_saves,
           coalesce(sum(p.shots) ${RATED}, 0) as rated_shots,
           coalesce(sum(p.demolitions) ${RATED}, 0) as rated_demolitions,
-          coalesce(sum(p.touches) ${RATED}, 0) as rated_touches,
-          coalesce(sum(p.possession_seconds) ${RATED}, 0) as rated_possession,
+          coalesce(sum(p.score) ${RATED}, 0) as rated_score,
           coalesce(sum(p.stolen_big_pads) ${RATED}, 0) as rated_stolen_big_pads,
           max(${PLAYED_ON}) as last_played_at
         ${STATS_FROM}
@@ -647,12 +681,11 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           assists: row.rated_assists,
           demolitions: row.rated_demolitions,
           goals: row.rated_goals,
-          possessionSeconds: row.rated_possession,
           saves: row.rated_saves,
+          score: row.rated_score,
           seconds: row.rated_seconds,
           shots: row.rated_shots,
           stolenBigPads: row.rated_stolen_big_pads,
-          touches: row.rated_touches,
         },
         team: toStatsTeam(row, lineups),
         teamGoals: row.team_goals,
@@ -672,13 +705,13 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     const rows = matchHeatmapRows.parse(
       await this.em.getConnection().execute(
         `select g.number as game_number, p.side, p.name, p.platform, p.platform_id,
-          p.seconds_played, p.heatmap, pl.id as player_id, pl.name as player_name,
+          p.heatmap, pl.id as player_id, pl.name as player_name,
           pl.slug as player_slug
         from match_game_player p
         join match_game_replay r on r.id = p.replay_id
         join match_game g on g.id = r.game_id
         left join player pl on pl.id = p.player_id
-        where g.match_id = ? and p.heatmap is not null and p.seconds_played is not null
+        where g.match_id = ? and p.heatmap is not null
         order by g.number, p.side, p.name, r.position`,
         [matchId],
       ),
@@ -694,7 +727,6 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
         row.player_id === null || row.player_name === null || row.player_slug === null
           ? null
           : { id: row.player_id, name: row.player_name, slug: row.player_slug },
-      secondsPlayed: row.seconds_played,
       side: row.side,
     }));
   }
@@ -704,9 +736,9 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
 
     const rows = playerHeatmapRows.parse(
       await this.em.getConnection().execute(
-        `select r.game_id, p.seconds_played, p.heatmap
+        `select r.game_id, p.heatmap
         ${STATS_FROM}
-        where p.player_id = ? and p.heatmap is not null and p.seconds_played is not null
+        where p.player_id = ? and p.heatmap is not null
           and ${filter}`,
         [playerId, ...params],
       ),
@@ -715,7 +747,6 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     return rows.map((row) => ({
       cells: row.heatmap,
       gameId: row.game_id,
-      secondsPlayed: row.seconds_played,
     }));
   }
 

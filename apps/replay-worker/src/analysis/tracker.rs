@@ -46,14 +46,11 @@ struct Pri {
     unique_id: Option<RemoteId>,
     team: Option<u8>,
     bot: bool,
-    score: Option<i32>,
-    seconds_played: Option<f32>,
     touches: u32,
     aerial_touches: u32,
     kickoff_first_touches: u32,
     big_pads: u32,
     small_pads: u32,
-    stolen_big_pads: u32,
     positioning: Positioning,
 }
 
@@ -73,15 +70,12 @@ pub struct PlayerTotals {
     pub platform_id: Option<String>,
     pub team: Option<u8>,
     pub bot: bool,
-    pub score: Option<i32>,
-    pub seconds_played: Option<f64>,
     pub touches: u32,
     pub aerial_touches: u32,
     pub kickoff_first_touches: u32,
     pub possession_seconds: f64,
     pub big_pads: u32,
     pub small_pads: u32,
-    pub stolen_big_pads: u32,
     pub demolitions: u32,
     pub demolitions_taken: u32,
     pub positioning: Positioning,
@@ -325,14 +319,6 @@ impl<'a> Tracker<'a> {
                     self.pris[pri].team = team;
                 }
             }
-            ("TAGame.PRI_TA:MatchScore", Attribute::Int(score)) => {
-                let pri = self.pri(actor);
-                self.pris[pri].score = Some(*score);
-            }
-            ("TAGame.PRI_TA:TotalGameTimePlayed", Attribute::Float(seconds)) => {
-                let pri = self.pri(actor);
-                self.pris[pri].seconds_played = Some(*seconds);
-            }
             ("Engine.Pawn:PlayerReplicationInfo", Attribute::ActiveActor(pri)) => {
                 // WARNING: the link is cleared when a car is demolished, sometimes before the demolish attribute.
                 if pri.active && pri.actor.0 >= 0 {
@@ -473,18 +459,13 @@ impl<'a> Tracker<'a> {
         else {
             return;
         };
-        let Some(team) = self.pris[player].team else {
-            return;
-        };
         let pri = &mut self.pris[player];
-        match boost::classify(location, team) {
+        if pri.team.is_none() {
+            return;
+        }
+        match boost::classify(location) {
             Pickup::Small => pri.small_pads += 1,
-            Pickup::Big { stolen } => {
-                pri.big_pads += 1;
-                if stolen {
-                    pri.stolen_big_pads += 1;
-                }
-            }
+            Pickup::Big => pri.big_pads += 1,
         }
     }
 
@@ -539,17 +520,12 @@ impl<'a> Tracker<'a> {
                 player.team = pri.team;
             }
             player.bot |= pri.bot;
-            player.score = player.score.max(pri.score);
-            if let Some(seconds) = pri.seconds_played {
-                *player.seconds_played.get_or_insert(0.0) += f64::from(seconds);
-            }
             player.touches += pri.touches;
             player.aerial_touches += pri.aerial_touches;
             player.kickoff_first_touches += pri.kickoff_first_touches;
             player.possession_seconds += self.possession.seconds(pri_index);
             player.big_pads += pri.big_pads;
             player.small_pads += pri.small_pads;
-            player.stolen_big_pads += pri.stolen_big_pads;
             merge(&mut player.positioning, &pri.positioning);
             pri_player.push(index);
         }

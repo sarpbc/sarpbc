@@ -960,6 +960,7 @@
         "sortBy": "Sortieren nach",
         "gamesCount": "{count} Spiel | {count} Spiele",
         "metric": {
+          "rating": "Rating",
           "games": "Spiele",
           "goals": "Tore",
           "assists": "Assists",
@@ -970,6 +971,10 @@
           "goalParticipation": "Torbeteiligung"
         },
         "columns": {
+          "rating": {
+            "short": "Rtg",
+            "label": "Rating: Einfluss pro Minute im Vergleich zum Feld, 1,00 ist der Durchschnitt"
+          },
           "games": {
             "short": "Sp",
             "label": "Gespielte Spiele"

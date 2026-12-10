@@ -32,12 +32,12 @@ an interrupted job expires, and the API hands that job out again.
 
 ## Configuration
 
-| Variable                | Required | Purpose                                                       |
-| ----------------------- | -------- | ------------------------------------------------------------- |
-| `SARPBC_API_URL`        | yes      | API base URL, for example `http://localhost:3001`             |
-| `REPLAY_WORKER_TOKEN`   | yes      | Shared secret, the same value as the API's                    |
-| `BALLCHASING_API_KEY`   | yes      | Ballchasing key, sent raw in `Authorization` (no `Bearer`)    |
-| `POLL_INTERVAL_SECONDS` | no       | Pause after an empty claim or an unreachable API (default 60) |
+| Variable | Required | Purpose |
+| ----------------------- | -------- |
+| `SARPBC_API_URL` | yes | API base URL, for example `http://localhost:3001` |
+| `REPLAY_WORKER_TOKEN` | yes | Shared secret, the same value as the API's |
+| `BALLCHASING_API_KEY` | yes | Ballchasing key, sent raw in `Authorization` (no `Bearer`) |
+| `POLL_INTERVAL_SECONDS` | no | Pause after an empty claim or an unreachable API (default 60) |
 
 The worker never holds R2 credentials: the API presigns each transfer.
 
@@ -78,14 +78,12 @@ own goal.
 | Field                                            | Definition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `team`                                           | 0 blue, 1 orange, in the replay's orientation                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `secondsPlayed`                                  | Sum of `TAGame.PRI_TA:TotalGameTimePlayed` over the player's replication infos; otherwise the player's live time                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `score`                                          | Highest `TAGame.PRI_TA:MatchScore`; otherwise the header `Score`                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `touches`                                        | A ball rigid-body update whose velocity differs from the previous update's, after gravity (−650 uu/s²), by at least 150 uu/s, with the nearest car's centre within 300 uu. A change of `TAGame.Ball_TA:HitTeamNum` that no detected touch explains in the last 0.15 s also counts a touch for the nearest car of that team within 500 uu. Contacts of the same player within 0.15 s are one touch. Bounces off the walls or the floor have no car nearby and do not count. Updates more than 0.5 s apart are not compared |
 | `aerialTouches`                                  | Touches with both the ball and the car centre above 300 uu                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `kickoffFirstTouches`                            | The first touch after each kickoff: the nearest car of the team the hit team names in that frame (or the nearest car when the frame names none)                                                                                                                                                                                                                                                                                                                                                                           |
 | `possessionSeconds`                              | Live time from the player's touch until another player's touch or the end of live play                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `averageBoost`, `secondsZeroBoost`               | Boost from `CarComponent_Boost_TA:ReplicatedBoost` (or the older `ReplicatedBoostAmount`), 0–255 scaled to 0–100, time-weighted over live play; time at 0                                                                                                                                                                                                                                                                                                                                                                 |
-| `bigPads`, `smallPads`, `stolenBigPads`          | Each change of a pad's `NewReplicatedPickupData` counter that names a collecting car, during the whole match, kickoffs included. A pad is big when the car is within 350 uu (ground distance) of a 100-boost pad at (±3072, ±4096) or (±3584, 0). A big pad is stolen when it lies strictly in the opponent half                                                                                                                                                                                                          |
+| `bigPads`, `smallPads`                           | Each change of a pad's `NewReplicatedPickupData` counter that names a collecting car, during the whole match, kickoffs included. A pad is big when the car is within 350 uu (ground distance) of a 100-boost pad at (±3072, ±4096) or (±3584, 0).                                                                                                                                                                                                                                                                         |
 | `averageSpeed`, `secondsSupersonic`              | Car speed time-weighted over live play; time at 2200 uu/s or faster                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `secondsInAir`                                   | Time with the car centre above 100 uu; a car resting on the ground sits near 17. **Wall driving counts**                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `secondsDefensiveThird`, `secondsOffensiveThird` | Time with the car's y beyond one third of the field (±1706.7) on its own or the opponent side                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -94,8 +92,8 @@ own goal.
 | `demolitionsTaken`                               | Distinct demolitions (deduplicated by impact velocities) that destroyed the player's car with another player credited                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `heatmap`                                        | 720 integers: live tenths of a second per cell of a 24 × 30 grid (cells of about 341 × 341 uu), row-major (index = row × 24 + column). Seen from the player's own goal: orange positions are rotated 180°, row 0 is the opponent end and column 0 the player's left (+x for blue). Positions in a goal or beyond a wall clamp into the edge cells. Each cell is rounded once, so the sum is within a few tenths of the player's live time                                                                                 |
 
-The API already stores goals, assists, saves, shots and demolitions from Ballchasing, so the
-result does not repeat them. The worker still counts inflicted demolitions, for its own tests.
+The API already stores goals, assists, saves, shots, demolitions, in-game score, time played
+and stolen big pads from Ballchasing, so the result does not repeat them. The worker still counts inflicted demolitions, for its own tests.
 Bots and spectators are skipped. Players come from the header's `PlayerStats`. A player found
 only in the network stream is added. Replication infos of the same account (reconnections)
 are merged.
@@ -119,12 +117,12 @@ Release build on a desktop CPU (Windows, x86-64). Parsing and analysis together 
 (MIT licence). The committed fixture `tests/fixtures/soccar-3v3.replay` is boxcars'
 `assets/replays/good/rl-256.replay`.
 
-| Replay   | Mode, year       | File    | Frames | Parse + analysis | boxcars JSON with frames | Result JSON |
-| -------- | ---------------- | ------- | ------ | ---------------- | ------------------------ | ----------- |
-| `rl-256` | 3v3 soccar, 2025 | 2.18 MB | 7,249  | 24 ms            | 24.3 MB                  | 3.0 KB      |
-| `b195b`  | 3v3 soccar       | 2.21 MB | 7,519  | 24 ms            | 24.4 MB                  | 3.0 KB      |
-| `rlcs2`  | 3v3 RLCS, older  | 1.62 MB | 10,664 | 21 ms            | 18.0 MB                  | 3.0 KB      |
-| `tourny` | 3v3, older       | 1.50 MB | 10,275 | 20 ms            | 16.8 MB                  | 3.0 KB      |
+| Replay | Mode, year | File | Frames | Parse + analysis | boxcars JSON with frames | Result JSON |
+| -------- | ---------------- | ------ | ---------------- | ------------------------ | ----------- |
+| `rl-256` | 3v3 soccar, 2025 | 2.18 MB | 7,249 | 24 ms | 24.3 MB | 3.0 KB |
+| `b195b` | 3v3 soccar | 2.21 MB | 7,519 | 24 ms | 24.4 MB | 3.0 KB |
+| `rlcs2` | 3v3 RLCS, older | 1.62 MB | 10,664 | 21 ms | 18.0 MB | 3.0 KB |
+| `tourny` | 3v3, older | 1.50 MB | 10,275 | 20 ms | 16.8 MB | 3.0 KB |
 
 The analysis never stores frames. The result sent per replay is about 3 KB, roughly 0.15 % of
 the file and 0.01 % of the decoded frames.
@@ -134,11 +132,11 @@ Kickoffs check out on all four replays: 3 on `rl-256` (1–2, the last goal ende
 
 Fixture (`rl-256`, 304.7 s, 1–2), per player:
 
-| Team | Player   | Score | Touches | Aerial | Kickoff 1st | Possession s | Avg boost | Big / small / stolen big | Avg speed | Supersonic s | Air s | Def / Off third s | Behind ball s | Last defender s | Demos taken |
-| ---- | -------- | ----- | ------- | ------ | ----------- | ------------ | --------- | ------------------------ | --------- | ------------ | ----- | ----------------- | ------------- | --------------- | ----------- |
-| 0    | peach    | 380   | 33      | 8      | 0           | 46.5         | 56.6      | 18 / 73 / 4              | 1630      | 54.5         | 81.5  | 146.1 / 55.6      | 219.7         | 113.3           | 0           |
-| 0    | sean k.  | 389   | 35      | 17     | 1           | 63.0         | 48.6      | 18 / 80 / 2              | 1587      | 62.7         | 104.0 | 142.2 / 59.7      | 208.3         | 114.8           | 0           |
-| 0    | Foam     | 292   | 30      | 17     | 1           | 53.6         | 48.8      | 19 / 62 / 3              | 1590      | 64.8         | 103.7 | 130.5 / 82.6      | 175.1         | 76.6            | 1           |
-| 1    | sanzo\*  | 387   | 39      | 24     | 1           | 54.5         | 52.2      | 20 / 69 / 3              | 1674      | 66.9         | 98.6  | 110.3 / 84.9      | 214.3         | 86.3            | 0           |
-| 1    | flashkep | 450   | 36      | 12     | 0           | 44.4         | 49.9      | 15 / 72 / 2              | 1617      | 62.7         | 80.8  | 107.7 / 93.7      | 206.2         | 77.1            | 1           |
-| 1    | Moss     | 343   | 18      | 7      | 0           | 42.7         | 53.5      | 16 / 76 / 3              | 1510      | 64.2         | 81.1  | 139.5 / 74.3      | 231.5         | 141.3           | 2           |
+| Team | Player   | Touches | Aerial | Kickoff 1st | Possession s | Avg boost | Big / small | Avg speed | Supersonic s | Air s | Def / Off third s | Behind ball s | Last defender s | Demos taken |
+| ---- | -------- | ------- | ------ | ----------- | ------------ | --------- | ----------- | --------- | ------------ | ----- | ----------------- | ------------- | --------------- | ----------- |
+| 0    | peach    | 33      | 8      | 0           | 46.5         | 56.6      | 18 / 73     | 1630      | 54.5         | 81.5  | 146.1 / 55.6      | 219.7         | 113.3           | 0           |
+| 0    | sean k.  | 35      | 17     | 1           | 63.0         | 48.6      | 18 / 80     | 1587      | 62.7         | 104.0 | 142.2 / 59.7      | 208.3         | 114.8           | 0           |
+| 0    | Foam     | 30      | 17     | 1           | 53.6         | 48.8      | 19 / 62     | 1590      | 64.8         | 103.7 | 130.5 / 82.6      | 175.1         | 76.6            | 1           |
+| 1    | sanzo\*  | 39      | 24     | 1           | 54.5         | 52.2      | 20 / 69     | 1674      | 66.9         | 98.6  | 110.3 / 84.9      | 214.3         | 86.3            | 0           |
+| 1    | flashkep | 36      | 12     | 0           | 44.4         | 49.9      | 15 / 72     | 1617      | 62.7         | 80.8  | 107.7 / 93.7      | 206.2         | 77.1            | 1           |
+| 1    | Moss     | 18      | 7      | 0           | 42.7         | 53.5      | 16 / 76     | 1510      | 64.2         | 81.1  | 139.5 / 74.3      | 231.5         | 141.3           | 2           |

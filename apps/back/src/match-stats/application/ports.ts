@@ -32,6 +32,10 @@ export interface ReplayPlayerStats {
   saves: number;
   shots: number;
   demolitions: number;
+  /** Rating inputs; null where Ballchasing reports none. */
+  secondsPlayed: number | null;
+  score: number | null;
+  stolenBigPads: number | null;
 }
 
 export interface ReplayStats {
@@ -123,6 +127,10 @@ export interface PlayerHeatmapRow extends HeatmapPart {
 export interface GameStatsStore {
   locations: (replayIds: string[]) => Promise<Map<string, GameLocation>>;
   excluded: (replayIds: string[]) => Promise<Set<string>>;
+  /** The stored replays among these with a player row Ballchasing has not filled the rating inputs of. */
+  withoutRatingInputs: (replayIds: string[]) => Promise<Set<string>>;
+  /** Fills the rating inputs of a stored replay's player rows, matched by account, else by name. */
+  fillRatingInputs: (replayId: string, players: readonly ReplayPlayerStats[]) => Promise<void>;
   attachment: (replayId: string) => Promise<GameAttachment | null>;
   links: (accounts: PlatformAccount[]) => Promise<PlayerLink[]>;
   /**
@@ -177,8 +185,6 @@ export interface StatsImportScheduler {
 
 /** What the replay worker measures for one player of one replay, as stored on their stat row. */
 export interface AnalysedPlayerStats {
-  secondsPlayed: number;
-  score: number;
   touches: number;
   aerialTouches: number;
   kickoffFirstTouches: number;
@@ -187,7 +193,6 @@ export interface AnalysedPlayerStats {
   secondsZeroBoost: number;
   bigPads: number;
   smallPads: number;
-  stolenBigPads: number;
   averageSpeed: number;
   secondsSupersonic: number;
   secondsInAir: number;

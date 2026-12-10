@@ -960,6 +960,7 @@
         "sortBy": "Sort by",
         "gamesCount": "{count} game | {count} games",
         "metric": {
+          "rating": "Rating",
           "games": "Games played",
           "goals": "Goals",
           "assists": "Assists",
@@ -970,6 +971,10 @@
           "goalParticipation": "Goal participation"
         },
         "columns": {
+          "rating": {
+            "short": "Rtg",
+            "label": "Rating: impact per minute against the field, where 1.00 is average"
+          },
           "games": {
             "short": "GP",
             "label": "Games played"

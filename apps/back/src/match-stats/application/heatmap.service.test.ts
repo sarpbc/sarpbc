@@ -17,7 +17,6 @@ const row = (overrides: Partial<MatchHeatmapRow>) =>
     platform: "steam",
     platformId: "1",
     player: kaydop,
-    secondsPlayed: 100,
     side: "blue",
     ...overrides,
   }) satisfies MatchHeatmapRow;
@@ -44,10 +43,10 @@ describe(HeatmapService, () => {
   it("sums the replays of a game per account and keeps games apart", async () => {
     const { service } = serviceWith(
       [
-        row({ cells: cells(0, 10), secondsPlayed: 100 }),
-        row({ cells: cells(0, 5), secondsPlayed: 50 }),
+        row({ cells: cells(0, 1000) }),
+        row({ cells: cells(0, 500) }),
         row({ name: "zen", platformId: "2", player: null, side: "orange" }),
-        row({ cells: cells(3, 7), gameNumber: 2, secondsPlayed: 300 }),
+        row({ cells: cells(3, 7), gameNumber: 2 }),
       ],
       [],
     );
@@ -60,7 +59,7 @@ describe(HeatmapService, () => {
       ["zen", "orange"],
     ]);
     expect(games[0]?.players[0]?.heatmap.seconds).toBe(150);
-    expect(games[0]?.players[0]?.heatmap.cells[0]).toBe(15);
+    expect(games[0]?.players[0]?.heatmap.cells[0]).toBe(1500);
     expect(games[1]?.players[0]?.heatmap.cells[3]).toBe(7);
   });
 
@@ -68,9 +67,9 @@ describe(HeatmapService, () => {
     const analysed = serviceWith(
       [],
       [
-        { cells: cells(1, 4), gameId: "g1", secondsPlayed: 100 },
-        { cells: cells(1, 6), gameId: "g1", secondsPlayed: 20 },
-        { cells: cells(2, 1), gameId: "g2", secondsPlayed: 300 },
+        { cells: cells(1, 400), gameId: "g1" },
+        { cells: cells(1, 600), gameId: "g1" },
+        { cells: cells(2, 3200), gameId: "g2" },
       ],
     );
 
@@ -78,7 +77,7 @@ describe(HeatmapService, () => {
 
     expect(heatmap.games).toBe(2);
     expect(heatmap.heatmap?.seconds).toBe(420);
-    expect(heatmap.heatmap?.cells[1]).toBe(10);
+    expect(heatmap.heatmap?.cells[1]).toBe(1000);
     expect(analysed.scopes).toStrictEqual([{ id: "stage-1", kind: "stage" }]);
   });
 

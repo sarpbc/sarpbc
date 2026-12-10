@@ -42,8 +42,8 @@ pub struct PlayerAnalysis {
     pub platform_id: Option<String>,
     /// 0 for blue, 1 for orange, in the replay's orientation.
     pub team: u8,
-    pub seconds_played: f64,
-    pub score: i32,
+    #[serde(skip)]
+    pub live_seconds: f64,
     pub touches: u32,
     pub aerial_touches: u32,
     pub kickoff_first_touches: u32,
@@ -52,7 +52,6 @@ pub struct PlayerAnalysis {
     pub seconds_zero_boost: f64,
     pub big_pads: u32,
     pub small_pads: u32,
-    pub stolen_big_pads: u32,
     pub average_speed: f64,
     pub seconds_supersonic: f64,
     pub seconds_in_air: f64,
@@ -129,7 +128,6 @@ pub fn analyze(data: &[u8]) -> Result<ReplayAnalysis, AnalysisError> {
                 .unwrap_or(Platform::Unknown),
             platform_id,
             team,
-            prop_i32(stats, "Score"),
             &totals,
         ));
     }
@@ -145,7 +143,6 @@ pub fn analyze(data: &[u8]) -> Result<ReplayAnalysis, AnalysisError> {
             totals.platform,
             totals.platform_id.clone(),
             team,
-            None,
             totals,
         ));
     }
@@ -190,7 +187,6 @@ fn player(
     platform: Platform,
     platform_id: Option<String>,
     team: u8,
-    header_score: Option<i32>,
     totals: &PlayerTotals,
 ) -> PlayerAnalysis {
     let position = &totals.positioning;
@@ -199,8 +195,7 @@ fn player(
         platform,
         platform_id,
         team,
-        seconds_played: round1(totals.seconds_played.unwrap_or(position.live_seconds)),
-        score: totals.score.or(header_score).unwrap_or(0),
+        live_seconds: position.live_seconds,
         touches: totals.touches,
         aerial_touches: totals.aerial_touches,
         kickoff_first_touches: totals.kickoff_first_touches,
@@ -209,7 +204,6 @@ fn player(
         seconds_zero_boost: round1(position.zero_boost),
         big_pads: totals.big_pads,
         small_pads: totals.small_pads,
-        stolen_big_pads: totals.stolen_big_pads,
         average_speed: round1(position.average_speed()),
         seconds_supersonic: round1(position.supersonic),
         seconds_in_air: round1(position.off_ground),

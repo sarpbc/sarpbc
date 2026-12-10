@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { HEATMAP_CELLS, sumHeatmaps } from "./heatmap";
 
-const part = (secondsPlayed: number, cell: number, value: number) => {
+const part = (cell: number, value: number) => {
   const cells = Array.from({ length: HEATMAP_CELLS }, () => 0);
   cells[cell] = value;
 
-  return { cells, secondsPlayed };
+  return { cells };
 };
 
 describe(sumHeatmaps, () => {
-  it("adds every cell and the seconds played", () => {
-    const heatmap = sumHeatmaps([part(120.4, 0, 30), part(60.3, 0, 12), part(10, 719, 5)]);
+  it("adds every cell and counts the live seconds they hold", () => {
+    const heatmap = sumHeatmaps([part(0, 300), part(0, 120), part(719, 1500)]);
 
-    expect(heatmap.seconds).toBe(191);
+    expect(heatmap.seconds).toBe(192);
     expect(heatmap.cells).toHaveLength(HEATMAP_CELLS);
-    expect(heatmap.cells[0]).toBe(42);
-    expect(heatmap.cells[719]).toBe(5);
+    expect(heatmap.cells[0]).toBe(420);
+    expect(heatmap.cells[719]).toBe(1500);
     expect(heatmap.cells.slice(1, 719).every((value) => value === 0)).toBe(true);
   });
 
