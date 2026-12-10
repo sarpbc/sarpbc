@@ -341,6 +341,22 @@
       "title": "Live on Twitch",
       "viewers": "{count} viewer | {count} viewers",
       "linkLabel": "{name} is live on Twitch with {viewers}"
+    },
+    "heatmap": {
+      "title": "Positioning",
+      "player": "Player",
+      "orientation": "Seen from the player's own goal, on the left. Live play only.",
+      "label": "Where {name} spent live play: {defensive} in the defensive third, {middle} in the middle third, {offensive} in the offensive third.",
+      "thirds": {
+        "defensive": "Defence",
+        "middle": "Midfield",
+        "offensive": "Attack"
+      },
+      "loading": "Loading the heatmap",
+      "error": "Couldn't load the heatmap.",
+      "empty": "No analysed replay yet",
+      "emptyHint": "Positions come from the replay files, analysed after each match.",
+      "games": "From {count} analysed game | From {count} analysed games"
     }
   },
   "timeAgo": {

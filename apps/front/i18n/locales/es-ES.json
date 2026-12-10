@@ -341,6 +341,22 @@
       "title": "En directo en Twitch",
       "viewers": "{count} espectador | {count} espectadores",
       "linkLabel": "{name} está en directo en Twitch con {viewers}"
+    },
+    "heatmap": {
+      "title": "Posicionamiento",
+      "player": "Jugador",
+      "orientation": "Visto desde la portería del propio jugador, a la izquierda. Solo con el balón en juego.",
+      "label": "Dónde jugó {name}: {defensive} en el tercio defensivo, {middle} en el tercio central, {offensive} en el tercio ofensivo.",
+      "thirds": {
+        "defensive": "Defensa",
+        "middle": "Centro",
+        "offensive": "Ataque"
+      },
+      "loading": "Cargando el mapa de calor",
+      "error": "No se pudo cargar el mapa de calor.",
+      "empty": "Aún no hay replays analizados",
+      "emptyHint": "Las posiciones salen de los archivos de replay, analizados tras cada partido.",
+      "games": "En {count} partida analizada | En {count} partidas analizadas"
     }
   },
   "timeAgo": {

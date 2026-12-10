@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "apps/*/Dockerfile"
+      - "apps/replay-worker/**"
       - ".dockerignore"
       - ".nvmrc"
       - "pnpm-lock.yaml"
@@ -31,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [back, front, admin]
+        app: [back, front, admin, replay-worker]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1

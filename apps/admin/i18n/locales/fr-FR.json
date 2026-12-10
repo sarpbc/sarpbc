@@ -730,6 +730,28 @@
         "open": "Ouvrir sur Ballchasing",
         "importNow": "Importer maintenant"
       },
+      "replayAnalysis": {
+        "title": "Analyse des replays",
+        "hint": "Le worker de replays télécharge une seule fois chaque replay enregistré, conserve le fichier et mesure pour chaque joueur les touches, la possession, le boost, la vitesse et le placement, qui alimentent le rating sarpbc.org. Mettez un événement en file pour analyser ses replays : les jobs passent dans l'ordre de mise en file, alors mettez les événements en file dans l'ordre où vous voulez les terminer. Les nouveaux matchs sont mis en file automatiquement.",
+        "loading": "Chargement…",
+        "loadError": "Impossible de charger l'analyse des replays.",
+        "retry": "Réessayer",
+        "empty": "Cet événement n'a encore aucun replay enregistré.",
+        "counts": {
+          "notQueued": "Hors file",
+          "queued": "En file",
+          "running": "En cours",
+          "done": "Analysés",
+          "failed": "En échec"
+        },
+        "stored": "{files} fichier de replay conservé, {size} Mo | {files} fichiers de replay conservés, {size} Mo",
+        "queue": "Mettre en file",
+        "reanalyse": "Réanalyser",
+        "queued": "Replays mis en file d'analyse",
+        "queueError": "Impossible de mettre les replays en file",
+        "failures": "Derniers échecs",
+        "game": "Manche {number}"
+      },
       "statsLinks": {
         "title": "Joueurs non reliés",
         "hint": "Ces stats gardent le pseudo en jeu, car il ne correspond à personne dans le roster de l’équipe. Choisissez le joueur, dans le roster de l’équipe ou dans un autre roster du tournoi pour un remplaçant, à relier au compte : toutes les games de ce compte, dans tous les tournois, lui sont attribuées et les prochains imports réutilisent ce lien.",

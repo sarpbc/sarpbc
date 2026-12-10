@@ -11,6 +11,7 @@ import type {
 import { mapSequentially } from "../../src/common/application/sequentially.ts";
 import type { Side } from "../../src/match-stats/domain/replay-matching.ts";
 import type { Application, Orm, Request } from "./support.mts";
+import { verifyReplayAnalysis } from "./replay-analysis.mts";
 
 interface MatchStatsContext {
   app: Application;
@@ -247,6 +248,17 @@ export const verifyMatchStats = async ({
   const game = record({ ballchasingId: "integration-replay-1", number: 1, players: firstPlayers });
 
   await new MikroOrmGameStatsStore(orm.em.fork()).save(game);
+  await verifyReplayAnalysis({
+    ballchasingId: "integration-replay-1",
+    eventId,
+    matchId,
+    memberCookie,
+    orm,
+    playerId,
+    request,
+    staffCookie,
+    tournamentId,
+  });
   assert.deepEqual(
     await groups().awaitingStats(new Date(0)),
     [],

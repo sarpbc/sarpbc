@@ -1,5 +1,5 @@
 import { defineEntity, p } from "@mikro-orm/core";
-import type { StatsImportItem, StatsImportStatus } from "@sarpbc/types";
+import type { ReplayAnalysisStatus, StatsImportItem, StatsImportStatus } from "@sarpbc/types";
 import { Player } from "../../../roster/infrastructure/roster-persistence";
 import {
   Match,
@@ -14,6 +14,7 @@ import { PlayerPlatformLink } from "./player-platform-link.entity";
 import { MatchGameExclusion } from "./match-game-exclusion.entity";
 import { MatchStatsImport } from "./match-stats-import.entity";
 import { EventBallchasingGroup } from "./event-ballchasing-group.entity";
+import { ReplayAnalysis } from "./replay-analysis.entity";
 
 export const MatchGameSchema = defineEntity({
   class: MatchGame,
@@ -50,18 +51,59 @@ export const MatchGamePlayerSchema = defineEntity({
   class: MatchGamePlayer,
   indexes: [{ properties: ["replay"] }, { properties: ["player"] }],
   properties: {
+    aerialTouches: p.integer().nullable(),
     assists: p.integer(),
+    averageBoost: p.float().nullable(),
+    averageSpeed: p.float().nullable(),
+    bigPads: p.integer().nullable(),
     demolitions: p.integer(),
+    demolitionsTaken: p.integer().nullable(),
     goals: p.integer(),
+    heatmap: p.json().$type<number[]>().nullable(),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
+    kickoffFirstTouches: p.integer().nullable(),
     name: p.text(),
     platform: p.text(),
     platformId: p.text().nullable(),
     player: p.manyToOne(Player).nullable().deleteRule("set null"),
+    possessionSeconds: p.float().nullable(),
     replay: p.manyToOne(MatchGameReplay).deleteRule("cascade"),
     saves: p.integer(),
+    score: p.integer().nullable(),
+    secondsBehindBall: p.float().nullable(),
+    secondsDefensiveThird: p.float().nullable(),
+    secondsInAir: p.float().nullable(),
+    secondsLastDefender: p.float().nullable(),
+    secondsOffensiveThird: p.float().nullable(),
+    secondsPlayed: p.float().nullable(),
+    secondsSupersonic: p.float().nullable(),
+    secondsZeroBoost: p.float().nullable(),
     shots: p.integer(),
     side: p.text().$type<Side>(),
+    smallPads: p.integer().nullable(),
+    stolenBigPads: p.integer().nullable(),
+    touches: p.integer().nullable(),
+  },
+});
+
+export const ReplayAnalysisSchema = defineEntity({
+  class: ReplayAnalysis,
+  indexes: [{ properties: ["status", "availableAt"] }],
+  properties: {
+    attempts: p.integer().default(0),
+    availableAt: p.datetime().type("timestamptz").defaultRaw("now()"),
+    durationSeconds: p.float().nullable(),
+    error: p.text().nullable(),
+    fileSize: p.integer().nullable(),
+    fileStored: p.boolean().default(false),
+    finishedAt: p.datetime().type("timestamptz").nullable(),
+    id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
+    leaseExpiresAt: p.datetime().type("timestamptz").nullable(),
+    leaseId: p.uuid().nullable(),
+    parserVersion: p.integer().nullable(),
+    queuedAt: p.datetime().type("timestamptz").defaultRaw("now()"),
+    replay: p.oneToOne(MatchGameReplay).owner().deleteRule("cascade"),
+    status: p.text().$type<ReplayAnalysisStatus>(),
   },
 });
 

@@ -5,11 +5,13 @@ import type {
   StatsPlayerAccounts,
 } from "@sarpbc/types";
 import type { ManualGameService } from "../../../match-stats/application/manual-game.service";
+import type { ReplayAnalysisService } from "../../../match-stats/application/replay-analysis.service";
 import type { StatsImportService } from "../../../match-stats/application/stats-import.service";
 import type { StatsPlayerLinkService } from "../../../match-stats/application/stats-player-link.service";
 import type { StatsImport } from "../../../match-stats/domain/stats-import";
 import { attachReplayFields } from "../../../match-stats/infrastructure/http/dto/attach-replay.dto";
 import { linkStatsPlayerFields } from "../../../match-stats/infrastructure/http/dto/link-stats-player.dto";
+import { queueReplayAnalysisFields } from "../../../match-stats/infrastructure/http/dto/replay-analysis.dto";
 import { setStatsGroupFields } from "../../../match-stats/infrastructure/http/dto/set-stats-group.dto";
 import { defineTool } from "../define-tool";
 import { describeFields } from "./tool-input";
@@ -63,12 +65,14 @@ export interface GameStatsToolServices {
   statsImportService: Pick<StatsImportService, "setGroup" | "request" | "state">;
   statsPlayerLinkService: Pick<StatsPlayerLinkService, "accounts" | "link">;
   manualGameService: Pick<ManualGameService, "attach" | "appendReplay" | "remove" | "removeReplay">;
+  replayAnalysisService: Pick<ReplayAnalysisService, "progress" | "queue">;
 }
 
 export const gameStatsTools = ({
   statsImportService,
   statsPlayerLinkService,
   manualGameService,
+  replayAnalysisService,
 }: GameStatsToolServices) => {
   const tournamentId = z.string().min(1).describe("Tournament UUID from get_tournaments.");
   const eventId = z.string().min(1).describe("Event UUID from get_event or list_events.");
@@ -257,6 +261,33 @@ export const gameStatsTools = ({
       name: "remove_game_replay",
       permission: "tournaments.manage",
       write: true,
+    }),
+
+    defineTool({
+      description:
+        "Queue the stored replays of an event for the replay worker, which downloads each file once, keeps it in storage and measures touches, possession, boost, speed and positioning per player. Replays without a job and failed ones are queued; with reanalyse true, analysed replays are measured again from the stored file. Jobs run oldest queue first, so queue events in the order to finish them. Returns the event's progress; poll get_replay_analysis.",
+      handler: async ({ eventId: id, reanalyse }) => ({
+        entityId: id,
+        result: await replayAnalysisService.queue(id, reanalyse),
+      }),
+      input: {
+        eventId,
+        ...describeFields(queueReplayAnalysisFields, {
+          reanalyse: "Also measure replays already analysed again, after a parser change.",
+        }),
+      },
+      name: "queue_replay_analysis",
+      permission: "tournaments.manage",
+      write: true,
+    }),
+
+    defineTool({
+      description:
+        "The replay worker's progress over an event's stored replays: how many are not queued, queued, running, done or failed, the replay files kept in storage and their size, and the latest failures with their match, game number and error.",
+      handler: async ({ eventId: id }) => await replayAnalysisService.progress(id),
+      input: { eventId },
+      name: "get_replay_analysis",
+      permission: "tournaments.manage",
     }),
   ];
 };

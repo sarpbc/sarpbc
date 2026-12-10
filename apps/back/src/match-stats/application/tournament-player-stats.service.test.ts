@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatsScope } from "../domain/player-stats";
+import { emptyRatingInputs } from "../domain/rating";
 import { TournamentPlayerStatsService } from "./tournament-player-stats.service";
 
 const scopes: StatsScope[] = [];
@@ -16,6 +17,7 @@ const service = new TournamentPlayerStatsService(
             games: 2,
             lastPlayedAt: null,
             player: { currentTeam: null, id: "zen", name: "zen", nationality: null, slug: "zen" },
+            rating: emptyRatingInputs(),
             team: {
               darkModeImageUrl: null,
               id: "team-vit",

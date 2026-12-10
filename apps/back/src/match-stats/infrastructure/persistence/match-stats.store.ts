@@ -17,6 +17,8 @@ import type {
   StatsScope,
 } from "../../domain/player-stats";
 import type { StatsSelection } from "../../domain/stats-period";
+import { HEATMAP_CELLS } from "../../domain/heatmap";
+import type { HeatmapScope } from "../../domain/heatmap";
 import type {
   GameAttachment,
   GameRecord,
@@ -32,6 +34,7 @@ import { MatchGameExclusion } from "./match-game-exclusion.entity";
 import { MatchGamePlayer } from "./match-game-player.entity";
 import { MatchGameReplay } from "./match-game-replay.entity";
 import { PlayerPlatformLink } from "./player-platform-link.entity";
+import { ReplayAnalysis } from "./replay-analysis.entity";
 import { nameOf } from "./participant-name";
 import { toLink } from "./player-link.store";
 
@@ -136,6 +139,10 @@ const regularPlayers = (
 
 const count = z.coerce.number().int().nonnegative();
 
+const amount = z.coerce.number().nonnegative();
+
+const RATED = "filter (where p.seconds_played is not null)";
+
 const summaryRows = z.array(z.object({ games: count, unlinked_accounts: count }));
 
 const statsTeamColumns = {
@@ -184,12 +191,64 @@ const tallyRows = z.array(
     player_name: z.string(),
     player_nationality: z.string().nullable(),
     player_slug: z.string(),
+    rated_assists: count,
+    rated_demolitions: count,
+    rated_goals: count,
+    rated_possession: amount,
+    rated_saves: count,
+    rated_seconds: amount,
+    rated_shots: count,
+    rated_stolen_big_pads: count,
+    rated_touches: count,
     saves: count,
     shots: count,
     team_goals: count,
     ...statsTeamColumns,
   }),
 );
+
+const heatmapCells = z.array(z.number().int().nonnegative()).length(HEATMAP_CELLS);
+
+const matchHeatmapRows = z.array(
+  z.object({
+    game_number: count,
+    heatmap: heatmapCells,
+    name: z.string(),
+    platform: z.string(),
+    platform_id: z.string().nullable(),
+    player_id: z.string().nullable(),
+    player_name: z.string().nullable(),
+    player_slug: z.string().nullable(),
+    seconds_played: amount,
+    side: z.enum(["blue", "orange"]),
+  }),
+);
+
+const playerHeatmapRows = z.array(
+  z.object({ game_id: z.string(), heatmap: heatmapCells, seconds_played: amount }),
+);
+
+const heatmapScopeFilter = (scope: HeatmapScope) => {
+  switch (scope.kind) {
+    case "stage": {
+      return { filter: `${REDISTRIBUTABLE} and m.tournament_id = ?`, params: [scope.id] };
+    }
+
+    case "event": {
+      return { filter: `${REDISTRIBUTABLE} and t.event_id = ?`, params: [scope.id] };
+    }
+
+    case "career": {
+      return redistributableIn(scope.selection);
+    }
+
+    default: {
+      const exhaustive: never = scope;
+
+      return exhaustive;
+    }
+  }
+};
 
 const eventTallyRows = z.array(
   z.object({
@@ -326,6 +385,15 @@ const createReplay = (
   { players, ...replay }: GameReplayRecord,
 ) => {
   const row = em.create(MatchGameReplay, { ...replay, game, position });
+  const queuedAt = new Date();
+  em.create(ReplayAnalysis, {
+    attempts: 0,
+    availableAt: queuedAt,
+    fileStored: false,
+    queuedAt,
+    replay: row,
+    status: "queued",
+  });
 
   for (const { playerId, ...player } of players) {
     em.create(MatchGamePlayer, { ...player, player: playerId, replay: row });
@@ -528,6 +596,15 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           sum(p.goals) as goals, sum(p.assists) as assists, sum(p.saves) as saves,
           sum(p.shots) as shots, sum(p.demolitions) as demolitions,
           sum(case when p.side = 'blue' then r.blue_goals else r.orange_goals end) as team_goals,
+          coalesce(sum(p.seconds_played) ${RATED}, 0) as rated_seconds,
+          coalesce(sum(p.goals) ${RATED}, 0) as rated_goals,
+          coalesce(sum(p.assists) ${RATED}, 0) as rated_assists,
+          coalesce(sum(p.saves) ${RATED}, 0) as rated_saves,
+          coalesce(sum(p.shots) ${RATED}, 0) as rated_shots,
+          coalesce(sum(p.demolitions) ${RATED}, 0) as rated_demolitions,
+          coalesce(sum(p.touches) ${RATED}, 0) as rated_touches,
+          coalesce(sum(p.possession_seconds) ${RATED}, 0) as rated_possession,
+          coalesce(sum(p.stolen_big_pads) ${RATED}, 0) as rated_stolen_big_pads,
           max(${PLAYED_ON}) as last_played_at
         ${STATS_FROM}
         join player pl on pl.id = p.player_id
@@ -566,6 +643,17 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           nationality: row.player_nationality,
           slug: row.player_slug,
         },
+        rating: {
+          assists: row.rated_assists,
+          demolitions: row.rated_demolitions,
+          goals: row.rated_goals,
+          possessionSeconds: row.rated_possession,
+          saves: row.rated_saves,
+          seconds: row.rated_seconds,
+          shots: row.rated_shots,
+          stolenBigPads: row.rated_stolen_big_pads,
+          touches: row.rated_touches,
+        },
         team: toStatsTeam(row, lineups),
         teamGoals: row.team_goals,
         totals: {
@@ -578,6 +666,57 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
       })),
       unlinkedAccounts: summary?.unlinked_accounts ?? 0,
     } satisfies PlayerStatsSummary;
+  }
+
+  async matchHeatmaps(matchId: string) {
+    const rows = matchHeatmapRows.parse(
+      await this.em.getConnection().execute(
+        `select g.number as game_number, p.side, p.name, p.platform, p.platform_id,
+          p.seconds_played, p.heatmap, pl.id as player_id, pl.name as player_name,
+          pl.slug as player_slug
+        from match_game_player p
+        join match_game_replay r on r.id = p.replay_id
+        join match_game g on g.id = r.game_id
+        left join player pl on pl.id = p.player_id
+        where g.match_id = ? and p.heatmap is not null and p.seconds_played is not null
+        order by g.number, p.side, p.name, r.position`,
+        [matchId],
+      ),
+    );
+
+    return rows.map((row) => ({
+      cells: row.heatmap,
+      gameNumber: row.game_number,
+      name: row.name,
+      platform: row.platform,
+      platformId: row.platform_id,
+      player:
+        row.player_id === null || row.player_name === null || row.player_slug === null
+          ? null
+          : { id: row.player_id, name: row.player_name, slug: row.player_slug },
+      secondsPlayed: row.seconds_played,
+      side: row.side,
+    }));
+  }
+
+  async playerHeatmaps(playerId: string, scope: HeatmapScope) {
+    const { filter, params } = heatmapScopeFilter(scope);
+
+    const rows = playerHeatmapRows.parse(
+      await this.em.getConnection().execute(
+        `select r.game_id, p.seconds_played, p.heatmap
+        ${STATS_FROM}
+        where p.player_id = ? and p.heatmap is not null and p.seconds_played is not null
+          and ${filter}`,
+        [playerId, ...params],
+      ),
+    );
+
+    return rows.map((row) => ({
+      cells: row.heatmap,
+      gameId: row.game_id,
+      secondsPlayed: row.seconds_played,
+    }));
   }
 
   async playerEvents(playerId: string, selection: StatsSelection) {

@@ -56,6 +56,10 @@ const envSchema = databaseSchema.extend({
   REDIS_HOST: z.string().min(1).default("redis"),
   REDIS_PASSWORD: blankAsUndefined(z.string().optional()),
   REDIS_PORT: z.coerce.number().int().positive().default(6379),
+  REPLAY_WORKER_TOKEN: optionalText.refine(
+    (value) => value === undefined || /^[\u0021-\u007E]{32,}$/u.test(value),
+    { message: "must be at least 32 visible ASCII characters" },
+  ),
   TWITCH_CLIENT_ID: optionalText,
   TWITCH_CLIENT_SECRET: optionalText,
 });

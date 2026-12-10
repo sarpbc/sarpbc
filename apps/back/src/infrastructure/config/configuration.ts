@@ -78,6 +78,9 @@ export const toConfiguration = (env: Env) => ({
     password: env.REDIS_PASSWORD,
     port: env.REDIS_PORT,
   },
+  replayWorker: {
+    token: env.REPLAY_WORKER_TOKEN,
+  },
   twitch: {
     clientId: env.TWITCH_CLIENT_ID,
     clientSecret: env.TWITCH_CLIENT_SECRET,

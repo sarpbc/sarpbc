@@ -4,7 +4,13 @@ import {
   STATS_ROLLING_PERIODS,
   TOURNAMENT_FORMATS,
 } from "@sarpbc/types";
-import type { StatsFilter, StatsPeriod, TournamentPlayerStatsResponse } from "@sarpbc/types";
+import type {
+  MatchHeatmaps,
+  PlayerHeatmap,
+  StatsFilter,
+  StatsPeriod,
+  TournamentPlayerStatsResponse,
+} from "@sarpbc/types";
 
 const ALL = "all";
 
@@ -117,3 +123,11 @@ export const useStatsFilter = () => {
 
   return { controls: computed(() => fields.map((field) => field.value)), filter };
 };
+
+export const getMatchHeatmaps = async (matchId: string) =>
+  await apiFetch<MatchHeatmaps>(`/matches/${matchId}/heatmaps`);
+
+export const getPlayerHeatmap = async (playerId: string, scope: PlayerHeatmapScope) =>
+  await apiFetch<PlayerHeatmap>(`/player/${playerId}/heatmap`, {
+    query: heatmapScopeQuery(scope),
+  });

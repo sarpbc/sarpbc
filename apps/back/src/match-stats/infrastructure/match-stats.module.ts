@@ -4,9 +4,11 @@ import { EntityManager } from "@mikro-orm/postgresql";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { log } from "evlog";
 import { ManualGameService } from "../application/manual-game.service";
+import { HeatmapService } from "../application/heatmap.service";
 import { PlayerCareerStatsService } from "../application/player-career-stats.service";
 import type { GameStatsStore, StatsCandidates } from "../application/ports";
 import { StatsImportService } from "../application/stats-import.service";
+import { ReplayAnalysisService } from "../application/replay-analysis.service";
 import { StatsPlayerLinkService } from "../application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../application/tournament-player-stats.service";
 import { BallchasingClient } from "./ballchasing/ballchasing-client";
@@ -15,11 +17,20 @@ import { RedisModule } from "../../infrastructure/redis/redis.module";
 import { RedisService } from "../../infrastructure/redis/redis.service";
 import { CachedOverallPlayerStatsRead } from "./cache/cached-overall-player-stats.read";
 import { InterruptedImportsSweeper } from "./interrupted-imports.sweeper";
+import { MatchHeatmapsController } from "./http/match-heatmaps.controller";
 import { PlayerCareerStatsController } from "./http/player-career-stats.controller";
 import { PlayerStatsController } from "./http/player-stats.controller";
 import { StatsGameController } from "./http/stats-game.controller";
 import { StatsImportController } from "./http/stats-import.controller";
 import { StatsPlayerLinkController } from "./http/stats-player-link.controller";
+import { ReplayAnalysisController } from "./http/replay-analysis.controller";
+import { ReplayWorkerController } from "./http/replay-worker.controller";
+import { ReplayWorkerGuard } from "./http/replay-worker.guard";
+import { ReplayAnalysis } from "./persistence/replay-analysis.entity";
+import { MikroOrmReplayAnalysisStore } from "./persistence/replay-analysis.store";
+import { R2ReplayFiles } from "./storage/r2-replay-files";
+import { R2Service } from "../../storage/infrastructure/r2.service";
+import { StorageModule } from "../../storage/infrastructure/storage.module";
 import { EventBallchasingGroup } from "./persistence/event-ballchasing-group.entity";
 import { MikroOrmEventStatsGroups } from "./persistence/event-stats-groups.store";
 import { MatchGame } from "./persistence/match-game.entity";
@@ -45,7 +56,10 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     StatsPlayerLinkController,
     StatsGameController,
     PlayerStatsController,
+    MatchHeatmapsController,
     PlayerCareerStatsController,
+    ReplayAnalysisController,
+    ReplayWorkerController,
   ],
   exports: [
     GAME_STATS_STORE,
@@ -53,9 +67,11 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     StatsPlayerLinkService,
     ManualGameService,
     TournamentPlayerStatsService,
+    ReplayAnalysisService,
   ],
   imports: [
     RedisModule,
+    StorageModule,
     MikroOrmModule.forFeature([
       EventBallchasingGroup,
       MatchGame,
@@ -64,6 +80,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
       MatchGameReplay,
       MatchStatsImport,
       PlayerPlatformLink,
+      ReplayAnalysis,
     ]),
   ],
   providers: [
@@ -80,6 +97,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     { ...construct(MikroOrmGameStatsStore, [EntityManager]), provide: GAME_STATS_STORE },
     construct(TournamentPlayerStatsService, [GAME_STATS_STORE]),
     construct(PlayerCareerStatsService, [GAME_STATS_STORE]),
+    construct(HeatmapService, [GAME_STATS_STORE]),
     construct(CachedOverallPlayerStatsRead, [TournamentPlayerStatsService, RedisService]),
     {
       inject: [EntityManager, STATS_CANDIDATES],
@@ -119,6 +137,17 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
           },
         ),
     },
+    {
+      inject: [EntityManager, STATS_CANDIDATES, R2Service],
+      provide: ReplayAnalysisService,
+      useFactory: (em: EntityManager, candidates: StatsCandidates, r2: R2Service) =>
+        new ReplayAnalysisService(
+          candidates,
+          new MikroOrmReplayAnalysisStore(em),
+          new R2ReplayFiles(r2),
+        ),
+    },
+    ReplayWorkerGuard,
     StatsImportRunner,
     StatsSyncJobs,
     InterruptedImportsSweeper,

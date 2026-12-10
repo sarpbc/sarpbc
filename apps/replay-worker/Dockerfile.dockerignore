@@ -1,0 +1,4 @@
+**
+!apps/replay-worker/Cargo.toml
+!apps/replay-worker/Cargo.lock
+!apps/replay-worker/src

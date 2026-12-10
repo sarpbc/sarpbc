@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import {
   CopyObjectCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -85,6 +86,23 @@ export class R2Service implements ObjectStorage {
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
 
     return { key, publicUrl: `${publicBaseUrl}/${key}`, uploadUrl };
+  }
+
+  /** A time-limited link to read a private object, such as a stored replay file. */
+  async createDownloadUrl(key: string, expiresIn: number) {
+    const { client, bucket } = this.connect();
+
+    return await getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+      expiresIn,
+    });
+  }
+
+  /** A time-limited link to write `key` with `contentType`, outside the image prefixes. */
+  async createUploadUrl(key: string, contentType: string, expiresIn: number) {
+    const { client, bucket } = this.connect();
+    const command = new PutObjectCommand({ Bucket: bucket, ContentType: contentType, Key: key });
+
+    return await getSignedUrl(client, command, { expiresIn });
   }
 
   async uploadImage(bytes: Uint8Array, contentType: ImageContentType, target: ImageUploadTarget) {
