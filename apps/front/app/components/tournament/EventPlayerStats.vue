@@ -25,6 +25,14 @@ usePageOptionAgentTool({
   options: stageOptions,
 });
 
+const tournamentId = computed(() => {
+  if (stage.value !== ALL_STAGES) {
+    return stage.value;
+  }
+
+  return stages.length === 1 ? (stages[0]?.id ?? null) : null;
+});
+
 const {
   data: stats,
   pending,
@@ -50,6 +58,7 @@ const {
     :error="Boolean(error)"
     :caption="$t('page.tournaments.stats.caption')"
     :empty-title="$t('page.tournaments.stats.empty')"
+    :tournament-id="tournamentId"
     team-filter
     @retry="refresh()"
   >

@@ -22,29 +22,13 @@ const headingId = "team-roster-title";
         v-for="player in players"
         :key="player.id"
         :to="$localePath(playerPath(player.slug))"
-        class="group flex min-w-0 flex-col overflow-hidden bg-muted touch-manipulation interactive-surface"
+        class="interactive-surface flex min-w-0 touch-manipulation flex-col gap-2 p-1"
       >
-        <div class="flex aspect-4/3 items-center justify-center overflow-hidden bg-elevated">
-          <NuxtImg
-            v-if="player.imageUrl"
-            :src="player.imageUrl"
-            :alt="player.name"
-            width="320"
-            height="240"
-            sizes="33vw md:200px"
-            loading="lazy"
-            class="h-full w-full object-cover"
-          />
-          <PlayerImg v-else :player-name="player.name" size="lg" />
-        </div>
-        <div class="flex min-w-0 items-center gap-2 px-2 py-3 sm:px-3">
+        <PlayerImg :player-name="player.name" :img="player.imageUrl" size="lg" />
+        <span class="flex min-w-0 items-center gap-2 px-0.5">
           <FlagIcon :nationality="player.nationality" class="shrink-0" />
-          <span
-            class="min-w-0 line-clamp-2 break-words text-sm font-medium text-default group-hover:text-highlighted"
-          >
-            {{ player.name }}
-          </span>
-        </div>
+          <span class="truncate text-sm text-default">{{ player.name }}</span>
+        </span>
       </SLink>
     </div>
 

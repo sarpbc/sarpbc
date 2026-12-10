@@ -64,6 +64,10 @@
   }
 }
 
+@utility rounded-surface-inset {
+  border-radius: calc(var(--radius-surface) - --spacing(1));
+}
+
 /* Inset so the line adds no height and stays above the row's hover fill. */
 @utility row-separator {
   box-shadow: inset 0 1px 0 var(--ui-separator);
@@ -131,4 +135,24 @@ html {
 /* WARNING: Reka pads the body while a modal locks scrolling; the stable gutter already reserves that space. */
 body {
   padding-right: 0 !important;
+}
+
+.auth-step-enter-active,
+.auth-step-leave-active {
+  transition:
+    opacity var(--duration-normal) ease-out,
+    filter var(--duration-normal) ease-out;
+}
+
+.auth-step-enter-from,
+.auth-step-leave-to {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-step-enter-from,
+  .auth-step-leave-to {
+    filter: none;
+  }
 }

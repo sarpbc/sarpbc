@@ -389,7 +389,7 @@
   }
 }
 
-:where(input:not([type="hidden"]), textarea, select, [role="combobox"], [contenteditable="true"]) {
+:where(input:not([type="hidden"]), textarea, select, [contenteditable="true"]) {
   outline: 1px solid var(--ui-border);
   outline-offset: -1px;
 }
@@ -399,7 +399,6 @@
     input:enabled:not([type="hidden"]),
     textarea:enabled,
     select:enabled,
-    [role="combobox"]:not([disabled]):not([aria-disabled="true"]),
     [contenteditable="true"]
   ):hover {
     outline-color: var(--ui-border-accented);

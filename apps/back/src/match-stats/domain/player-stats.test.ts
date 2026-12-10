@@ -2,10 +2,21 @@ import { describe, expect, it } from "vitest";
 import { playerCareerStats, playerStatsResponse } from "./player-stats";
 import type { PlayerEventTally, PlayerTally } from "./player-stats";
 
-const vitality = { id: "team-vit", name: "Vitality", slug: "vitality" };
-const solary = { id: "team-sly", name: "Solary", slug: "solary" };
-const zen = { currentTeam: null, id: "zen", name: "zen", slug: "zen" };
-const kaydop = { currentTeam: null, id: "kaydop", name: "Kaydop", slug: "kaydop" };
+const noLogos = { darkModeImageUrl: null, imageUrl: null, logoDarkUrl: null, logoLightUrl: null };
+
+const vitality = { ...noLogos, id: "team-vit", name: "Vitality", slug: "vitality" };
+
+const solary = { ...noLogos, id: "team-sly", name: "Solary", slug: "solary" };
+
+const zen = { currentTeam: null, id: "zen", name: "zen", nationality: null, slug: "zen" };
+
+const kaydop = {
+  currentTeam: null,
+  id: "kaydop",
+  name: "Kaydop",
+  nationality: null,
+  slug: "kaydop",
+};
 
 const tally = (
   player: PlayerTally["player"],
@@ -118,7 +129,7 @@ describe(playerStatsResponse, () => {
   });
 
   it("merges teamless lineups of the same name across stages", () => {
-    const duo = { id: null, name: "zen / Kaydop", slug: null };
+    const duo = { ...noLogos, id: null, name: "zen / Kaydop", slug: null };
 
     const stats = playerStatsResponse(
       {

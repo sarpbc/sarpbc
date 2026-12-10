@@ -140,7 +140,10 @@ const liveScoreClass = (score: number | null, other: number | null) => {
 <template>
   <HubListItem v-if="stacked" class="min-w-0">
     <div class="flex w-full min-w-0 items-center gap-3 text-sm">
-      <div class="flex min-w-0 flex-1 flex-col gap-1" :class="{ 'score-flash': scoreChanged }">
+      <div
+        class="flex min-w-0 flex-1 flex-col gap-1 leading-4"
+        :class="{ 'score-flash': scoreChanged }"
+      >
         <div
           v-for="side in sides"
           :key="side.key"
@@ -152,7 +155,7 @@ const liveScoreClass = (score: number | null, other: number | null) => {
             size="xs"
           />
           <span class="truncate text-default group-hover:text-highlighted" :title="side.name">
-            {{ side.name }}
+            {{ shortTeamName(side.name) }}
           </span>
         </div>
       </div>
@@ -166,9 +169,12 @@ const liveScoreClass = (score: number | null, other: number | null) => {
             : `${$t('components.match.liveShort')} ${scoreA ?? '–'} – ${scoreB ?? '–'}`
         "
       >
-        <MatchLiveDot />
         <SpoilerHidden v-if="concealed" aria-hidden="true" />
-        <span v-else class="flex flex-col items-end gap-1 tabular-nums" aria-hidden="true">
+        <span
+          v-else
+          class="flex flex-col items-end gap-1 leading-4 tabular-nums"
+          aria-hidden="true"
+        >
           <span
             v-for="side in sides"
             :key="side.key"
@@ -178,7 +184,10 @@ const liveScoreClass = (score: number | null, other: number | null) => {
           </span>
         </span>
       </span>
-      <span v-else class="flex w-12 shrink-0 flex-col items-end text-xs tabular-nums leading-tight">
+      <span
+        v-else
+        class="flex min-w-12 shrink-0 flex-col items-end text-xs tabular-nums leading-tight whitespace-nowrap"
+      >
         <template v-if="schedule?.kind === 'tomorrow'">
           <span class="text-muted">{{ schedule.label }}</span>
           <span class="text-default">{{ schedule.time }}</span>
@@ -191,7 +200,7 @@ const liveScoreClass = (score: number | null, other: number | null) => {
   </HubListItem>
   <HubListItem v-else>
     <div
-      class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto_auto_minmax(0,1fr)] items-center gap-x-1.5 text-xs"
+      class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(3rem,auto)_auto_minmax(0,1fr)] items-center gap-x-2 text-sm"
     >
       <span class="truncate text-end text-default group-hover:text-highlighted" :title="teamAName">
         {{ shortTeamName(teamAName) }}
@@ -202,7 +211,7 @@ const liveScoreClass = (score: number | null, other: number | null) => {
         size="xs"
       />
       <span
-        class="flex min-w-12 flex-col items-center justify-center text-center tabular-nums leading-tight"
+        class="flex flex-col items-center justify-center text-center tabular-nums leading-tight whitespace-nowrap"
         :class="{ 'score-flash': scoreChanged }"
         aria-live="polite"
         :aria-label="
@@ -214,15 +223,8 @@ const liveScoreClass = (score: number | null, other: number | null) => {
         "
       >
         <template v-if="live">
-          <span class="font-medium text-red-text" aria-hidden="true">
-            {{ $t("components.match.liveShort") }}
-          </span>
           <SpoilerHidden v-if="concealed" aria-hidden="true" />
-          <span
-            v-else-if="scoreA !== null || scoreB !== null"
-            class="flex gap-1"
-            aria-hidden="true"
-          >
+          <span v-else class="flex gap-1" aria-hidden="true">
             <span :class="liveScoreClass(scoreA, scoreB)">{{ scoreA ?? "–" }}</span>
             <span class="text-muted">-</span>
             <span :class="liveScoreClass(scoreB, scoreA)">{{ scoreB ?? "–" }}</span>

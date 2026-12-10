@@ -94,7 +94,7 @@ const ROW_CLASS =
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <div id="stats-player-links" class="flex scroll-mt-4 flex-col gap-2">
     <div class="flex flex-col gap-1">
       <h3 class="text-sm font-medium">{{ t("page.tournaments.statsLinks.title") }}</h3>
       <p class="text-sm text-muted">{{ t("page.tournaments.statsLinks.hint") }}</p>

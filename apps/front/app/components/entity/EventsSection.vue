@@ -29,15 +29,16 @@ const { isConcealed } = useSpoilerFree();
 const groups = computed(() => [
   {
     emptyIcon: "i-fluent-calendar-clock-24-regular",
-    events: upcomingEvents,
     key: "upcoming" as const,
-    live: liveEvents,
+    rows: [
+      ...liveEvents.map((event) => ({ event, live: true })),
+      ...upcomingEvents.map((event) => ({ event, live: false })),
+    ],
   },
   {
     emptyIcon: "i-fluent-checkmark-circle-24-regular",
-    events: pastEvents,
     key: "past" as const,
-    live: [],
+    rows: pastEvents.map((event) => ({ event, live: false })),
   },
 ]);
 
@@ -87,57 +88,26 @@ const eventMeta = (event: EntityEventListItem) =>
             </HubCard>
           </div>
 
-          <div
-            v-else-if="group.live.length > 0 || group.events.length > 0"
-            class="flex flex-col gap-4"
-          >
-            <div v-if="group.live.length > 0" class="flex flex-col gap-2">
-              <h3
-                class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted"
-              >
-                {{ t(`page.${kind}.slug.events.live`) }}
-              </h3>
-              <div class="flex flex-col border border-separator divide-y divide-separator">
-                <SLink
-                  v-for="event in group.live"
-                  :key="event.id"
+          <HubCard v-else-if="group.rows.length > 0">
+            <ul class="flex flex-col">
+              <li v-for="{ event, live } in group.rows" :key="event.id">
+                <HubListItem
                   :to="$localePath(tournamentStagePath(event.event.slug, event.slug))"
-                  class="flex items-center gap-3 p-3 interactive-surface"
+                  class="gap-3"
                 >
-                  <div class="flex-1 min-w-0">
-                    <p class="font-medium truncate">{{ event.event.name }}</p>
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="truncate text-sm font-medium text-highlighted">
+                      {{ event.event.name }}
+                    </span>
                     <HubMeta
                       v-if="eventMeta(event).length > 0"
                       :parts="eventMeta(event)"
-                      class="text-sm text-muted"
+                      class="text-xs text-muted"
                     />
-                  </div>
-                  <MatchLiveBadge />
-                </SLink>
-              </div>
-            </div>
-
-            <div
-              v-if="group.events.length > 0"
-              class="flex flex-col border border-separator divide-y divide-separator"
-            >
-              <SLink
-                v-for="event in group.events"
-                :key="event.id"
-                :to="$localePath(tournamentStagePath(event.event.slug, event.slug))"
-                class="flex items-center gap-3 p-3 interactive-surface"
-              >
-                <div class="flex-1 min-w-0">
-                  <p class="font-medium truncate">{{ event.event.name }}</p>
-                  <HubMeta
-                    v-if="eventMeta(event).length > 0"
-                    :parts="eventMeta(event)"
-                    class="text-sm text-muted"
-                  />
-                </div>
-                <div class="flex shrink-0 items-center gap-2">
+                  </span>
+                  <MatchLiveBadge v-if="live" />
                   <SBadge
-                    v-if="
+                    v-else-if="
                       group.key === 'past' &&
                       event.isWinner &&
                       !isConcealed({ tournamentId: event.id })
@@ -146,13 +116,13 @@ const eventMeta = (event: EntityEventListItem) =>
                   >
                     {{ t(`page.${kind}.slug.events.winner`) }}
                   </SBadge>
-                  <span v-else class="text-xs text-muted">
+                  <span v-else class="shrink-0 text-xs text-muted">
                     {{ t(tournamentStatusLabelKey(event.status)) }}
                   </span>
-                </div>
-              </SLink>
-            </div>
-          </div>
+                </HubListItem>
+              </li>
+            </ul>
+          </HubCard>
 
           <HubCard v-else>
             <div class="flex flex-col items-center gap-2 py-8 px-4 text-center">

@@ -95,8 +95,8 @@ const hasStartgg = computed(() => streams.some((stream) => stream.source === "st
               class="flex min-w-0 items-center gap-2 text-default group-hover:text-highlighted"
               translate="no"
             >
-              <MatchLiveDot v-if="live" />
               <span class="truncate">{{ row.channel }}</span>
+              <MatchLiveDot v-if="live" />
             </span>
             <HubMeta :parts="row.details" class="text-xs text-muted" />
           </span>

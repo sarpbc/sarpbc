@@ -1,7 +1,8 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
+import { LAST_LOGIN_METHOD_COOKIE } from "@sarpbc/types";
 import { betterAuth } from "better-auth";
 import type { BetterAuthOptions } from "better-auth";
-import { jwt } from "better-auth/plugins";
+import { jwt, lastLoginMethod } from "better-auth/plugins";
 import type { Pool } from "pg";
 import { mcpOAuth } from "./oauth/mcp-oauth.plugin";
 import { isRegisteredStandIn } from "./oauth/oauth-client-registration";
@@ -9,6 +10,7 @@ import { comparePasswordHash, hashPassword } from "./password";
 
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const SESSION_REFRESH_SECONDS = 24 * 60 * 60;
+const LAST_LOGIN_METHOD_TTL_SECONDS = 365 * 24 * 60 * 60;
 
 export const AUTH_BASE_PATH = "/auth";
 export const MCP_SCOPE = "sarpbc:mcp";
@@ -137,6 +139,10 @@ export const createBetterAuth = (database: Pool, settings: BetterAuthSettings) =
         schema: snakeCaseSchema(oauthProvider(oauthOptions).schema),
       }),
       mcpOAuth({ defaultScope: MCP_SCOPES_SUPPORTED.join(" "), resource }),
+      lastLoginMethod({
+        cookieName: LAST_LOGIN_METHOD_COOKIE,
+        maxAge: LAST_LOGIN_METHOD_TTL_SECONDS,
+      }),
     ],
     rateLimit: {
       customRules: {

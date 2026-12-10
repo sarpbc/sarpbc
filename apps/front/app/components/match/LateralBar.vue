@@ -55,7 +55,7 @@ const upcomingTitle = computed(() => {
   <div class="w-full flex flex-col">
     <HubRail v-if="hasSchedule" caption="lead" :title="upcomingTitle" :to="$localePath('/matches')">
       <HubCard>
-        <div class="w-full flex flex-col gap-3">
+        <div class="w-full flex flex-col">
           <MatchDiscoveryLink
             v-for="match in visibleLiveMatches"
             :key="match.id"
@@ -84,7 +84,7 @@ const upcomingTitle = computed(() => {
       :to="$localePath('/results')"
     >
       <HubCard>
-        <div class="w-full flex flex-col gap-3">
+        <div class="w-full flex flex-col">
           <MatchDiscoveryLink
             v-for="match in resultMatches"
             :key="match.id"

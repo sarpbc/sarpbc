@@ -81,6 +81,7 @@ const adapters = useDesignAdapters();
     gap: 0.375rem;
     align-items: center;
     height: 1.75rem;
+    border-radius: var(--sb-radius-control);
     padding: 0 0.375rem;
     color: var(--ink);
     font-size: var(--sb-control-text);

@@ -38,3 +38,5 @@ export interface UserList {
   users: UserListItem[];
   total: number;
 }
+
+export const LAST_LOGIN_METHOD_COOKIE = "sarpbc.last_login_method";

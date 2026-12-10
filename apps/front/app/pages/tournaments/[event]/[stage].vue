@@ -169,9 +169,9 @@ setBreadcrumbs(() => {
   <HubPageBody>
     <HubCard v-if="pending" class="min-h-row-stack" aria-live="polite">
       <div class="w-full p-4 animate-pulse flex flex-col gap-3 items-center">
-        <div class="h-3 w-32 rounded bg-elevated" />
-        <div class="h-8 w-full max-w-md rounded bg-elevated" />
-        <div class="h-3 w-48 rounded bg-elevated" />
+        <div class="h-3 w-32 rounded-control bg-elevated" />
+        <div class="h-8 w-full max-w-md rounded-control bg-elevated" />
+        <div class="h-3 w-48 rounded-control bg-elevated" />
       </div>
     </HubCard>
 

@@ -59,7 +59,7 @@ const hasMatches = computed(
     displayGroupedMatches.value.completed.length > 0,
 );
 
-const showUpcomingSectionTitle = computed(
+const showSectionTitles = computed(
   () =>
     displayGroupedMatches.value.upcoming.length > 0 &&
     displayGroupedMatches.value.completed.length > 0,
@@ -82,7 +82,7 @@ const formatDayHeader = (group: { date: Date | null; dateKey: string }) => {
     <div v-else-if="hasMatches" class="flex flex-col gap-4">
       <section v-if="displayGroupedMatches.upcoming.length > 0" class="flex flex-col">
         <h2
-          v-if="showUpcomingSectionTitle"
+          v-if="showSectionTitles"
           class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted"
         >
           {{ t("page.tournaments.id.matchSections.upcoming") }}
@@ -106,17 +106,30 @@ const formatDayHeader = (group: { date: Date | null; dateKey: string }) => {
         </div>
       </section>
 
-      <section
-        v-for="dayGroup in displayGroupedMatches.completed"
-        :key="`completed-${dayGroup.dateKey}`"
-        class="flex flex-col"
-      >
-        <h3 class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted">
-          {{ formatDayHeader(dayGroup) }}
-        </h3>
-        <HubCard class="w-full">
-          <MatchLinkRows :matches="dayGroup.items" variant="result" :source="SOURCE" />
-        </HubCard>
+      <section v-if="displayGroupedMatches.completed.length > 0" class="flex flex-col">
+        <h2
+          v-if="showSectionTitles"
+          class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted"
+        >
+          {{ t("page.tournaments.id.matchSections.results") }}
+        </h2>
+        <div
+          v-for="dayGroup in displayGroupedMatches.completed"
+          :key="`completed-${dayGroup.dateKey}`"
+          class="flex flex-col"
+        >
+          <h3 class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted">
+            {{ formatDayHeader(dayGroup) }}
+          </h3>
+          <HubCard class="w-full">
+            <MatchLinkRows
+              :matches="dayGroup.items"
+              variant="result"
+              :source="SOURCE"
+              :show-date="false"
+            />
+          </HubCard>
+        </div>
       </section>
     </div>
     <HubCard v-else class="flex min-h-row-stack h-row-grid items-center">

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
+import { LAST_LOGIN_METHOD_COOKIE } from "@sarpbc/types";
 import { getApiErrorMessage } from "@sarpbc/utils";
+import type { SocialProvider } from "~/composables/use-auth-flow";
 
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
@@ -24,6 +26,35 @@ const state = reactive<LoginState>({
 
 const pending = ref(false);
 const errorMessage = ref<string | null>(null);
+
+const emailOpen = ref(false);
+const emailInput = useTemplateRef("emailInput");
+
+const focusEmail = () => {
+  if (emailOpen.value) {
+    emailInput.value?.focus();
+  }
+};
+
+type SignInMethod = SocialProvider | "email";
+
+const SIGN_IN_METHODS = [
+  { id: "google", label: "page.authentication.continueWithGoogle" },
+  { id: "twitch", label: "page.authentication.continueWithTwitch" },
+  { id: "email", label: "page.authentication.continueWithEmail" },
+] as const satisfies readonly { id: SignInMethod; label: string }[];
+
+const lastMethod = useCookie<string | null>(LAST_LOGIN_METHOD_COOKIE, { readonly: true });
+
+const chooseMethod = (method: SignInMethod) => {
+  if (method === "email") {
+    emailOpen.value = true;
+
+    return;
+  }
+
+  void socialLogin(method);
+};
 
 onMounted(leaveIfSignedIn);
 
@@ -61,71 +92,85 @@ const signIn = async (event: Event) => {
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-col items-center justify-center px-2">
+  <div class="w-full flex flex-col items-center px-2 pt-16 md:pt-32">
     <HubCrossCard class="w-full max-w-88 p-4">
       <div class="w-full flex flex-col items-center justify-center">
-        <h1 class="w-fit text-xl font-medium tracking-tight">
-          {{ $t("page.authentication.login") }}
+        <img src="/sarpbc.svg" alt="" width="48" height="48" class="size-12" />
+        <h1 class="mt-4 mb-8 text-center text-xl font-medium tracking-tight text-balance">
+          {{ $t("page.authentication.loginTitle") }}
         </h1>
-        <div class="w-fit flex flex-row text-sm text-muted mt-2 mb-6">
-          {{ $t("page.authentication.noAccount") }}&nbsp;
-          <SLink variant="secondary" :to="$localePath('/register')">
-            {{ $t("page.authentication.register") }}
-          </SLink>
-          .
-        </div>
 
-        <SButton
-          icon="i-logos-google-icon"
-          :label="$t('page.authentication.continueWithGoogle')"
-          variant="secondary"
-          block
-          @click="socialLogin('google')"
-        />
+        <Transition name="auth-step" mode="out-in" @after-enter="focusEmail">
+          <div v-if="!emailOpen" key="methods" class="w-full flex flex-col gap-3">
+            <div v-for="method in SIGN_IN_METHODS" :key="method.id" class="relative">
+              <SButton
+                :label="$t(method.label)"
+                variant="secondary"
+                block
+                @click="chooseMethod(method.id)"
+              />
+              <SBadge
+                v-if="lastMethod === method.id"
+                :label="$t('page.authentication.lastUsed')"
+                color="info"
+                class="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2"
+              />
+            </div>
 
-        <SButton
-          icon="i-logos-twitch"
-          :label="$t('page.authentication.continueWithTwitch')"
-          variant="secondary"
-          block
-          class="mt-3"
-          @click="socialLogin('twitch')"
-        />
+            <p class="mt-3 text-center text-sm text-muted">
+              {{ $t("page.authentication.noAccount") }}
+              <SLink variant="secondary" :to="$localePath('/register')">
+                {{ $t("page.authentication.register") }}</SLink
+              >.
+            </p>
+          </div>
 
-        <SSeparator :label="$t('page.authentication.or')" class="my-6" />
+          <div v-else key="email" class="w-full flex flex-col items-center">
+            <form class="w-full h-fit" method="post" @submit="signIn">
+              <SFormField :label="$t('page.authentication.email')" class="w-full pb-4">
+                <SInput
+                  ref="emailInput"
+                  v-model="state.email"
+                  type="email"
+                  autocomplete="email"
+                  spellcheck="false"
+                  class="w-full"
+                />
+              </SFormField>
 
-        <form class="w-full h-fit" method="post" @submit="signIn">
-          <SFormField :label="$t('page.authentication.email')" class="w-full pb-4">
-            <SInput
-              v-model="state.email"
-              type="email"
-              autocomplete="email"
-              spellcheck="false"
-              class="w-full"
+              <SFormField :label="$t('page.authentication.password')" class="w-full pb-8">
+                <SInput
+                  v-model="state.password"
+                  type="password"
+                  autocomplete="current-password"
+                  class="w-full"
+                />
+              </SFormField>
+
+              <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-red-text">
+                {{ errorMessage }}
+              </p>
+
+              <SButton
+                :label="
+                  pending ? $t('page.authentication.loggingIn') : $t('page.authentication.logIn')
+                "
+                type="submit"
+                :loading="pending"
+                :disabled="pending"
+                block
+              />
+            </form>
+
+            <SButton
+              icon="i-fluent-arrow-left-24-regular"
+              :label="$t('page.authentication.otherMethods')"
+              variant="tertiary"
+              class="mt-3"
+              @click="emailOpen = false"
             />
-          </SFormField>
-
-          <SFormField :label="$t('page.authentication.password')" class="w-full pb-8">
-            <SInput
-              v-model="state.password"
-              type="password"
-              autocomplete="current-password"
-              class="w-full"
-            />
-          </SFormField>
-
-          <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-red-text">
-            {{ errorMessage }}
-          </p>
-
-          <SButton
-            :label="pending ? $t('page.authentication.loggingIn') : $t('page.authentication.logIn')"
-            type="submit"
-            :loading="pending"
-            :disabled="pending"
-            block
-          />
-        </form>
+          </div>
+        </Transition>
       </div>
     </HubCrossCard>
   </div>

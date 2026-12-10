@@ -7,6 +7,7 @@ import type {
   ParticipantRef,
   PendingMatchSide,
   Stream,
+  TeamLogos,
 } from "@sarpbc/types";
 import type { ThemedLogo } from "@sarpbc/utils";
 import type { BracketLink, Tournament, TournamentParticipant } from "./tournament";
@@ -40,11 +41,10 @@ interface TeamFormRecord {
   losses: number;
 }
 
-interface TeamFormOpponent {
+interface TeamFormOpponent extends TeamLogos {
   id: string;
   name: string;
   slug?: string;
-  imageUrl?: string;
 }
 
 interface TeamFormMatchScore {

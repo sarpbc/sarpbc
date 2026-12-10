@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { getApiErrorMessage } from "@sarpbc/utils";
+import type { SocialProvider } from "~/composables/use-auth-flow";
 
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
@@ -25,6 +26,45 @@ const state = reactive<RegisterState>({
 });
 
 const errorMessage = ref<string | null>(null);
+
+type RegisterStep = "methods" | "credentials" | "userName";
+
+const step = ref<RegisterStep>("methods");
+const emailInput = useTemplateRef("emailInput");
+const userNameInput = useTemplateRef("userNameInput");
+
+const stepInputs = {
+  credentials: emailInput,
+  methods: null,
+  userName: userNameInput,
+} satisfies Record<RegisterStep, typeof emailInput | null>;
+
+const focusStep = () => {
+  stepInputs[step.value]?.value?.focus();
+};
+
+const toUserName = (event: Event) => {
+  event.preventDefault();
+  step.value = "userName";
+};
+
+type SignInMethod = SocialProvider | "email";
+
+const SIGN_IN_METHODS = [
+  { id: "google", label: "page.authentication.continueWithGoogle" },
+  { id: "twitch", label: "page.authentication.continueWithTwitch" },
+  { id: "email", label: "page.authentication.continueWithEmail" },
+] as const satisfies readonly { id: SignInMethod; label: string }[];
+
+const chooseMethod = (method: SignInMethod) => {
+  if (method === "email") {
+    step.value = "credentials";
+
+    return;
+  }
+
+  void socialLogin(method);
+};
 
 onMounted(leaveIfSignedIn);
 
@@ -54,58 +94,107 @@ const createAccount = async (event: Event) => {
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-col items-center justify-center px-2">
+  <div class="w-full flex flex-col items-center px-2 pt-16 md:pt-32">
     <HubCrossCard class="w-full max-w-88 p-4">
       <div class="w-full flex flex-col items-center justify-center">
-        <h1 class="w-fit text-xl font-medium tracking-tight">
-          {{ $t("page.authentication.register") }}
+        <img src="/sarpbc.svg" alt="" width="48" height="48" class="size-12" />
+        <h1 class="mt-4 mb-8 text-center text-xl font-medium tracking-tight text-balance">
+          {{ $t("page.authentication.registerTitle") }}
         </h1>
-        <div class="w-fit flex flex-row text-sm text-muted mt-2 mb-12">
-          {{ $t("page.authentication.alreadyHaveAnAccount") }}&nbsp;
+
+        <Transition name="auth-step" mode="out-in" @after-enter="focusStep">
+          <div v-if="step === 'methods'" key="methods" class="w-full flex flex-col gap-3">
+            <SButton
+              v-for="method in SIGN_IN_METHODS"
+              :key="method.id"
+              :label="$t(method.label)"
+              variant="secondary"
+              block
+              @click="chooseMethod(method.id)"
+            />
+          </div>
+
+          <div
+            v-else-if="step === 'credentials'"
+            key="credentials"
+            class="w-full flex flex-col items-center"
+          >
+            <form class="w-full h-fit" method="post" @submit="toUserName">
+              <SFormField :label="$t('page.authentication.email')" class="w-full pb-4">
+                <SInput
+                  ref="emailInput"
+                  v-model="state.email"
+                  type="email"
+                  autocomplete="email"
+                  spellcheck="false"
+                  required
+                  class="w-full"
+                />
+              </SFormField>
+
+              <SFormField :label="$t('page.authentication.password')" class="w-full pb-8">
+                <SInput
+                  v-model="state.password"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  class="w-full"
+                />
+              </SFormField>
+
+              <SButton :label="$t('common.next')" type="submit" block />
+            </form>
+
+            <SButton
+              icon="i-fluent-arrow-left-24-regular"
+              :label="$t('page.authentication.otherMethods')"
+              variant="tertiary"
+              class="mt-3"
+              @click="step = 'methods'"
+            />
+          </div>
+
+          <div v-else key="userName" class="w-full flex flex-col items-center">
+            <form class="w-full h-fit" method="post" @submit="createAccount">
+              <SFormField
+                :label="$t('page.authentication.userName')"
+                :description="$t('page.authentication.userNameDescription')"
+                class="w-full pb-8"
+              >
+                <SInput
+                  ref="userNameInput"
+                  v-model="state.userName"
+                  type="text"
+                  autocomplete="username"
+                  spellcheck="false"
+                  required
+                  class="w-full"
+                />
+              </SFormField>
+
+              <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-red-text">
+                {{ errorMessage }}
+              </p>
+
+              <SButton :label="$t('page.authentication.toRegister')" type="submit" block />
+            </form>
+
+            <SButton
+              icon="i-fluent-arrow-left-24-regular"
+              :label="$t('page.authentication.back')"
+              variant="tertiary"
+              class="mt-3"
+              @click="step = 'credentials'"
+            />
+          </div>
+        </Transition>
+
+        <p class="mt-6 text-sm text-muted">
+          {{ $t("page.authentication.alreadyHaveAnAccount") }}
           <SLink variant="secondary" :to="$localePath('/login')">
-            {{ $t("page.authentication.login") }}
-          </SLink>
-          .
-        </div>
-
-        <SButton
-          icon="i-logos-google-icon"
-          :label="$t('page.authentication.continueWithGoogle')"
-          variant="secondary"
-          block
-          @click="socialLogin('google')"
-        />
-
-        <SButton
-          icon="i-logos-twitch"
-          :label="$t('page.authentication.continueWithTwitch')"
-          variant="secondary"
-          block
-          class="mt-3"
-          @click="socialLogin('twitch')"
-        />
-
-        <SSeparator :label="$t('page.authentication.or')" class="my-6" />
-
-        <form class="w-full h-fit" method="post" @submit="createAccount">
-          <SFormField :label="$t('page.authentication.userName')" class="w-full pb-4">
-            <SInput v-model="state.userName" type="text" class="w-full" />
-          </SFormField>
-
-          <SFormField :label="$t('page.authentication.email')" class="w-full pb-4">
-            <SInput v-model="state.email" type="email" class="w-full" />
-          </SFormField>
-
-          <SFormField :label="$t('page.authentication.password')" class="w-full pb-8">
-            <SInput v-model="state.password" type="password" class="w-full" />
-          </SFormField>
-
-          <p v-if="errorMessage" role="alert" class="-mt-4 mb-4 text-sm text-red-text">
-            {{ errorMessage }}
-          </p>
-
-          <SButton :label="$t('page.authentication.toRegister')" type="submit" block />
-        </form>
+            {{ $t("page.authentication.login") }}</SLink
+          >.
+        </p>
       </div>
     </HubCrossCard>
   </div>
