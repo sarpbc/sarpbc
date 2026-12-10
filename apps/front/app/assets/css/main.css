@@ -64,7 +64,6 @@
   }
 }
 
-/* Radius of an image inside a `rounded-surface p-1` tile, so the two corners stay concentric. */
 @utility rounded-surface-inset {
   border-radius: calc(var(--radius-surface) - --spacing(1));
 }
