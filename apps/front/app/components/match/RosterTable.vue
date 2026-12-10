@@ -57,7 +57,7 @@ const showCredit = computed(() => startgg && lineups.length > 0);
         <li v-for="player in column.players" :key="player.slug" class="min-w-0">
           <SLink
             :to="$localePath(playerPath(player.slug))"
-            class="interactive-surface flex min-w-0 flex-col gap-2 rounded-control p-1.5"
+            class="interactive-surface flex min-w-0 flex-col gap-2 p-1"
           >
             <PlayerImg :player-name="player.name" :img="player.imageUrl" size="lg" />
             <span class="flex min-w-0 items-center gap-2 px-0.5">

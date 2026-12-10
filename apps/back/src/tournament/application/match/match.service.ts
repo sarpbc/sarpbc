@@ -3,7 +3,7 @@ import { isRedistributable } from "../../../common/domain/data-source";
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../../common/domain/errors/not-found-error";
 import type { EntityRef } from "../../../common/domain/entity-ref";
-import type { MatchBlockSelector } from "@sarpbc/types";
+import type { MatchBlockSelector, TeamLogos } from "@sarpbc/types";
 import { Match, matchPublicSlug } from "../../domain/match";
 import { assertMatchDeletable } from "../../domain/match-deletion";
 import type { MatchListKind, MatchListQueryOptions } from "./match-list-filters";
@@ -32,7 +32,7 @@ interface TeamFormMatchEntry {
   slug: string;
   beginAt?: Date | null;
   endAt?: Date | null;
-  opponent: { id: string; name: string; slug?: string | null; imageUrl?: string | null };
+  opponent: TeamLogos & { id: string; name: string; slug?: string | null };
   score: { team: number | null; opponent: number | null };
   outcome: "win" | "loss" | null;
 }
@@ -83,8 +83,11 @@ const toTeamFormEntry = (match: Match, teamId: string) => {
     endAt: match.endAt,
     id: match.id,
     opponent: {
+      darkModeImageUrl: opponent.darkModeImageUrl,
       id: opponent.id,
       imageUrl: opponent.imageUrl,
+      logoDarkUrl: opponent.logoDarkUrl,
+      logoLightUrl: opponent.logoLightUrl,
       name: opponent.name,
       slug: opponent.slug,
     },

@@ -189,6 +189,7 @@ const selectedLabel = computed(
 
   .sb-listbox__item {
     display: flex;
+    border-radius: var(--sb-radius-control);
     gap: 0.375rem;
     align-items: center;
     justify-content: space-between;

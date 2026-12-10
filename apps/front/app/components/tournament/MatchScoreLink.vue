@@ -172,7 +172,7 @@ const participantRowClass = (participantId: string | null) => {
     <template v-else>
       <div
         :class="[
-          'w-full grid grid-cols-[1fr_auto] items-center gap-1 rounded-xs px-0.5',
+          'w-full grid grid-cols-[1fr_auto] items-center gap-1 rounded-control px-0.5',
           participantRowClass(participantAId),
         ]"
       >
@@ -196,7 +196,7 @@ const participantRowClass = (participantId: string | null) => {
       </div>
       <div
         :class="[
-          'w-full grid grid-cols-[1fr_auto] items-center gap-1 rounded-xs px-0.5',
+          'w-full grid grid-cols-[1fr_auto] items-center gap-1 rounded-control px-0.5',
           participantRowClass(participantBId),
         ]"
       >

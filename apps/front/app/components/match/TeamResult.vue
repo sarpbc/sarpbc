@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { participantLogo, participantName, playerPath, teamPath } from "@sarpbc/utils";
 import type { TournamentParticipant } from "~/types/tournament";
+import { shortTeamName } from "~/utils/short-team-name";
 
 const { t } = useI18n();
 
@@ -50,9 +51,20 @@ const nameClass = computed(() => {
       <TeamImg :team-name="name" size="md" />
       {{ name }}
     </span>
-    <span v-else-if="candidates" class="block text-center text-balance text-muted wrap-anywhere">{{
-      t("components.match.eitherTeam", { teamA: candidates[0], teamB: candidates[1] })
-    }}</span>
+    <i18n-t
+      v-else-if="candidates"
+      keypath="components.match.eitherTeam"
+      tag="span"
+      scope="global"
+      class="flex max-w-full flex-col items-center text-center text-muted wrap-anywhere"
+    >
+      <template #teamA>
+        <span class="text-balance">{{ shortTeamName(candidates[0]) }}</span>
+      </template>
+      <template #teamB>
+        <span class="text-balance">{{ shortTeamName(candidates[1]) }}</span>
+      </template>
+    </i18n-t>
     <span v-else class="block truncate text-center text-muted">{{
       t("page.match.detail.unknownTeam")
     }}</span>

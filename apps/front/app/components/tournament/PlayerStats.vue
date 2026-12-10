@@ -7,7 +7,16 @@ import type {
   TournamentPlayerStatsResponse,
 } from "@sarpbc/types";
 
-const { stats, pending, error, caption, emptyTitle, teamFilter, overall } = defineProps<{
+const {
+  stats,
+  pending,
+  error,
+  caption,
+  emptyTitle,
+  teamFilter,
+  overall,
+  tournamentId = null,
+} = defineProps<{
   stats: TournamentPlayerStatsResponse | null;
   pending: boolean;
   error: boolean;
@@ -15,11 +24,24 @@ const { stats, pending, error, caption, emptyTitle, teamFilter, overall } = defi
   emptyTitle: string;
   teamFilter?: boolean;
   overall?: boolean;
+  tournamentId?: string | null;
 }>();
 
 const emit = defineEmits<{ retry: [] }>();
 
 const { t, locale } = useI18n();
+const staffMode = useStaffMode();
+const config = useRuntimeConfig();
+
+const unlinkedAccounts = computed(() =>
+  staffMode.can("tournaments.manage") ? (stats?.unlinkedAccounts ?? 0) : 0,
+);
+
+const accountLinksUrl = computed(() =>
+  tournamentId === null
+    ? null
+    : `${config.public.adminUrl.replace(/\/$/u, "")}/tournaments/${tournamentId}#stats-player-links`,
+);
 
 type View = "totals" | "perGame";
 
@@ -190,7 +212,7 @@ const rows = computed(() => {
     );
 });
 
-const ROWS_PER_PAGE = 50;
+const ROWS_PER_PAGE = 100;
 const page = ref(1);
 
 watch([rows, view], () => {
@@ -325,14 +347,16 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
               {{ (page - 1) * ROWS_PER_PAGE + index + 1 }}
             </span>
             <TeamImg
-              v-if="overall"
-              :team-name="row.player.currentTeam?.name"
-              :logo="row.player.currentTeam"
+              :team-name="overall ? row.player.currentTeam?.name : row.teams[0]?.name"
+              :logo="overall ? row.player.currentTeam : row.teams[0]"
               size="xs"
             />
             <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-row text-default group-hover:text-highlighted">
-                {{ row.player.name }}
+              <span class="flex min-w-0 items-center gap-1.5">
+                <FlagIcon :nationality="row.player.nationality" class="shrink-0" />
+                <span class="truncate text-row text-default group-hover:text-highlighted">
+                  {{ row.player.name }}
+                </span>
               </span>
               <HubMeta
                 :parts="[
@@ -358,26 +382,27 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
         class="hidden md:block"
       >
         <template #player-cell="{ row }">
-          <span v-if="overall" class="flex min-w-0 items-center gap-2">
+          <span class="flex min-w-0 items-center gap-2">
             <TeamImg
+              v-if="overall"
               :team-name="row.original.player.currentTeam?.name"
               :logo="row.original.player.currentTeam"
               size="xs"
             />
+            <FlagIcon :nationality="row.original.player.nationality" class="shrink-0" />
             <SLink :to="$localePath(playerPath(row.original.player.slug))" class="truncate">
               {{ row.original.player.name }}
             </SLink>
           </span>
-          <SLink
-            v-else
-            :to="$localePath(playerPath(row.original.player.slug))"
-            class="block truncate"
-          >
-            {{ row.original.player.name }}
-          </SLink>
         </template>
         <template #team-cell="{ row }">
           <span v-if="row.original.teams[0]" class="flex min-w-0 items-center gap-1">
+            <TeamImg
+              :team-name="row.original.teams[0].name"
+              :logo="row.original.teams[0]"
+              size="xs"
+              class="me-1"
+            />
             <SLink
               v-if="row.original.teams[0].slug"
               :to="$localePath(teamPath(row.original.teams[0].slug))"
@@ -403,12 +428,23 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
         <SPagination v-model:page="page" :total="rows.length" :items-per-page="ROWS_PER_PAGE" />
       </div>
 
-      <p
-        v-if="stats && stats.unlinkedAccounts > 0"
-        class="flex min-h-row items-center px-2 text-xs text-muted"
+      <div
+        v-if="unlinkedAccounts > 0"
+        class="flex min-h-row flex-wrap items-center justify-between gap-2 px-2"
       >
-        {{ t("page.tournaments.stats.unlinked", stats.unlinkedAccounts) }}
-      </p>
+        <p class="text-xs text-muted">
+          {{ t("page.tournaments.stats.unlinked", unlinkedAccounts) }}
+        </p>
+        <SButton
+          v-if="accountLinksUrl"
+          :to="accountLinksUrl"
+          variant="secondary"
+          size="sm"
+          icon="i-fluent-link-24-regular"
+        >
+          {{ t("page.tournaments.stats.linkAccounts") }}
+        </SButton>
+      </div>
     </HubCard>
   </div>
 </template>

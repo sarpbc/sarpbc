@@ -15,8 +15,16 @@ const service = new TournamentPlayerStatsService(
           {
             games: 2,
             lastPlayedAt: null,
-            player: { currentTeam: null, id: "zen", name: "zen", slug: "zen" },
-            team: { id: "team-vit", name: "Vitality", slug: "vitality" },
+            player: { currentTeam: null, id: "zen", name: "zen", nationality: null, slug: "zen" },
+            team: {
+              darkModeImageUrl: null,
+              id: "team-vit",
+              imageUrl: null,
+              logoDarkUrl: null,
+              logoLightUrl: null,
+              name: "Vitality",
+              slug: "vitality",
+            },
             teamGoals: 6,
             totals: { assists: 2, demolitions: 0, goals: 2, saves: 2, shots: 4 },
           },

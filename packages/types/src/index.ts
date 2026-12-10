@@ -2,7 +2,7 @@ import type { PlayerAwardType } from "./player-award";
 import type { NewsType } from "./news";
 import type { TransferType } from "./transfer";
 
-export { STAFF_PERMISSIONS, STAFF_ROLES } from "./user";
+export { LAST_LOGIN_METHOD_COOKIE, STAFF_PERMISSIONS, STAFF_ROLES } from "./user";
 
 export type { StaffRole, StaffPermission, User, UserList, UserListItem } from "./user";
 

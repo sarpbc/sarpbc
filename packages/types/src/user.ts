@@ -38,3 +38,6 @@ export interface UserList {
   users: UserListItem[];
   total: number;
 }
+
+/** Readable cookie the API sets after a successful sign-in, holding the method used: `google`, `twitch` or `email`. */
+export const LAST_LOGIN_METHOD_COOKIE = "sarpbc.last_login_method";

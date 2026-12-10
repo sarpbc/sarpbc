@@ -30,8 +30,16 @@ interface PrizeState {
 }
 
 const { playerStats } = fakePlayerStats({
-  player: { currentTeam: null, id: "p1", name: "Scout", slug: "scout" },
-  team: { id: "team-kc", name: "Karmine Corp", slug: "karmine-corp" },
+  player: { currentTeam: null, id: "p1", name: "Scout", nationality: null, slug: "scout" },
+  team: {
+    darkModeImageUrl: null,
+    id: "team-kc",
+    imageUrl: null,
+    logoDarkUrl: null,
+    logoLightUrl: null,
+    name: "Karmine Corp",
+    slug: "karmine-corp",
+  },
   teamGoals: 4,
   totals: { assists: 1, demolitions: 1, goals: 2, saves: 0, shots: 4 },
 });

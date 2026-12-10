@@ -3,6 +3,7 @@ import type {
   MatchGameStats,
   MatchGameTeamStats,
   RecordVenue,
+  TournamentPlayerStatsTeam,
   TournamentStatsGame,
 } from "@sarpbc/types";
 import { EntityManager } from "@mikro-orm/postgresql";
@@ -137,6 +138,34 @@ const count = z.coerce.number().int().nonnegative();
 
 const summaryRows = z.array(z.object({ games: count, unlinked_accounts: count }));
 
+const statsTeamColumns = {
+  team_dark_mode_image_url: z.string().nullable(),
+  team_id: z.string().nullable(),
+  team_image_url: z.string().nullable(),
+  team_logo_dark_url: z.string().nullable(),
+  team_logo_light_url: z.string().nullable(),
+  team_name: z.string().nullable(),
+  team_slug: z.string().nullable(),
+};
+
+const TEAM_COLUMNS = `tm.id as team_id, tm.name as team_name, tm.slug as team_slug,
+  tm.image_url as team_image_url, tm.dark_mode_image_url as team_dark_mode_image_url,
+  tm.logo_light_url as team_logo_light_url, tm.logo_dark_url as team_logo_dark_url`;
+
+const toStatsTeam = (
+  row: z.infer<z.ZodObject<typeof statsTeamColumns>> & { lineup_id: string | null },
+  lineups: Map<string, string>,
+) =>
+  ({
+    darkModeImageUrl: row.team_dark_mode_image_url,
+    id: row.team_id,
+    imageUrl: row.team_image_url,
+    logoDarkUrl: row.team_logo_dark_url,
+    logoLightUrl: row.team_logo_light_url,
+    name: row.team_name ?? lineups.get(row.lineup_id ?? "") ?? "",
+    slug: row.team_slug,
+  }) satisfies TournamentPlayerStatsTeam;
+
 const tallyRows = z.array(
   z.object({
     assists: count,
@@ -153,13 +182,12 @@ const tallyRows = z.array(
     lineup_id: z.string().nullable(),
     player_id: z.string(),
     player_name: z.string(),
+    player_nationality: z.string().nullable(),
     player_slug: z.string(),
     saves: count,
     shots: count,
     team_goals: count,
-    team_id: z.string().nullable(),
-    team_name: z.string().nullable(),
-    team_slug: z.string().nullable(),
+    ...statsTeamColumns,
   }),
 );
 
@@ -177,9 +205,7 @@ const eventTallyRows = z.array(
     saves: count,
     shots: count,
     team_goals: count,
-    team_id: z.string().nullable(),
-    team_name: z.string().nullable(),
-    team_slug: z.string().nullable(),
+    ...statsTeamColumns,
   }),
 );
 
@@ -491,7 +517,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     const rows = tallyRows.parse(
       await connection.execute(
         `select pl.id as player_id, pl.name as player_name, pl.slug as player_slug,
-          tm.id as team_id, tm.name as team_name, tm.slug as team_slug,
+          pl.nationality as player_nationality, ${TEAM_COLUMNS},
           ct.name as current_team_name, ct.slug as current_team_slug,
           ct.image_url as current_team_image_url,
           ct.dark_mode_image_url as current_team_dark_mode_image_url,
@@ -537,13 +563,10 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
                 },
           id: row.player_id,
           name: row.player_name,
+          nationality: row.player_nationality,
           slug: row.player_slug,
         },
-        team: {
-          id: row.team_id,
-          name: row.team_name ?? lineups.get(row.lineup_id ?? "") ?? "",
-          slug: row.team_slug,
-        },
+        team: toStatsTeam(row, lineups),
         teamGoals: row.team_goals,
         totals: {
           assists: row.assists,
@@ -563,7 +586,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     const rows = eventTallyRows.parse(
       await this.em.getConnection().execute(
         `select e.id as event_id, e.name as event_name, e.slug as event_slug,
-          tm.id as team_id, tm.name as team_name, tm.slug as team_slug,
+          ${TEAM_COLUMNS},
           case when tm.id is null then part.id end as lineup_id,
           count(distinct r.game_id) as games,
           sum(p.goals) as goals, sum(p.assists) as assists, sum(p.saves) as saves,
@@ -587,11 +610,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
       event: { id: row.event_id, name: row.event_name, slug: row.event_slug },
       games: row.games,
       lastPlayedAt: row.last_played_at,
-      team: {
-        id: row.team_id,
-        name: row.team_name ?? lineups.get(row.lineup_id ?? "") ?? "",
-        slug: row.team_slug,
-      },
+      team: toStatsTeam(row, lineups),
       teamGoals: row.team_goals,
       totals: {
         assists: row.assists,

@@ -77,8 +77,16 @@ const stages = new Map(
 
 describe(EventController, () => {
   const stats = fakePlayerStats({
-    player: { currentTeam: null, id: "zen", name: "zen", slug: "zen" },
-    team: { id: "team-vit", name: "Vitality", slug: "vitality" },
+    player: { currentTeam: null, id: "zen", name: "zen", nationality: null, slug: "zen" },
+    team: {
+      darkModeImageUrl: null,
+      id: "team-vit",
+      imageUrl: null,
+      logoDarkUrl: null,
+      logoLightUrl: null,
+      name: "Vitality",
+      slug: "vitality",
+    },
     teamGoals: 0,
     totals: { assists: 0, demolitions: 0, goals: 0, saves: 0, shots: 0 },
   });

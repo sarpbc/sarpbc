@@ -17,6 +17,13 @@ const counts = z.object({
   shots: z.number(),
 });
 
+const logos = {
+  darkModeImageUrl: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+  logoDarkUrl: z.string().nullable(),
+  logoLightUrl: z.string().nullable(),
+};
+
 const response = z.object({
   games: z.number(),
   players: z.array(
@@ -25,23 +32,20 @@ const response = z.object({
       goalParticipation: z.number().nullable(),
       perGame: counts,
       player: z.object({
-        currentTeam: z
-          .object({
-            darkModeImageUrl: z.string().nullable(),
-            imageUrl: z.string().nullable(),
-            logoDarkUrl: z.string().nullable(),
-            logoLightUrl: z.string().nullable(),
-            name: z.string(),
-            slug: z.string(),
-          })
-          .nullable(),
+        currentTeam: z.object({ ...logos, name: z.string(), slug: z.string() }).nullable(),
         id: z.string(),
         name: z.string(),
+        nationality: z.string().nullable(),
         slug: z.string(),
       }),
       shootingPercentage: z.number().nullable(),
       teams: z.array(
-        z.object({ id: z.string().nullable(), name: z.string(), slug: z.string().nullable() }),
+        z.object({
+          ...logos,
+          id: z.string().nullable(),
+          name: z.string(),
+          slug: z.string().nullable(),
+        }),
       ),
       totals: counts,
     }),

@@ -165,7 +165,7 @@ export interface PlayerStatCounts {
   demolitions: number;
 }
 
-export interface TournamentPlayerStatsTeam {
+export interface TournamentPlayerStatsTeam extends TeamLogos {
   id: string | null;
   name: string;
   slug: string | null;
@@ -185,7 +185,13 @@ export interface PlayerStatLine {
 }
 
 export interface TournamentPlayerStats extends PlayerStatLine {
-  player: { id: string; name: string; slug: string; currentTeam: PlayerStatsCurrentTeam | null };
+  player: {
+    id: string;
+    name: string;
+    slug: string;
+    nationality: string | null;
+    currentTeam: PlayerStatsCurrentTeam | null;
+  };
   /** Most recently played for first. */
   teams: TournamentPlayerStatsTeam[];
 }

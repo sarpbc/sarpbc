@@ -647,7 +647,6 @@
         "events": {
           "sectionTitle": "Eventos",
           "error": "No se pudieron cargar los eventos de este jugador. Revisa tu conexión e inténtalo de nuevo.",
-          "live": "En vivo",
           "winner": "Ganador",
           "headings": {
             "upcoming": "Próximos",
@@ -725,7 +724,6 @@
         "events": {
           "sectionTitle": "Eventos",
           "error": "No se pudieron cargar los eventos de este miembro del staff. Revisa tu conexión e inténtalo de nuevo.",
-          "live": "En vivo",
           "winner": "Ganador",
           "headings": {
             "upcoming": "Próximos",
@@ -831,7 +829,6 @@
         "events": {
           "sectionTitle": "Eventos",
           "error": "No se pudieron cargar los eventos de este equipo. Revisa tu conexión e inténtalo de nuevo.",
-          "live": "En vivo",
           "winner": "Ganador",
           "headings": {
             "upcoming": "Próximos",
@@ -910,6 +907,7 @@
         },
         "matchSections": {
           "upcoming": "Próximos",
+          "results": "Resultados",
           "unknownDate": "Fecha por definir"
         },
         "participants": {
@@ -992,6 +990,7 @@
         "empty": "Aún no hay estadísticas de jugadores para este torneo.",
         "emptyHint": "Las estadísticas aparecen cuando se importan las repeticiones de las partidas desde Ballchasing.",
         "unlinked": "No se muestra {count} cuenta de juego sin vincular a un jugador. | No se muestran {count} cuentas de juego sin vincular a un jugador.",
+        "linkAccounts": "Vincular cuentas",
         "formerTeams": "También jugó con {teams}",
         "error": "No se pudieron cargar las estadísticas de jugadores. Revisa tu conexión e inténtalo de nuevo."
       },
@@ -1279,16 +1278,22 @@
     },
     "authentication": {
       "login": "Iniciar sesión",
+      "loginTitle": "Inicia sesión en sarpbc.org",
+      "registerTitle": "Únete a sarpbc.org",
       "email": "Correo electrónico",
       "password": "Contraseña",
       "noAccount": "¿No tienes cuenta?",
       "register": "Registrarse",
       "continueWithGoogle": "Continuar con Google",
       "continueWithTwitch": "Continuar con Twitch",
-      "or": "o",
+      "continueWithEmail": "Continuar con correo electrónico",
+      "otherMethods": "Otras opciones",
+      "back": "Volver",
+      "lastUsed": "Último usado",
       "logIn": "Iniciar sesión",
       "loggingIn": "Iniciando sesión…",
       "userName": "Nombre de usuario",
+      "userNameDescription": "Así te verán los demás miembros en sarpbc.org.",
       "alreadyHaveAnAccount": "¿Ya tienes una cuenta?",
       "toRegister": "Regístrate",
       "errors": {

@@ -42,8 +42,16 @@ const unusedLineups = new MatchLineupService(
 const unusedGameStats = { byMatch: async () => [] };
 
 const fakeStats = fakePlayerStats({
-  player: { currentTeam: null, id: "zen", name: "zen", slug: "zen" },
-  team: { id: "team-vit", name: "Vitality", slug: "vitality" },
+  player: { currentTeam: null, id: "zen", name: "zen", nationality: null, slug: "zen" },
+  team: {
+    darkModeImageUrl: null,
+    id: "team-vit",
+    imageUrl: null,
+    logoDarkUrl: null,
+    logoLightUrl: null,
+    name: "Vitality",
+    slug: "vitality",
+  },
   teamGoals: 2,
   totals: { assists: 0, demolitions: 1, goals: 1, saves: 2, shots: 3 },
 });

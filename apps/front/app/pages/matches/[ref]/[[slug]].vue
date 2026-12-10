@@ -8,6 +8,7 @@ import { buildMatchSportsEvent } from "~/utils/structuredData/tournament-sports-
 import {
   distinctStageName,
   matchPath,
+  participantLogo,
   participantName,
   tournamentEventPath,
   tournamentStageLabel,
@@ -385,21 +386,21 @@ const scoreboardLabel = computed(() => {
           <div
             class="flex w-full flex-col items-center justify-center gap-3 px-4 py-5 animate-pulse"
           >
-            <div class="size-8 rounded bg-elevated" />
+            <div class="size-8 rounded-control bg-elevated" />
             <div
               class="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3"
             >
-              <div class="h-6 w-28 justify-self-end rounded bg-elevated" />
-              <div class="h-7 w-14 justify-self-center rounded bg-elevated" />
-              <div class="h-6 w-28 justify-self-start rounded bg-elevated" />
+              <div class="h-6 w-28 justify-self-end rounded-control bg-elevated" />
+              <div class="h-7 w-14 justify-self-center rounded-control bg-elevated" />
+              <div class="h-6 w-28 justify-self-start rounded-control bg-elevated" />
             </div>
           </div>
         </HubCrossCard>
         <HubRail>
           <HubCard class="p-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-px animate-pulse">
-              <div class="h-24 rounded bg-elevated" />
-              <div class="h-24 rounded bg-elevated" />
+              <div class="h-24 rounded-control bg-elevated" />
+              <div class="h-24 rounded-control bg-elevated" />
             </div>
           </HubCard>
         </HubRail>
@@ -569,6 +570,7 @@ const scoreboardLabel = computed(() => {
                     : undefined
                 "
                 :team-name="participantLabel(participant)"
+                :team-logo="participantLogo(participant)"
                 :team-form="participant.team ? teamForms[participant.team.id] : undefined"
                 :concealed="historyConcealed"
               />

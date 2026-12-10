@@ -647,7 +647,6 @@
         "events": {
           "sectionTitle": "Events",
           "error": "Could not load this player's events. Check your connection and try again.",
-          "live": "Live Now",
           "winner": "Winner",
           "headings": {
             "upcoming": "Upcoming",
@@ -725,7 +724,6 @@
         "events": {
           "sectionTitle": "Events",
           "error": "Could not load this staff member's events. Check your connection and try again.",
-          "live": "Live Now",
           "winner": "Winner",
           "headings": {
             "upcoming": "Upcoming",
@@ -831,7 +829,6 @@
         "events": {
           "sectionTitle": "Events",
           "error": "Could not load this team's events. Check your connection and try again.",
-          "live": "Live Now",
           "winner": "Winner",
           "headings": {
             "upcoming": "Upcoming",
@@ -910,6 +907,7 @@
         },
         "matchSections": {
           "upcoming": "Upcoming",
+          "results": "Results",
           "unknownDate": "Date TBD"
         },
         "participants": {
@@ -992,6 +990,7 @@
         "empty": "No player stats for this tournament yet.",
         "emptyHint": "Stats appear once the game replays are imported from Ballchasing.",
         "unlinked": "{count} game account not linked to a player is not shown. | {count} game accounts not linked to a player are not shown.",
+        "linkAccounts": "Link accounts",
         "formerTeams": "Also played for {teams}",
         "error": "Could not load the player stats. Check your connection and try again."
       },
@@ -1279,16 +1278,22 @@
     },
     "authentication": {
       "login": "Login",
+      "loginTitle": "Login to sarpbc.org",
+      "registerTitle": "Join sarpbc.org",
       "email": "Email",
       "password": "Password",
       "noAccount": "No account?",
       "register": "Register",
       "continueWithGoogle": "Continue with Google",
       "continueWithTwitch": "Continue with Twitch",
-      "or": "or",
+      "continueWithEmail": "Continue with email",
+      "otherMethods": "Other options",
+      "back": "Back",
+      "lastUsed": "Last used",
       "logIn": "Log In",
       "loggingIn": "Logging in…",
       "userName": "Username",
+      "userNameDescription": "This is how other members see you on sarpbc.org.",
       "alreadyHaveAnAccount": "Already have an account?",
       "toRegister": "Register",
       "errors": {

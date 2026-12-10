@@ -57,7 +57,7 @@ const onClick = useLinkDelegation((link) => {
       :data-match-id="match.id"
       class="block interactive-surface touch-manipulation"
     >
-      <MatchResultRow v-if="variant === 'result'" :match="match" />
+      <MatchResultRow v-if="variant === 'result'" :match="match" :show-date="showDate" />
       <MatchRow v-else :match="match" :live="isLive(match.id)" :show-date="showDate" />
     </a>
   </div>

@@ -5,9 +5,14 @@ import { parseMatchDate } from "~/utils/calendar-day";
 import { getMatchParticipantScore } from "~/utils/match-score";
 import { shortTeamName } from "~/utils/short-team-name";
 
-const { match, stacked = false } = defineProps<{
+const {
+  match,
+  stacked = false,
+  showDate = true,
+} = defineProps<{
   match: MatchRowItem;
   stacked?: boolean;
+  showDate?: boolean;
 }>();
 
 const teamA = computed(() => match.participants?.[0]);
@@ -71,7 +76,7 @@ const sides = computed(() =>
 
 <template>
   <HubListItem v-if="stacked" class="min-w-0">
-    <div v-if="sides.length === 2" class="flex w-full min-w-0 flex-col gap-1 text-sm">
+    <div v-if="sides.length === 2" class="flex w-full min-w-0 flex-col gap-1 text-sm leading-4">
       <div
         v-for="side in sides"
         :key="side.participant.id"
@@ -79,7 +84,7 @@ const sides = computed(() =>
       >
         <TeamImg :team-name="side.name" :logo="participantLogo(side.participant)" size="xs" />
         <span class="truncate" :class="participantClass(side.participant.id)" :title="side.name">
-          {{ side.name || $t("components.match.tbd") }}
+          {{ shortTeamName(side.name) || $t("components.match.tbd") }}
         </span>
         <SpoilerHidden v-if="concealed" />
         <span v-else class="tabular-nums" :class="participantClass(side.participant.id)">
@@ -94,7 +99,11 @@ const sides = computed(() =>
   <HubListItem v-else class="min-w-0">
     <div
       v-if="teamA && teamB"
-      class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(2.5rem,auto)_auto_minmax(0,1fr)] items-center gap-x-2 text-sm sm:grid-cols-[minmax(0,10rem)_auto_minmax(2.5rem,auto)_auto_minmax(0,10rem)_minmax(0,1fr)]"
+      class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(3rem,auto)_auto_minmax(0,1fr)] items-center gap-x-2 text-sm"
+      :class="{
+        'sm:grid-cols-[minmax(0,10rem)_auto_minmax(3rem,auto)_auto_minmax(0,10rem)_minmax(0,1fr)]':
+          showDate,
+      }"
     >
       <span class="truncate text-end" :class="participantClass(teamA.id)" :title="nameA">
         {{ shortTeamName(nameA) || $t("components.match.tbd") }}
@@ -117,7 +126,7 @@ const sides = computed(() =>
         {{ shortTeamName(nameB) || $t("components.match.tbd") }}
       </span>
       <time
-        v-if="date"
+        v-if="showDate && date"
         :datetime="parseMatchDate(match.beginAt)?.toISOString()"
         class="hidden text-end text-xs text-muted tabular-nums sm:block"
       >
