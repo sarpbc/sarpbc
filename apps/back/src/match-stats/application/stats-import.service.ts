@@ -223,9 +223,10 @@ export class StatsImportService {
       const matches = await this.candidates.eventMatches(statsImport.eventId);
       const replayIds = replays.map((replay) => replay.id);
 
-      const [stored, excluded] = await Promise.all([
+      const [stored, excluded, incomplete] = await Promise.all([
         this.games.locations(replayIds),
         this.games.excluded(replayIds),
+        this.games.withoutRatingInputs(replayIds),
       ]);
 
       const rosters = new Map(
@@ -242,7 +243,7 @@ export class StatsImportService {
       await this.imports.save(statsImport);
 
       await mapSequentially(assignments, async (assignment) => {
-        const items = await this.process(source, assignment, rosters);
+        const items = await this.process(source, assignment, rosters, incomplete);
         statsImport.items.push(...items);
         statsImport.processed += items.length;
         await this.imports.save(statsImport);
@@ -276,6 +277,7 @@ export class StatsImportService {
     source: BallchasingSource,
     assignment: ReplayAssignment,
     rosters: ReadonlyMap<string, RosterPlayer[]>,
+    incomplete: ReadonlySet<string>,
   ) {
     switch (assignment.kind) {
       case "unmatched": {
@@ -291,6 +293,10 @@ export class StatsImportService {
       }
 
       case "stored": {
+        if (incomplete.has(assignment.replay.id)) {
+          await this.fillRatingInputs(source, assignment.replay.id);
+        }
+
         return [
           {
             ...itemBase(assignment.replay),
@@ -323,6 +329,18 @@ export class StatsImportService {
 
         return exhaustive satisfies StatsImportItem[];
       }
+    }
+  }
+
+  private async fillRatingInputs(source: BallchasingSource, replayId: string) {
+    try {
+      const stats = await source.replayStats(replayId);
+
+      if (stats !== null) {
+        await this.games.fillRatingInputs(replayId, stats.players);
+      }
+    } catch (error) {
+      this.reportFailure(error);
     }
   }
 

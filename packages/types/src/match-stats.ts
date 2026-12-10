@@ -215,7 +215,7 @@ export interface TournamentPlayerStats extends PlayerStatLine {
   };
   /** Most recently played for first. */
   teams: TournamentPlayerStatsTeam[];
-  /** Rating v0 against the other rows of the response, whose average is 1; null without enough analysed play. */
+  /** Rating against the other rows of the response, whose average is 1; null under ten minutes of play Ballchasing timed. */
   rating: number | null;
 }
 

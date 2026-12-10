@@ -1,4 +1,4 @@
-use super::geometry::{BLUE, Vec3};
+use super::geometry::Vec3;
 
 /// Positions of the six 100-boost pads of a standard soccar field.
 pub const BIG_PADS: [Vec3; 6] = [
@@ -17,21 +17,19 @@ pub const BIG_PAD_RADIUS: f32 = 350.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pickup {
     Small,
-    Big { stolen: bool },
+    Big,
 }
 
-/// Classifies a pickup from the collecting car's position and team.
-pub fn classify(car: Vec3, team: u8) -> Pickup {
-    BIG_PADS
+/// Classifies a pickup from the collecting car's position.
+pub fn classify(car: Vec3) -> Pickup {
+    if BIG_PADS
         .iter()
-        .find(|pad| pad.distance_xy(car) <= BIG_PAD_RADIUS)
-        .map_or(Pickup::Small, |pad| Pickup::Big {
-            stolen: if team == BLUE {
-                pad.y > 0.0
-            } else {
-                pad.y < 0.0
-            },
-        })
+        .any(|pad| pad.distance_xy(car) <= BIG_PAD_RADIUS)
+    {
+        Pickup::Big
+    } else {
+        Pickup::Small
+    }
 }
 
 /// Converts the replicated boost amount (0 to 255) to percent.
@@ -44,20 +42,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classifies_pads_by_position_and_side() {
-        assert_eq!(
-            classify(Vec3::new(3000.0, 4000.0, 17.0), 0),
-            Pickup::Big { stolen: true }
-        );
-        assert_eq!(
-            classify(Vec3::new(3000.0, 4000.0, 17.0), 1),
-            Pickup::Big { stolen: false }
-        );
-        assert_eq!(
-            classify(Vec3::new(3584.0, 100.0, 17.0), 1),
-            Pickup::Big { stolen: false }
-        );
-        assert_eq!(classify(Vec3::new(0.0, -2816.0, 17.0), 0), Pickup::Small);
+    fn classifies_pads_by_position() {
+        assert_eq!(classify(Vec3::new(3000.0, 4000.0, 17.0)), Pickup::Big);
+        assert_eq!(classify(Vec3::new(3584.0, 100.0, 17.0)), Pickup::Big);
+        assert_eq!(classify(Vec3::new(0.0, -2816.0, 17.0)), Pickup::Small);
         assert_eq!(percent(255), 100.0);
     }
 }

@@ -960,6 +960,7 @@
         "sortBy": "Ordenar por",
         "gamesCount": "{count} jogo | {count} jogos",
         "metric": {
+          "rating": "Nota",
           "games": "Jogos disputados",
           "goals": "Gols",
           "assists": "Assistências",
@@ -970,6 +971,10 @@
           "goalParticipation": "Participação em gols"
         },
         "columns": {
+          "rating": {
+            "short": "Nota",
+            "label": "Nota: impacto por minuto em relação aos outros jogadores, sendo 1,00 a média"
+          },
           "games": {
             "short": "J",
             "label": "Jogos disputados"

@@ -1,7 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { IntegrationError } from "../../../common/domain/errors/integration-error";
-import type { BallchasingSource } from "../../application/ports";
+import type { BallchasingSource, ReplayPlayerStats } from "../../application/ports";
 import { BALLCHASING_HOST } from "../../domain/ballchasing-ref";
 import { nonBlank } from "../../../common/domain/text";
 import type { ReplaySummary, Side } from "../../domain/replay-matching";
@@ -52,10 +52,19 @@ const detailSide = z.object({
   players: z
     .array(
       z.object({
+        end_time: z.number().nonnegative().optional(),
         id: z.object({ id: z.string(), platform: z.string() }).optional(),
         name: z.string(),
+        start_time: z.number().nonnegative().optional(),
         stats: z.object({
-          core: z.object({ assists: count, goals: count, saves: count, shots: count }),
+          boost: z.object({ count_stolen_big: count }).optional(),
+          core: z.object({
+            assists: count,
+            goals: count,
+            saves: count,
+            score: z.number().int().default(0),
+            shots: count,
+          }),
           demo: z.object({ inflicted: count }),
         }),
       }),
@@ -102,18 +111,27 @@ const toSummary = (replay: ListedReplay) => ({
   title: replay.replay_title ?? replay.id,
 });
 
+const secondsPlayed = (start: number | undefined, end: number | undefined) =>
+  start === undefined || end === undefined || end <= start ? null : end - start;
+
 const toPlayers = (side: Side, detail: z.infer<typeof detailSide>) =>
-  detail.players.map(({ name, id, stats }) => ({
-    assists: stats.core.assists,
-    demolitions: stats.demo.inflicted,
-    goals: stats.core.goals,
-    name,
-    platform: id?.platform ?? "unknown",
-    platformId: id?.id === undefined || id.id === "" ? null : id.id,
-    saves: stats.core.saves,
-    shots: stats.core.shots,
-    side,
-  }));
+  detail.players.map(
+    ({ name, id, stats, start_time: start, end_time: end }) =>
+      ({
+        assists: stats.core.assists,
+        demolitions: stats.demo.inflicted,
+        goals: stats.core.goals,
+        name,
+        platform: id?.platform ?? "unknown",
+        platformId: id?.id === undefined || id.id === "" ? null : id.id,
+        saves: stats.core.saves,
+        score: stats.core.score,
+        secondsPlayed: secondsPlayed(start, end),
+        shots: stats.core.shots,
+        side,
+        stolenBigPads: stats.boost?.count_stolen_big ?? null,
+      }) satisfies ReplayPlayerStats,
+  );
 
 interface Clock {
   sleep: (ms: number) => Promise<void>;

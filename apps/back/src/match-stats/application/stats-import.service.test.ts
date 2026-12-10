@@ -67,8 +67,11 @@ const side = (names: string[], team: "blue" | "orange") =>
     platform: "epic",
     platformId: `${name}-id`,
     saves: 1,
+    score: 100 * index,
+    secondsPlayed: 300,
     shots: 1,
     side: team,
+    stolenBigPads: index,
   }));
 
 const statsFor = (replay: ReplaySummary) => ({
@@ -444,6 +447,30 @@ describe("StatsImportService.run", () => {
 
     expect(source.statsCalls).toStrictEqual([]);
     expect(games.saved).toHaveLength(2);
+    expect(imports.rows.get(id)?.items.map((item) => item.status)).toStrictEqual([
+      "already_imported",
+      "already_imported",
+      "unmatched",
+    ]);
+  });
+
+  it("fills the rating inputs of a stored replay that lacks them on a rerun", async () => {
+    const { service, games, imports, source } = setup();
+    const first = await service.request("e1");
+    await service.run(first.id);
+    source.statsCalls.splice(0);
+
+    for (const replay of games.saved[0]?.replays ?? []) {
+      replay.players = replay.players.map((player) => ({ ...player, secondsPlayed: null }));
+    }
+
+    const { id } = await service.request("e1");
+    await service.run(id);
+
+    expect(source.statsCalls).toStrictEqual(["r1"]);
+    expect(games.filled.map(({ replayId, players }) => [replayId, players.length])).toStrictEqual([
+      ["r1", 6],
+    ]);
     expect(imports.rows.get(id)?.items.map((item) => item.status)).toStrictEqual([
       "already_imported",
       "already_imported",

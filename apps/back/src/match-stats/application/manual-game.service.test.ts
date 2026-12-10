@@ -37,7 +37,10 @@ const line = (name: string, platformId: string) => ({
   platform: "steam",
   platformId,
   saves: 2,
+  score: 250,
+  secondsPlayed: 300,
   shots: 3,
+  stolenBigPads: 1,
 });
 
 const stats: ReplayStats = {

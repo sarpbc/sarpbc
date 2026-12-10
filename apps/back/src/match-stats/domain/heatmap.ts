@@ -4,8 +4,8 @@ import type { StatsSelection } from "./stats-period";
 
 export const HEATMAP_CELLS = HEATMAP_COLUMNS * HEATMAP_ROWS;
 
+/** Tenths of a second of live play per cell. */
 export interface HeatmapPart {
-  secondsPlayed: number;
   cells: number[];
 }
 
@@ -16,15 +16,14 @@ export type HeatmapScope =
 
 export const sumHeatmaps = (parts: readonly HeatmapPart[]) => {
   const cells = Array.from({ length: HEATMAP_CELLS }, () => 0);
-  let seconds = 0;
 
   for (const part of parts) {
-    seconds += part.secondsPlayed;
-
     for (const [index, value] of part.cells.entries()) {
       cells[index] = (cells[index] ?? 0) + value;
     }
   }
 
-  return { cells, seconds: Math.round(seconds) } satisfies Heatmap;
+  const tenths = cells.reduce((sum, value) => sum + value, 0);
+
+  return { cells, seconds: Math.round(tenths / 10) } satisfies Heatmap;
 };

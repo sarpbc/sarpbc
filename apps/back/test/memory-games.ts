@@ -6,6 +6,7 @@ import type {
   PlatformAccount,
   PlayerLink,
   ReplayAppend,
+  ReplayPlayerStats,
 } from "../src/match-stats/application/ports";
 import type { GameLocation } from "../src/match-stats/domain/replay-matching";
 
@@ -36,6 +37,7 @@ export class MemoryGames implements GameStatsStore {
   linked: PlayerLink[] = [];
   exclusions = new Set<string>();
   attachments = new Map<string, GameAttachment>();
+  filled: { replayId: string; players: readonly ReplayPlayerStats[] }[] = [];
   async locations(ids: string[]) {
     return new Map(
       this.saved.flatMap((game) =>
@@ -47,6 +49,22 @@ export class MemoryGames implements GameStatsStore {
   }
   async excluded(ids: string[]) {
     return new Set(ids.filter((id) => this.exclusions.has(id)));
+  }
+  async withoutRatingInputs(ids: string[]) {
+    return new Set(
+      this.saved.flatMap((game) =>
+        game.replays
+          .filter(
+            ({ ballchasingId, players }) =>
+              ids.includes(ballchasingId) &&
+              players.some((player) => player.secondsPlayed === null),
+          )
+          .map(({ ballchasingId }) => ballchasingId),
+      ),
+    );
+  }
+  async fillRatingInputs(replayId: string, players: readonly ReplayPlayerStats[]) {
+    this.filled.push({ players, replayId });
   }
   async attachment(replayId: string) {
     return this.attachments.get(replayId) ?? null;

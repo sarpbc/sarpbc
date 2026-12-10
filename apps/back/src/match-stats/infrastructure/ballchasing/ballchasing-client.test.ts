@@ -204,18 +204,24 @@ const replayDetail = () => ({
     name: "REBELLION",
     players: [
       {
+        end_time: 312.5,
         id: { id: "76561198327846028", platform: "steam" },
         name: "Firstkiller",
+        start_time: 0,
         stats: {
-          core: { assists: 0, goals: 2, saves: 3, shots: 6 },
+          boost: { count_stolen_big: 3 },
+          core: { assists: 0, goals: 2, saves: 3, score: 540, shots: 6 },
           demo: { inflicted: 0, taken: 1 },
         },
       },
       {
+        end_time: 312.5,
         id: { id: "76561198224723032", platform: "steam" },
         name: "Racer",
+        start_time: 20.5,
         stats: {
-          core: { assists: 0, goals: 0, saves: 1, shots: 2 },
+          boost: { count_stolen_big: 0 },
+          core: { assists: 0, goals: 0, saves: 1, score: 220, shots: 2 },
           demo: { inflicted: 1, taken: 3 },
         },
       },
@@ -247,7 +253,7 @@ const replayDetail = () => ({
 describe("BallchasingClient.replayStats", () => {
   const client = useBallchasingServer();
 
-  it("maps the date, team goals and each player's five stats", async () => {
+  it("maps the date, team goals and each player's stats", async () => {
     const { instance, requests } = client(() => json(replayDetail()));
 
     await expect(instance.replayStats("r1")).resolves.toStrictEqual({
@@ -263,8 +269,11 @@ describe("BallchasingClient.replayStats", () => {
           platform: "steam",
           platformId: "76561198327846028",
           saves: 3,
+          score: 540,
+          secondsPlayed: 312.5,
           shots: 6,
           side: "blue",
+          stolenBigPads: 3,
         },
         {
           assists: 0,
@@ -274,8 +283,11 @@ describe("BallchasingClient.replayStats", () => {
           platform: "steam",
           platformId: "76561198224723032",
           saves: 1,
+          score: 220,
+          secondsPlayed: 292,
           shots: 2,
           side: "blue",
+          stolenBigPads: 0,
         },
         {
           assists: 0,
@@ -285,8 +297,11 @@ describe("BallchasingClient.replayStats", () => {
           platform: "steam",
           platformId: "76561198144145654",
           saves: 3,
+          score: 0,
+          secondsPlayed: null,
           shots: 4,
           side: "orange",
+          stolenBigPads: null,
         },
       ],
       rocketLeagueId: "RL-r1",

@@ -41,17 +41,14 @@ const measured = {
   heatmap: Array.from({ length: HEATMAP_CELLS }, (_, cell) => (cell === 0 ? 3000 : 0)),
   kickoffFirstTouches: 1,
   possessionSeconds: 52.5,
-  score: 380,
   secondsBehindBall: 190.5,
   secondsDefensiveThird: 130.5,
   secondsInAir: 30.5,
   secondsLastDefender: 95.5,
   secondsOffensiveThird: 60.5,
-  secondsPlayed: 300,
   secondsSupersonic: 40.5,
   secondsZeroBoost: 20.5,
   smallPads: 25,
-  stolenBigPads: 3,
   touches: 31,
 } satisfies AnalysedPlayerStats;
 

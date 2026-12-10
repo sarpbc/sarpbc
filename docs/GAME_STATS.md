@@ -2,7 +2,7 @@
 
 Stats fans leave a sarpbc.org match page for Ballchasing or Octane. The pilot shows per-game player stats on the match page. Success metric: the share of finished matches, in events with a Ballchasing group, that have stats attached.
 
-Scope: goals, saves, assists, shots and demolitions inflicted, per player and per game, imported automatically once staff give an event its Ballchasing group. Out of scope: rankings, fantasy and notifications. Touches, possession, boost, speed and positioning come from the replay files, measured by a separate worker (see [REPLAY_ANALYSIS.md](REPLAY_ANALYSIS.md)).
+Scope: goals, saves, assists, shots and demolitions inflicted, per player and per game, and a rating per player and stage or event, imported automatically once staff give an event its Ballchasing group. Out of scope: rankings, fantasy and notifications. Touches, possession, boost, speed and positioning come from the replay files, measured by a separate worker (see [REPLAY_ANALYSIS.md](REPLAY_ANALYSIS.md)).
 
 ## Flow
 
@@ -23,7 +23,7 @@ Scope: goals, saves, assists, shots and demolitions inflicted, per player and pe
 - **Retention.** Each import keeps only the event's latest five; older reports are deleted.
 - Without `BALLCHASING_API_KEY`, the automatic import does nothing.
 
-Running the same group again is safe. `match_game_replay.ballchasing_id` is unique, and replays that are already stored are skipped before their details are requested.
+Running the same group again is safe. `match_game_replay.ballchasing_id` is unique, and replays that are already stored are skipped before their details are requested, unless a row lacks its rating inputs (see Rating).
 
 ## Staff corrections
 
@@ -60,7 +60,7 @@ Facts from the [official API documentation](https://ballchasing.com/doc/api):
 - **Authentication.** The `Authorization` header holds the raw key, with no `Bearer` prefix. The key comes from `BALLCHASING_API_KEY` and is never committed. Without a key the import endpoint answers with an actionable error.
 - **Endpoints used.** `GET /api/groups/{id}` checks that the group exists. `GET /api/replays?group=&count=200` lists the replays directly in a group, and `GET /api/groups?group=&count=200` lists its child groups. Both follow the `next` link. `GET /api/replays/{id}` returns one replay's details and stats. A `next` link outside `https://ballchasing.com/api/` is refused, so the key never leaves that host.
 - **List fields used.** For each replay: `id`, `rocket_league_id`, `replay_title`, `date`, `date_has_tz`, `blue`/`orange` `name` and `goals`, and the players' `name`. `goals` is absent when it is zero.
-- **Detail fields used.** `status`, `<side>.stats.core.goals` for the team score, and for each player `name`, `id.platform`, `id.id`, `stats.core.goals`, `assists`, `saves`, `shots` and `stats.demo.inflicted` (stored as demolitions). The detail endpoint spells the timezone flag `date_has_timezone`, the list `date_has_tz`. The import reads the date from the list; a manual attach reads `date`, `date_has_timezone` and `rocket_league_id` from the detail. Ballchasing omits some zero values, so a number missing inside a present stats object counts as 0. A player without `stats`, `stats.core` or `stats.demo`, or a team without `stats.core`, fails the game with `fetch_failed` rather than storing a false zero.
+- **Detail fields used.** `status`, `<side>.stats.core.goals` for the team score, and for each player `name`, `id.platform`, `id.id`, `stats.core.goals`, `assists`, `saves`, `shots` and `stats.demo.inflicted` (stored as demolitions), and for the rating `stats.core.score`, `stats.boost.count_stolen_big` and `end_time` minus `start_time` (seconds played; null when either is missing, and stolen big pads null without `stats.boost`). The detail endpoint spells the timezone flag `date_has_timezone`, the list `date_has_tz`. The import reads the date from the list; a manual attach reads `date`, `date_has_timezone` and `rocket_league_id` from the detail. Ballchasing omits some zero values, so a number missing inside a present stats object counts as 0. A player without `stats`, `stats.core` or `stats.demo`, or a team without `stats.core`, fails the game with `fetch_failed` rather than storing a false zero.
 - **Source check.** On 5 games compared during a live test, all 125 values (five stats for every player) were identical between the boxcars parser this PR first used and `GET /api/replays/{id}`, demolitions included.
 - **Rate limits** (calls per second, then per hour where capped):
 
@@ -86,7 +86,7 @@ No specialised database is needed. Volumes are tiny: a 3v3 game is six rows, and
 
 - `match_game`: one row per game. It holds the match, the game number (unique within the match) and the blue and orange participants. It cascades with its match. The game's score is the sum of its replays' goals and its date is its first replay's date, both derived on read.
 - `match_game_replay`: one row per Ballchasing replay of a game, 1 to n per game. It holds the game, the 1-based position (unique within the game), the unique `ballchasing_id`, `rocket_league_id`, `played_at` and the goals scored in that replay. It cascades with its game.
-- `match_game_player`: one row per player per replay. It holds the replay, the side, the in-game name, the platform and platform id, a nullable `player_id` (set to null if the player is deleted), five integer columns from Ballchasing, and 19 nullable columns and a nullable JSON heatmap from the replay worker. A game counts once per player however many replays it has.
+- `match_game_player`: one row per player per replay. It holds the replay, the side, the in-game name, the platform and platform id, a nullable `player_id` (set to null if the player is deleted), five integer columns from Ballchasing, the three nullable rating inputs from Ballchasing (`seconds_played`, `score`, `stolen_big_pads`), and 16 nullable columns and a nullable JSON heatmap from the replay worker. A game counts once per player however many replays it has.
 - Goals and sides are stored in the game's orientation, set by its first replay. A replay whose blue team is the game's orange participant has its goals and its rows' sides swapped when it is saved.
 - `player_platform_link`: one row per game account (`platform`, `platform_id`, unique together) with its `player_id`. It cascades with the player. The `player` table itself stores no platform id.
 - `match_game_exclusion`: one row per Ballchasing replay id that staff removed, so the import leaves it out. A manual attach of that replay deletes the row.
@@ -94,6 +94,24 @@ No specialised database is needed. Volumes are tiny: a 3v3 game is six rows, and
 - `match_stats_import`: one row per import of an event, the latest five kept. It holds the group, the status, the progress and the JSON report of the import. The report is an operational log, not queryable stats.
 
 Match games were not modelled before. The match only stored the series score and per-game VOD links in JSON. This replaces the earlier `MatchReplay.statsJson` blob with relational rows, so the stats can be aggregated later without a migration.
+
+## Rating
+
+Tournament player stats carry a `rating`, computed on read from the rows Ballchasing reported play time for. For each player, each component is the player's rate per second played divided by the rate of every rated player of the same request; the rating is the weighted sum, so 1.00 is the average player of that stage or event. The stats tables show it as the first column and sort by it when a row has one.
+
+| Component       | Weight |
+| --------------- | ------ |
+| Goals           | 0.25   |
+| Saves           | 0.20   |
+| In-game score   | 0.20   |
+| Assists         | 0.15   |
+| Shots           | 0.10   |
+| Demolitions     | 0.05   |
+| Stolen big pads | 0.05   |
+
+A player under 10 timed minutes has no rating (`null`). The weights are a first guess, to be tuned against staff judgement. Career stats carry no rating.
+
+Games imported before the rating have no play time. Running an event's import again requests the detail of every stored replay with a row lacking play time and fills its rating inputs, matching rows by platform account, else by name; the report still lists them as already imported.
 
 ## Replay files
 

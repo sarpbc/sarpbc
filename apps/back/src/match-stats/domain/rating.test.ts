@@ -16,12 +16,11 @@ describe(ratings, () => {
       assists: 2,
       demolitions: 1,
       goals: 3,
-      possessionSeconds: 90,
       saves: 4,
+      score: 1200,
       seconds: 4 * GAME,
       shots: 8,
       stolenBigPads: 5,
-      touches: 120,
     });
 
     expect(ratings([player, { ...player }])).toStrictEqual([1, 1]);
@@ -45,7 +44,7 @@ describe(ratings, () => {
     expect(other).toBe(0.94);
   });
 
-  it("leaves players with too little analysed play unrated", () => {
+  it("leaves players with too little play unrated", () => {
     expect(
       ratings([inputs({ goals: 1, seconds: RATING_MIN_SECONDS - 1 }), inputs({ seconds: 0 })]),
     ).toStrictEqual([null, null]);
