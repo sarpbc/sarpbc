@@ -3,6 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { unconstructed } from "../../../test/doubles";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
+import { ReplayAnalysisService } from "../../match-stats/application/replay-analysis.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../../match-stats/application/tournament-player-stats.service";
@@ -37,6 +38,7 @@ const TOOL_NAMES = [
   "get_match_lineups",
   "get_team_earnings",
   "get_player_earnings",
+  "get_replay_analysis",
   "get_matches",
   "list_news_articles",
   "get_news_article",
@@ -77,6 +79,7 @@ const TOOL_NAMES = [
   "create_empty_bracket",
   "update_contract",
   "propose_tournament_prizes",
+  "queue_replay_analysis",
   "propose_tournament_prize_update",
   "propose_player_award",
   "set_streams",
@@ -110,6 +113,7 @@ const services: McpServices = {
   pandascoreTournamentSync: unconstructed(SyncPandascoreTournamentUseCase),
   playerAwardService: unconstructed(PlayerAwardService),
   playerService: unconstructed(PlayerService),
+  replayAnalysisService: unconstructed(ReplayAnalysisService),
   rosterProposalService: unconstructed(RosterProposalService),
   statsImportService: unconstructed(StatsImportService),
   statsPlayerLinkService: unconstructed(StatsPlayerLinkService),

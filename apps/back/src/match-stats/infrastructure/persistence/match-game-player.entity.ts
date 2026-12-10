@@ -15,4 +15,24 @@ export class MatchGamePlayer {
   saves!: number;
   shots!: number;
   demolitions!: number;
+  secondsPlayed: number | null = null;
+  score: number | null = null;
+  touches: number | null = null;
+  aerialTouches: number | null = null;
+  kickoffFirstTouches: number | null = null;
+  possessionSeconds: number | null = null;
+  averageBoost: number | null = null;
+  secondsZeroBoost: number | null = null;
+  bigPads: number | null = null;
+  smallPads: number | null = null;
+  stolenBigPads: number | null = null;
+  averageSpeed: number | null = null;
+  secondsSupersonic: number | null = null;
+  secondsInAir: number | null = null;
+  secondsDefensiveThird: number | null = null;
+  secondsOffensiveThird: number | null = null;
+  secondsBehindBall: number | null = null;
+  secondsLastDefender: number | null = null;
+  demolitionsTaken: number | null = null;
+  heatmap: number[] | null = null;
 }

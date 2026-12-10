@@ -341,6 +341,22 @@
       "title": "Live auf Twitch",
       "viewers": "{count} Zuschauer | {count} Zuschauer",
       "linkLabel": "{name} ist live auf Twitch mit {viewers}"
+    },
+    "heatmap": {
+      "title": "Positionierung",
+      "player": "Spieler",
+      "orientation": "Aus Sicht des eigenen Tors des Spielers, links. Nur laufendes Spiel.",
+      "label": "Wo {name} gespielt hat: {defensive} im Verteidigungsdrittel, {middle} im Mitteldrittel, {offensive} im Angriffsdrittel.",
+      "thirds": {
+        "defensive": "Abwehr",
+        "middle": "Mitte",
+        "offensive": "Angriff"
+      },
+      "loading": "Heatmap wird geladen",
+      "error": "Die Heatmap konnte nicht geladen werden.",
+      "empty": "Noch kein analysiertes Replay",
+      "emptyHint": "Die Positionen stammen aus den Replay-Dateien, die nach jedem Match analysiert werden.",
+      "games": "Aus {count} analysierten Spiel | Aus {count} analysierten Spielen"
     }
   },
   "timeAgo": {

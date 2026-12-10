@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { TournamentDetail } from "@sarpbc/types";
 
-const { eventSlug, stages } = defineProps<{
+const { eventId, eventSlug, stages } = defineProps<{
+  eventId: string;
   eventSlug: string;
   stages: TournamentDetail[];
 }>();
@@ -49,26 +50,33 @@ const {
     watch: [stage],
   },
 );
+
+const heatmapScope = computed(() =>
+  stage.value === ALL_STAGES ? { event: eventId } : { stage: stage.value },
+);
 </script>
 
 <template>
-  <TournamentPlayerStats
-    :stats="stats"
-    :pending="pending"
-    :error="Boolean(error)"
-    :caption="$t('page.tournaments.stats.caption')"
-    :empty-title="$t('page.tournaments.stats.empty')"
-    :tournament-id="tournamentId"
-    team-filter
-    @retry="refresh()"
-  >
-    <template v-if="stages.length > 1" #filters>
-      <SSelect
-        v-model="stage"
-        :items="stageOptions"
-        :aria-label="t('page.tournaments.stats.stage')"
-        class="w-48"
-      />
-    </template>
-  </TournamentPlayerStats>
+  <div class="flex w-full flex-col gap-4">
+    <TournamentPlayerStats
+      :stats="stats"
+      :pending="pending"
+      :error="Boolean(error)"
+      :caption="$t('page.tournaments.stats.caption')"
+      :empty-title="$t('page.tournaments.stats.empty')"
+      :tournament-id="tournamentId"
+      team-filter
+      @retry="refresh()"
+    >
+      <template v-if="stages.length > 1" #filters>
+        <SSelect
+          v-model="stage"
+          :items="stageOptions"
+          :aria-label="t('page.tournaments.stats.stage')"
+          class="w-48"
+        />
+      </template>
+    </TournamentPlayerStats>
+    <TournamentPlayerHeatmap :stats="stats" :scope="heatmapScope" />
+  </div>
 </template>

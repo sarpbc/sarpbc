@@ -1,4 +1,6 @@
 import type { StatsSelection } from "./stats-period";
+import { addRatingInputs, emptyRatingInputs, ratings } from "./rating";
+import type { RatingInputs } from "./rating";
 import type {
   PlayerCareerStats,
   PlayerEventStats,
@@ -18,6 +20,7 @@ export interface PlayerTally {
   totals: PlayerStatCounts;
   teamGoals: number;
   lastPlayedAt: Date | null;
+  rating: RatingInputs;
 }
 
 export interface PlayerEventTally {
@@ -75,6 +78,7 @@ interface PlayerRow {
   games: number;
   totals: PlayerStatCounts;
   teamGoals: number;
+  rating: RatingInputs;
 }
 
 const playedTime = (date: Date | null) => date?.getTime() ?? Number.NEGATIVE_INFINITY;
@@ -100,10 +104,11 @@ const latestFirst = (teams: Map<string, Pick<PlayerTally, "team" | "lastPlayedAt
     .toSorted((a, b) => playedTime(b.lastPlayedAt) - playedTime(a.lastPlayedAt))
     .map(({ team }) => team);
 
-const toStats = ({ player, teams, games, totals, teamGoals }: PlayerRow) =>
+const toStats = ({ player, teams, games, totals, teamGoals }: PlayerRow, rating: number | null) =>
   ({
     ...statLine(games, totals, teamGoals),
     player,
+    rating,
     teams: latestFirst(teams),
   }) satisfies TournamentPlayerStats;
 
@@ -129,7 +134,7 @@ const rowKey = (tally: PlayerTally, by: StatsGrouping) => {
 
 type Tallied = Pick<PlayerRow, "teams" | "games" | "totals" | "teamGoals">;
 
-const add = (row: Tallied, tally: Omit<PlayerTally, "player">) => {
+const add = (row: Tallied, tally: Omit<PlayerTally, "player" | "rating">) => {
   row.games += tally.games;
   row.teamGoals += tally.teamGoals;
 
@@ -159,6 +164,7 @@ export const playerStatsResponse = (
       row = {
         games: 0,
         player: tally.player,
+        rating: emptyRatingInputs(),
         teamGoals: 0,
         teams: new Map(),
         totals: emptyCounts(),
@@ -167,12 +173,16 @@ export const playerStatsResponse = (
     }
 
     add(row, tally);
+    addRatingInputs(row.rating, tally.rating);
   }
+
+  const grouped = [...rows.values()];
+  const rated = ratings(grouped.map((row) => row.rating));
 
   return {
     games,
-    players: [...rows.values()]
-      .map(toStats)
+    players: grouped
+      .map((row, index) => toStats(row, rated[index]))
       .toSorted(
         (a, b) =>
           a.player.name.localeCompare(b.player.name) ||

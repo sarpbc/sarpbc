@@ -3,6 +3,7 @@ import type {
   AttachReplayInput,
   CompetitionDeletionPreview,
   EventInput,
+  EventReplayAnalysis,
   EventStatsSync,
   League,
   LeagueInput,
@@ -279,6 +280,15 @@ export const setEventStatsGroup = async (eventId: string, group: string | null) 
 
 export const requestEventStatsImport = async (eventId: string) =>
   await apiFetch<StatsImport>(`/events/${eventId}/stats-imports`, { method: "POST" });
+
+export const getEventReplayAnalysis = async (eventId: string) =>
+  await apiFetch<EventReplayAnalysis>(`/events/${eventId}/replay-analysis`);
+
+export const queueEventReplayAnalysis = async (eventId: string, reanalyse: boolean) =>
+  await apiFetch<EventReplayAnalysis>(`/events/${eventId}/replay-analysis`, {
+    body: { reanalyse },
+    method: "POST",
+  });
 
 export const getStatsPlayerAccounts = async (tournamentId: string) =>
   await apiFetch<StatsPlayerAccounts>(`/tournaments/${tournamentId}/stats-players`);

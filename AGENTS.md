@@ -38,12 +38,13 @@ the project's architecture, design or delivery conventions.
 
 ## Applications
 
-| Path           | Purpose                    |
-| -------------- | -------------------------- |
-| `apps/front`   | Public website             |
-| `apps/back`    | NestJS API                 |
-| `apps/admin`   | Internal administration    |
-| `apps/catalog` | Internal component catalog |
+| Path                 | Purpose                                            |
+| -------------------- | -------------------------------------------------- |
+| `apps/front`         | Public website                                     |
+| `apps/back`          | NestJS API                                         |
+| `apps/admin`         | Internal administration                            |
+| `apps/catalog`       | Internal component catalog                         |
+| `apps/replay-worker` | Rust worker that analyses replay files for the API |
 
 ## Shared packages
 

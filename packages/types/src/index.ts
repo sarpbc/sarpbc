@@ -137,9 +137,18 @@ export type {
   StatsFilter,
   StatsGrouping,
   EventStatsSync,
+  EventReplayAnalysis,
+  ReplayAnalysisFailure,
+  ReplayAnalysisStatus,
+  Heatmap,
+  MatchHeatmapPlayer,
+  MatchHeatmaps,
+  PlayerHeatmap,
 } from "./match-stats";
 
 export {
+  HEATMAP_COLUMNS,
+  HEATMAP_ROWS,
   OPEN_ERA_START,
   OVERALL_STATS_MIN_GAMES,
   STATS_ERAS,

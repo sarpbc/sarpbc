@@ -730,6 +730,28 @@
         "open": "Open on Ballchasing",
         "importNow": "Import Now"
       },
+      "replayAnalysis": {
+        "title": "Replay Analysis",
+        "hint": "The replay worker downloads each stored replay once, keeps the file and measures touches, possession, boost, speed and positioning for every player, which feed the sarpbc.org rating. Queue an event to analyse its replays; jobs run in the order they were queued, so queue events in the order to finish them. New games are queued automatically.",
+        "loading": "Loading…",
+        "loadError": "Could not load the replay analysis.",
+        "retry": "Try Again",
+        "empty": "This event has no stored replays yet.",
+        "counts": {
+          "notQueued": "Not queued",
+          "queued": "Queued",
+          "running": "Running",
+          "done": "Analysed",
+          "failed": "Failed"
+        },
+        "stored": "{files} replay file kept, {size} MB | {files} replay files kept, {size} MB",
+        "queue": "Queue Replays",
+        "reanalyse": "Analyse Again",
+        "queued": "Replays queued for analysis",
+        "queueError": "Could not queue the replays",
+        "failures": "Latest failures",
+        "game": "Game {number}"
+      },
       "statsLinks": {
         "title": "Unlinked players",
         "hint": "These stats keep the in-game name because it matches nobody on the team's roster. Choose the player, from the team's roster or another roster of the tournament for a stand-in, to link the account: every game of this account, in all tournaments, moves to that player and later imports reuse the link.",

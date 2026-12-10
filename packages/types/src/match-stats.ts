@@ -151,6 +151,27 @@ export interface StatsImport {
   finishedAt: string | null;
 }
 
+export type ReplayAnalysisStatus = "queued" | "running" | "done" | "failed";
+
+export interface ReplayAnalysisFailure {
+  ballchasingId: string;
+  matchId: string;
+  gameNumber: number;
+  error: string;
+}
+
+/** The replay worker's progress over an event's stored replays. */
+export interface EventReplayAnalysis {
+  replays: number;
+  /** Stored replays without an analysis job, such as games imported before the worker existed. */
+  notQueued: number;
+  counts: Record<ReplayAnalysisStatus, number>;
+  storedFiles: number;
+  storedBytes: number;
+  /** The most recent failures, newest first. */
+  failures: ReplayAnalysisFailure[];
+}
+
 /** An event's Ballchasing group, synced after each match, and its latest imports, newest first. */
 export interface EventStatsSync {
   groupId: string | null;
@@ -194,6 +215,8 @@ export interface TournamentPlayerStats extends PlayerStatLine {
   };
   /** Most recently played for first. */
   teams: TournamentPlayerStatsTeam[];
+  /** Rating v0 against the other rows of the response, whose average is 1; null without enough analysed play. */
+  rating: number | null;
 }
 
 export interface PlayerEventStats extends PlayerStatLine {
@@ -244,3 +267,35 @@ export type StatsGrouping = (typeof STATS_GROUPINGS)[number];
 
 /** First day of RLCS X, the first season whose qualifiers were open to every team. */
 export const OPEN_ERA_START = "2020-08-01";
+
+export const HEATMAP_COLUMNS = 24;
+
+export const HEATMAP_ROWS = 30;
+
+/**
+ * Live-play time per pitch cell, in tenths of a second, row-major from the top-left corner. A
+ * player's own heatmap is seen from their own goal: their goal is at the bottom, their left on
+ * the left.
+ */
+export interface Heatmap {
+  seconds: number;
+  cells: number[];
+}
+
+export interface MatchHeatmapPlayer {
+  name: string;
+  player: { id: string; name: string; slug: string } | null;
+  side: "blue" | "orange";
+  heatmap: Heatmap;
+}
+
+/** The analysed players of each game of a match, each heatmap seen from that player's own goal. */
+export interface MatchHeatmaps {
+  games: { number: number; players: MatchHeatmapPlayer[] }[];
+}
+
+/** A player's heatmap over the analysed games of a scope, or null without any. */
+export interface PlayerHeatmap {
+  games: number;
+  heatmap: Heatmap | null;
+}

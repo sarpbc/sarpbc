@@ -231,7 +231,12 @@ setJsonLd(
         />
       </TournamentHero>
 
-      <TournamentEventPlayerStats v-if="showStats" :event-slug="event.slug" :stages="statsStages" />
+      <TournamentEventPlayerStats
+        v-if="showStats"
+        :event-id="event.id"
+        :event-slug="event.slug"
+        :stages="statsStages"
+      />
 
       <template v-else>
         <section v-if="watchStreams.length > 0" aria-labelledby="tournament-event-watch-title">

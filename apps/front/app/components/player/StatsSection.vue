@@ -8,8 +8,9 @@ import type {
 } from "@sarpbc/types";
 import { teamPath, tournamentEventPath } from "@sarpbc/utils";
 
-const { playerId } = defineProps<{
+const { playerId, playerName } = defineProps<{
   playerId: string;
+  playerName: string;
 }>();
 
 const { t, locale } = useI18n();
@@ -43,6 +44,7 @@ const COUNTS: ReadonlySet<Column> = new Set<Count>([
 const VIEWS: readonly View[] = ["totals", "perGame"];
 
 const careerHeadingId = "player-career-stats-title";
+const heatmapHeadingId = "player-heatmap-title";
 const eventsHeadingId = "player-event-stats-title";
 
 const {
@@ -215,6 +217,16 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
     </HubRail>
   </section>
 
+  <section v-if="hasStats" :aria-labelledby="heatmapHeadingId">
+    <HubRail>
+      <template #caption>
+        <h2 :id="heatmapHeadingId">{{ t("components.heatmap.title") }}</h2>
+      </template>
+      <HubCard>
+        <StatsPlayerHeatmap :player-id="playerId" :name="playerName" :scope="{ filter }" />
+      </HubCard>
+    </HubRail>
+  </section>
   <section v-if="!pending && !error && events.length > 0" :aria-labelledby="eventsHeadingId">
     <HubRail>
       <template #caption>

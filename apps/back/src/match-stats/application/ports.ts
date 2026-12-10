@@ -1,10 +1,17 @@
 import type {
+  EventReplayAnalysis,
   MatchGameStats,
   StatsPlayerAccount,
   StatsRoster,
   TournamentStatsGame,
 } from "@sarpbc/types";
+import type {
+  AnalysedIdentity,
+  AnalysisFailureOutcome,
+  StoredIdentity,
+} from "../domain/replay-analysis";
 import type { StatsSelection } from "../domain/stats-period";
+import type { HeatmapPart, HeatmapScope } from "../domain/heatmap";
 import type { PlayerEventTally, PlayerStatsSummary, StatsScope } from "../domain/player-stats";
 import type { CandidateMatch, GameLocation, ReplaySummary, Side } from "../domain/replay-matching";
 import type { StatsImport } from "../domain/stats-import";
@@ -100,6 +107,19 @@ export interface GameAttachment extends GameLocation {
   teams: [string, string];
 }
 
+export interface MatchHeatmapRow extends HeatmapPart {
+  gameNumber: number;
+  side: Side;
+  name: string;
+  platform: string;
+  platformId: string | null;
+  player: { id: string; name: string; slug: string } | null;
+}
+
+export interface PlayerHeatmapRow extends HeatmapPart {
+  gameId: string;
+}
+
 export interface GameStatsStore {
   locations: (replayIds: string[]) => Promise<Map<string, GameLocation>>;
   excluded: (replayIds: string[]) => Promise<Set<string>>;
@@ -121,6 +141,10 @@ export interface GameStatsStore {
   playerStats: (scope: StatsScope) => Promise<PlayerStatsSummary>;
   /** One tally per event and team the player played redistributable games for. */
   playerEvents: (playerId: string, selection: StatsSelection) => Promise<PlayerEventTally[]>;
+  /** The analysed player rows of a match, ordered by game number. */
+  matchHeatmaps: (matchId: string) => Promise<MatchHeatmapRow[]>;
+  /** The analysed rows of a player in redistributable games of the scope. */
+  playerHeatmaps: (playerId: string, scope: HeatmapScope) => Promise<PlayerHeatmapRow[]>;
   remove: (tournamentId: string, location: GameLocation) => Promise<TournamentStatsGame | null>;
   removeReplay: (
     tournamentId: string,
@@ -149,4 +173,94 @@ export interface StatsImportStore {
 
 export interface StatsImportScheduler {
   schedule: (task: () => Promise<void>) => void;
+}
+
+/** What the replay worker measures for one player of one replay, as stored on their stat row. */
+export interface AnalysedPlayerStats {
+  secondsPlayed: number;
+  score: number;
+  touches: number;
+  aerialTouches: number;
+  kickoffFirstTouches: number;
+  possessionSeconds: number;
+  averageBoost: number;
+  secondsZeroBoost: number;
+  bigPads: number;
+  smallPads: number;
+  stolenBigPads: number;
+  averageSpeed: number;
+  secondsSupersonic: number;
+  secondsInAir: number;
+  secondsDefensiveThird: number;
+  secondsOffensiveThird: number;
+  secondsBehindBall: number;
+  secondsLastDefender: number;
+  demolitionsTaken: number;
+  heatmap: number[];
+}
+
+export interface AnalysedPlayer extends AnalysedIdentity, AnalysedPlayerStats {
+  platform: string;
+  team: 0 | 1;
+}
+
+export interface ReplayAnalysisResult {
+  parserVersion: number;
+  fileSize: number;
+  replay: {
+    rocketLeagueId: string | null;
+    durationSeconds: number;
+    blueGoals: number;
+    orangeGoals: number;
+    players: AnalysedPlayer[];
+  };
+}
+
+export interface ClaimedAnalysis {
+  jobId: string;
+  leaseId: string;
+  ballchasingId: string;
+  leaseExpiresAt: Date;
+  fileStored: boolean;
+}
+
+export interface LeasedAnalysis {
+  attempts: number;
+  players: StoredIdentity[];
+}
+
+export interface AnalysisCompletion {
+  parserVersion: number;
+  fileSize: number;
+  durationSeconds: number;
+  /** Stat row id to its measured stats. */
+  players: Map<string, AnalysedPlayerStats>;
+}
+
+export interface ReplayAnalysisStore {
+  /** Queues the event's replays without a job, and with `requeue` every other one too; returns how many. */
+  queueEvent: (eventId: string, requeue: boolean, now: Date) => Promise<number>;
+  progress: (eventId: string) => Promise<EventReplayAnalysis>;
+  /** Leases the oldest available job, failing first the expired leases that used every attempt. */
+  claim: (now: Date, leaseMs: number) => Promise<ClaimedAnalysis | null>;
+  /** The running job when `leaseId` still holds it. */
+  leased: (jobId: string, leaseId: string) => Promise<LeasedAnalysis | null>;
+  complete: (
+    jobId: string,
+    leaseId: string,
+    completion: AnalysisCompletion,
+    now: Date,
+  ) => Promise<boolean>;
+  fail: (
+    jobId: string,
+    leaseId: string,
+    outcome: AnalysisFailureOutcome,
+    error: string,
+    now: Date,
+  ) => Promise<boolean>;
+}
+
+export interface ReplayFiles {
+  downloadUrl: (key: string, expiresInSeconds: number) => Promise<string>;
+  uploadUrl: (key: string, expiresInSeconds: number) => Promise<string>;
 }

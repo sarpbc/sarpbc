@@ -2,7 +2,7 @@
 
 Stats fans leave a sarpbc.org match page for Ballchasing or Octane. The pilot shows per-game player stats on the match page. Success metric: the share of finished matches, in events with a Ballchasing group, that have stats attached.
 
-Scope: goals, saves, assists, shots and demolitions inflicted, per player and per game, imported automatically once staff give an event its Ballchasing group. Out of scope: rankings, fantasy, notifications and any other stat.
+Scope: goals, saves, assists, shots and demolitions inflicted, per player and per game, imported automatically once staff give an event its Ballchasing group. Out of scope: rankings, fantasy and notifications. Touches, possession, boost, speed and positioning come from the replay files, measured by a separate worker (see [REPLAY_ANALYSIS.md](REPLAY_ANALYSIS.md)).
 
 ## Flow
 
@@ -86,7 +86,7 @@ No specialised database is needed. Volumes are tiny: a 3v3 game is six rows, and
 
 - `match_game`: one row per game. It holds the match, the game number (unique within the match) and the blue and orange participants. It cascades with its match. The game's score is the sum of its replays' goals and its date is its first replay's date, both derived on read.
 - `match_game_replay`: one row per Ballchasing replay of a game, 1 to n per game. It holds the game, the 1-based position (unique within the game), the unique `ballchasing_id`, `rocket_league_id`, `played_at` and the goals scored in that replay. It cascades with its game.
-- `match_game_player`: one row per player per replay. It holds the replay, the side, the in-game name, the platform and platform id, a nullable `player_id` (set to null if the player is deleted) and five integer columns. A game counts once per player however many replays it has.
+- `match_game_player`: one row per player per replay. It holds the replay, the side, the in-game name, the platform and platform id, a nullable `player_id` (set to null if the player is deleted), five integer columns from Ballchasing, and 19 nullable columns and a nullable JSON heatmap from the replay worker. A game counts once per player however many replays it has.
 - Goals and sides are stored in the game's orientation, set by its first replay. A replay whose blue team is the game's orange participant has its goals and its rows' sides swapped when it is saved.
 - `player_platform_link`: one row per game account (`platform`, `platform_id`, unique together) with its `player_id`. It cascades with the player. The `player` table itself stores no platform id.
 - `match_game_exclusion`: one row per Ballchasing replay id that staff removed, so the import leaves it out. A manual attach of that replay deletes the row.
@@ -95,9 +95,9 @@ No specialised database is needed. Volumes are tiny: a 3v3 game is six rows, and
 
 Match games were not modelled before. The match only stored the series score and per-game VOD links in JSON. This replaces the earlier `MatchReplay.statsJson` blob with relational rows, so the stats can be aggregated later without a migration.
 
-## Replay files (removed parser)
+## Replay files
 
-This PR first downloaded each `.replay` file and parsed it with a Rust CLI built on [boxcars](https://github.com/nickbabcock/boxcars) (`apps/back/replay-parser`, with a `ReplayParser` port and a `BoxcarsReplayParser` adapter). The owner replaced it after the live test: file downloads were the bottleneck, and Ballchasing's own stats matched the parser on every value compared. The parser, its Docker stage and its CI job were removed. If replay files are ever needed again, for a stat Ballchasing does not compute, restore the parser from git history (PR #242, introduced in commit `a4bf6537`).
+This PR first downloaded each `.replay` file and parsed it with a Rust CLI inside the API process (PR #242, commit `a4bf6537`). The owner replaced it after the live test: file downloads were the bottleneck, and Ballchasing's own stats matched the parser on every value compared. The five stats above therefore still come from Ballchasing. The statistics Ballchasing does not compute now come from `apps/replay-worker`, a separate process that keeps each file in R2 (see [REPLAY_ANALYSIS.md](REPLAY_ANALYSIS.md)).
 
 ## Display and licensing
 

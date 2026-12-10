@@ -1,5 +1,6 @@
 import type { Provider } from "@nestjs/common";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
+import { ReplayAnalysisService } from "../../match-stats/application/replay-analysis.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../../match-stats/application/tournament-player-stats.service";
@@ -48,6 +49,7 @@ const SERVICES = {
   pandascoreTournamentSync: SyncPandascoreTournamentUseCase,
   playerAwardService: PlayerAwardService,
   playerService: PlayerService,
+  replayAnalysisService: ReplayAnalysisService,
   rosterProposalService: RosterProposalService,
   statsImportService: StatsImportService,
   statsPlayerLinkService: StatsPlayerLinkService,

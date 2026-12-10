@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { playerCareerStats, playerStatsResponse } from "./player-stats";
 import type { PlayerEventTally, PlayerTally } from "./player-stats";
+import { emptyRatingInputs } from "./rating";
 
 const noLogos = { darkModeImageUrl: null, imageUrl: null, logoDarkUrl: null, logoLightUrl: null };
 
@@ -29,9 +30,18 @@ const tally = (
   games,
   lastPlayedAt: lastPlayedAt === null ? null : new Date(lastPlayedAt),
   player,
+  rating: emptyRatingInputs(),
   team,
   teamGoals,
   totals: { assists, demolitions, goals, saves, shots },
+});
+
+const analysed = (goals: number) => ({
+  ...emptyRatingInputs(),
+  goals,
+  saves: 2,
+  seconds: 900,
+  touches: 90,
 });
 
 describe(playerStatsResponse, () => {
@@ -56,6 +66,7 @@ describe(playerStatsResponse, () => {
           goalParticipation: 100,
           perGame: { assists: 0.5, demolitions: 1, goals: 2, saves: 2, shots: 3.5 },
           player: kaydop,
+          rating: null,
           shootingPercentage: 57.1,
           teams: [solary],
           totals: { assists: 1, demolitions: 2, goals: 4, saves: 4, shots: 7 },
@@ -65,6 +76,7 @@ describe(playerStatsResponse, () => {
           goalParticipation: 100,
           perGame: { assists: 1, demolitions: 1.33, goals: 0.67, saves: 1.67, shots: 1.67 },
           player: zen,
+          rating: null,
           shootingPercentage: 40,
           teams: [vitality],
           totals: { assists: 3, demolitions: 4, goals: 2, saves: 5, shots: 5 },
@@ -120,6 +132,7 @@ describe(playerStatsResponse, () => {
         goalParticipation: 50,
         perGame: { assists: 0.4, demolitions: 0.6, goals: 0.6, saves: 1, shots: 2 },
         player: kaydop,
+        rating: null,
         shootingPercentage: 30,
         teams: [solary, vitality],
         totals: { assists: 2, demolitions: 3, goals: 3, saves: 5, shots: 10 },
@@ -159,6 +172,26 @@ describe(playerStatsResponse, () => {
     ).players;
 
     expect(row).toMatchObject({ goalParticipation: null, shootingPercentage: null });
+  });
+
+  it("rates each row against the others from the analysed replays of every team", () => {
+    const { players } = playerStatsResponse(
+      {
+        games: 6,
+        tallies: [
+          { ...tally(zen, vitality, 3, 5, [5, 0, 2, 5, 0]), rating: analysed(5) },
+          { ...tally(zen, solary, 3, 5, [0, 0, 2, 5, 0]), rating: analysed(0) },
+          { ...tally(kaydop, solary, 3, 5, [4, 0, 2, 5, 0]), rating: analysed(4) },
+        ],
+        unlinkedAccounts: 0,
+      },
+      "player",
+    );
+
+    expect(players.map(({ player, rating }) => [player.id, rating])).toStrictEqual([
+      ["kaydop", 1.08],
+      ["zen", 0.96],
+    ]);
   });
 
   it("returns no rows and no games when nothing was imported", () => {

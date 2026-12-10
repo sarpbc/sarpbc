@@ -56,6 +56,22 @@
     "permissions": []
   },
   {
+    "controller": "\"events/:id/replay-analysis\"",
+    "verb": "GET",
+    "path": "\"\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"events/:id/replay-analysis\"",
+    "verb": "POST",
+    "path": "\"\"",
+    "status": "HttpStatus.ACCEPTED",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
     "controller": "\"events/:id\"",
     "verb": "GET",
     "path": "\"stats-imports\"",
@@ -254,6 +270,14 @@
     "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
     "permissions": ["\"images.manage\""]
+  },
+  {
+    "controller": "\"matches\"",
+    "verb": "GET",
+    "path": "\":id/heatmaps\"",
+    "status": null,
+    "guards": [],
+    "permissions": []
   },
   {
     "controller": "\"matches\"",
@@ -642,6 +666,14 @@
   {
     "controller": "\"player\"",
     "verb": "GET",
+    "path": "\":id/heatmap\"",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
+    "controller": "\"player\"",
+    "verb": "GET",
     "path": "\":id/matches\"",
     "status": null,
     "guards": [],
@@ -837,6 +869,30 @@
     "path": "\"\"",
     "status": null,
     "guards": [],
+    "permissions": []
+  },
+  {
+    "controller": "\"replay-analysis\"",
+    "verb": "POST",
+    "path": "\"claim\"",
+    "status": "HttpStatus.OK",
+    "guards": ["ReplayWorkerGuard"],
+    "permissions": []
+  },
+  {
+    "controller": "\"replay-analysis\"",
+    "verb": "POST",
+    "path": "\"jobs/:id/failure\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["ReplayWorkerGuard"],
+    "permissions": []
+  },
+  {
+    "controller": "\"replay-analysis\"",
+    "verb": "POST",
+    "path": "\"jobs/:id/result\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["ReplayWorkerGuard"],
     "permissions": []
   },
   {

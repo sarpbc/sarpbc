@@ -38,6 +38,7 @@ const response = z.object({
         nationality: z.string().nullable(),
         slug: z.string(),
       }),
+      rating: z.number().nullable(),
       shootingPercentage: z.number().nullable(),
       teams: z.array(
         z.object({

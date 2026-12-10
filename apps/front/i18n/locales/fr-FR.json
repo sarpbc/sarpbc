@@ -341,6 +341,22 @@
       "title": "En direct sur Twitch",
       "viewers": "{count} spectateur | {count} spectateurs",
       "linkLabel": "{name} est en direct sur Twitch avec {viewers}"
+    },
+    "heatmap": {
+      "title": "Positionnement",
+      "player": "Joueur",
+      "orientation": "Vu depuis le but du joueur, à gauche. Jeu en cours uniquement.",
+      "label": "Où {name} a joué : {defensive} dans le tiers défensif, {middle} dans le tiers central, {offensive} dans le tiers offensif.",
+      "thirds": {
+        "defensive": "Défense",
+        "middle": "Milieu",
+        "offensive": "Attaque"
+      },
+      "loading": "Chargement de la heatmap",
+      "error": "Impossible de charger la heatmap.",
+      "empty": "Aucun replay analysé pour l'instant",
+      "emptyHint": "Les positions viennent des fichiers de replay, analysés après chaque match.",
+      "games": "Sur {count} partie analysée | Sur {count} parties analysées"
     }
   },
   "timeAgo": {

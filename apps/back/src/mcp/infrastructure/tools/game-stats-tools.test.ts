@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { StatsImportItem, StatsPlayerAccounts, TournamentStatsGame } from "@sarpbc/types";
+import type {
+  EventReplayAnalysis,
+  StatsImportItem,
+  StatsPlayerAccounts,
+  TournamentStatsGame,
+} from "@sarpbc/types";
 import { jsonOf, textOf } from "../../../../test/mcp-result";
 import { ConflictError } from "../../../common/domain/errors/conflict-error";
 import type { StatsImport } from "../../../match-stats/domain/stats-import";
 import type { ManualGameService } from "../../../match-stats/application/manual-game.service";
+import type { ReplayAnalysisService } from "../../../match-stats/application/replay-analysis.service";
 import type { StatsImportService } from "../../../match-stats/application/stats-import.service";
 import type { StatsPlayerLinkService } from "../../../match-stats/application/stats-player-link.service";
 import type { PlayerLink } from "../../../match-stats/application/ports";
@@ -21,6 +27,8 @@ const TOOLS = [
   "attach_replay_to_game",
   "remove_match_game",
   "remove_game_replay",
+  "queue_replay_analysis",
+  "get_replay_analysis",
 ];
 
 const base = (replayId: string) => ({ playedAt: null, replayId, title: replayId });
@@ -186,6 +194,33 @@ const fakeManualGames = (attachFailure: Error | null) => {
   };
 };
 
+const analysisProgress = {
+  counts: { done: 2, failed: 0, queued: 3, running: 1 },
+  failures: [],
+  notQueued: 0,
+  replays: 6,
+  storedBytes: 3_400_000,
+  storedFiles: 2,
+} satisfies EventReplayAnalysis;
+
+const fakeReplayAnalysis = () => {
+  const { calls, record } = callLog();
+
+  return {
+    calls,
+    progress: async (eventId: string) => {
+      record("progress", eventId);
+
+      return await Promise.resolve(analysisProgress);
+    },
+    queue: async (eventId: string, reanalyse: boolean) => {
+      record("queue", eventId, reanalyse);
+
+      return await Promise.resolve(analysisProgress);
+    },
+  } satisfies Pick<ReplayAnalysisService, "progress" | "queue"> & { calls: Call[] };
+};
+
 const setup = (
   role: "admin" | "journalist",
   imports: StatsImport[] = [statsImport],
@@ -195,7 +230,14 @@ const setup = (
   const statsPlayerLinkService = fakePlayerLinks();
   const manualGameService = fakeManualGames(attachFailure);
 
-  const tools = gameStatsTools({ manualGameService, statsImportService, statsPlayerLinkService });
+  const replayAnalysisService = fakeReplayAnalysis();
+
+  const tools = gameStatsTools({
+    manualGameService,
+    replayAnalysisService,
+    statsImportService,
+    statsPlayerLinkService,
+  });
 
   const call = async (name: string, input: Record<string, string | number | boolean | null>) => {
     const tool = tools.find((defined) => defined.name === name);
@@ -210,7 +252,14 @@ const setup = (
     return { body: result.isError === true ? null : jsonOf(result), result, text };
   };
 
-  return { call, manualGameService, statsImportService, statsPlayerLinkService, tools };
+  return {
+    call,
+    manualGameService,
+    replayAnalysisService,
+    statsImportService,
+    statsPlayerLinkService,
+    tools,
+  };
 };
 
 describe(summarizeStatsImport, () => {
@@ -237,6 +286,22 @@ describe(summarizeStatsImport, () => {
 });
 
 describe("game stats tools", () => {
+  it("queues an event's replays for analysis and reports its progress", async () => {
+    const { call, replayAnalysisService } = setup("admin");
+
+    const queued = await call("queue_replay_analysis", { eventId: "e1" });
+    expect(queued.body).toStrictEqual(analysisProgress);
+
+    await call("queue_replay_analysis", { eventId: "e1", reanalyse: true });
+    const { body } = await call("get_replay_analysis", { eventId: "e1" });
+    expect(body).toStrictEqual(analysisProgress);
+    expect(replayAnalysisService.calls).toStrictEqual([
+      { args: ["e1", false], method: "queue" },
+      { args: ["e1", true], method: "queue" },
+      { args: ["e1"], method: "progress" },
+    ]);
+  });
+
   it("sets and clears the group of an event", async () => {
     const { call, statsImportService } = setup("admin");
 
