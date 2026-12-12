@@ -227,20 +227,12 @@ onMounted(async () => {
 .sb-form-field.settings__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 16px;
+  gap: 16px;
   align-items: center;
 }
 
 .settings__row :deep(.sb-form-field__control) {
-  grid-row: 1 / span 2;
-  grid-column: 2;
   margin-top: 0;
-}
-
-.settings__row :deep(.sb-form-field__message) {
-  grid-column: 1;
-  margin: 0;
-  font-size: 12.5px;
 }
 
 .sb-switch.settings__row {
