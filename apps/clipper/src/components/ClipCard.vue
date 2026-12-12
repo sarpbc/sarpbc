@@ -179,8 +179,15 @@ const settle = (event: PointerEvent) => {
   inset-block-start: 8px;
   inset-inline-start: 8px;
   display: flex;
-  padding: 5px;
-  border-radius: 8px;
-  background: rgb(12 12 13 / 78%);
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--kind);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 45%);
+}
+
+.card__kind :deep(.play-icon) {
+  width: 18px;
+  height: 18px;
+  color: var(--sb-bg);
 }
 </style>

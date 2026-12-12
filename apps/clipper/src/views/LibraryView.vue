@@ -382,19 +382,23 @@ const matches = computed(() => {
   width: 2.25rem;
   height: 1.625rem;
   border-radius: 999px;
-  --kind: var(--sb-bg);
-
-  background: var(--sb-text-highlighted);
+  background: var(--kind);
   transition:
     opacity 0.2s,
     background-color 0.2s;
 }
 
 .library__kinds :deep(.sb-checkbox:has([data-state="unchecked"])) {
-  --kind: var(--sb-text-highlighted);
-
   background: transparent;
   opacity: 0.4;
+}
+
+.library__kinds :deep(.play-icon) {
+  color: var(--sb-bg);
+}
+
+.library__kinds :deep(.sb-checkbox:has([data-state="unchecked"]) .play-icon) {
+  color: var(--sb-text-highlighted);
 }
 
 .library__kinds :deep(.sb-checkbox__box) {
