@@ -54,7 +54,6 @@ export interface Settings {
   playerName: string;
   recordedQueues: Queue[];
   scope: Scope;
-  watermark: boolean;
 }
 
 export type RecorderState = "connected" | "recording" | "waitingForGame";
@@ -74,8 +73,6 @@ export interface ExportRequest {
   end: number;
   fileLabel: string;
   format: ExportFormat;
-  /** A base64 PNG of the output size, drawn over the video. */
-  overlay: string | null;
   start: number;
 }
 
@@ -102,8 +99,6 @@ export interface MontageRequest {
   /** In the order they play. */
   clipIds: string[];
   fileLabel: string;
-  /** A base64 PNG of 1920x1080, drawn over the video. */
-  overlay: string | null;
 }
 
 export const exportMontage = async (request: MontageRequest) =>

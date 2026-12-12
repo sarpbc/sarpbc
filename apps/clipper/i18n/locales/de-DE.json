@@ -39,9 +39,6 @@
     "noneShown": "Kein Clip passt zu diesen Filtern"
   },
   "clip": {
-    "score": "{blue} {blueScore} zu {orangeScore} {orange}",
-    "blue": "Blau",
-    "orange": "Orange",
     "back": "Clips",
     "delete": "Löschen",
     "deleteTitle": "Diesen Clip löschen?",
@@ -66,8 +63,6 @@
     "goal": "Tor",
     "save": "Parade",
     "epicSave": "Glanzparade",
-    "speed": "{speed} km/h",
-    "assist": "Vorlage von {player}",
     "manual": "Clip",
     "assistPlay": "Vorlage"
   },
@@ -85,8 +80,6 @@
       "verticalFit": "9:16 ganz",
       "verticalCrop": "9:16"
     },
-    "banner": "Banner zur Aktion",
-    "watermark": "sarpbc.org-Wasserzeichen",
     "caption": "Beschreibung",
     "copyCaption": "Beschreibung kopieren",
     "captionCopied": "Beschreibung kopiert",
@@ -107,7 +100,6 @@
       "everyone": "Alle"
     },
     "replay": "Torwiederholung behalten",
-    "watermark": "sarpbc.org-Wasserzeichen",
     "language": "Sprache",
     "folder": "Clip-Ordner",
     "openFolder": "Ordner öffnen",

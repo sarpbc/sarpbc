@@ -19,7 +19,6 @@ pub struct Settings {
     /// Matches from other queues are not recorded.
     pub recorded_queues: Vec<Queue>,
     pub scope: Scope,
-    pub watermark: bool,
 }
 
 impl Settings {
@@ -34,7 +33,6 @@ impl Settings {
                 player_name: String::new(),
                 recorded_queues: Queue::ALL.to_vec(),
                 scope: Scope::default(),
-                watermark: true,
             })
     }
 

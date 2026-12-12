@@ -36,14 +36,12 @@ import { formatAgo, headlineOf, playKindOf } from "../clip.ts";
 import ClipCard from "../components/ClipCard.vue";
 import PlayIcon from "../components/PlayIcon.vue";
 import { useClipLabels } from "../labels.ts";
-import { overlayToBase64, renderOverlay } from "../overlay.ts";
 
 const DAY_GOALS = 10;
 
-const { clips, failed, watermark } = defineProps<{
+const { clips, failed } = defineProps<{
   clips: readonly Clip[] | null;
   failed: boolean;
-  watermark: boolean;
 }>();
 
 const emit = defineEmits<{ deleted: []; retry: [] }>();
@@ -97,11 +95,7 @@ const assemble = async (id: string, fileLabel: string, parts: readonly Clip[]) =
   montage.value = { id, ratio: 0 };
 
   try {
-    const overlay = watermark
-      ? overlayToBase64(await renderOverlay("landscape", { banner: null, watermark: true }))
-      : null;
-
-    const file = await exportMontage({ clipIds: parts.map((clip) => clip.id), fileLabel, overlay });
+    const file = await exportMontage({ clipIds: parts.map((clip) => clip.id), fileLabel });
 
     toast.add({ color: "success", title: t("export.done") });
     await revealItemInDir(file);

@@ -39,9 +39,6 @@
     "noneShown": "Aucun clip ne correspond à ces filtres"
   },
   "clip": {
-    "score": "{blue} {blueScore} à {orangeScore} {orange}",
-    "blue": "Bleu",
-    "orange": "Orange",
     "back": "Clips",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce clip ?",
@@ -66,8 +63,6 @@
     "goal": "But",
     "save": "Arrêt",
     "epicSave": "Arrêt épique",
-    "speed": "{speed} km/h",
-    "assist": "Passe de {player}",
     "manual": "Clip",
     "assistPlay": "Passe décisive"
   },
@@ -85,8 +80,6 @@
       "verticalFit": "9:16 entier",
       "verticalCrop": "9:16"
     },
-    "banner": "Bandeau de l’action",
-    "watermark": "Filigrane sarpbc.org",
     "caption": "Légende",
     "copyCaption": "Copier la légende",
     "captionCopied": "Légende copiée",
@@ -107,7 +100,6 @@
       "everyone": "Tout le monde"
     },
     "replay": "Garder le ralenti du but",
-    "watermark": "Filigrane sarpbc.org",
     "language": "Langue",
     "folder": "Dossier des clips",
     "openFolder": "Ouvrir le dossier",

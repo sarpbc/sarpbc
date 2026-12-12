@@ -39,9 +39,6 @@
     "noneShown": "Nenhum clipe corresponde a esses filtros"
   },
   "clip": {
-    "score": "{blue} {blueScore} a {orangeScore} {orange}",
-    "blue": "Azul",
-    "orange": "Laranja",
     "back": "Clipes",
     "delete": "Excluir",
     "deleteTitle": "Excluir este clipe?",
@@ -66,8 +63,6 @@
     "goal": "Gol",
     "save": "Defesa",
     "epicSave": "Defesa épica",
-    "speed": "{speed} km/h",
-    "assist": "Assistência de {player}",
     "manual": "Clipe",
     "assistPlay": "Assistência"
   },
@@ -85,8 +80,6 @@
       "verticalFit": "9:16 inteiro",
       "verticalCrop": "9:16"
     },
-    "banner": "Faixa da jogada",
-    "watermark": "Marca d’água sarpbc.org",
     "caption": "Legenda",
     "copyCaption": "Copiar a legenda",
     "captionCopied": "Legenda copiada",
@@ -107,7 +100,6 @@
       "everyone": "Todos"
     },
     "replay": "Manter o replay do gol",
-    "watermark": "Marca d’água sarpbc.org",
     "language": "Idioma",
     "folder": "Pasta de clipes",
     "openFolder": "Abrir a pasta",

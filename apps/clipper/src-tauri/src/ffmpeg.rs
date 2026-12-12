@@ -47,16 +47,9 @@ impl ExportFormat {
     }
 }
 
-/// The filter graph of an export: the picture laid out for its format, under the overlay image when there is one.
-pub fn filter_graph(format: ExportFormat, overlay: bool) -> String {
-    if overlay {
-        format!(
-            "{};[picture][1:v]overlay=0:0,format=yuv420p[out]",
-            format.picture()
-        )
-    } else {
-        format!("{};[picture]format=yuv420p[out]", format.picture())
-    }
+/// The filter graph of an export: the picture laid out for its format.
+pub fn filter_graph(format: ExportFormat) -> String {
+    format!("{};[picture]format=yuv420p[out]", format.picture())
 }
 
 /// Reads the `Duration: 00:00:15.21` line ffmpeg prints about an input file, in seconds.
@@ -74,8 +67,6 @@ pub struct ExportJob<'a> {
     pub duration: f64,
     pub format: ExportFormat,
     pub output: &'a Path,
-    /// A transparent image of the output size, drawn over the whole export.
-    pub overlay: Option<&'a Path>,
     pub source: &'a Path,
     pub start: f64,
 }
@@ -84,13 +75,11 @@ pub struct MontageJob<'a> {
     /// The length of the clips put together, in seconds.
     pub duration: f64,
     pub output: &'a Path,
-    /// A transparent 1920x1080 image drawn over the whole video.
-    pub overlay: Option<&'a Path>,
     pub sources: &'a [PathBuf],
 }
 
 /// Fits every clip in 1920x1080 and plays them one after the other.
-pub fn montage_graph(sources: usize, overlay: bool) -> String {
+pub fn montage_graph(sources: usize) -> String {
     let mut graph = String::new();
     let mut joined = String::new();
 
@@ -101,15 +90,7 @@ pub fn montage_graph(sources: usize, overlay: bool) -> String {
         joined.push_str(&format!("[v{index}][a{index}]"));
     }
 
-    let picture = if overlay { "[joined]" } else { "[out]" };
-
-    graph.push_str(&format!(
-        "{joined}concat=n={sources}:v=1:a=1{picture}[sound]"
-    ));
-
-    if overlay {
-        graph.push_str(&format!(";[joined][{sources}:v]overlay[out]"));
-    }
+    graph.push_str(&format!("{joined}concat=n={sources}:v=1:a=1[out][sound]"));
 
     graph
 }
@@ -250,13 +231,9 @@ impl Ffmpeg {
             ])
             .arg(job.source);
 
-        if let Some(overlay) = job.overlay {
-            command.arg("-i").arg(overlay);
-        }
-
         command.args([
             "-filter_complex",
-            &filter_graph(job.format, job.overlay.is_some()),
+            &filter_graph(job.format),
             "-map",
             "[out]",
             "-map",
@@ -274,13 +251,9 @@ impl Ffmpeg {
             command.arg("-i").arg(source);
         }
 
-        if let Some(overlay) = job.overlay {
-            command.arg("-i").arg(overlay);
-        }
-
         command.args([
             "-filter_complex",
-            &montage_graph(job.sources.len(), job.overlay.is_some()),
+            &montage_graph(job.sources.len()),
             "-map",
             "[out]",
             "-map",
@@ -375,7 +348,7 @@ mod tests {
     }
 
     #[test]
-    fn every_format_exports_with_and_without_an_overlay() {
+    fn every_format_exports() {
         let ffmpeg = bundled();
         let directory =
             std::env::temp_dir().join(format!("clipper-export-test-{}", std::process::id()));
@@ -405,42 +378,29 @@ mod tests {
             ExportFormat::VerticalCrop,
             ExportFormat::VerticalFit,
         ] {
-            let (width, height) = format.size();
-            let overlay = directory.join(format!("overlay-{width}.png"));
-            let transparent = format!("color=black@0:s={width}x{height},format=rgba");
+            let output = directory.join(format!("export-{format:?}.mp4"));
+            let mut reported = 0.0;
 
-            generate(
-                &ffmpeg,
-                &["-f", "lavfi", "-i", &transparent, "-frames:v", "1"],
-                &overlay,
+            ffmpeg
+                .export(
+                    &ExportJob {
+                        duration: 2.0,
+                        format,
+                        output: &output,
+                        source: &source,
+                        start: 0.5,
+                    },
+                    |ratio| reported = ratio,
+                )
+                .expect("the export succeeds");
+
+            let duration = ffmpeg.duration(&output).expect("a readable export");
+
+            assert!(
+                (duration - 2.0).abs() < 0.2,
+                "{format:?} lasts {duration} s"
             );
-
-            for overlay in [None, Some(overlay.as_path())] {
-                let output = directory.join(format!("export-{width}-{}.mp4", overlay.is_some()));
-                let mut reported = 0.0;
-
-                ffmpeg
-                    .export(
-                        &ExportJob {
-                            duration: 2.0,
-                            format,
-                            output: &output,
-                            overlay,
-                            source: &source,
-                            start: 0.5,
-                        },
-                        |ratio| reported = ratio,
-                    )
-                    .expect("the export succeeds");
-
-                let duration = ffmpeg.duration(&output).expect("a readable export");
-
-                assert!(
-                    (duration - 2.0).abs() < 0.2,
-                    "{format:?} lasts {duration} s"
-                );
-                assert!(reported > 0.5, "{format:?} reported {reported}");
-            }
+            assert!(reported > 0.5, "{format:?} reported {reported}");
         }
 
         let _ = std::fs::remove_dir_all(directory);
@@ -487,7 +447,6 @@ mod tests {
                 &MontageJob {
                     duration: 4.0,
                     output: &output,
-                    overlay: None,
                     sources: &sources,
                 },
                 |_| {},

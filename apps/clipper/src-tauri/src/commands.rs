@@ -1,11 +1,7 @@
-use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyhow::Context as _;
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
 use clipboard_win::formats::FileList;
 use clipboard_win::{Clipboard, Setter as _};
 use serde::{Deserialize, Serialize};
@@ -117,8 +113,6 @@ pub struct ExportRequest {
     /// Shown in the name of the exported file.
     file_label: String,
     format: ExportFormat,
-    /// A base64 PNG of the output size, drawn over the video.
-    overlay: Option<String>,
     start: f64,
 }
 
@@ -129,13 +123,8 @@ struct ExportProgress<'a> {
     ratio: f64,
 }
 
-struct Target {
-    output: PathBuf,
-    overlay: Option<PathBuf>,
-}
-
-/// Names the exported file after its label and writes the overlay beside it.
-fn prepare(library: &Library, file_label: &str, overlay: Option<&str>) -> anyhow::Result<Target> {
+/// Names the exported file after its label.
+fn output_path(library: &Library, file_label: &str) -> anyhow::Result<PathBuf> {
     let exports = library.exports_directory()?;
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -153,49 +142,21 @@ fn prepare(library: &Library, file_label: &str, overlay: Option<&str>) -> anyhow
         .take(60)
         .collect();
 
-    let overlay = overlay
-        .map(|encoded| {
-            let file = exports.join(format!(".overlay-{stamp}.png"));
-
-            fs::write(
-                &file,
-                STANDARD.decode(encoded).context("decoding the overlay")?,
-            )
-            .context("writing the overlay")?;
-
-            anyhow::Ok(file)
-        })
-        .transpose()?;
-
-    Ok(Target {
-        output: exports.join(format!("{label}-{stamp}.mp4")),
-        overlay,
-    })
-}
-
-fn finished(target: Target, rendered: anyhow::Result<()>) -> anyhow::Result<String> {
-    if let Some(overlay) = &target.overlay {
-        let _ = fs::remove_file(overlay);
-    }
-
-    rendered?;
-
-    Ok(target.output.to_string_lossy().into_owned())
+    Ok(exports.join(format!("{label}-{stamp}.mp4")))
 }
 
 fn export(handle: &AppHandle, app: &App, request: &ExportRequest) -> anyhow::Result<String> {
     let library = library(app)?;
     let entry = library.entry(&request.clip_id)?;
-    let target = prepare(&library, &request.file_label, request.overlay.as_deref())?;
+    let output = output_path(&library, &request.file_label)?;
     let start = request.start.clamp(0.0, entry.clip.duration);
     let end = request.end.clamp(start, entry.clip.duration);
 
-    let rendered = app.context.ffmpeg.export(
+    app.context.ffmpeg.export(
         &ExportJob {
             duration: end - start,
             format: request.format,
-            output: &target.output,
-            overlay: target.overlay.as_deref(),
+            output: &output,
             source: &entry.video_path,
             start,
         },
@@ -208,9 +169,9 @@ fn export(handle: &AppHandle, app: &App, request: &ExportRequest) -> anyhow::Res
                 },
             );
         },
-    );
+    )?;
 
-    finished(target, rendered)
+    Ok(output.to_string_lossy().into_owned())
 }
 
 /// Renders a clip for a platform and returns the path of the exported file.
@@ -226,8 +187,6 @@ pub struct MontageRequest {
     clip_ids: Vec<String>,
     /// Shown in the name of the exported file.
     file_label: String,
-    /// A base64 PNG of 1920x1080, drawn over the video.
-    overlay: Option<String>,
 }
 
 fn montage(handle: &AppHandle, app: &App, request: &MontageRequest) -> anyhow::Result<String> {
@@ -241,21 +200,20 @@ fn montage(handle: &AppHandle, app: &App, request: &MontageRequest) -> anyhow::R
         .iter()
         .map(|entry| entry.video_path.clone())
         .collect();
-    let target = prepare(&library, &request.file_label, request.overlay.as_deref())?;
+    let output = output_path(&library, &request.file_label)?;
 
-    let rendered = app.context.ffmpeg.montage(
+    app.context.ffmpeg.montage(
         &MontageJob {
             duration: entries.iter().map(|entry| entry.clip.duration).sum(),
-            output: &target.output,
-            overlay: target.overlay.as_deref(),
+            output: &output,
             sources: &sources,
         },
         |ratio| {
             let _ = handle.emit("montage-progress", ratio);
         },
-    );
+    )?;
 
-    finished(target, rendered)
+    Ok(output.to_string_lossy().into_owned())
 }
 
 /// Joins clips in one video and returns the path of the exported file.

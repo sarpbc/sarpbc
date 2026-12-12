@@ -39,9 +39,6 @@
     "noneShown": "No clip matches these filters"
   },
   "clip": {
-    "score": "{blue} {blueScore} to {orangeScore} {orange}",
-    "blue": "Blue",
-    "orange": "Orange",
     "back": "Clips",
     "delete": "Delete",
     "deleteTitle": "Delete this clip?",
@@ -66,8 +63,6 @@
     "goal": "Goal",
     "save": "Save",
     "epicSave": "Epic save",
-    "speed": "{speed} km/h",
-    "assist": "Assist {player}",
     "manual": "Clip",
     "assistPlay": "Assist"
   },
@@ -85,8 +80,6 @@
       "verticalFit": "9:16 full",
       "verticalCrop": "9:16"
     },
-    "banner": "Play banner",
-    "watermark": "sarpbc.org watermark",
     "caption": "Caption",
     "copyCaption": "Copy caption",
     "captionCopied": "Caption copied",
@@ -107,7 +100,6 @@
       "everyone": "Everyone"
     },
     "replay": "Keep the goal replay",
-    "watermark": "sarpbc.org watermark",
     "language": "Language",
     "folder": "Clips folder",
     "openFolder": "Open folder",

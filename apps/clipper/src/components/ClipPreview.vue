@@ -2,18 +2,17 @@
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 
 import type { ExportFormat } from "../api.ts";
-import { OUTPUT_SIZES, drawFrame } from "../overlay.ts";
+import { OUTPUT_SIZES, drawFrame } from "../frame.ts";
 
 const PREVIEW_SCALE = 0.5;
 
 const position = defineModel<number>("position", { required: true });
 const playing = defineModel<boolean>("playing", { required: true });
 
-const { end, format, muted, overlay, poster, source, start, transitionName } = defineProps<{
+const { end, format, muted, poster, source, start, transitionName } = defineProps<{
   end: number;
   format: ExportFormat;
   muted: boolean;
-  overlay: HTMLCanvasElement | null;
   poster: string;
   source: string;
   start: number;
@@ -33,10 +32,6 @@ const paint = () => {
   }
 
   drawFrame(context, video.value, format);
-
-  if (overlay !== null) {
-    context.drawImage(overlay, 0, 0, context.canvas.width, context.canvas.height);
-  }
 };
 
 const tick = () => {

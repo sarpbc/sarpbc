@@ -224,14 +224,12 @@ onBeforeUnmount(() => {
         v-else-if="openClip !== null && settings !== null"
         :key="openClip.id"
         :clip="openClip"
-        :watermark-by-default="settings.watermark"
         @deleted="closeClip"
       />
       <LibraryView
         v-else
         :clips="clips"
         :failed="clipsFailed"
-        :watermark="settings?.watermark ?? true"
         @retry="loadClips"
         @deleted="loadClips"
       />

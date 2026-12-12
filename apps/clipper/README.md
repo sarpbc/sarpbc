@@ -9,7 +9,7 @@ Rocket League has no macOS version, so neither does Clipper.
 1. **Detection.** Rocket League's official Stats API is a local socket that reports goals, assists, saves and the score. Clipper switches it on in `Documents\My Games\Rocket League\TAGame\Config\TAStatsAPI.ini` (`PacketSendRate`), which the game reads at launch. It runs with Easy Anti-Cheat and needs no mod.
 2. **Recording.** When a match with at least two players starts, Clipper records the game window (Windows Graphics Capture, hardware H.264) with the game's own audio only, so voice chat is never in a clip.
 3. **Clips.** When the match ends, the plays are cut out of the recording without re-encoding and the recording is deleted. Chained plays (a save, then the counter goal) make one clip. Each clip gets a score from 0 to 100 for sorting.
-4. **Exports.** The editor trims a clip and renders it as 16:9, vertical with the whole picture over a blurred backdrop, or vertical cropped to the centre, with an optional play banner and the sarpbc.org watermark (on by default).
+4. **Exports.** The editor trims a clip and renders it as 16:9, vertical with the whole picture over a blurred backdrop, or vertical cropped to the centre.
 
 Clips live in `Videos\sarpbc Clipper`, exports in its `exports` folder. Closing the window keeps the recorder in the notification area.
 

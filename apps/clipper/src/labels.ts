@@ -6,18 +6,11 @@ import type { PlayKind } from "./clip.ts";
 
 const HASHTAGS = "#RocketLeague #RocketLeagueClips #sarpbc";
 
-/** The translated wording of a clip, shared by the library, the editor and the exported banner. */
+/** The translated wording of a clip, shared by the library and the editor. */
 export const useClipLabels = () => {
   const { n, t } = useI18n();
 
   const kindLabel = (moment: ClipMoment) => t(`moment.${moment.kind}`);
-
-  const speedLabel = (speedKph: number) => t("moment.speed", { speed: n(Math.round(speedKph)) });
-
-  const detailsOf = (moment: ClipMoment) => [
-    ...(moment.speedKph === null ? [] : [speedLabel(moment.speedKph)]),
-    ...(moment.assister === null ? [] : [t("moment.assist", { player: moment.assister })]),
-  ];
 
   const playLabel = (kind: PlayKind) => t(`moment.${kind === "assist" ? "assistPlay" : kind}`);
 
@@ -26,14 +19,6 @@ export const useClipLabels = () => {
 
     return clip.queue === "other" ? format : `${t(`mode.${clip.queue}`)} ${format}`.trim();
   };
-
-  const scoreLine = (clip: Clip) =>
-    t("clip.score", {
-      blue: clip.teamNames[0] || t("clip.blue"),
-      blueScore: clip.score[0],
-      orange: clip.teamNames[1] || t("clip.orange"),
-      orangeScore: clip.score[1],
-    });
 
   const captionOf = (clip: Clip) => {
     const headline = headlineOf(clip);
@@ -56,5 +41,5 @@ export const useClipLabels = () => {
     return `${sentence}\n\n${HASHTAGS}`;
   };
 
-  return { captionOf, detailsOf, kindLabel, modeLabel, playLabel, scoreLine };
+  return { captionOf, kindLabel, modeLabel, playLabel };
 };

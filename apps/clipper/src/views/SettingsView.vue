@@ -165,15 +165,6 @@ onMounted(async () => {
     <div class="settings__group">
       <SSwitch
         class="settings__row"
-        :model-value="settings.watermark"
-        :label="t('settings.watermark')"
-        @update:model-value="update('watermark', $event)"
-      />
-    </div>
-
-    <div class="settings__group">
-      <SSwitch
-        class="settings__row"
         :model-value="autostart"
         :label="t('settings.autostart')"
         @update:model-value="setAutostart"

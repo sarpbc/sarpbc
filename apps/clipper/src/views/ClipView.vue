@@ -12,7 +12,7 @@ import {
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { EXPORT_FORMATS, copyFile, deleteClip, exportClip } from "../api.ts";
@@ -21,30 +21,26 @@ import { formatTimecode, headlineOf } from "../clip.ts";
 import ClipPreview from "../components/ClipPreview.vue";
 import ClipTimeline from "../components/ClipTimeline.vue";
 import { useClipLabels } from "../labels.ts";
-import { overlayToBase64, renderOverlay } from "../overlay.ts";
 
 const DONE_FOR_MS = 2600;
 const CONFETTI = 26;
 const CONFETTI_COLORS = ["#ffd23f", "#f2f2f3", "#8b8b90"];
 
-const { clip, watermarkByDefault } = defineProps<{ clip: Clip; watermarkByDefault: boolean }>();
+const { clip } = defineProps<{ clip: Clip }>();
 
 const emit = defineEmits<{ deleted: [] }>();
 
 const { t } = useI18n();
-const { captionOf, detailsOf, kindLabel, scoreLine } = useClipLabels();
+const { captionOf, kindLabel } = useClipLabels();
 const exportArea = useTemplateRef("exportArea");
 const toast = useToast();
 
 const format = ref<ExportFormat>("landscape");
-const banner = ref(false);
-const watermark = ref(watermarkByDefault);
 const start = ref(0);
 const end = ref(clip.duration);
 const position = ref(0);
 const playing = ref(true);
 const muted = ref(false);
-const overlay = ref<HTMLCanvasElement | null>(null);
 const exportState = ref<"busy" | "done" | "idle">("idle");
 const progress = ref(0);
 const exported = ref<string | null>(null);
@@ -73,36 +69,6 @@ const markers = computed(() =>
     label: `${kindLabel(moment)} ${moment.player}`,
   })),
 );
-
-const content = computed(() => ({
-  banner:
-    banner.value && headline.value !== null
-      ? {
-          details: detailsOf(headline.value),
-          label: kindLabel(headline.value),
-          player: headline.value.player || kindLabel(headline.value),
-          score: scoreLine(clip),
-        }
-      : null,
-  watermark: watermark.value,
-}));
-
-const hasOverlay = computed(() => content.value.banner !== null || content.value.watermark);
-
-let latestDraw = 0;
-
-const draw = async () => {
-  latestDraw += 1;
-
-  const current = latestDraw;
-  const rendered = hasOverlay.value ? await renderOverlay(format.value, content.value) : null;
-
-  if (current === latestDraw) {
-    overlay.value = rendered;
-  }
-};
-
-watch([format, content], draw, { immediate: true });
 
 let doneTimer = 0;
 
@@ -153,7 +119,6 @@ const save = async () => {
       end: end.value,
       fileLabel: `${headline.value?.player || "clip"}-${headline.value?.kind ?? "play"}-${format.value}`,
       format: format.value,
-      overlay: overlay.value === null ? null : overlayToBase64(overlay.value),
       start: start.value,
     });
     exportState.value = "done";
@@ -256,7 +221,6 @@ onBeforeUnmount(() => {
           :poster="convertFileSrc(clip.thumbnailPath)"
           :transition-name="`clip-${clip.id}`"
           :format="format"
-          :overlay="overlay"
           :start="start"
           :end="end"
           :muted="muted"
@@ -309,9 +273,6 @@ onBeforeUnmount(() => {
             {{ item.label }}
           </SRadio>
         </SRadioGroup>
-
-        <SSwitch v-model="banner" class="editor__switch" :label="t('export.banner')" />
-        <SSwitch v-model="watermark" class="editor__switch" :label="t('export.watermark')" />
 
         <div class="editor__legend">
           <SFormField :label="t('export.caption')">
@@ -441,12 +402,6 @@ onBeforeUnmount(() => {
 
 .editor__caption :deep(textarea) {
   resize: none;
-}
-
-.sb-switch.editor__switch {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: space-between;
 }
 
 .editor__legend {
