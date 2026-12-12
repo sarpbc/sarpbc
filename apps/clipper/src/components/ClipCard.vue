@@ -101,6 +101,7 @@ const settle = (event: PointerEvent) => {
       class="card"
       :href="`#/clip/${clip.id}`"
       :data-kind="kind"
+      :aria-label="kind === null ? undefined : playLabel(kind)"
       :style="{ animationDelay: `${Math.min(order, STAGGERED_CARDS) * STAGGER_MS}ms` }"
       @pointerenter="previewing = true"
       @pointermove="tilt"
@@ -118,11 +119,8 @@ const settle = (event: PointerEvent) => {
           playsinline
           @timeupdate="follow"
         />
+        <span v-if="kind !== null" class="card__kind"><PlayIcon :kind="kind" /></span>
         <span class="card__scrub" :style="{ transform: `scaleX(${played})` }" />
-      </span>
-      <span v-if="kind !== null" class="card__line">
-        <PlayIcon :kind="kind" />
-        {{ playLabel(kind) }}
       </span>
     </a>
   </SContextMenu>
@@ -130,9 +128,7 @@ const settle = (event: PointerEvent) => {
 
 <style scoped>
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: block;
   color: var(--sb-text-highlighted);
   text-decoration: none;
   transition: transform 0.35s var(--clip-out);
@@ -178,12 +174,13 @@ const settle = (event: PointerEvent) => {
   transition: transform 0.25s linear;
 }
 
-.card__line {
+.card__kind {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
   display: flex;
-  gap: 8px;
-  align-items: center;
-  padding-inline: 2px;
-  font-size: 13px;
-  font-weight: 700;
+  padding: 5px;
+  border-radius: 8px;
+  background: rgb(12 12 13 / 78%);
 }
 </style>

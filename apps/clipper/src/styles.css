@@ -11,12 +11,26 @@
     box-sizing: border-box;
   }
 
-  html {
-    scrollbar-color: light-dark(var(--sb-ink-300), var(--sb-ink-700)) transparent;
+  /* WARNING: `scrollbar-color` and `scrollbar-width` would switch these off and bring the arrows back. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
   }
 
-  * {
-    scrollbar-width: thin;
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--sb-bg-accented);
+    background-clip: content-box;
   }
 
   body {
