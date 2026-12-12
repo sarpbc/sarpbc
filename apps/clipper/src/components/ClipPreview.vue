@@ -92,7 +92,11 @@ onBeforeUnmount(() => {
       class="preview__canvas"
       :width="OUTPUT_SIZES[format].width * PREVIEW_SCALE"
       :height="OUTPUT_SIZES[format].height * PREVIEW_SCALE"
-      :style="{ backgroundImage: `url('${poster}')`, viewTransitionName: transitionName }"
+      :style="{
+        '--ratio': OUTPUT_SIZES[format].width / OUTPUT_SIZES[format].height,
+        backgroundImage: `url('${poster}')`,
+        viewTransitionName: transitionName,
+      }"
       @click="playing = !playing"
     />
     <video
@@ -114,11 +118,12 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   min-height: 0;
+  container-type: size;
 }
 
 .preview__canvas {
-  max-width: 100%;
-  max-height: 100%;
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
   border-radius: var(--sb-radius-surface);
   background: #000 center / cover;
   cursor: pointer;
