@@ -78,18 +78,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${TAG#clipper-v}"
-          cp ./*-setup.exe sarpbc-clipper-setup.exe
+          cp ./*-setup.exe sarpbc-setup.exe
           node -e '
             const fs = require("node:fs");
             const [version, url] = process.argv.slice(1);
             const signature = fs.readFileSync(fs.readdirSync(".").find((file) => file.endsWith("-setup.exe.sig")), "utf8");
             fs.writeFileSync("latest.json", JSON.stringify({ version, pub_date: new Date().toISOString(), platforms: { "windows-x86_64": { signature, url } } }));
-          ' "$version" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/sarpbc-clipper-setup.exe"
+          ' "$version" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/sarpbc-setup.exe"
 
-          gh release create "$TAG" sarpbc-clipper-setup.exe --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "Clipper $version" --notes "sarpbc.org Clipper $version for Windows." --latest=false
+          gh release create "$TAG" sarpbc-setup.exe --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "sarpbc.org for Windows $version" --notes "sarpbc.org $version for Windows." --latest=false
 
           if ! gh release view clipper-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create clipper-latest --repo "$GITHUB_REPOSITORY" --title "Clipper update feed" --notes "Installed copies of sarpbc.org Clipper read latest.json here to update themselves." --latest=false
+            gh release create clipper-latest --repo "$GITHUB_REPOSITORY" --title "sarpbc.org for Windows: latest" --notes "The newest installer, and the latest.json installed copies read to update themselves." --latest=false
           fi
 
-          gh release upload clipper-latest latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload clipper-latest sarpbc-setup.exe latest.json --repo "$GITHUB_REPOSITORY" --clobber

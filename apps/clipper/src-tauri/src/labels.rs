@@ -23,7 +23,7 @@ impl Default for Labels {
             clips_ready: "Clips ready: {count}".to_owned(),
             recording_failed: "The match could not be recorded".to_owned(),
             saving_failed: "The clips could not be saved".to_owned(),
-            tray_open: "Open Clipper".to_owned(),
+            tray_open: "Open sarpbc.org".to_owned(),
             tray_quit: "Quit".to_owned(),
         }
     }

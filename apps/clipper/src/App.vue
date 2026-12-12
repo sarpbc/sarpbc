@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="shell">
     <header class="shell__header" data-tauri-drag-region>
-      <a class="shell__brand" href="#/" aria-label="sarpbc.org Clipper">
+      <a class="shell__brand" href="#/" aria-label="sarpbc.org">
         <img src="/sarpbc.svg" alt="" width="24" height="24" />
       </a>
       <span v-if="recorder !== null" class="status" :data-state="recorder.state" role="status">

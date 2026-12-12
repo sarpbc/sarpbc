@@ -20,7 +20,7 @@
     "restartGame": "Rocket League läuft, sendet aber noch keine Matchdaten. Starte das Spiel einmal neu, damit es die Stats-API-Einstellung lädt."
   },
   "tray": {
-    "open": "Clipper öffnen",
+    "open": "sarpbc.org öffnen",
     "quit": "Beenden"
   },
   "library": {
@@ -30,7 +30,7 @@
     "order": "Reihenfolge der Clips",
     "loadFailed": "Der Clip-Ordner konnte nicht gelesen werden. Prüfe, ob er noch existiert, und versuche es erneut.",
     "empty": "Noch keine Clips",
-    "emptyHint": "Spiele ein Match, während Clipper geöffnet ist oder im Infobereich läuft. Deine Tore, Vorlagen und Paraden erscheinen hier, sobald das Match endet.",
+    "emptyHint": "Spiele ein Match, während sarpbc.org geöffnet ist oder im Infobereich läuft. Deine Tore, Vorlagen und Paraden erscheinen hier, sobald das Match endet.",
     "score": "{own} - {other}",
     "view": "Ansicht",
     "byMatch": "Nach Match",

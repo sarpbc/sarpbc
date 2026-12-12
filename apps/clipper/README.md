@@ -1,17 +1,17 @@
-# sarpbc.org Clipper
+# sarpbc.org for Windows
 
-A Windows desktop application that records Rocket League matches in the background and saves a clip of every goal, assist and save, ready to export for YouTube, Shorts, TikTok and Reels.
+The sarpbc.org desktop application, code-named Clipper, records Rocket League matches in the background and saves a clip of every goal, assist and save, ready to export for YouTube, Shorts, TikTok and Reels.
 
-Rocket League has no macOS version, so neither does Clipper.
+Rocket League has no macOS version, so neither does the application.
 
 ## How it works
 
-1. **Detection.** Rocket League's official Stats API is a local socket that reports goals, assists, saves and the score. Clipper switches it on in `Documents\My Games\Rocket League\TAGame\Config\TAStatsAPI.ini` (`PacketSendRate`), which the game reads at launch. It runs with Easy Anti-Cheat and needs no mod.
-2. **Recording.** When a match with at least two players starts, Clipper records the game window (Windows Graphics Capture, hardware H.264) with the game's own audio only, so voice chat is never in a clip.
+1. **Detection.** Rocket League's official Stats API is a local socket that reports goals, assists, saves and the score. The application switches it on in `Documents\My Games\Rocket League\TAGame\Config\TAStatsAPI.ini` (`PacketSendRate`), which the game reads at launch. It runs with Easy Anti-Cheat and needs no mod.
+2. **Recording.** When a match with at least two players starts, the application records the game window (Windows Graphics Capture, hardware H.264) with the game's own audio only, so voice chat is never in a clip.
 3. **Clips.** When the match ends, the plays are cut out of the recording without re-encoding and the recording is deleted. Chained plays (a save, then the counter goal) make one clip. Each clip gets a score from 0 to 100 for sorting.
 4. **Exports.** The editor trims a clip and renders it as 16:9, vertical with the whole picture over a blurred backdrop, or vertical cropped to the centre.
 
-Clips live in `Videos\sarpbc Clipper`, exports in its `exports` folder. Closing the window keeps the recorder in the notification area.
+Clips live in `Videos\sarpbc.org`, exports in its `exports` folder. Closing the window keeps the recorder in the notification area.
 
 ## Layout
 
@@ -42,11 +42,13 @@ Clips live in `Videos\sarpbc Clipper`, exports in its `exports` folder. Closing 
 
 ## Releases and updates
 
-Changing `version` in `src-tauri/tauri.conf.json` releases the application: once CI passes on `main`, `.github/workflows/clipper-release.yml` finds no `clipper-v<version>` tag, builds the installer, signs it with the `CLIPPER_SIGNING_KEY` repository secret and publishes it as a GitHub release under that tag. It also writes `latest.json` to the `clipper-latest` release, which installed copies read at launch to update themselves; an update never starts while a match is being recorded.
+Changing `version` in `src-tauri/tauri.conf.json` releases the application: once CI passes on `main`, `.github/workflows/clipper-release.yml` finds no `clipper-v<version>` tag, builds the installer, signs it with the `CLIPPER_SIGNING_KEY` repository secret and publishes it as a GitHub release under that tag. It also puts the installer and `latest.json` on the `clipper-latest` release: `https://github.com/sarpbc/sarpbc/releases/download/clipper-latest/sarpbc-setup.exe` always downloads the newest installer, and installed copies read `latest.json` at launch to update themselves; an update never starts while a match is being recorded.
 
 The public half of the signing key is in `tauri.conf.json`. Losing the private half means installed copies can no longer update.
 
 The installer is not code-signed for Windows, so SmartScreen warns on first launch.
+
+Until 0.2.0 the application was called "sarpbc Clipper". `src-tauri/windows/hooks.nsh` removes that installation, its shortcuts and its start-with-Windows entry when the renamed version installs over it; settings and clips stay, as they are kept under the unchanged `org.sarpbc.clipper` identifier.
 
 ## Develop
 
