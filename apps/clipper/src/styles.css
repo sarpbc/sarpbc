@@ -92,6 +92,54 @@
   --kind: var(--clip-assist);
 }
 
+.sb-tabs {
+  position: relative;
+  display: inline-flex;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sb-bg-muted);
+  anchor-scope: --tab-active;
+}
+
+.sb-tabs::before {
+  position: absolute;
+  inset-block-start: anchor(top);
+  inset-inline-start: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  border-radius: 999px;
+  background: var(--sb-text-highlighted);
+  content: "";
+  position-anchor: --tab-active;
+  transition:
+    inset-inline-start 0.45s var(--clip-spring),
+    width 0.45s var(--clip-spring);
+}
+
+.sb-tabs__trigger {
+  position: relative;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: var(--sb-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.sb-tabs__trigger + .sb-tabs__trigger::before {
+  content: none;
+}
+
+.sb-tabs__trigger[data-state="inactive"]:hover {
+  color: var(--sb-text-highlighted);
+}
+
+.sb-tabs__trigger[data-state="active"] {
+  color: var(--sb-bg);
+  anchor-name: --tab-active;
+}
+
 .sb-menu {
   padding: 0.375rem;
   background: var(--sb-bg-elevated);
