@@ -273,6 +273,7 @@
   width: 1.125rem;
   height: 1.125rem;
   background: var(--sb-text-muted);
+  will-change: translate;
   transition:
     translate 0.4s var(--clip-spring),
     width 0.2s,
