@@ -52,7 +52,10 @@
     "trimEnd": "Fin de l’export",
     "position": "Position de lecture",
     "open": "Ouvrir",
-    "reveal": "Afficher dans le dossier"
+    "reveal": "Afficher dans le dossier",
+    "copy": "Copier la vidéo",
+    "copied": "Vidéo copiée, collez-la où vous voulez",
+    "copyFailed": "Impossible de copier la vidéo"
   },
   "moment": {
     "goal": "But",
@@ -104,7 +107,10 @@
     "folder": "Dossier des clips",
     "openFolder": "Ouvrir le dossier",
     "autostart": "Démarrer avec Windows",
-    "manualClip": "Clipper les 30 dernières secondes"
+    "manualClip": "Clipper les 30 dernières secondes",
+    "queues": "Modes à enregistrer",
+    "shortcutPrompt": "Appuyez sur une touche",
+    "saveFailed": "Impossible d’enregistrer les réglages"
   },
   "notify": {
     "clipsReady": "Clips prêts : {count}",
@@ -121,6 +127,12 @@
     "casual": "Occasionnel",
     "private": "Partie privée",
     "tournament": "Tournoi",
-    "format": "{size}v{size}"
+    "format": "{size}v{size}",
+    "other": "Autres modes"
+  },
+  "montage": {
+    "match": "Meilleurs moments",
+    "today": "Buts du jour",
+    "failed": "Le montage a échoué"
   }
 }

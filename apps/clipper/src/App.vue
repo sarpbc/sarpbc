@@ -110,8 +110,15 @@ const changeLocale = (code: string) => {
 watch(
   settings,
   async (value, previous) => {
-    if (value !== null && previous !== null) {
+    if (value === null || previous === null) {
+      return;
+    }
+
+    try {
       await saveSettings(value);
+    } catch (error) {
+      toast.add({ color: "danger", description: String(error), title: t("settings.saveFailed") });
+      settings.value = await getSettings();
     }
   },
   { deep: true },
@@ -224,6 +231,7 @@ onBeforeUnmount(() => {
         v-else
         :clips="clips"
         :failed="clipsFailed"
+        :watermark="settings?.watermark ?? true"
         @retry="loadClips"
         @deleted="loadClips"
       />

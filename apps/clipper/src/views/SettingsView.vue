@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import {
   Button as SButton,
+  Checkbox as SCheckbox,
   FormField as SFormField,
   Input as SInput,
-  Kbd as SKbd,
   RadioGroup as SRadioGroup,
   Select as SSelect,
   Switch as SSwitch,
 } from "@sarpbc/design";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { SCOPES } from "../api.ts";
-import type { Settings } from "../api.ts";
+import { QUEUES, SCOPES } from "../api.ts";
+import type { Queue, Settings } from "../api.ts";
 import { LOCALES, isLocale } from "../i18n.ts";
 
 const settings = defineModel<Settings>({ required: true });
@@ -38,6 +38,63 @@ const language = computed({
   },
 });
 
+const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
+  settings.value = { ...settings.value, [key]: value };
+};
+
+const MODIFIER_CODES = /^(?:Alt|Control|Meta|Shift)(?:Left|Right)$/u;
+
+const capturing = ref(false);
+
+const shortcutLabel = computed(() =>
+  capturing.value
+    ? t("settings.shortcutPrompt")
+    : settings.value.clipShortcut.replaceAll(/Key|Digit/gu, "").replaceAll("+", " + "),
+);
+
+const capture = (event: KeyboardEvent) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (MODIFIER_CODES.test(event.code)) {
+    return;
+  }
+
+  removeEventListener("keydown", capture, true);
+  capturing.value = false;
+
+  if (event.code === "Escape") {
+    return;
+  }
+
+  const keys = [
+    ...(event.ctrlKey ? ["Ctrl"] : []),
+    ...(event.altKey ? ["Alt"] : []),
+    ...(event.shiftKey ? ["Shift"] : []),
+    event.code,
+  ];
+
+  update("clipShortcut", keys.join("+"));
+};
+
+const startCapture = () => {
+  capturing.value = true;
+  addEventListener("keydown", capture, true);
+};
+
+onBeforeUnmount(() => {
+  removeEventListener("keydown", capture, true);
+});
+
+const setQueue = (queue: Queue, recorded: boolean) => {
+  update(
+    "recordedQueues",
+    QUEUES.filter((candidate) =>
+      candidate === queue ? recorded : settings.value.recordedQueues.includes(candidate),
+    ),
+  );
+};
+
 const autostart = ref(false);
 
 const setAutostart = async (enabled: boolean) => {
@@ -48,10 +105,6 @@ const setAutostart = async (enabled: boolean) => {
 onMounted(async () => {
   autostart.value = await isEnabled();
 });
-
-const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
-  settings.value = { ...settings.value, [key]: value };
-};
 </script>
 
 <template>
@@ -91,9 +144,21 @@ const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
         @update:model-value="update('includeReplay', $event)"
       />
 
+      <SFormField class="settings__queues" :label="t('settings.queues')">
+        <div class="settings__checks">
+          <SCheckbox
+            v-for="queue in QUEUES"
+            :key="queue"
+            :model-value="settings.recordedQueues.includes(queue)"
+            :label="t(`mode.${queue}`)"
+            @update:model-value="setQueue(queue, $event === true)"
+          />
+        </div>
+      </SFormField>
+
       <div class="settings__key">
         <span>{{ t("settings.manualClip") }}</span>
-        <SKbd>F9</SKbd>
+        <SButton variant="secondary" :label="shortcutLabel" @click="startCapture" />
       </div>
     </div>
 
@@ -225,6 +290,13 @@ const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
 .settings__scope :deep(.sb-radio[data-state="checked"]) {
   background: var(--sb-text-highlighted);
   color: var(--sb-bg);
+}
+
+.settings__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 6px;
 }
 
 .settings__key {

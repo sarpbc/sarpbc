@@ -31,11 +31,22 @@ Clips live in `Videos\sarpbc Clipper`, exports in its `exports` folder. Closing 
 
 ## Outside the window
 
-- F9 keeps the last 30 seconds of the match being recorded, whoever played.
+- A global key, F9 unless changed in the settings, keeps the last 30 seconds of the match being recorded, whoever played.
+- The settings choose which queues are recorded: ranked, casual, private matches, tournaments and the other modes.
 - When a match ends, a system notification says how many clips are ready. Recording and saving failures show as a toast while the window has focus and as a notification otherwise.
 - "Start with Windows" registers the application with the `--hidden` argument: it starts in the tray and opens no window.
 
-The installer is not code-signed, so Windows SmartScreen warns on first launch, and there is no automatic update.
+## Montages and sharing
+
+"Highlights" on a match joins its clips in one 16:9 video; "Today's goals" joins the ten best goals of the day. Both land in the `exports` folder. "Copy video" puts a clip or an export on the clipboard as a file, to paste in a chat or a folder.
+
+## Releases and updates
+
+Pushing a `clipper-v<version>` tag that matches `version` in `src-tauri/tauri.conf.json` runs `.github/workflows/clipper-release.yml`: it builds the installer, signs it with the `CLIPPER_SIGNING_KEY` repository secret and publishes it as a GitHub release. It also writes `latest.json` to the `clipper-latest` release, which installed copies read at launch to update themselves; an update never starts while a match is being recorded.
+
+The public half of the signing key is in `tauri.conf.json`. Losing the private half means installed copies can no longer update.
+
+The installer is not code-signed for Windows, so SmartScreen warns on first launch.
 
 ## Develop
 

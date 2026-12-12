@@ -52,7 +52,10 @@
     "trimEnd": "Fin de la exportación",
     "position": "Posición de reproducción",
     "open": "Abrir",
-    "reveal": "Mostrar en la carpeta"
+    "reveal": "Mostrar en la carpeta",
+    "copy": "Copiar vídeo",
+    "copied": "Vídeo copiado, pégalo donde quieras",
+    "copyFailed": "No se pudo copiar el vídeo"
   },
   "moment": {
     "goal": "Gol",
@@ -104,7 +107,10 @@
     "folder": "Carpeta de clips",
     "openFolder": "Abrir la carpeta",
     "autostart": "Iniciar con Windows",
-    "manualClip": "Clipear los últimos 30 segundos"
+    "manualClip": "Clipear los últimos 30 segundos",
+    "queues": "Modos a grabar",
+    "shortcutPrompt": "Pulsa una tecla",
+    "saveFailed": "No se pudieron guardar los ajustes"
   },
   "notify": {
     "clipsReady": "Clips listos: {count}",
@@ -121,6 +127,12 @@
     "casual": "Casual",
     "private": "Partida privada",
     "tournament": "Torneo",
-    "format": "{size}v{size}"
+    "format": "{size}v{size}",
+    "other": "Otros modos"
+  },
+  "montage": {
+    "match": "Mejores momentos",
+    "today": "Goles del día",
+    "failed": "El montaje falló"
   }
 }

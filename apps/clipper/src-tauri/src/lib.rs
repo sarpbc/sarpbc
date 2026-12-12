@@ -17,8 +17,9 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter as _, Manager as _, RunEvent, WebviewWindowBuilder, Wry};
 use tauri_plugin_autostart::MacosLauncher;
-use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt as _, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt as _, Shortcut, ShortcutState};
 use tauri_plugin_notification::NotificationExt as _;
+use tauri_plugin_updater::UpdaterExt as _;
 
 use crate::ffmpeg::Ffmpeg;
 use crate::labels::Labels;
@@ -30,7 +31,6 @@ use crate::stats_api::config;
 const MAIN_WINDOW: &str = "main";
 const TRAY: &str = "tray";
 const HIDDEN_FLAG: &str = "--hidden";
-const CLIP_SHORTCUT: Code = Code::F9;
 
 pub struct App {
     pub context: Arc<SessionContext>,
@@ -63,6 +63,55 @@ fn show_main_window(app: &AppHandle) {
     {
         eprintln!("could not open the window: {error}");
     }
+}
+
+fn parse_shortcut(shortcut: &str) -> anyhow::Result<Shortcut> {
+    shortcut
+        .parse()
+        .map_err(|error| anyhow::anyhow!("{shortcut} is not a usable shortcut: {error}"))
+}
+
+/// Moves the clip shortcut to another key; the previous one stays when the new one is taken.
+pub fn rebind_clip_shortcut(app: &AppHandle, previous: &str, next: &str) -> anyhow::Result<()> {
+    if previous == next {
+        return Ok(());
+    }
+
+    let shortcuts = app.global_shortcut();
+
+    shortcuts
+        .register(parse_shortcut(next)?)
+        .map_err(|error| anyhow::anyhow!("{next} is already taken: {error}"))?;
+
+    if let Ok(previous) = parse_shortcut(previous) {
+        let _ = shortcuts.unregister(previous);
+    }
+
+    Ok(())
+}
+
+/// Installs a newer version when one is published, unless a match is being recorded.
+fn update(app: AppHandle, context: Arc<SessionContext>) {
+    tauri::async_runtime::spawn(async move {
+        let update = match app.updater() {
+            Ok(updater) => updater.check().await,
+            Err(error) => Err(error),
+        };
+
+        match update {
+            Ok(Some(update)) => {
+                if *context.state.read().expect("state lock") == RecorderState::Recording {
+                    return;
+                }
+
+                if let Err(error) = update.download_and_install(|_, _| {}, || {}).await {
+                    eprintln!("could not install the update: {error}");
+                }
+            }
+            Ok(None) => {}
+            Err(error) => eprintln!("could not look for an update: {error}"),
+        }
+    });
 }
 
 /// Tells the player what the recorder did, in the window when they are looking at it and as a system notification otherwise.
@@ -117,6 +166,8 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let settings = Settings::load(&settings_file, paths.video_dir()?.join("sarpbc Clipper"));
     let stats_api_config = config::config_path(&paths.document_dir()?);
 
+    let clip_shortcut = settings.clip_shortcut.clone();
+
     app.asset_protocol_scope()
         .allow_directory(&settings.library_dir, true)?;
 
@@ -154,12 +205,12 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             .build(),
     )?;
 
-    if let Err(error) = handle
-        .global_shortcut()
-        .register(Shortcut::new(None, CLIP_SHORTCUT))
-    {
-        eprintln!("could not reserve the clip shortcut: {error}");
+    if let Err(error) = rebind_clip_shortcut(&handle, "", &clip_shortcut) {
+        eprintln!("could not reserve the clip shortcut: {error:#}");
     }
+
+    handle.plugin(tauri_plugin_updater::Builder::new().build())?;
+    update(handle.clone(), Arc::clone(&context));
 
     let (open_label, quit_label) = {
         let labels = labels.read().expect("labels lock");
@@ -224,8 +275,10 @@ pub fn run() {
         ))
         .setup(set_up)
         .invoke_handler(tauri::generate_handler![
+            commands::copy_file,
             commands::delete_clip,
             commands::export_clip,
+            commands::export_montage,
             commands::get_settings,
             commands::get_status,
             commands::list_clips,

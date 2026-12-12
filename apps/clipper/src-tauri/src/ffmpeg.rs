@@ -80,6 +80,40 @@ pub struct ExportJob<'a> {
     pub start: f64,
 }
 
+pub struct MontageJob<'a> {
+    /// The length of the clips put together, in seconds.
+    pub duration: f64,
+    pub output: &'a Path,
+    /// A transparent 1920x1080 image drawn over the whole video.
+    pub overlay: Option<&'a Path>,
+    pub sources: &'a [PathBuf],
+}
+
+/// Fits every clip in 1920x1080 and plays them one after the other.
+pub fn montage_graph(sources: usize, overlay: bool) -> String {
+    let mut graph = String::new();
+    let mut joined = String::new();
+
+    for index in 0..sources {
+        graph.push_str(&format!(
+            "[{index}:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1[v{index}];[{index}:a]aresample=48000[a{index}];"
+        ));
+        joined.push_str(&format!("[v{index}][a{index}]"));
+    }
+
+    let picture = if overlay { "[joined]" } else { "[out]" };
+
+    graph.push_str(&format!(
+        "{joined}concat=n={sources}:v=1:a=1{picture}[sound]"
+    ));
+
+    if overlay {
+        graph.push_str(&format!(";[joined][{sources}:v]overlay[out]"));
+    }
+
+    graph
+}
+
 pub struct Ffmpeg {
     binary: PathBuf,
     video_encoder: OnceLock<&'static str>,
@@ -203,7 +237,7 @@ impl Ffmpeg {
     }
 
     /// Renders an export, reporting how much of it is done as a ratio from 0 to 1.
-    pub fn export(&self, job: &ExportJob, mut progress: impl FnMut(f64)) -> Result<()> {
+    pub fn export(&self, job: &ExportJob, progress: impl FnMut(f64)) -> Result<()> {
         let mut command = self.command();
 
         command
@@ -220,15 +254,50 @@ impl Ffmpeg {
             command.arg("-i").arg(overlay);
         }
 
+        command.args([
+            "-filter_complex",
+            &filter_graph(job.format, job.overlay.is_some()),
+            "-map",
+            "[out]",
+            "-map",
+            "0:a?",
+        ]);
+
+        self.render(command, job.output, job.duration, progress)
+    }
+
+    /// Joins clips end to end in one 16:9 video, reporting how much of it is done as a ratio from 0 to 1.
+    pub fn montage(&self, job: &MontageJob, progress: impl FnMut(f64)) -> Result<()> {
+        let mut command = self.command();
+
+        for source in job.sources {
+            command.arg("-i").arg(source);
+        }
+
+        if let Some(overlay) = job.overlay {
+            command.arg("-i").arg(overlay);
+        }
+
+        command.args([
+            "-filter_complex",
+            &montage_graph(job.sources.len(), job.overlay.is_some()),
+            "-map",
+            "[out]",
+            "-map",
+            "[sound]",
+        ]);
+
+        self.render(command, job.output, job.duration, progress)
+    }
+
+    fn render(
+        &self,
+        mut command: Command,
+        output: &Path,
+        duration: f64,
+        mut progress: impl FnMut(f64),
+    ) -> Result<()> {
         command
-            .args([
-                "-filter_complex",
-                &filter_graph(job.format, job.overlay.is_some()),
-                "-map",
-                "[out]",
-                "-map",
-                "0:a?",
-            ])
             .args([
                 "-c:v",
                 self.video_encoder(),
@@ -250,7 +319,7 @@ impl Ffmpeg {
                 "pipe:1",
                 "-nostats",
             ])
-            .arg(job.output);
+            .arg(output);
 
         let mut child = command
             .stdin(Stdio::null())
@@ -266,7 +335,7 @@ impl Ffmpeg {
                     .and_then(|value| value.parse::<f64>().ok());
 
                 if let Some(microseconds) = microseconds {
-                    progress((microseconds / 1_000_000.0 / job.duration).clamp(0.0, 1.0));
+                    progress((microseconds / 1_000_000.0 / duration).clamp(0.0, 1.0));
                 }
             }
         }
@@ -384,5 +453,54 @@ mod tests {
 
         assert_eq!(parse_duration(report), Some(75.5));
         assert_eq!(parse_duration("clip.mp4: No such file or directory"), None);
+    }
+
+    #[test]
+    fn a_montage_plays_its_clips_one_after_the_other() {
+        let ffmpeg = bundled();
+        let directory =
+            std::env::temp_dir().join(format!("clipper-montage-test-{}", std::process::id()));
+
+        std::fs::create_dir_all(&directory).expect("a temporary folder");
+
+        let sources: Vec<PathBuf> = [("1280x720", 60), ("1920x1080", 50)]
+            .iter()
+            .map(|(size, rate)| {
+                let source = directory.join(format!("source-{rate}.mp4"));
+                let picture = format!("testsrc2=s={size}:r={rate}:d=2");
+
+                generate(
+                    &ffmpeg,
+                    &[
+                        "-f", "lavfi", "-i", &picture, "-f", "lavfi", "-i", "sine=d=2", "-c:v",
+                        "h264_mf", "-c:a", "aac",
+                    ],
+                    &source,
+                );
+                source
+            })
+            .collect();
+        let output = directory.join("montage.mp4");
+
+        ffmpeg
+            .montage(
+                &MontageJob {
+                    duration: 4.0,
+                    output: &output,
+                    overlay: None,
+                    sources: &sources,
+                },
+                |_| {},
+            )
+            .expect("a montage");
+
+        let duration = ffmpeg.duration(&output).expect("the montage duration");
+
+        assert!(
+            (duration - 4.0).abs() < 0.3,
+            "the montage lasts {duration} s"
+        );
+
+        let _ = std::fs::remove_dir_all(&directory);
     }
 }

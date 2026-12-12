@@ -13,18 +13,24 @@ import {
   Tabs as STabs,
   useToast,
 } from "@sarpbc/design";
-import { computed, ref } from "vue";
+import { listen } from "@tauri-apps/api/event";
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { deleteClip } from "../api.ts";
+import { deleteClip, exportMontage } from "../api.ts";
 import type { Clip } from "../api.ts";
-import { formatAgo } from "../clip.ts";
+import { formatAgo, headlineOf } from "../clip.ts";
 import ClipCard from "../components/ClipCard.vue";
 import { useClipLabels } from "../labels.ts";
+import { overlayToBase64, renderOverlay } from "../overlay.ts";
 
-const { clips, failed } = defineProps<{
+const DAY_GOALS = 10;
+
+const { clips, failed, watermark } = defineProps<{
   clips: readonly Clip[] | null;
   failed: boolean;
+  watermark: boolean;
 }>();
 
 const emit = defineEmits<{ deleted: []; retry: [] }>();
@@ -48,6 +54,63 @@ const confirming = computed({
       doomed.value = null;
     }
   },
+});
+
+const todaysGoals = computed(() => {
+  const today = new Date(openedAt).toDateString();
+
+  return (clips ?? [])
+    .filter(
+      (clip) =>
+        new Date(clip.createdAt).toDateString() === today && headlineOf(clip)?.kind === "goal",
+    )
+    .toSorted((left, right) => right.interest - left.interest)
+    .slice(0, DAY_GOALS)
+    .toSorted((left, right) => left.createdAt - right.createdAt);
+});
+
+const montage = ref<{ id: string; ratio: number } | null>(null);
+
+const montageLabel = (id: string, idle: string) =>
+  montage.value?.id === id
+    ? t("export.percent", { percent: Math.round(montage.value.ratio * 100) })
+    : idle;
+
+const assemble = async (id: string, fileLabel: string, parts: readonly Clip[]) => {
+  if (montage.value !== null) {
+    return;
+  }
+
+  montage.value = { id, ratio: 0 };
+
+  try {
+    const overlay = watermark
+      ? overlayToBase64(await renderOverlay("landscape", { banner: null, watermark: true }))
+      : null;
+
+    const file = await exportMontage({ clipIds: parts.map((clip) => clip.id), fileLabel, overlay });
+
+    toast.add({ color: "success", title: t("export.done") });
+    await revealItemInDir(file);
+  } catch (error) {
+    toast.add({ color: "danger", description: String(error), title: t("montage.failed") });
+  } finally {
+    montage.value = null;
+  }
+};
+
+let stopListening: (() => void) | null = null;
+
+onMounted(async () => {
+  stopListening = await listen<number>("montage-progress", (event) => {
+    if (montage.value !== null) {
+      montage.value = { ...montage.value, ratio: event.payload };
+    }
+  });
+});
+
+onBeforeUnmount(() => {
+  stopListening?.();
 });
 
 const remove = async () => {
@@ -82,6 +145,7 @@ const sorted = computed(() =>
 
 interface Match {
   ago: string;
+  chronological: Clip[];
   clips: { clip: Clip; order: number }[];
   id: string;
   mode: string;
@@ -96,6 +160,7 @@ const matches = computed(() => {
 
     const group = groups.get(clip.matchId) ?? {
       ago: formatAgo(locale.value, clip.createdAt, openedAt),
+      chronological: [],
       clips: [],
       id: clip.matchId,
       mode: modeLabel(clip),
@@ -103,6 +168,9 @@ const matches = computed(() => {
     };
 
     group.clips.push({ clip, order: position });
+    group.chronological = [...group.chronological, clip].toSorted(
+      (left, right) => left.createdAt - right.createdAt,
+    );
     groups.set(clip.matchId, group);
   }
 
@@ -114,6 +182,14 @@ const matches = computed(() => {
   <section class="library" :data-entering="entering || undefined">
     <header class="library__head">
       <h1>{{ t("library.title") }}</h1>
+      <SButton
+        v-if="todaysGoals.length > 1"
+        variant="secondary"
+        icon="i-lucide-film"
+        :disabled="montage !== null"
+        :label="montageLabel('today', t('montage.today'))"
+        @click="assemble('today', 'goals-of-the-day', todaysGoals)"
+      />
       <STabs
         v-if="clips !== null && clips.length > 1"
         v-model="order"
@@ -153,6 +229,15 @@ const matches = computed(() => {
           {{ match.score }}
           <span v-if="match.mode !== ''" class="library__mode">{{ match.mode }}</span>
           <small>{{ match.ago }}</small>
+          <SButton
+            v-if="match.clips.length > 1"
+            class="library__montage"
+            variant="tertiary"
+            icon="i-lucide-film"
+            :disabled="montage !== null"
+            :label="montageLabel(match.id, t('montage.match'))"
+            @click="assemble(match.id, 'highlights', match.chronological)"
+          />
         </h2>
         <div class="library__grid">
           <ClipCard
@@ -215,9 +300,13 @@ const matches = computed(() => {
 .library__score {
   display: flex;
   gap: 10px;
-  align-items: baseline;
+  align-items: center;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
+}
+
+.library__montage {
+  margin-inline-start: auto;
 }
 
 .library__mode {

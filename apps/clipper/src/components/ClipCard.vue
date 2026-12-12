@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ContextMenu as SContextMenu } from "@sarpbc/design";
+import { ContextMenu as SContextMenu, useToast } from "@sarpbc/design";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { copyFile } from "../api.ts";
 import type { Clip } from "../api.ts";
 import { playKindOf } from "../clip.ts";
 import { useClipLabels } from "../labels.ts";
@@ -24,6 +25,17 @@ const { playLabel } = useClipLabels();
 
 const kind = computed(() => playKindOf(clip));
 
+const toast = useToast();
+
+const copy = async () => {
+  try {
+    await copyFile(clip.videoPath);
+    toast.add({ color: "success", title: t("clip.copied") });
+  } catch (error) {
+    toast.add({ color: "danger", description: String(error), title: t("clip.copyFailed") });
+  }
+};
+
 const actions = computed(() => [
   [
     {
@@ -38,6 +50,7 @@ const actions = computed(() => [
       label: t("clip.reveal"),
       onSelect: () => revealItemInDir(clip.videoPath),
     },
+    { icon: "i-lucide-copy", label: t("clip.copy"), onSelect: copy },
   ],
   [
     {

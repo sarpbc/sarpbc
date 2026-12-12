@@ -89,6 +89,38 @@ pub struct GameState {
     pub team_names: [String; 2],
 }
 
+/// The kind of queue a match came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Queue {
+    Casual,
+    /// Extra modes and playlists the application does not know.
+    Other,
+    Private,
+    Ranked,
+    Tournament,
+}
+
+impl Queue {
+    pub const ALL: [Self; 5] = [
+        Self::Ranked,
+        Self::Casual,
+        Self::Private,
+        Self::Tournament,
+        Self::Other,
+    ];
+
+    pub fn of(playlist: Option<u32>) -> Self {
+        match playlist {
+            Some(1..=4) => Self::Casual,
+            Some(6) => Self::Private,
+            Some(10 | 11 | 13) => Self::Ranked,
+            Some(34) => Self::Tournament,
+            _ => Self::Other,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum GoalTag {

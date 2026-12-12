@@ -5,6 +5,7 @@ use anyhow::{Context as _, Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use crate::plan::ClipMoment;
+use crate::stats_api::message::Queue;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,8 +27,7 @@ pub struct Clip {
     pub match_id: String,
     pub moments: Vec<ClipMoment>,
     pub overtime: bool,
-    /// The game's number for the queue the match came from.
-    pub playlist: Option<u32>,
+    pub queue: Queue,
     pub score: [u32; 2],
     pub team_names: [String; 2],
     /// Players on the fuller team: 2 for a 2v2.

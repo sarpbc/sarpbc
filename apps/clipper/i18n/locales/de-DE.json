@@ -52,7 +52,10 @@
     "trimEnd": "Ende des Exports",
     "position": "Wiedergabeposition",
     "open": "Öffnen",
-    "reveal": "Im Ordner anzeigen"
+    "reveal": "Im Ordner anzeigen",
+    "copy": "Video kopieren",
+    "copied": "Video kopiert, überall einfügbar",
+    "copyFailed": "Das Video konnte nicht kopiert werden"
   },
   "moment": {
     "goal": "Tor",
@@ -104,7 +107,10 @@
     "folder": "Clip-Ordner",
     "openFolder": "Ordner öffnen",
     "autostart": "Mit Windows starten",
-    "manualClip": "Die letzten 30 Sekunden clippen"
+    "manualClip": "Die letzten 30 Sekunden clippen",
+    "queues": "Aufzuzeichnende Modi",
+    "shortcutPrompt": "Taste drücken",
+    "saveFailed": "Die Einstellungen konnten nicht gespeichert werden"
   },
   "notify": {
     "clipsReady": "Clips bereit: {count}",
@@ -121,6 +127,12 @@
     "casual": "Locker",
     "private": "Privates Match",
     "tournament": "Turnier",
-    "format": "{size}v{size}"
+    "format": "{size}v{size}",
+    "other": "Andere Modi"
+  },
+  "montage": {
+    "match": "Highlights",
+    "today": "Tore des Tages",
+    "failed": "Die Montage ist fehlgeschlagen"
   }
 }

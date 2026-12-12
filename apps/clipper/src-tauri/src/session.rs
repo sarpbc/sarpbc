@@ -18,7 +18,7 @@ use crate::plan::{
 use crate::recorder::{Recording, find_game_window, is_on_screen};
 use crate::settings::Settings;
 use crate::stats_api::client::Feed;
-use crate::stats_api::message::{GameEvent, GameState, PlayerRef};
+use crate::stats_api::message::{GameEvent, GameState, PlayerRef, Queue};
 
 const TICK: Duration = Duration::from_millis(250);
 const KEEP_RECORDING_AFTER_MATCH: Duration = Duration::from_secs(8);
@@ -160,7 +160,7 @@ fn save_clips(mut active: ActiveMatch, context: &SessionContext) -> Result<usize
             match_id: match_id.clone(),
             moments,
             overtime: clip.overtime,
-            playlist: active.game.playlist,
+            queue: Queue::of(active.game.playlist),
             score: clip.score,
             team_names: active.game.team_names.clone(),
             team_size,
@@ -295,9 +295,22 @@ impl Session {
         });
     }
 
+    fn records(&self, game: &GameState) -> bool {
+        self.context
+            .settings
+            .read()
+            .expect("settings lock")
+            .recorded_queues
+            .contains(&Queue::of(game.playlist))
+    }
+
     fn on_state(&mut self, game: GameState) {
         let Some(active) = &mut self.active else {
-            if game.players.len() >= 2 && !self.match_over && !self.watching_replay_file {
+            if game.players.len() >= 2
+                && !self.match_over
+                && !self.watching_replay_file
+                && self.records(&game)
+            {
                 self.start(game);
             }
 

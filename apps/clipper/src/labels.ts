@@ -1,7 +1,7 @@
 import { useI18n } from "vue-i18n";
 
 import type { Clip, ClipMoment } from "./api.ts";
-import { headlineOf, queueOf } from "./clip.ts";
+import { headlineOf } from "./clip.ts";
 import type { PlayKind } from "./clip.ts";
 
 const HASHTAGS = "#RocketLeague #RocketLeagueClips #sarpbc";
@@ -22,10 +22,9 @@ export const useClipLabels = () => {
   const playLabel = (kind: PlayKind) => t(`moment.${kind === "assist" ? "assistPlay" : kind}`);
 
   const modeLabel = (clip: Clip) => {
-    const queue = queueOf(clip);
     const format = clip.teamSize > 0 ? t("mode.format", { size: clip.teamSize }) : "";
 
-    return queue === null ? format : `${t(`mode.${queue}`)} ${format}`.trim();
+    return clip.queue === "other" ? format : `${t(`mode.${clip.queue}`)} ${format}`.trim();
   };
 
   const scoreLine = (clip: Clip) =>

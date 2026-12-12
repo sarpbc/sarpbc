@@ -2,6 +2,11 @@ import { invoke } from "@tauri-apps/api/core";
 
 export type MomentKind = "goal" | "save" | "epicSave" | "manual";
 
+export const QUEUES = ["ranked", "casual", "private", "tournament", "other"] as const;
+
+/** The kind of queue a match came from; `other` covers extra modes and unknown playlists. */
+export type Queue = (typeof QUEUES)[number];
+
 export interface ClipMoment {
   assister: string | null;
   /** Seconds from the start of the clip. */
@@ -28,8 +33,7 @@ export interface Clip {
   matchId: string;
   moments: ClipMoment[];
   overtime: boolean;
-  /** The game's number for the queue the match came from. */
-  playlist: number | null;
+  queue: Queue;
   score: [number, number];
   teamNames: [string, string];
   /** Players on the fuller team: 2 for a 2v2. */
@@ -43,9 +47,12 @@ export const SCOPES = ["mine", "team", "everyone"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export interface Settings {
+  /** The global key that keeps the last seconds of a match, as `Ctrl+Shift+F9`. */
+  clipShortcut: string;
   includeReplay: boolean;
   libraryDir: string;
   playerName: string;
+  recordedQueues: Queue[];
   scope: Scope;
   watermark: boolean;
 }
@@ -90,6 +97,19 @@ export const deleteClip = async (id: string) => await invoke<null>("delete_clip"
 
 export const exportClip = async (request: ExportRequest) =>
   await invoke<string>("export_clip", { request });
+
+export interface MontageRequest {
+  /** In the order they play. */
+  clipIds: string[];
+  fileLabel: string;
+  /** A base64 PNG of 1920x1080, drawn over the video. */
+  overlay: string | null;
+}
+
+export const exportMontage = async (request: MontageRequest) =>
+  await invoke<string>("export_montage", { request });
+
+export const copyFile = async (path: string) => await invoke<null>("copy_file", { path });
 
 /** The wording the application shows outside its window. */
 export interface Labels {

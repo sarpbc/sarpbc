@@ -15,7 +15,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { EXPORT_FORMATS, deleteClip, exportClip } from "../api.ts";
+import { EXPORT_FORMATS, copyFile, deleteClip, exportClip } from "../api.ts";
 import type { Clip, ExportFormat, ExportProgress } from "../api.ts";
 import { formatTimecode, headlineOf } from "../clip.ts";
 import ClipPreview from "../components/ClipPreview.vue";
@@ -167,6 +167,19 @@ const save = async () => {
   }
 };
 
+const copyExport = async () => {
+  if (exported.value === null) {
+    return;
+  }
+
+  try {
+    await copyFile(exported.value);
+    toast.add({ color: "success", title: t("clip.copied") });
+  } catch (error) {
+    toast.add({ color: "danger", description: String(error), title: t("clip.copyFailed") });
+  }
+};
+
 const remove = async () => {
   try {
     await deleteClip(clip.id);
@@ -311,14 +324,20 @@ onBeforeUnmount(() => {
         />
 
         <div ref="exportArea" class="editor__export">
-          <SButton
-            v-if="exported !== null"
-            block
-            variant="secondary"
-            icon="i-lucide-folder-open"
-            :label="t('export.reveal')"
-            @click="revealItemInDir(exported)"
-          />
+          <div v-if="exported !== null" class="editor__exported">
+            <SButton
+              variant="secondary"
+              icon="i-lucide-folder-open"
+              :label="t('export.reveal')"
+              @click="revealItemInDir(exported)"
+            />
+            <SButton
+              variant="secondary"
+              icon="i-lucide-copy"
+              :aria-label="t('clip.copy')"
+              @click="copyExport"
+            />
+          </div>
           <SButton
             block
             class="go"
@@ -347,6 +366,15 @@ onBeforeUnmount(() => {
   gap: 12px;
   align-items: center;
   padding: 12px 24px;
+}
+
+.editor__exported {
+  display: flex;
+  gap: 8px;
+}
+
+.editor__exported > :first-child {
+  flex: 1;
 }
 
 .editor__delete {

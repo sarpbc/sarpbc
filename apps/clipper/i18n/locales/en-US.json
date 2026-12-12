@@ -52,7 +52,10 @@
     "trimEnd": "End of the export",
     "position": "Playback position",
     "open": "Open",
-    "reveal": "Show in folder"
+    "reveal": "Show in folder",
+    "copy": "Copy video",
+    "copied": "Video copied, paste it anywhere",
+    "copyFailed": "Could not copy the video"
   },
   "moment": {
     "goal": "Goal",
@@ -104,7 +107,10 @@
     "folder": "Clips folder",
     "openFolder": "Open folder",
     "autostart": "Start with Windows",
-    "manualClip": "Clip the last 30 seconds"
+    "manualClip": "Clip the last 30 seconds",
+    "queues": "Modes to record",
+    "shortcutPrompt": "Press a key",
+    "saveFailed": "Could not save the settings"
   },
   "notify": {
     "clipsReady": "Clips ready: {count}",
@@ -121,6 +127,12 @@
     "casual": "Casual",
     "private": "Private match",
     "tournament": "Tournament",
-    "format": "{size}v{size}"
+    "format": "{size}v{size}",
+    "other": "Other modes"
+  },
+  "montage": {
+    "match": "Highlights",
+    "today": "Today's goals",
+    "failed": "The montage failed"
   }
 }

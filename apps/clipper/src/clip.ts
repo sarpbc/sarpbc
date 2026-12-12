@@ -32,21 +32,6 @@ export const playKindOf = (clip: Clip): PlayKind | null => {
     : headline.kind;
 };
 
-const QUEUES: ReadonlyMap<number, "casual" | "private" | "ranked" | "tournament"> = new Map([
-  [1, "casual"],
-  [2, "casual"],
-  [3, "casual"],
-  [6, "private"],
-  [10, "ranked"],
-  [11, "ranked"],
-  [13, "ranked"],
-  [34, "tournament"],
-]);
-
-/** The queue a match came from, when its playlist is a known one. */
-export const queueOf = (clip: Clip) =>
-  clip.playlist === null ? null : (QUEUES.get(clip.playlist) ?? null);
-
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
