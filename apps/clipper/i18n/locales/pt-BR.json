@@ -36,8 +36,7 @@
     "byMatch": "Por partida",
     "list": "Lista",
     "kinds": "Tipos de clipe",
-    "noneShown": "Nenhum clipe corresponde a esses filtros",
-    "filters": "Filtros"
+    "noneShown": "Nenhum clipe corresponde a esses filtros"
   },
   "clip": {
     "score": "{blue} {blueScore} a {orangeScore} {orange}",
