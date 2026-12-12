@@ -107,7 +107,17 @@
     "manualClip": "Clipper les 30 dernières secondes",
     "queues": "Modes à enregistrer",
     "shortcutPrompt": "Appuyez sur une touche",
-    "saveFailed": "Impossible d’enregistrer les réglages"
+    "saveFailed": "Impossible d’enregistrer les réglages",
+    "before": "Avant l’action",
+    "after": "Après l’action",
+    "seconds": "{seconds} s",
+    "frameRate": "Images par seconde",
+    "quality": {
+      "label": "Qualité d’image",
+      "standard": "Standard",
+      "high": "Haute",
+      "highest": "Maximale"
+    }
   },
   "notify": {
     "clipsReady": "Clips prêts : {count}",

@@ -6,6 +6,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, anyhow};
+use serde::{Deserialize, Serialize};
 use wasapi::{AudioClient, Direction, SampleType, StreamMode, WaveFormat, initialize_mta};
 use windows_capture::capture::{CaptureControl, Context, GraphicsCaptureApiHandler};
 use windows_capture::encoder::{
@@ -21,10 +22,8 @@ use windows_capture::settings::{
 use windows_capture::window::Window;
 
 const GAME_WINDOW_TITLE: &str = "Rocket League (";
-const HIGHEST_FRAME_RATE: u32 = 60;
-const LOWEST_SMOOTH_FRAME_RATE: u32 = 48;
+const DEFAULT_REFRESH_RATE: u32 = 60;
 const SMALLEST_RECORDED_HEIGHT: u32 = 360;
-const BITS_PER_PIXEL_PER_FRAME: f64 = 0.16;
 const AUDIO_SAMPLE_RATE: u32 = 48_000;
 const AUDIO_BLOCK_ALIGN: usize = 4;
 const AUDIO_MAX_LAG_FRAMES: u64 = 4_800;
@@ -32,14 +31,33 @@ const AUDIO_LAG_AFTER_PADDING_FRAMES: u64 = 960;
 
 type HandlerError = Box<dyn std::error::Error + Send + Sync>;
 
-/// The recording rate for a screen: the highest one that keeps every recorded frame the same number of screen refreshes apart, since any other rate judders.
-fn frame_rate_for(refresh_rate: u32) -> u32 {
+/// How much the encoder may spend on the picture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Quality {
+    High,
+    Highest,
+    Standard,
+}
+
+impl Quality {
+    const fn bits_per_pixel_per_frame(self) -> f64 {
+        match self {
+            Self::Standard => 0.08,
+            Self::High => 0.16,
+            Self::Highest => 0.3,
+        }
+    }
+}
+
+/// The recording rate for a screen: the highest one up to `highest` that keeps every recorded frame the same number of screen refreshes apart, since any other rate judders.
+fn frame_rate_for(refresh_rate: u32, highest: u32) -> u32 {
     (1..=refresh_rate)
         .filter(|divisor| refresh_rate.is_multiple_of(*divisor))
         .map(|divisor| refresh_rate / divisor)
-        .find(|rate| *rate <= HIGHEST_FRAME_RATE)
-        .filter(|rate| *rate >= LOWEST_SMOOTH_FRAME_RATE)
-        .unwrap_or(HIGHEST_FRAME_RATE)
+        .find(|rate| *rate <= highest)
+        .filter(|rate| *rate * 5 >= highest * 4)
+        .unwrap_or(highest)
 }
 
 struct Shared {
@@ -53,6 +71,7 @@ struct Flags {
     frame_rate: u32,
     height: u32,
     path: PathBuf,
+    quality: Quality,
     shared: Arc<Shared>,
     width: u32,
 }
@@ -73,11 +92,14 @@ impl GraphicsCaptureApiHandler for Handler {
             frame_rate,
             height,
             path,
+            quality,
             shared,
             width,
         } = ctx.flags;
-        let bitrate =
-            f64::from(width) * f64::from(height) * f64::from(frame_rate) * BITS_PER_PIXEL_PER_FRAME;
+        let bitrate = f64::from(width)
+            * f64::from(height)
+            * f64::from(frame_rate)
+            * quality.bits_per_pixel_per_frame();
 
         let encoder = VideoEncoder::new(
             VideoSettingsBuilder::new(width, height)
@@ -246,7 +268,12 @@ pub struct Recording {
 }
 
 impl Recording {
-    pub fn start(window: Window, path: &Path) -> Result<Self> {
+    pub fn start(
+        window: Window,
+        path: &Path,
+        highest_frame_rate: u32,
+        quality: Quality,
+    ) -> Result<Self> {
         let process_id = window.process_id().map_err(|error| anyhow!("{error}"))?;
         let width = (window.width().map_err(|error| anyhow!("{error}"))? as u32) & !1;
         let height = (window.height().map_err(|error| anyhow!("{error}"))? as u32) & !1;
@@ -255,8 +282,8 @@ impl Recording {
             .monitor()
             .and_then(|monitor| monitor.refresh_rate().ok())
             .filter(|rate| *rate > 0)
-            .unwrap_or(HIGHEST_FRAME_RATE);
-        let frame_rate = frame_rate_for(refresh_rate);
+            .unwrap_or(DEFAULT_REFRESH_RATE);
+        let frame_rate = frame_rate_for(refresh_rate, highest_frame_rate);
 
         // WARNING: Windows hands frames over on screen refreshes, so the wait between two of them ends half a refresh early to land on the intended one.
         let frame_wait = Duration::from_micros(
@@ -307,6 +334,7 @@ impl Recording {
                 frame_rate,
                 height,
                 path: path.to_path_buf(),
+                quality,
                 shared: Arc::clone(&shared),
                 width,
             },
@@ -357,17 +385,24 @@ mod tests {
 
     #[test]
     fn the_recording_rate_divides_the_screen_refresh_rate() {
-        assert_eq!(frame_rate_for(60), 60);
-        assert_eq!(frame_rate_for(120), 60);
-        assert_eq!(frame_rate_for(144), 48);
-        assert_eq!(frame_rate_for(165), 55);
-        assert_eq!(frame_rate_for(200), 50);
-        assert_eq!(frame_rate_for(240), 60);
+        assert_eq!(frame_rate_for(60, 60), 60);
+        assert_eq!(frame_rate_for(120, 60), 60);
+        assert_eq!(frame_rate_for(144, 60), 48);
+        assert_eq!(frame_rate_for(165, 60), 55);
+        assert_eq!(frame_rate_for(200, 60), 50);
+        assert_eq!(frame_rate_for(240, 60), 60);
+    }
+
+    #[test]
+    fn a_lower_highest_rate_is_divided_the_same_way() {
+        assert_eq!(frame_rate_for(60, 30), 30);
+        assert_eq!(frame_rate_for(144, 30), 24);
+        assert_eq!(frame_rate_for(240, 30), 30);
     }
 
     #[test]
     fn a_screen_with_no_smooth_divisor_records_at_the_highest_rate() {
-        assert_eq!(frame_rate_for(75), 60);
-        assert_eq!(frame_rate_for(170), 60);
+        assert_eq!(frame_rate_for(75, 60), 60);
+        assert_eq!(frame_rate_for(170, 60), 60);
     }
 }

@@ -93,6 +93,8 @@ fn save_clips(mut active: ActiveMatch, context: &SessionContext) -> Result<usize
     active.log.duration = duration;
 
     let options = PlanOptions {
+        after: f64::from(settings.seconds_after),
+        before: f64::from(settings.seconds_before),
         include_replay: settings.include_replay,
         local_player: local_player_of(&active.game, active.local_player.as_ref(), &settings),
         scope: settings.scope,
@@ -227,20 +229,14 @@ impl Session {
             return;
         };
 
-        let library_dir = self
-            .context
-            .settings
-            .read()
-            .expect("settings lock")
-            .library_dir
-            .clone();
+        let settings = self.context.settings.read().expect("settings lock").clone();
 
-        let started = Library::open(&library_dir)
+        let started = Library::open(&settings.library_dir)
             .and_then(|library| library.recordings_directory())
             .and_then(|directory| {
                 let source = directory.join(format!("{}.mp4", Uuid::new_v4()));
 
-                Recording::start(window, &source)
+                Recording::start(window, &source, settings.frame_rate, settings.quality)
                     .inspect_err(|_| {
                         let _ = fs::remove_file(&source);
                     })

@@ -107,7 +107,17 @@
     "manualClip": "Die letzten 30 Sekunden clippen",
     "queues": "Aufzuzeichnende Modi",
     "shortcutPrompt": "Taste drücken",
-    "saveFailed": "Die Einstellungen konnten nicht gespeichert werden"
+    "saveFailed": "Die Einstellungen konnten nicht gespeichert werden",
+    "before": "Vor der Aktion",
+    "after": "Nach der Aktion",
+    "seconds": "{seconds} s",
+    "frameRate": "Bilder pro Sekunde",
+    "quality": {
+      "label": "Bildqualität",
+      "standard": "Standard",
+      "high": "Hoch",
+      "highest": "Maximal"
+    }
   },
   "notify": {
     "clipsReady": "Clips bereit: {count}",

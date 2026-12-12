@@ -46,14 +46,25 @@ export const SCOPES = ["mine", "team", "everyone"] as const;
 
 export type Scope = (typeof SCOPES)[number];
 
+export const QUALITIES = ["standard", "high", "highest"] as const;
+
+export type Quality = (typeof QUALITIES)[number];
+
 export interface Settings {
   /** The global key that keeps the last seconds of a match, as `Ctrl+Shift+F9`. */
   clipShortcut: string;
+  /** The highest rate recorded; a lower one is used when it would judder on the screen. */
+  frameRate: number;
   includeReplay: boolean;
   libraryDir: string;
   playerName: string;
+  quality: Quality;
   recordedQueues: Queue[];
   scope: Scope;
+  /** Kept after a goal or a save. */
+  secondsAfter: number;
+  /** Kept before a goal or a save, never earlier than its kickoff. */
+  secondsBefore: number;
 }
 
 export type RecorderState = "connected" | "recording" | "waitingForGame";

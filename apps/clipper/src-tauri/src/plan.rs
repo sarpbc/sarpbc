@@ -2,10 +2,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::stats_api::message::{GoalTag, PlayerRef};
 
-const GOAL_LEAD: f64 = 10.0;
-const GOAL_TAIL: f64 = 4.0;
-const SAVE_LEAD: f64 = 6.0;
-const SAVE_TAIL: f64 = 3.0;
 const MANUAL_LEAD: f64 = 30.0;
 const MANUAL_TAIL: f64 = 1.0;
 const REPLAY_FOLLOWS_GOAL_WITHIN: f64 = 8.0;
@@ -76,6 +72,10 @@ pub enum Scope {
 }
 
 pub struct PlanOptions {
+    /// Seconds kept after a goal or a save.
+    pub after: f64,
+    /// Seconds kept before a goal or a save.
+    pub before: f64,
     pub include_replay: bool,
     /// Unknown when the game never showed whose car the camera follows; every play is kept then.
     pub local_player: Option<PlayerRef>,
@@ -135,22 +135,26 @@ fn in_scope(moment: &Moment, options: &PlanOptions) -> bool {
     }
 }
 
-fn window_of(moment: &Moment, log: &MatchLog, include_replay: bool) -> Window {
+fn window_of(moment: &Moment, log: &MatchLog, options: &PlanOptions) -> Window {
     let (start, end) = match moment.kind {
         MomentKind::Manual => (moment.at - MANUAL_LEAD, moment.at + MANUAL_TAIL),
-        MomentKind::Save | MomentKind::EpicSave => (moment.at - SAVE_LEAD, moment.at + SAVE_TAIL),
+        MomentKind::Save | MomentKind::EpicSave => {
+            (moment.at - options.before, moment.at + options.after)
+        }
         MomentKind::Goal => {
             let replay = log.replays.iter().find(|replay| {
                 replay.start >= moment.at && replay.start <= moment.at + REPLAY_FOLLOWS_GOAL_WITHIN
             });
 
             let end = match replay {
-                Some(Replay { end: Some(end), .. }) if include_replay => end + REPLAY_TAIL,
-                Some(replay) if !include_replay => replay.start.min(moment.at + GOAL_TAIL),
-                _ => moment.at + GOAL_TAIL,
+                Some(Replay { end: Some(end), .. }) if options.include_replay => end + REPLAY_TAIL,
+                Some(replay) if !options.include_replay => {
+                    replay.start.min(moment.at + options.after)
+                }
+                _ => moment.at + options.after,
             };
 
-            (moment.at - GOAL_LEAD, end)
+            (moment.at - options.before, end)
         }
     };
 
@@ -266,7 +270,7 @@ pub fn plan(log: &MatchLog, options: &PlanOptions) -> Vec<ClipPlan> {
         .moments
         .iter()
         .filter(|moment| in_scope(moment, options))
-        .map(|moment| window_of(moment, log, options.include_replay))
+        .map(|moment| window_of(moment, log, options))
         .collect();
 
     windows.sort_by(|left, right| left.start.total_cmp(&right.start));
@@ -323,6 +327,8 @@ mod tests {
 
     fn everyone() -> PlanOptions {
         PlanOptions {
+            after: 4.0,
+            before: 10.0,
             include_replay: false,
             local_player: None,
             scope: Scope::Everyone,
@@ -331,6 +337,8 @@ mod tests {
 
     fn mine(name: &str, team: u8) -> PlanOptions {
         PlanOptions {
+            after: 4.0,
+            before: 10.0,
             include_replay: false,
             local_player: Some(player(name, team)),
             scope: Scope::Mine,
@@ -414,7 +422,7 @@ mod tests {
         );
 
         assert_eq!(clips.len(), 1);
-        assert_eq!((clips[0].start, clips[0].end), (44.0, 62.0));
+        assert_eq!((clips[0].start, clips[0].end), (40.0, 62.0));
         assert_eq!(
             clips[0]
                 .moments

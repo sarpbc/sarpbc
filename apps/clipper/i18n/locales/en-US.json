@@ -107,7 +107,17 @@
     "manualClip": "Clip the last 30 seconds",
     "queues": "Modes to record",
     "shortcutPrompt": "Press a key",
-    "saveFailed": "Could not save the settings"
+    "saveFailed": "Could not save the settings",
+    "before": "Before the play",
+    "after": "After the play",
+    "seconds": "{seconds} s",
+    "frameRate": "Frames per second",
+    "quality": {
+      "label": "Picture quality",
+      "standard": "Standard",
+      "high": "High",
+      "highest": "Highest"
+    }
   },
   "notify": {
     "clipsReady": "Clips ready: {count}",

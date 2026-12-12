@@ -13,7 +13,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { QUEUES, SCOPES } from "../api.ts";
+import { QUALITIES, QUEUES, SCOPES } from "../api.ts";
 import type { Queue, Settings } from "../api.ts";
 import { LOCALES, isLocale } from "../i18n.ts";
 
@@ -26,6 +26,19 @@ const { locale, t } = useI18n();
 const scopes = computed(() =>
   SCOPES.map((scope) => ({ label: t(`settings.scope.${scope}`), value: scope })),
 );
+
+const BEFORE = [5, 8, 10, 15, 20];
+const AFTER = [2, 4, 6, 8];
+const FRAME_RATES = [30, 60];
+
+const secondsOf = (values: readonly number[]) =>
+  values.map((value) => ({ label: t("settings.seconds", { seconds: value }), value }));
+
+const qualities = computed(() =>
+  QUALITIES.map((quality) => ({ label: t(`settings.quality.${quality}`), value: quality })),
+);
+
+const frameRates = FRAME_RATES.map((value) => ({ label: String(value), value }));
 
 const languages = LOCALES.map((option) => ({ label: option.label, value: option.code }));
 
@@ -160,6 +173,40 @@ onMounted(async () => {
         <span>{{ t("settings.manualClip") }}</span>
         <SButton variant="secondary" :label="shortcutLabel" @click="startCapture" />
       </div>
+    </div>
+
+    <div class="settings__group">
+      <SFormField class="settings__row" :label="t('settings.before')">
+        <SSelect
+          :model-value="settings.secondsBefore"
+          :items="secondsOf(BEFORE)"
+          @update:model-value="update('secondsBefore', $event)"
+        />
+      </SFormField>
+
+      <SFormField class="settings__row" :label="t('settings.after')">
+        <SSelect
+          :model-value="settings.secondsAfter"
+          :items="secondsOf(AFTER)"
+          @update:model-value="update('secondsAfter', $event)"
+        />
+      </SFormField>
+
+      <SFormField class="settings__row" :label="t('settings.frameRate')">
+        <SSelect
+          :model-value="settings.frameRate"
+          :items="frameRates"
+          @update:model-value="update('frameRate', $event)"
+        />
+      </SFormField>
+
+      <SFormField class="settings__row" :label="t('settings.quality.label')">
+        <SSelect
+          :model-value="settings.quality"
+          :items="qualities"
+          @update:model-value="update('quality', $event)"
+        />
+      </SFormField>
     </div>
 
     <div class="settings__group">

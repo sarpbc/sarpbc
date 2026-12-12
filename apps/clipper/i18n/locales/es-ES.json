@@ -107,7 +107,17 @@
     "manualClip": "Clipear los últimos 30 segundos",
     "queues": "Modos a grabar",
     "shortcutPrompt": "Pulsa una tecla",
-    "saveFailed": "No se pudieron guardar los ajustes"
+    "saveFailed": "No se pudieron guardar los ajustes",
+    "before": "Antes de la jugada",
+    "after": "Después de la jugada",
+    "seconds": "{seconds} s",
+    "frameRate": "Imágenes por segundo",
+    "quality": {
+      "label": "Calidad de imagen",
+      "standard": "Estándar",
+      "high": "Alta",
+      "highest": "Máxima"
+    }
   },
   "notify": {
     "clipsReady": "Clips listos: {count}",
