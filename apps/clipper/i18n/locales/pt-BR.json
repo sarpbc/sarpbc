@@ -1,0 +1,146 @@
+{
+  "design": {
+    "breadcrumb": "Trilha de navegação",
+    "close": "Fechar",
+    "nextPage": "Próxima página",
+    "pagination": "Paginação",
+    "previousPage": "Página anterior",
+    "retry": "Tentar novamente",
+    "selectAllRows": "Selecionar todas as linhas",
+    "selectRow": "Selecionar esta linha"
+  },
+  "nav": {
+    "settings": "Configurações"
+  },
+  "status": {
+    "recording": "Gravando",
+    "saving": "Salvando os clipes",
+    "connected": "Pronto",
+    "waitingForGame": "Aguardando o Rocket League",
+    "restartGame": "O Rocket League está aberto, mas ainda não envia os dados da partida. Reinicie o jogo uma vez para que ele carregue a configuração da Stats API."
+  },
+  "tray": {
+    "open": "Abrir o Clipper",
+    "quit": "Sair"
+  },
+  "library": {
+    "title": "Clipes",
+    "newest": "Recentes",
+    "best": "Melhores jogadas",
+    "order": "Ordem dos clipes",
+    "loadFailed": "Não foi possível ler a pasta de clipes. Verifique se ela ainda existe e tente novamente.",
+    "empty": "Nenhum clipe ainda",
+    "emptyHint": "Jogue uma partida com o Clipper aberto ou na bandeja do sistema. Seus gols, assistências e defesas aparecem aqui quando a partida termina.",
+    "score": "{own} - {other}",
+    "view": "Exibição",
+    "byMatch": "Por partida",
+    "list": "Lista",
+    "kinds": "Tipos de clipe",
+    "noneShown": "Nenhum clipe corresponde a esses filtros"
+  },
+  "clip": {
+    "back": "Clipes",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir este clipe?",
+    "deleteHint": "O vídeo é removido da sua pasta de clipes. As exportações já feitas são mantidas.",
+    "deleteFailed": "Não foi possível excluir o clipe",
+    "cancel": "Cancelar",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "mute": "Silenciar",
+    "unmute": "Ativar o som",
+    "selection": "{seconds} s selecionados",
+    "trimStart": "Início da exportação",
+    "trimEnd": "Fim da exportação",
+    "position": "Posição da reprodução",
+    "open": "Abrir",
+    "reveal": "Mostrar na pasta",
+    "copy": "Copiar vídeo",
+    "copied": "Vídeo copiado, cole onde quiser",
+    "copyFailed": "Não foi possível copiar o vídeo"
+  },
+  "moment": {
+    "goal": "Gol",
+    "save": "Defesa",
+    "epicSave": "Defesa épica",
+    "manual": "Clipe",
+    "assistPlay": "Assistência"
+  },
+  "caption": {
+    "goal": "{player} marca a {speed} km/h",
+    "goalAssisted": "{player} marca a {speed} km/h com assistência de {assister}",
+    "save": "{player} faz a defesa",
+    "epicSave": "Defesa épica de {player}",
+    "manual": "Olha essa jogada"
+  },
+  "export": {
+    "format": {
+      "label": "Formato",
+      "landscape": "16:9",
+      "verticalFit": "9:16 inteiro",
+      "verticalCrop": "9:16"
+    },
+    "caption": "Legenda",
+    "copyCaption": "Copiar a legenda",
+    "captionCopied": "Legenda copiada",
+    "action": "Exportar",
+    "percent": "{percent}%",
+    "reveal": "Mostrar o arquivo exportado",
+    "done": "Está na mão",
+    "failed": "A exportação falhou"
+  },
+  "settings": {
+    "title": "Configurações",
+    "player": "Seu nome no jogo",
+    "playerHint": "Deixe em branco para seguir o carro em que sua câmera está.",
+    "scope": {
+      "label": "Jogadas para clipar",
+      "mine": "Minhas jogadas",
+      "team": "Meu time",
+      "everyone": "Todos"
+    },
+    "replay": "Manter o replay do gol",
+    "language": "Idioma",
+    "folder": "Pasta de clipes",
+    "openFolder": "Abrir a pasta",
+    "autostart": "Iniciar com o Windows",
+    "manualClip": "Clipar os últimos 30 segundos",
+    "queues": "Modos a gravar",
+    "shortcutPrompt": "Pressione uma tecla",
+    "saveFailed": "Não foi possível salvar as configurações",
+    "before": "Antes da jogada",
+    "after": "Depois da jogada",
+    "seconds": "{seconds} s",
+    "frameRate": "Quadros por segundo",
+    "quality": {
+      "label": "Qualidade da imagem",
+      "standard": "Padrão",
+      "high": "Alta",
+      "highest": "Máxima"
+    }
+  },
+  "notify": {
+    "clipsReady": "Clipes prontos: {count}",
+    "recordingFailed": "Não foi possível gravar a partida",
+    "savingFailed": "Não foi possível salvar os clipes"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "close": "Fechar"
+  },
+  "mode": {
+    "ranked": "Ranqueada",
+    "casual": "Casual",
+    "private": "Partida privada",
+    "tournament": "Torneio",
+    "format": "{size}v{size}",
+    "other": "Outros modos"
+  },
+  "montage": {
+    "match": "Criar o vídeo dos melhores momentos",
+    "today": "Gols do dia",
+    "todayHint": "Criar o vídeo dos gols do dia",
+    "failed": "A montagem falhou"
+  }
+}

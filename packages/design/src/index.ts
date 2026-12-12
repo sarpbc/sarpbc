@@ -20,6 +20,8 @@ export { default as Combobox } from "./components/Combobox.vue";
 
 export { default as CommandPalette } from "./components/CommandPalette.vue";
 
+export { default as ContextMenu } from "./components/ContextMenu.vue";
+
 export { default as DropdownMenu } from "./components/DropdownMenu.vue";
 
 export { default as EmptyState } from "./components/EmptyState.vue";

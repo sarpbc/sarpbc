@@ -1,0 +1,95 @@
+name: Clipper Release
+
+on:
+  workflow_run:
+    # Must match the name of pr.yml.
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Find an unreleased version
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Read the application version
+        id: version
+        shell: bash
+        run: |
+          tag="clipper-v$(node -p "require('./apps/clipper/src-tauri/tauri.conf.json').version")"
+          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$tag" >/dev/null; then
+            echo "$tag is already released."
+          else
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    name: Build and publish the installer
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: windows-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.SHA }}
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the signed installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.CLIPPER_SIGNING_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: pnpm --filter clipper run package --config src-tauri/tauri.release.conf.json
+
+      - name: Publish the installer and the update feed
+        shell: bash
+        working-directory: apps/clipper/src-tauri/target/release/bundle/nsis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#clipper-v}"
+          cp ./*-setup.exe sarpbc-clipper-setup.exe
+          node -e '
+            const fs = require("node:fs");
+            const [version, url] = process.argv.slice(1);
+            const signature = fs.readFileSync(fs.readdirSync(".").find((file) => file.endsWith("-setup.exe.sig")), "utf8");
+            fs.writeFileSync("latest.json", JSON.stringify({ version, pub_date: new Date().toISOString(), platforms: { "windows-x86_64": { signature, url } } }));
+          ' "$version" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/sarpbc-clipper-setup.exe"
+
+          gh release create "$TAG" sarpbc-clipper-setup.exe --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "Clipper $version" --notes "sarpbc.org Clipper $version for Windows." --latest=false
+
+          if ! gh release view clipper-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create clipper-latest --repo "$GITHUB_REPOSITORY" --title "Clipper update feed" --notes "Installed copies of sarpbc.org Clipper read latest.json here to update themselves." --latest=false
+          fi
+
+          gh release upload clipper-latest latest.json --repo "$GITHUB_REPOSITORY" --clobber

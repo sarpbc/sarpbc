@@ -1,0 +1,146 @@
+{
+  "design": {
+    "breadcrumb": "Breadcrumb",
+    "close": "Close",
+    "nextPage": "Next page",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "retry": "Try again",
+    "selectAllRows": "Select all rows",
+    "selectRow": "Select this row"
+  },
+  "nav": {
+    "settings": "Settings"
+  },
+  "status": {
+    "recording": "Recording",
+    "saving": "Saving clips",
+    "connected": "Ready",
+    "waitingForGame": "Waiting for Rocket League",
+    "restartGame": "Rocket League is running but is not sending match data yet. Restart the game once so it loads the Stats API setting."
+  },
+  "tray": {
+    "open": "Open Clipper",
+    "quit": "Quit"
+  },
+  "library": {
+    "title": "Clips",
+    "newest": "Newest",
+    "best": "Best plays",
+    "order": "Clip order",
+    "loadFailed": "Could not read the clips folder. Check that it still exists, then try again.",
+    "empty": "No clips yet",
+    "emptyHint": "Play a match with Clipper open or in the tray. Your goals, assists and saves are saved here when the match ends.",
+    "score": "{own} - {other}",
+    "view": "Display",
+    "byMatch": "By match",
+    "list": "List",
+    "kinds": "Clip types",
+    "noneShown": "No clip matches these filters"
+  },
+  "clip": {
+    "back": "Clips",
+    "delete": "Delete",
+    "deleteTitle": "Delete this clip?",
+    "deleteHint": "The video is removed from your clips folder. Exports you already made are kept.",
+    "deleteFailed": "Could not delete the clip",
+    "cancel": "Cancel",
+    "play": "Play",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "selection": "{seconds} s selected",
+    "trimStart": "Start of the export",
+    "trimEnd": "End of the export",
+    "position": "Playback position",
+    "open": "Open",
+    "reveal": "Show in folder",
+    "copy": "Copy video",
+    "copied": "Video copied, paste it anywhere",
+    "copyFailed": "Could not copy the video"
+  },
+  "moment": {
+    "goal": "Goal",
+    "save": "Save",
+    "epicSave": "Epic save",
+    "manual": "Clip",
+    "assistPlay": "Assist"
+  },
+  "caption": {
+    "goal": "{player} scores at {speed} km/h",
+    "goalAssisted": "{player} scores at {speed} km/h, set up by {assister}",
+    "save": "{player} makes the save",
+    "epicSave": "{player} with an epic save",
+    "manual": "Watch this one"
+  },
+  "export": {
+    "format": {
+      "label": "Format",
+      "landscape": "16:9",
+      "verticalFit": "9:16 full",
+      "verticalCrop": "9:16"
+    },
+    "caption": "Caption",
+    "copyCaption": "Copy caption",
+    "captionCopied": "Caption copied",
+    "action": "Export",
+    "percent": "{percent}%",
+    "reveal": "Show the exported file",
+    "done": "It's in the bag",
+    "failed": "The export failed"
+  },
+  "settings": {
+    "title": "Settings",
+    "player": "Your in-game name",
+    "playerHint": "Leave empty to follow the car your camera is on.",
+    "scope": {
+      "label": "Plays to clip",
+      "mine": "My plays",
+      "team": "My team",
+      "everyone": "Everyone"
+    },
+    "replay": "Keep the goal replay",
+    "language": "Language",
+    "folder": "Clips folder",
+    "openFolder": "Open folder",
+    "autostart": "Start with Windows",
+    "manualClip": "Clip the last 30 seconds",
+    "queues": "Modes to record",
+    "shortcutPrompt": "Press a key",
+    "saveFailed": "Could not save the settings",
+    "before": "Before the play",
+    "after": "After the play",
+    "seconds": "{seconds} s",
+    "frameRate": "Frames per second",
+    "quality": {
+      "label": "Picture quality",
+      "standard": "Standard",
+      "high": "High",
+      "highest": "Highest"
+    }
+  },
+  "notify": {
+    "clipsReady": "Clips ready: {count}",
+    "recordingFailed": "The match could not be recorded",
+    "savingFailed": "The clips could not be saved"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close"
+  },
+  "mode": {
+    "ranked": "Ranked",
+    "casual": "Casual",
+    "private": "Private match",
+    "tournament": "Tournament",
+    "format": "{size}v{size}",
+    "other": "Other modes"
+  },
+  "montage": {
+    "match": "Make the highlights video",
+    "today": "Today's goals",
+    "todayHint": "Make a video of today's goals",
+    "failed": "The montage failed"
+  }
+}

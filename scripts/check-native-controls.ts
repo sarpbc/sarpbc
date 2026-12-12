@@ -2,7 +2,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const repository = path.resolve(import.meta.dirname, "..");
-const appSources = ["apps/front/app", "apps/admin/app", "apps/catalog/src", "packages/ui/src"];
+
+const appSources = [
+  "apps/front/app",
+  "apps/admin/app",
+  "apps/catalog/src",
+  "apps/clipper/src",
+  "packages/ui/src",
+];
 
 const REPLACEMENTS: ReadonlyMap<string, string> = new Map([
   ["button", "SButton for an action, SRadioGroup for a choice, SLink for navigation"],

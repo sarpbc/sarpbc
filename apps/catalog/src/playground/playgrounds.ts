@@ -10,6 +10,7 @@ import {
   Checkbox,
   Combobox,
   CommandPalette,
+  ContextMenu,
   DropdownMenu,
   EmptyState,
   ErrorState,
@@ -393,6 +394,38 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
               ...bindings,
             }),
           ],
+        ),
+    },
+  ],
+  [
+    "ContextMenu",
+    {
+      category: "Overlay",
+      controls: [demo(flag("icons", true)), demo(flag("disabled item"))],
+      description:
+        "The actions of one item, opened at the pointer by a right click or a long press. Every action stays reachable another way.",
+      render: (_bindings, sample) =>
+        h(
+          ContextMenu,
+          {
+            items: [
+              [
+                {
+                  icon: sample.icons === true ? SAMPLE_ICON : undefined,
+                  label: "Open",
+                  onSelect: () => null,
+                },
+                {
+                  disabled: sample["disabled item"] === true,
+                  icon: sample.icons === true ? SAMPLE_ICON : undefined,
+                  label: "Unpublish",
+                  onSelect: () => null,
+                },
+              ],
+              [{ danger: true, label: "Delete", onSelect: () => null }],
+            ],
+          },
+          () => h(Button, { label: "Right click here", variant: "secondary" }),
         ),
     },
   ],
