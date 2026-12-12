@@ -190,6 +190,14 @@
   animation-timing-function: var(--clip-out);
 }
 
+::view-transition-old(library-bar) {
+  display: none;
+}
+
+::view-transition-new(library-bar) {
+  animation: none;
+}
+
 .sb-button:is([data-variant="primary"], [data-variant="secondary"]) {
   --edge: var(--clip-edge);
   height: 2.25rem;

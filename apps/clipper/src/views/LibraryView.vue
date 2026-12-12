@@ -27,7 +27,7 @@ import {
 } from "@sarpbc/design";
 import { listen } from "@tauri-apps/api/event";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { computed, onBeforeUnmount, onMounted } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { deleteClip, exportMontage } from "../api.ts";
@@ -153,11 +153,32 @@ const orders = computed(() => [
   { icon: "i-lucide-trophy", label: t("library.best"), value: "best" },
 ]);
 
-const setKind = (kind: Filter, shown: boolean) => {
-  kinds.value = FILTERS.filter((candidate) =>
-    candidate === kind ? shown : kinds.value.includes(candidate),
-  );
+const filtering = ref(false);
+
+let running: ViewTransition | null = null;
+
+const change = async (apply: () => void) => {
+  filtering.value = true;
+
+  const transition = document.startViewTransition(async () => {
+    apply();
+    await nextTick();
+  });
+
+  running = transition;
+  await transition.finished;
+
+  if (running === transition) {
+    filtering.value = false;
+  }
 };
+
+const setKind = (kind: Filter, shown: boolean) =>
+  change(() => {
+    kinds.value = FILTERS.filter((candidate) =>
+      candidate === kind ? shown : kinds.value.includes(candidate),
+    );
+  });
 
 const passes = (clip: Clip) => {
   const kind = playKindOf(clip);
@@ -218,7 +239,11 @@ const matches = computed(() => {
   <section class="library" :data-entering="entering || undefined">
     <header class="library__head">
       <h1>{{ t("library.title") }}</h1>
-      <div v-if="clips !== null && clips.length > 0" class="library__bar">
+      <div
+        v-if="clips !== null && clips.length > 0"
+        class="library__bar"
+        :style="{ viewTransitionName: filtering ? 'library-bar' : undefined }"
+      >
         <div class="library__choice" role="group" :aria-label="t('library.view')">
           <STooltip v-for="item in views" :key="item.value" side="bottom" :text="item.label">
             <SButton
@@ -226,7 +251,11 @@ const matches = computed(() => {
               :icon="item.icon"
               :aria-label="item.label"
               :aria-pressed="view === item.value"
-              @click="view = item.value"
+              @click="
+                change(() => {
+                  view = item.value;
+                })
+              "
             />
           </STooltip>
         </div>
@@ -249,7 +278,11 @@ const matches = computed(() => {
               :icon="item.icon"
               :aria-label="item.label"
               :aria-pressed="order === item.value"
-              @click="order = item.value"
+              @click="
+                change(() => {
+                  order = item.value;
+                })
+              "
             />
           </STooltip>
         </div>
@@ -293,7 +326,7 @@ const matches = computed(() => {
 
       <template v-else>
         <section v-for="match in matches" :key="match.id" class="library__match">
-          <h2 class="library__score">
+          <h2 class="library__score" :style="{ viewTransitionName: `match-${match.id}` }">
             {{ match.score }}
             <span v-if="match.mode !== ''" class="library__mode">{{ match.mode }}</span>
             <small>{{ match.ago }}</small>
@@ -366,7 +399,26 @@ const matches = computed(() => {
   background: var(--sb-bg-muted);
 }
 
+.library__choice {
+  position: relative;
+  anchor-scope: --choice;
+}
+
+.library__choice::before {
+  position: absolute;
+  inset-block-start: anchor(top);
+  inset-inline-start: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  border-radius: 999px;
+  background: var(--sb-text-highlighted);
+  content: "";
+  position-anchor: --choice;
+  transition: inset-inline-start 0.45s var(--clip-spring);
+}
+
 .library__choice :deep(.sb-button) {
+  position: relative;
   width: 2.25rem;
   height: 1.625rem;
   border-radius: 999px;
@@ -374,8 +426,9 @@ const matches = computed(() => {
 }
 
 .library__choice :deep(.sb-button[aria-pressed="true"]) {
-  background: var(--sb-text-highlighted);
+  background: transparent;
   color: var(--sb-bg);
+  anchor-name: --choice;
 }
 
 .library__kinds :deep(.sb-checkbox) {
