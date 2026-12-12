@@ -1,0 +1,75 @@
+name: Clipper Release
+
+on:
+  push:
+    tags:
+      - "clipper-v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish the installer
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Require the tag to match the application version
+        shell: bash
+        run: |
+          version="$(node -p "require('./apps/clipper/src-tauri/tauri.conf.json').version")"
+          if [ "clipper-v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match version $version in apps/clipper/src-tauri/tauri.conf.json."
+            exit 1
+          fi
+
+      - name: Build the signed installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.CLIPPER_SIGNING_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: pnpm --filter clipper run package --config src-tauri/tauri.release.conf.json
+
+      # The application reads latest.json from the clipper-latest release to find its next version.
+      - name: Publish the installer and the update feed
+        shell: bash
+        working-directory: apps/clipper/src-tauri/target/release/bundle/nsis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#clipper-v}"
+          cp ./*-setup.exe sarpbc-clipper-setup.exe
+          node -e '
+            const fs = require("node:fs");
+            const [version, url] = process.argv.slice(1);
+            const signature = fs.readFileSync(fs.readdirSync(".").find((file) => file.endsWith("-setup.exe.sig")), "utf8");
+            fs.writeFileSync("latest.json", JSON.stringify({ version, pub_date: new Date().toISOString(), platforms: { "windows-x86_64": { signature, url } } }));
+          ' "$version" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/sarpbc-clipper-setup.exe"
+
+          gh release create "$TAG" sarpbc-clipper-setup.exe --repo "$GITHUB_REPOSITORY" --title "Clipper $version" --notes "sarpbc.org Clipper $version for Windows." --latest=false
+
+          if ! gh release view clipper-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create clipper-latest --repo "$GITHUB_REPOSITORY" --title "Clipper update feed" --notes "Installed copies of sarpbc.org Clipper read latest.json here to update themselves." --latest=false
+          fi
+
+          gh release upload clipper-latest latest.json --repo "$GITHUB_REPOSITORY" --clobber
