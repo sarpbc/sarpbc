@@ -44,9 +44,13 @@ const net = useId();
       <circle cx="10" cy="12.25" r="2.75" fill="currentColor" stroke="none" />
     </template>
     <template v-else-if="kind === 'assist'">
-      <circle cx="5.25" cy="14.75" r="2.75" fill="currentColor" stroke="none" />
-      <path d="M8.5 11.25C10.25 7.75 12.75 5.9 16.25 5.25" />
-      <path d="M12.75 3.25L16.3 4.9C16.62 5.05 16.7 5.3 16.55 5.62L14.9 9.1" />
+      <circle cx="4.75" cy="15.25" r="2.25" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="8.135" cy="11.865" r="0.8" />
+        <circle cx="9.963" cy="10.037" r="0.8" />
+        <circle cx="11.793" cy="8.207" r="0.8" />
+        <circle cx="15" cy="5" r="2.75" />
+      </g>
     </template>
     <template v-else>
       <path :d="SHIELD" fill="currentColor" fill-opacity="0.16" />
