@@ -42,7 +42,7 @@ Clips live in `Videos\sarpbc Clipper`, exports in its `exports` folder. Closing 
 
 ## Releases and updates
 
-Pushing a `clipper-v<version>` tag that matches `version` in `src-tauri/tauri.conf.json` runs `.github/workflows/clipper-release.yml`: it builds the installer, signs it with the `CLIPPER_SIGNING_KEY` repository secret and publishes it as a GitHub release. It also writes `latest.json` to the `clipper-latest` release, which installed copies read at launch to update themselves; an update never starts while a match is being recorded.
+Changing `version` in `src-tauri/tauri.conf.json` releases the application: once CI passes on `main`, `.github/workflows/clipper-release.yml` finds no `clipper-v<version>` tag, builds the installer, signs it with the `CLIPPER_SIGNING_KEY` repository secret and publishes it as a GitHub release under that tag. It also writes `latest.json` to the `clipper-latest` release, which installed copies read at launch to update themselves; an update never starts while a match is being recorded.
 
 The public half of the signing key is in `tauri.conf.json`. Losing the private half means installed copies can no longer update.
 
