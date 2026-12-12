@@ -136,8 +136,9 @@
     "other": "Andere Modi"
   },
   "montage": {
-    "match": "Highlights",
+    "match": "Highlight-Video erstellen",
     "today": "Tore des Tages",
+    "todayHint": "Video der Tore des Tages erstellen",
     "failed": "Die Montage ist fehlgeschlagen"
   }
 }

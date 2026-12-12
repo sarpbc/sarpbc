@@ -136,8 +136,9 @@
     "other": "Autres modes"
   },
   "montage": {
-    "match": "Meilleurs moments",
+    "match": "Créer la vidéo des meilleurs moments",
     "today": "Buts du jour",
+    "todayHint": "Créer la vidéo des buts du jour",
     "failed": "Le montage a échoué"
   }
 }

@@ -136,8 +136,9 @@
     "other": "Other modes"
   },
   "montage": {
-    "match": "Highlights",
+    "match": "Make the highlights video",
     "today": "Today's goals",
+    "todayHint": "Make a video of today's goals",
     "failed": "The montage failed"
   }
 }

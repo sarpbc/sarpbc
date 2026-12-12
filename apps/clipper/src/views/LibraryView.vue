@@ -254,14 +254,15 @@ const matches = computed(() => {
           </STooltip>
         </div>
       </div>
-      <SButton
-        v-if="todaysGoals.length > 1"
-        variant="tertiary"
-        icon="i-lucide-clapperboard"
-        :disabled="montage !== null"
-        :label="progressOf('today') ?? t('montage.today')"
-        @click="assemble('today', 'goals-of-the-day', todaysGoals)"
-      />
+      <STooltip v-if="todaysGoals.length > 1" side="bottom" :text="t('montage.todayHint')">
+        <SButton
+          variant="tertiary"
+          icon="i-lucide-clapperboard"
+          :disabled="montage !== null"
+          :label="progressOf('today') ?? t('montage.today')"
+          @click="assemble('today', 'goals-of-the-day', todaysGoals)"
+        />
+      </STooltip>
     </header>
 
     <SErrorState v-if="failed" :message="t('library.loadFailed')" @retry="emit('retry')" />
