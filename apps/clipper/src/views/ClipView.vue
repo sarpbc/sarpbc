@@ -309,19 +309,21 @@ onBeforeUnmount(() => {
           </SRadio>
         </SRadioGroup>
 
-        <SSwitch v-model="banner" :label="t('export.banner')" />
-        <SSwitch v-model="watermark" :label="t('export.watermark')" />
+        <SSwitch v-model="banner" class="editor__switch" :label="t('export.banner')" />
+        <SSwitch v-model="watermark" class="editor__switch" :label="t('export.watermark')" />
 
-        <SFormField :label="t('export.caption')">
-          <STextarea v-model="caption" class="editor__caption" autoresize :rows="1" />
-        </SFormField>
-        <SButton
-          class="editor__copy"
-          variant="secondary"
-          icon="i-lucide-copy"
-          :label="t('export.copyCaption')"
-          @click="copyCaption"
-        />
+        <div class="editor__legend">
+          <SFormField :label="t('export.caption')">
+            <STextarea v-model="caption" class="editor__caption" autoresize :rows="1" />
+          </SFormField>
+          <SButton
+            class="editor__copy"
+            variant="tertiary"
+            icon="i-lucide-copy"
+            :aria-label="t('export.copyCaption')"
+            @click="copyCaption"
+          />
+        </div>
 
         <div ref="exportArea" class="editor__export">
           <div v-if="exported !== null" class="editor__exported">
@@ -440,9 +442,25 @@ onBeforeUnmount(() => {
   resize: none;
 }
 
-.editor__copy {
-  align-self: flex-start;
-  margin-top: -8px;
+.sb-switch.editor__switch {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+.editor__legend {
+  position: relative;
+}
+
+.editor__legend :deep(.sb-form-field__control) {
+  margin-top: 10px;
+}
+
+.sb-button.editor__copy {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: 0;
+  color: var(--sb-text-muted);
 }
 
 .editor__export {
@@ -496,7 +514,7 @@ onBeforeUnmount(() => {
   width: 25px;
   height: 44px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
   background: currentcolor;
   opacity: 0.35;
   transition:
@@ -511,14 +529,22 @@ onBeforeUnmount(() => {
 }
 
 .formats__shape[data-format="verticalFit"] {
-  box-shadow:
-    inset 0 13px 0 var(--sb-bg-elevated),
-    inset 0 -13px 0 var(--sb-bg-elevated);
+  --roll-from: 46%;
+  --roll-to: 34%;
+  background: color-mix(in srgb, currentcolor 30%, transparent);
+}
+
+.formats__shape[data-format="verticalFit"]::before {
+  position: absolute;
+  inset-block: 15px;
+  inset-inline: 0;
+  background: currentcolor;
+  content: "";
 }
 
 .formats__shape::after {
   position: absolute;
-  inset-block-start: 55%;
+  inset-block-start: var(--roll-from, 55%);
   inset-inline-start: 20%;
   width: 7px;
   height: 7px;
@@ -538,7 +564,7 @@ onBeforeUnmount(() => {
 
 @keyframes shape-roll {
   to {
-    inset-block-start: 25%;
+    inset-block-start: var(--roll-to, 25%);
     inset-inline-start: 65%;
   }
 }
