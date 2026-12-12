@@ -24,6 +24,7 @@ This repository is a pnpm monorepo containing:
 - **apps/back** — NestJS API
 - **apps/admin** — Internal Nuxt 4 staff application
 - **apps/catalog** — Internal component catalog (Vite + Vue)
+- **apps/clipper** — Windows desktop app that clips Rocket League plays (Tauri + Vue, Rust core)
 - **packages/** — Shared libraries
 
 This file contains only repository-wide guidance.
@@ -44,6 +45,7 @@ the project's architecture, design or delivery conventions.
 | `apps/back`    | NestJS API                 |
 | `apps/admin`   | Internal administration    |
 | `apps/catalog` | Internal component catalog |
+| `apps/clipper` | Desktop clip recorder      |
 
 ## Shared packages
 
@@ -122,7 +124,7 @@ natural French. Human staff review and publish drafts in admin.
 ## Internationalization
 
 - Every user-facing string must be translated.
-- Public site (`apps/front`): `en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`. Staff app (`apps/admin`): `en-US`, `fr-FR`.
+- Public site (`apps/front`): `en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE`. Staff app (`apps/admin`): `en-US`, `fr-FR`. Desktop app (`apps/clipper`): the public site's five.
 - Editorial content (news, about, legal, on-this-day facts) exists in `en-US` and `fr-FR` only; other locales show the English version.
 - `pnpm check:i18n` requires every locale file to have the `en-US` keys and placeholders.
 

@@ -1,0 +1,126 @@
+{
+  "design": {
+    "breadcrumb": "Breadcrumb",
+    "close": "Close",
+    "nextPage": "Next page",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "retry": "Try again",
+    "selectAllRows": "Select all rows",
+    "selectRow": "Select this row"
+  },
+  "nav": {
+    "settings": "Settings"
+  },
+  "status": {
+    "recording": "Recording",
+    "saving": "Saving clips",
+    "connected": "Ready",
+    "waitingForGame": "Waiting for Rocket League",
+    "restartGame": "Rocket League is running but is not sending match data yet. Restart the game once so it loads the Stats API setting."
+  },
+  "tray": {
+    "open": "Open Clipper",
+    "quit": "Quit"
+  },
+  "library": {
+    "title": "Clips",
+    "newest": "Newest",
+    "best": "Best plays",
+    "order": "Clip order",
+    "loadFailed": "Could not read the clips folder. Check that it still exists, then try again.",
+    "empty": "No clips yet",
+    "emptyHint": "Play a match with Clipper open or in the tray. Your goals, assists and saves are saved here when the match ends.",
+    "score": "{own} - {other}"
+  },
+  "clip": {
+    "score": "{blue} {blueScore} to {orangeScore} {orange}",
+    "blue": "Blue",
+    "orange": "Orange",
+    "back": "Clips",
+    "delete": "Delete",
+    "deleteTitle": "Delete this clip?",
+    "deleteHint": "The video is removed from your clips folder. Exports you already made are kept.",
+    "deleteFailed": "Could not delete the clip",
+    "cancel": "Cancel",
+    "play": "Play",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "selection": "{seconds} s selected",
+    "trimStart": "Start of the export",
+    "trimEnd": "End of the export",
+    "position": "Playback position",
+    "open": "Open",
+    "reveal": "Show in folder"
+  },
+  "moment": {
+    "goal": "Goal",
+    "save": "Save",
+    "epicSave": "Epic save",
+    "speed": "{speed} km/h",
+    "assist": "Assist {player}",
+    "manual": "Clip",
+    "assistPlay": "Assist"
+  },
+  "caption": {
+    "goal": "{player} scores at {speed} km/h",
+    "goalAssisted": "{player} scores at {speed} km/h, set up by {assister}",
+    "save": "{player} makes the save",
+    "epicSave": "{player} with an epic save",
+    "manual": "Watch this one"
+  },
+  "export": {
+    "format": {
+      "label": "Format",
+      "landscape": "16:9",
+      "verticalFit": "9:16 full",
+      "verticalCrop": "9:16"
+    },
+    "banner": "Play banner",
+    "watermark": "sarpbc.org watermark",
+    "caption": "Caption",
+    "copyCaption": "Copy caption",
+    "captionCopied": "Caption copied",
+    "action": "Export",
+    "percent": "{percent}%",
+    "reveal": "Show the exported file",
+    "done": "It's in the bag",
+    "failed": "The export failed"
+  },
+  "settings": {
+    "title": "Settings",
+    "player": "Your in-game name",
+    "playerHint": "Leave empty to follow the car your camera is on.",
+    "scope": {
+      "label": "Plays to clip",
+      "mine": "My plays",
+      "team": "My team",
+      "everyone": "Everyone"
+    },
+    "replay": "Keep the goal replay",
+    "watermark": "sarpbc.org watermark",
+    "language": "Language",
+    "folder": "Clips folder",
+    "openFolder": "Open folder",
+    "autostart": "Start with Windows",
+    "manualClip": "Clip the last 30 seconds"
+  },
+  "notify": {
+    "clipsReady": "Clips ready: {count}",
+    "recordingFailed": "The match could not be recorded",
+    "savingFailed": "The clips could not be saved"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close"
+  },
+  "mode": {
+    "ranked": "Ranked",
+    "casual": "Casual",
+    "private": "Private match",
+    "tournament": "Tournament",
+    "format": "{size}v{size}"
+  }
+}

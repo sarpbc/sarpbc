@@ -1,0 +1,29 @@
+[package]
+name = "clipper"
+version = "0.1.0"
+description = "sarpbc.org Clipper: automatic Rocket League goal, assist and save clips"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "clipper_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+uuid = { version = "1", features = ["v4"] }
+wasapi = "0.28"
+windows-capture = "2"
+base64 = "0.22"

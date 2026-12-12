@@ -1,0 +1,126 @@
+{
+  "design": {
+    "breadcrumb": "Fil d’Ariane",
+    "close": "Fermer",
+    "nextPage": "Page suivante",
+    "pagination": "Pagination",
+    "previousPage": "Page précédente",
+    "retry": "Réessayer",
+    "selectAllRows": "Sélectionner toutes les lignes",
+    "selectRow": "Sélectionner cette ligne"
+  },
+  "nav": {
+    "settings": "Réglages"
+  },
+  "status": {
+    "recording": "Enregistrement",
+    "saving": "Enregistrement des clips",
+    "connected": "Prêt",
+    "waitingForGame": "En attente de Rocket League",
+    "restartGame": "Rocket League est lancé mais n’envoie pas encore les données de match. Redémarrez le jeu une fois pour qu’il charge le réglage de la Stats API."
+  },
+  "tray": {
+    "open": "Ouvrir Clipper",
+    "quit": "Quitter"
+  },
+  "library": {
+    "title": "Clips",
+    "newest": "Récents",
+    "best": "Meilleures actions",
+    "order": "Ordre des clips",
+    "loadFailed": "Impossible de lire le dossier des clips. Vérifiez qu’il existe toujours, puis réessayez.",
+    "empty": "Aucun clip pour le moment",
+    "emptyHint": "Jouez un match avec Clipper ouvert ou dans la zone de notification. Vos buts, passes décisives et arrêts arrivent ici à la fin du match.",
+    "score": "{own} - {other}"
+  },
+  "clip": {
+    "score": "{blue} {blueScore} à {orangeScore} {orange}",
+    "blue": "Bleu",
+    "orange": "Orange",
+    "back": "Clips",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer ce clip ?",
+    "deleteHint": "La vidéo est retirée de votre dossier de clips. Les exports déjà créés sont conservés.",
+    "deleteFailed": "Impossible de supprimer le clip",
+    "cancel": "Annuler",
+    "play": "Lire",
+    "pause": "Pause",
+    "mute": "Couper le son",
+    "unmute": "Rétablir le son",
+    "selection": "{seconds} s sélectionnées",
+    "trimStart": "Début de l’export",
+    "trimEnd": "Fin de l’export",
+    "position": "Position de lecture",
+    "open": "Ouvrir",
+    "reveal": "Afficher dans le dossier"
+  },
+  "moment": {
+    "goal": "But",
+    "save": "Arrêt",
+    "epicSave": "Arrêt épique",
+    "speed": "{speed} km/h",
+    "assist": "Passe de {player}",
+    "manual": "Clip",
+    "assistPlay": "Passe décisive"
+  },
+  "caption": {
+    "goal": "{player} marque à {speed} km/h",
+    "goalAssisted": "{player} marque à {speed} km/h sur une passe de {assister}",
+    "save": "{player} réalise l’arrêt",
+    "epicSave": "Arrêt épique de {player}",
+    "manual": "Regardez celle-là"
+  },
+  "export": {
+    "format": {
+      "label": "Format",
+      "landscape": "16:9",
+      "verticalFit": "9:16 entier",
+      "verticalCrop": "9:16"
+    },
+    "banner": "Bandeau de l’action",
+    "watermark": "Filigrane sarpbc.org",
+    "caption": "Légende",
+    "copyCaption": "Copier la légende",
+    "captionCopied": "Légende copiée",
+    "action": "Exporter",
+    "percent": "{percent} %",
+    "reveal": "Afficher le fichier exporté",
+    "done": "C’est dans la boîte",
+    "failed": "L’export a échoué"
+  },
+  "settings": {
+    "title": "Réglages",
+    "player": "Votre pseudo en jeu",
+    "playerHint": "Laissez vide pour suivre la voiture sur laquelle se trouve votre caméra.",
+    "scope": {
+      "label": "Actions à clipper",
+      "mine": "Mes actions",
+      "team": "Mon équipe",
+      "everyone": "Tout le monde"
+    },
+    "replay": "Garder le ralenti du but",
+    "watermark": "Filigrane sarpbc.org",
+    "language": "Langue",
+    "folder": "Dossier des clips",
+    "openFolder": "Ouvrir le dossier",
+    "autostart": "Démarrer avec Windows",
+    "manualClip": "Clipper les 30 dernières secondes"
+  },
+  "notify": {
+    "clipsReady": "Clips prêts : {count}",
+    "recordingFailed": "Le match n’a pas pu être enregistré",
+    "savingFailed": "Les clips n’ont pas pu être enregistrés"
+  },
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "close": "Fermer"
+  },
+  "mode": {
+    "ranked": "Classé",
+    "casual": "Occasionnel",
+    "private": "Partie privée",
+    "tournament": "Tournoi",
+    "format": "{size}v{size}"
+  }
+}

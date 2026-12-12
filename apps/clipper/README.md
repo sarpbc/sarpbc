@@ -1,0 +1,60 @@
+# sarpbc.org Clipper
+
+A Windows desktop application that records Rocket League matches in the background and saves a clip of every goal, assist and save, ready to export for YouTube, Shorts, TikTok and Reels.
+
+Rocket League has no macOS version, so neither does Clipper.
+
+## How it works
+
+1. **Detection.** Rocket League's official Stats API is a local socket that reports goals, assists, saves and the score. Clipper switches it on in `Documents\My Games\Rocket League\TAGame\Config\TAStatsAPI.ini` (`PacketSendRate`), which the game reads at launch. It runs with Easy Anti-Cheat and needs no mod.
+2. **Recording.** When a match with at least two players starts, Clipper records the game window (Windows Graphics Capture, hardware H.264) with the game's own audio only, so voice chat is never in a clip.
+3. **Clips.** When the match ends, the plays are cut out of the recording without re-encoding and the recording is deleted. Chained plays (a save, then the counter goal) make one clip. Each clip gets a score from 0 to 100 for sorting.
+4. **Exports.** The editor trims a clip and renders it as 16:9, vertical with the whole picture over a blurred backdrop, or vertical cropped to the centre, with an optional play banner and the sarpbc.org watermark (on by default).
+
+Clips live in `Videos\sarpbc Clipper`, exports in its `exports` folder. Closing the window keeps the recorder in the notification area.
+
+## Layout
+
+| Path                        | Purpose                                                              |
+| --------------------------- | -------------------------------------------------------------------- |
+| `src/`                      | Vue interface on `@sarpbc/design`: library, clip editor, settings    |
+| `i18n/locales/`             | The five public locales                                              |
+| `src-tauri/src/stats_api/`  | Stats API settings, message parsing and socket client                |
+| `src-tauri/src/recorder.rs` | Window and game audio capture                                        |
+| `src-tauri/src/plan.rs`     | Which clips to cut from a match: windows, merging, scope, score      |
+| `src-tauri/src/session.rs`  | Follows the game: starts and stops recordings, saves the clips       |
+| `src-tauri/src/ffmpeg.rs`   | Cutting, thumbnails and export rendering with the bundled ffmpeg     |
+| `src-tauri/src/library.rs`  | The clips folder                                                     |
+| `src-tauri/src/commands.rs` | What the interface can ask of the application                        |
+| `src-tauri/src/labels.rs`   | Tray and notification wording, kept for starts without a window      |
+| `src-tauri/examples/`       | `fake_game`: a scripted match on the Stats API port, for development |
+
+## Outside the window
+
+- F9 keeps the last 30 seconds of the match being recorded, whoever played.
+- When a match ends, a system notification says how many clips are ready. Recording and saving failures show as a toast while the window has focus and as a notification otherwise.
+- "Start with Windows" registers the application with the `--hidden` argument: it starts in the tray and opens no window.
+
+The installer is not code-signed, so Windows SmartScreen warns on first launch, and there is no automatic update.
+
+## Develop
+
+Requires Windows 11, Rust and the repository's Node and pnpm versions.
+
+```sh
+pnpm --filter clipper run app       # fetch ffmpeg once, then run the application
+pnpm --filter clipper run test      # Rust tests, including real exports of every format
+pnpm --filter clipper run package   # build the installer
+```
+
+`scripts/fetch-ffmpeg.ts` downloads a pinned, checksummed LGPL build of ffmpeg into `src-tauri/binaries`. An LGPL build has no `boxblur` or `eq` filter; export filter graphs must stay within it.
+
+To exercise the recorder without playing, close Rocket League and run `cargo run --example fake_game` from `src-tauri`: it serves a 50-second scripted match. The recorder still needs a window whose title starts with `Rocket League (` to capture: the anti-cheat hides the process name, so the title is what identifies the game.
+
+## Not yet verified against the game
+
+A live 1v1 confirmed the message format, the stat feed names and that `Game.Target` names the local player while playing. Still to confirm:
+
+- whether free play or training report two or more players, which would start a recording;
+- what happens to a recording when the game is minimized mid-match;
+- the cost in frames per second while recording.

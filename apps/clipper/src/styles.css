@@ -1,0 +1,222 @@
+/*
+ * Element defaults sit in a layer below the library's `components` layer: unlayered rules beat
+ * every layer, so a bare `a` or `h1` rule here would restyle SLink or a modal title.
+ */
+@layer base, components;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scrollbar-color: light-dark(var(--sb-ink-300), var(--sb-ink-700)) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+  }
+
+  body {
+    margin: 0;
+    background: var(--sb-bg);
+    color: var(--sb-text);
+    font:
+      14px/1.5 "Geist Variable",
+      ui-sans-serif,
+      system-ui,
+      "Segoe UI",
+      sans-serif;
+    user-select: none;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--sb-text-highlighted);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  code {
+    font-size: 12.5px;
+    user-select: text;
+  }
+}
+
+/*
+ * The clipper's own look on top of the shared tokens: neutral blacks and greys, no outlines,
+ * one accent kept for the export action, and controls that move when touched.
+ */
+:root.dark {
+  --sb-bg: #0c0c0d;
+  --sb-bg-muted: #161617;
+  --sb-bg-elevated: #222224;
+  --sb-bg-accented: #2e2e31;
+  --sb-text: #d6d6d9;
+  --sb-text-toned: #b4b4b9;
+  --sb-text-muted: #8b8b90;
+  --sb-text-dimmed: #6a6a70;
+  --sb-text-highlighted: #f2f2f3;
+  --sb-text-inverted: #0c0c0d;
+  --sb-border: transparent;
+  --sb-border-accented: transparent;
+  --sb-separator: transparent;
+  --sb-primary: #f2f2f3;
+  --sb-info: #f2f2f3;
+  --sb-success: #f2f2f3;
+  --sb-radius-control: 10px;
+  --sb-radius-surface: 12px;
+  --clip-accent: #ffd23f;
+  --clip-goal: #ffd23f;
+  --clip-save: #4fd1c5;
+  --clip-assist: #b794f6;
+  --clip-manual: #f2f2f3;
+  --clip-accent-edge: #a88600;
+  --clip-edge: #050506;
+  --clip-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --clip-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-kind="goal"] {
+  --kind: var(--clip-goal);
+}
+
+[data-kind="save"],
+[data-kind="epicSave"] {
+  --kind: var(--clip-save);
+}
+
+[data-kind="assist"] {
+  --kind: var(--clip-assist);
+}
+
+.sb-menu {
+  padding: 0.375rem;
+  background: var(--sb-bg-elevated);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+}
+
+.sb-menu__item {
+  height: 2rem;
+  padding-inline: 0.625rem;
+  font-weight: 600;
+}
+
+.sb-menu__item[data-highlighted] {
+  background: var(--sb-bg-accented);
+}
+
+[data-kind="manual"] {
+  --kind: var(--clip-manual);
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: var(--clip-out);
+}
+
+.sb-button:is([data-variant="primary"], [data-variant="secondary"]) {
+  --edge: var(--clip-edge);
+  height: 2.25rem;
+  margin-bottom: 3px;
+  padding-inline: 1rem;
+  background: var(--sb-bg-elevated);
+  box-shadow: 0 3px 0 var(--edge);
+  color: var(--sb-text-highlighted);
+  font-weight: 700;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    filter 0.2s,
+    background-color 0.2s;
+}
+
+.sb-button[data-variant="primary"] {
+  --edge: #9a9aa0;
+  background: var(--sb-text-highlighted);
+  color: var(--sb-bg);
+}
+
+.sb-button[data-variant="primary"][data-danger] {
+  --edge: color-mix(in oklab, var(--sb-error) 55%, #000);
+  background: var(--sb-error);
+}
+
+.sb-button:is([data-variant="primary"], [data-variant="secondary"])[data-square] {
+  width: 2.25rem;
+  padding-inline: 0;
+}
+
+.sb-button:is([data-variant="primary"], [data-variant="secondary"]):enabled:hover {
+  filter: brightness(0.82);
+}
+
+.sb-button:is([data-variant="primary"], [data-variant="secondary"]):enabled:active {
+  box-shadow: 0 0 0 var(--edge);
+  transform: translateY(3px);
+}
+
+.sb-switch {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sb-switch__track {
+  width: 2.5rem;
+  height: 1.5rem;
+  margin-top: 0;
+  padding: 3px;
+  background: var(--sb-bg-elevated);
+  transition: background-color 0.25s;
+}
+
+.sb-switch__thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--sb-text-muted);
+  transition:
+    translate 0.4s var(--clip-spring),
+    width 0.2s,
+    background-color 0.25s;
+}
+
+.sb-switch__track[data-state="checked"] {
+  background: var(--sb-text-highlighted);
+}
+
+.sb-input__field,
+.sb-textarea__field,
+.sb-select,
+.sb-listbox {
+  background: var(--sb-bg-muted);
+}
+
+.sb-switch__track:active .sb-switch__thumb {
+  width: 1.5rem;
+}
+
+.sb-switch__thumb[data-state="checked"] {
+  background: var(--sb-bg);
+  translate: 1rem 0;
+}
+
+.sb-switch__track:active .sb-switch__thumb[data-state="checked"] {
+  translate: 0.625rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

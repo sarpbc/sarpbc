@@ -1,0 +1,126 @@
+{
+  "design": {
+    "breadcrumb": "Brotkrumennavigation",
+    "close": "Schließen",
+    "nextPage": "Nächste Seite",
+    "pagination": "Seitennavigation",
+    "previousPage": "Vorherige Seite",
+    "retry": "Erneut versuchen",
+    "selectAllRows": "Alle Zeilen auswählen",
+    "selectRow": "Diese Zeile auswählen"
+  },
+  "nav": {
+    "settings": "Einstellungen"
+  },
+  "status": {
+    "recording": "Aufnahme",
+    "saving": "Clips werden gespeichert",
+    "connected": "Bereit",
+    "waitingForGame": "Warten auf Rocket League",
+    "restartGame": "Rocket League läuft, sendet aber noch keine Matchdaten. Starte das Spiel einmal neu, damit es die Stats-API-Einstellung lädt."
+  },
+  "tray": {
+    "open": "Clipper öffnen",
+    "quit": "Beenden"
+  },
+  "library": {
+    "title": "Clips",
+    "newest": "Neueste",
+    "best": "Beste Aktionen",
+    "order": "Reihenfolge der Clips",
+    "loadFailed": "Der Clip-Ordner konnte nicht gelesen werden. Prüfe, ob er noch existiert, und versuche es erneut.",
+    "empty": "Noch keine Clips",
+    "emptyHint": "Spiele ein Match, während Clipper geöffnet ist oder im Infobereich läuft. Deine Tore, Vorlagen und Paraden erscheinen hier, sobald das Match endet.",
+    "score": "{own} - {other}"
+  },
+  "clip": {
+    "score": "{blue} {blueScore} zu {orangeScore} {orange}",
+    "blue": "Blau",
+    "orange": "Orange",
+    "back": "Clips",
+    "delete": "Löschen",
+    "deleteTitle": "Diesen Clip löschen?",
+    "deleteHint": "Das Video wird aus deinem Clip-Ordner entfernt. Bereits erstellte Exporte bleiben erhalten.",
+    "deleteFailed": "Der Clip konnte nicht gelöscht werden",
+    "cancel": "Abbrechen",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "mute": "Stummschalten",
+    "unmute": "Ton einschalten",
+    "selection": "{seconds} s ausgewählt",
+    "trimStart": "Beginn des Exports",
+    "trimEnd": "Ende des Exports",
+    "position": "Wiedergabeposition",
+    "open": "Öffnen",
+    "reveal": "Im Ordner anzeigen"
+  },
+  "moment": {
+    "goal": "Tor",
+    "save": "Parade",
+    "epicSave": "Glanzparade",
+    "speed": "{speed} km/h",
+    "assist": "Vorlage von {player}",
+    "manual": "Clip",
+    "assistPlay": "Vorlage"
+  },
+  "caption": {
+    "goal": "{player} trifft mit {speed} km/h",
+    "goalAssisted": "{player} trifft mit {speed} km/h nach Vorlage von {assister}",
+    "save": "{player} hält den Ball",
+    "epicSave": "Glanzparade von {player}",
+    "manual": "Schaut euch das an"
+  },
+  "export": {
+    "format": {
+      "label": "Format",
+      "landscape": "16:9",
+      "verticalFit": "9:16 ganz",
+      "verticalCrop": "9:16"
+    },
+    "banner": "Banner zur Aktion",
+    "watermark": "sarpbc.org-Wasserzeichen",
+    "caption": "Beschreibung",
+    "copyCaption": "Beschreibung kopieren",
+    "captionCopied": "Beschreibung kopiert",
+    "action": "Exportieren",
+    "percent": "{percent} %",
+    "reveal": "Exportierte Datei anzeigen",
+    "done": "Im Kasten",
+    "failed": "Der Export ist fehlgeschlagen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "player": "Dein Name im Spiel",
+    "playerHint": "Leer lassen, um dem Auto zu folgen, auf dem deine Kamera liegt.",
+    "scope": {
+      "label": "Aktionen, die geclippt werden",
+      "mine": "Meine Aktionen",
+      "team": "Mein Team",
+      "everyone": "Alle"
+    },
+    "replay": "Torwiederholung behalten",
+    "watermark": "sarpbc.org-Wasserzeichen",
+    "language": "Sprache",
+    "folder": "Clip-Ordner",
+    "openFolder": "Ordner öffnen",
+    "autostart": "Mit Windows starten",
+    "manualClip": "Die letzten 30 Sekunden clippen"
+  },
+  "notify": {
+    "clipsReady": "Clips bereit: {count}",
+    "recordingFailed": "Das Match konnte nicht aufgezeichnet werden",
+    "savingFailed": "Die Clips konnten nicht gespeichert werden"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "close": "Schließen"
+  },
+  "mode": {
+    "ranked": "Rangliste",
+    "casual": "Locker",
+    "private": "Privates Match",
+    "tournament": "Turnier",
+    "format": "{size}v{size}"
+  }
+}

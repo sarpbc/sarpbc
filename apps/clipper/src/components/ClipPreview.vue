@@ -1,0 +1,130 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+
+import type { ExportFormat } from "../api.ts";
+import { OUTPUT_SIZES, drawFrame } from "../overlay.ts";
+
+const PREVIEW_SCALE = 0.5;
+
+const position = defineModel<number>("position", { required: true });
+const playing = defineModel<boolean>("playing", { required: true });
+
+const { end, format, muted, overlay, poster, source, start, transitionName } = defineProps<{
+  end: number;
+  format: ExportFormat;
+  muted: boolean;
+  overlay: HTMLCanvasElement | null;
+  poster: string;
+  source: string;
+  start: number;
+  transitionName: string;
+}>();
+
+const canvas = useTemplateRef("canvas");
+const video = useTemplateRef("video");
+
+let frame = 0;
+
+const paint = () => {
+  const context = canvas.value?.getContext("2d");
+
+  if (context === null || context === undefined || video.value === null) {
+    return;
+  }
+
+  drawFrame(context, video.value, format);
+
+  if (overlay !== null) {
+    context.drawImage(overlay, 0, 0, context.canvas.width, context.canvas.height);
+  }
+};
+
+const tick = () => {
+  if (video.value !== null) {
+    if (video.value.currentTime >= end) {
+      video.value.currentTime = start;
+    }
+
+    position.value = video.value.currentTime;
+  }
+
+  paint();
+  frame = requestAnimationFrame(tick);
+};
+
+const sync = async () => {
+  if (video.value === null) {
+    return;
+  }
+
+  if (playing.value) {
+    try {
+      await video.value.play();
+    } catch {
+      playing.value = false;
+    }
+  } else {
+    video.value.pause();
+  }
+};
+
+watch(playing, sync);
+
+watch(position, (seconds) => {
+  if (video.value !== null && Math.abs(video.value.currentTime - seconds) > 0.05) {
+    video.value.currentTime = seconds;
+  }
+});
+
+onMounted(() => {
+  frame = requestAnimationFrame(tick);
+});
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frame);
+});
+</script>
+
+<template>
+  <div class="preview" :data-format="format">
+    <canvas
+      ref="canvas"
+      class="preview__canvas"
+      :width="OUTPUT_SIZES[format].width * PREVIEW_SCALE"
+      :height="OUTPUT_SIZES[format].height * PREVIEW_SCALE"
+      :style="{ backgroundImage: `url('${poster}')`, viewTransitionName: transitionName }"
+      @click="playing = !playing"
+    />
+    <video
+      ref="video"
+      class="preview__source"
+      :src="source"
+      :muted="muted"
+      preload="auto"
+      playsinline
+      @loadeddata="sync"
+    />
+  </div>
+</template>
+
+<style scoped>
+.preview {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.preview__canvas {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--sb-radius-surface);
+  background: #000 center / cover;
+  cursor: pointer;
+}
+
+.preview__source {
+  display: none;
+}
+</style>

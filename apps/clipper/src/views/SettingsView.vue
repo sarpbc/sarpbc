@@ -1,0 +1,248 @@
+<script setup lang="ts">
+import {
+  Button as SButton,
+  FormField as SFormField,
+  Input as SInput,
+  Kbd as SKbd,
+  RadioGroup as SRadioGroup,
+  Select as SSelect,
+  Switch as SSwitch,
+} from "@sarpbc/design";
+import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+
+import { SCOPES } from "../api.ts";
+import type { Settings } from "../api.ts";
+import { LOCALES, isLocale } from "../i18n.ts";
+
+const settings = defineModel<Settings>({ required: true });
+
+const emit = defineEmits<{ locale: [locale: string] }>();
+
+const { locale, t } = useI18n();
+
+const scopes = computed(() =>
+  SCOPES.map((scope) => ({ label: t(`settings.scope.${scope}`), value: scope })),
+);
+
+const languages = LOCALES.map((option) => ({ label: option.label, value: option.code }));
+
+const language = computed({
+  get: () => locale.value,
+  set: (code) => {
+    if (isLocale(code)) {
+      emit("locale", code);
+    }
+  },
+});
+
+const autostart = ref(false);
+
+const setAutostart = async (enabled: boolean) => {
+  await (enabled ? enable() : disable());
+  autostart.value = enabled;
+};
+
+onMounted(async () => {
+  autostart.value = await isEnabled();
+});
+
+const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
+  settings.value = { ...settings.value, [key]: value };
+};
+</script>
+
+<template>
+  <section class="settings">
+    <header class="settings__head">
+      <SButton variant="tertiary" icon="i-lucide-arrow-left" :label="t('clip.back')" to="#/" />
+      <h1>{{ t("settings.title") }}</h1>
+    </header>
+
+    <div class="settings__group">
+      <SFormField
+        class="settings__row"
+        :label="t('settings.player')"
+        :help="t('settings.playerHint')"
+      >
+        <SInput
+          :model-value="settings.playerName"
+          autocomplete="off"
+          spellcheck="false"
+          @update:model-value="update('playerName', $event)"
+        />
+      </SFormField>
+
+      <SFormField class="settings__scope" :label="t('settings.scope.label')">
+        <SRadioGroup
+          :model-value="settings.scope"
+          orientation="horizontal"
+          :items="scopes"
+          @update:model-value="$event !== null && update('scope', $event)"
+        />
+      </SFormField>
+
+      <SSwitch
+        class="settings__row"
+        :model-value="settings.includeReplay"
+        :label="t('settings.replay')"
+        @update:model-value="update('includeReplay', $event)"
+      />
+
+      <div class="settings__key">
+        <span>{{ t("settings.manualClip") }}</span>
+        <SKbd>F9</SKbd>
+      </div>
+    </div>
+
+    <div class="settings__group">
+      <SSwitch
+        class="settings__row"
+        :model-value="settings.watermark"
+        :label="t('settings.watermark')"
+        @update:model-value="update('watermark', $event)"
+      />
+    </div>
+
+    <div class="settings__group">
+      <SSwitch
+        class="settings__row"
+        :model-value="autostart"
+        :label="t('settings.autostart')"
+        @update:model-value="setAutostart"
+      />
+
+      <SFormField class="settings__row" :label="t('settings.language')">
+        <SSelect v-model="language" :items="languages" />
+      </SFormField>
+
+      <SFormField class="settings__row" :label="t('settings.folder')">
+        <div class="settings__folder">
+          <code>{{ settings.libraryDir }}</code>
+          <SButton
+            variant="secondary"
+            icon="i-lucide-folder-open"
+            :aria-label="t('settings.openFolder')"
+            @click="revealItemInDir(settings.libraryDir)"
+          />
+        </div>
+      </SFormField>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 24px;
+}
+
+.settings__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.settings__group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px 16px;
+  border-radius: var(--sb-radius-surface);
+  background: var(--sb-bg-muted);
+}
+
+.sb-form-field.settings__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  align-items: center;
+}
+
+.settings__row :deep(.sb-form-field__control) {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  margin-top: 0;
+}
+
+.settings__row :deep(.sb-form-field__message) {
+  grid-column: 1;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.sb-switch.settings__row {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+.settings__group :deep(.sb-form-field__label),
+.settings__group :deep(.sb-switch__label) {
+  color: var(--sb-text-highlighted);
+  font-weight: 600;
+}
+
+.settings__group :deep(:is(.sb-input__field, .sb-select)) {
+  background: var(--sb-bg-elevated);
+}
+
+.settings__scope :deep(.sb-form-field__control) {
+  margin-top: 10px;
+}
+
+.settings__scope :deep(.sb-radio-group) {
+  gap: 8px;
+}
+
+.settings__scope :deep(.sb-radio) {
+  flex: 1;
+  min-height: 2.5rem;
+  background: var(--sb-bg-elevated);
+  font-weight: 600;
+  transition:
+    transform 0.3s var(--clip-spring),
+    filter 0.2s,
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.settings__scope :deep(.sb-radio:hover) {
+  filter: brightness(0.82);
+}
+
+.settings__scope :deep(.sb-radio:active) {
+  transform: scale(0.96);
+}
+
+.settings__scope :deep(.sb-radio[data-state="checked"]) {
+  background: var(--sb-text-highlighted);
+  color: var(--sb-bg);
+}
+
+.settings__key {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sb-text-highlighted);
+  font-weight: 600;
+}
+
+.settings__folder {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.settings__folder code {
+  overflow-wrap: anywhere;
+  color: var(--sb-text-muted);
+}
+</style>
