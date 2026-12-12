@@ -133,7 +133,7 @@ fn report(app: &AppHandle, labels: &RwLock<Labels>, event: SessionEvent) {
             let _ = app.emit("clips-changed", ());
 
             notify(
-                "sarpbc.org Clipper",
+                "sarpbc.org",
                 &labels.clips_ready.replace("{count}", &count.to_string()),
             );
         }
@@ -163,7 +163,7 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let labels_file = paths.app_config_dir()?.join("labels.json");
     let labels = Arc::new(RwLock::new(Labels::load(&labels_file)));
     let settings_file = paths.app_config_dir()?.join("settings.json");
-    let settings = Settings::load(&settings_file, paths.video_dir()?.join("sarpbc Clipper"));
+    let settings = Settings::load(&settings_file, paths.video_dir()?.join("sarpbc.org"));
     let stats_api_config = config::config_path(&paths.document_dir()?);
 
     let clip_shortcut = settings.clip_shortcut.clone();
@@ -226,7 +226,7 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let mut tray = TrayIconBuilder::with_id(TRAY)
         .menu(&Menu::with_items(app, &[&tray_open, &tray_quit])?)
         .show_menu_on_left_click(false)
-        .tooltip("sarpbc.org Clipper")
+        .tooltip("sarpbc.org")
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => show_main_window(app),
             "quit" => app.exit(0),

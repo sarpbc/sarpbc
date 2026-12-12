@@ -20,7 +20,7 @@
     "restartGame": "Rocket League est lancé mais n’envoie pas encore les données de match. Redémarrez le jeu une fois pour qu’il charge le réglage de la Stats API."
   },
   "tray": {
-    "open": "Ouvrir Clipper",
+    "open": "Ouvrir sarpbc.org",
     "quit": "Quitter"
   },
   "library": {
@@ -30,7 +30,7 @@
     "order": "Ordre des clips",
     "loadFailed": "Impossible de lire le dossier des clips. Vérifiez qu’il existe toujours, puis réessayez.",
     "empty": "Aucun clip pour le moment",
-    "emptyHint": "Jouez un match avec Clipper ouvert ou dans la zone de notification. Vos buts, passes décisives et arrêts arrivent ici à la fin du match.",
+    "emptyHint": "Jouez un match avec sarpbc.org ouvert ou dans la zone de notification. Vos buts, passes décisives et arrêts arrivent ici à la fin du match.",
     "score": "{own} - {other}",
     "view": "Affichage",
     "byMatch": "Par match",

@@ -20,7 +20,7 @@
     "restartGame": "O Rocket League está aberto, mas ainda não envia os dados da partida. Reinicie o jogo uma vez para que ele carregue a configuração da Stats API."
   },
   "tray": {
-    "open": "Abrir o Clipper",
+    "open": "Abrir o sarpbc.org",
     "quit": "Sair"
   },
   "library": {
@@ -30,7 +30,7 @@
     "order": "Ordem dos clipes",
     "loadFailed": "Não foi possível ler a pasta de clipes. Verifique se ela ainda existe e tente novamente.",
     "empty": "Nenhum clipe ainda",
-    "emptyHint": "Jogue uma partida com o Clipper aberto ou na bandeja do sistema. Seus gols, assistências e defesas aparecem aqui quando a partida termina.",
+    "emptyHint": "Jogue uma partida com o sarpbc.org aberto ou na bandeja do sistema. Seus gols, assistências e defesas aparecem aqui quando a partida termina.",
     "score": "{own} - {other}",
     "view": "Exibição",
     "byMatch": "Por partida",

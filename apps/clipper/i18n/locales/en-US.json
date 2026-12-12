@@ -20,7 +20,7 @@
     "restartGame": "Rocket League is running but is not sending match data yet. Restart the game once so it loads the Stats API setting."
   },
   "tray": {
-    "open": "Open Clipper",
+    "open": "Open sarpbc.org",
     "quit": "Quit"
   },
   "library": {
@@ -30,7 +30,7 @@
     "order": "Clip order",
     "loadFailed": "Could not read the clips folder. Check that it still exists, then try again.",
     "empty": "No clips yet",
-    "emptyHint": "Play a match with Clipper open or in the tray. Your goals, assists and saves are saved here when the match ends.",
+    "emptyHint": "Play a match with sarpbc.org open or in the tray. Your goals, assists and saves are saved here when the match ends.",
     "score": "{own} - {other}",
     "view": "Display",
     "byMatch": "By match",
