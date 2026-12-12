@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -47,6 +47,7 @@ execFileSync(
 
 mkdirSync(path.dirname(target), { recursive: true });
 
-renameSync(path.join(workspace, ARCHIVE, "bin", "ffmpeg.exe"), target);
+// WARNING: the temporary folder may sit on another drive than the repository, where a rename fails.
+copyFileSync(path.join(workspace, ARCHIVE, "bin", "ffmpeg.exe"), target);
 
 rmSync(workspace, { force: true, recursive: true });
