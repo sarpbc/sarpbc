@@ -284,6 +284,7 @@ onBeforeUnmount(() => {
           v-model:end="end"
           v-model:position="position"
           :duration="clip.duration"
+          :source="convertFileSrc(clip.videoPath)"
           :markers="markers"
           :start-label="t('clip.trimStart')"
           :end-label="t('clip.trimEnd')"
