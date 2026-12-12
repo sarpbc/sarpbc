@@ -176,18 +176,18 @@ const settle = (event: PointerEvent) => {
 
 .card__kind {
   position: absolute;
-  inset-block-start: 6px;
-  inset-inline-start: 6px;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
   display: flex;
-  padding: 6px;
-  border-radius: calc(var(--sb-radius-surface) - 6px);
+  padding: 3px;
+  border-radius: calc(var(--sb-radius-surface) - 2px);
   background: var(--kind);
   box-shadow: 0 2px 6px rgb(0 0 0 / 45%);
 }
 
 .card__kind :deep(.play-icon) {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   color: var(--sb-bg);
 }
 </style>
