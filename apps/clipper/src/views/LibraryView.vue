@@ -21,6 +21,7 @@ import {
   EmptyState as SEmptyState,
   ErrorState as SErrorState,
   Modal as SModal,
+  Popover as SPopover,
   Skeleton as SSkeleton,
   Tabs as STabs,
   useToast,
@@ -144,8 +145,8 @@ const remove = async () => {
 };
 
 const views = computed(() => [
-  { label: t("library.byMatch"), value: "matches" },
-  { label: t("library.list"), value: "list" },
+  { icon: "i-lucide-rows-3", label: t("library.byMatch"), value: "matches" },
+  { icon: "i-lucide-layout-grid", label: t("library.list"), value: "list" },
 ]);
 
 const orders = computed(() => [
@@ -218,9 +219,59 @@ const matches = computed(() => {
   <section class="library" :data-entering="entering || undefined">
     <header class="library__head">
       <h1>{{ t("library.title") }}</h1>
+      <SPopover v-if="clips !== null && clips.length > 0" align="end">
+        <SButton
+          class="library__filter"
+          variant="tertiary"
+          icon="i-lucide-sliders-horizontal"
+          :data-active="kinds.length < FILTERS.length || undefined"
+          :aria-label="t('library.filters')"
+        />
+        <template #content>
+          <div class="library__panel">
+            <div class="library__option">
+              <span>{{ t("library.view") }}</span>
+              <div class="library__views" role="group" :aria-label="t('library.view')">
+                <SButton
+                  v-for="item in views"
+                  :key="item.value"
+                  variant="tertiary"
+                  :icon="item.icon"
+                  :aria-label="item.label"
+                  :aria-pressed="view === item.value"
+                  @click="view = item.value"
+                />
+              </div>
+            </div>
+            <div class="library__option">
+              <span>{{ t("library.kinds") }}</span>
+              <div class="library__kinds" role="group" :aria-label="t('library.kinds')">
+                <SCheckbox
+                  v-for="kind in FILTERS"
+                  :key="kind"
+                  :data-kind="kind"
+                  :model-value="kinds.includes(kind)"
+                  @update:model-value="setKind(kind, $event === true)"
+                >
+                  <PlayIcon :kind="kind" />
+                  {{ playLabel(kind) }}
+                </SCheckbox>
+              </div>
+            </div>
+            <div class="library__option">
+              <span>{{ t("library.order") }}</span>
+              <STabs
+                v-model="order"
+                variant="subtle"
+                :items="orders"
+                :ariaLabel="t('library.order')"
+              />
+            </div>
+          </div>
+        </template>
+      </SPopover>
       <SButton
         v-if="todaysGoals.length > 1"
-        class="library__today"
         variant="secondary"
         icon="i-lucide-film"
         :disabled="montage !== null"
@@ -243,30 +294,6 @@ const matches = computed(() => {
     />
 
     <template v-else>
-      <div class="library__filters">
-        <STabs v-model="view" variant="subtle" :items="views" :ariaLabel="t('library.view')" />
-        <div class="library__kinds" role="group" :aria-label="t('library.kinds')">
-          <SCheckbox
-            v-for="kind in FILTERS"
-            :key="kind"
-            class="library__kind"
-            :data-kind="kind"
-            :model-value="kinds.includes(kind)"
-            @update:model-value="setKind(kind, $event === true)"
-          >
-            <PlayIcon :kind="kind" />
-            {{ playLabel(kind) }}
-          </SCheckbox>
-        </div>
-        <STabs
-          v-model="order"
-          class="library__order"
-          variant="subtle"
-          :items="orders"
-          :ariaLabel="t('library.order')"
-        />
-      </div>
-
       <p v-if="shown.length === 0" class="library__none">{{ t("library.noneShown") }}</p>
 
       <div v-else-if="view === 'list'" class="library__grid">
@@ -336,16 +363,51 @@ const matches = computed(() => {
   min-height: 28px;
 }
 
-.library__today,
-.library__order {
+.library__head :deep(.library__filter) {
   margin-inline-start: auto;
 }
 
-.library__filters {
+.library__head :deep(.library__filter[data-active]) {
+  background: var(--sb-text-highlighted);
+  color: var(--sb-bg);
+}
+
+.library__panel {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.library__option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--sb-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.library__views {
+  display: flex;
+  gap: 2px;
+  align-self: flex-start;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sb-bg-muted);
+}
+
+.library__views :deep(.sb-button) {
+  width: 2.5rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: var(--sb-text-muted);
+}
+
+.library__views :deep(.sb-button[aria-pressed="true"]) {
+  background: var(--sb-text-highlighted);
+  color: var(--sb-bg);
 }
 
 .library__kinds {

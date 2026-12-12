@@ -36,7 +36,8 @@
     "byMatch": "Nach Match",
     "list": "Liste",
     "kinds": "Clip-Arten",
-    "noneShown": "Kein Clip passt zu diesen Filtern"
+    "noneShown": "Kein Clip passt zu diesen Filtern",
+    "filters": "Filter"
   },
   "clip": {
     "score": "{blue} {blueScore} zu {orangeScore} {orange}",

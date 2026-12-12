@@ -263,7 +263,7 @@ onBeforeUnmount(() => {
         />
         <div class="editor__transport">
           <SButton
-            variant="secondary"
+            variant="tertiary"
             :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
             :aria-label="playing ? t('clip.pause') : t('clip.play')"
             @click="playing = !playing"

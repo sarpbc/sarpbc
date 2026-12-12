@@ -36,7 +36,8 @@
     "byMatch": "Por partido",
     "list": "Lista",
     "kinds": "Tipos de clip",
-    "noneShown": "Ningún clip coincide con estos filtros"
+    "noneShown": "Ningún clip coincide con estos filtros",
+    "filters": "Filtros"
   },
   "clip": {
     "score": "{blue} {blueScore} a {orangeScore} {orange}",
