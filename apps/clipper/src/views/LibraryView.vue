@@ -22,6 +22,7 @@ import {
   ErrorState as SErrorState,
   Modal as SModal,
   Skeleton as SSkeleton,
+  Tooltip as STooltip,
   useToast,
 } from "@sarpbc/design";
 import { listen } from "@tauri-apps/api/event";
@@ -219,38 +220,38 @@ const matches = computed(() => {
       <h1>{{ t("library.title") }}</h1>
       <div v-if="clips !== null && clips.length > 0" class="library__bar">
         <div class="library__choice" role="group" :aria-label="t('library.view')">
-          <SButton
-            v-for="item in views"
-            :key="item.value"
-            variant="tertiary"
-            :icon="item.icon"
-            :aria-label="item.label"
-            :aria-pressed="view === item.value"
-            @click="view = item.value"
-          />
+          <STooltip v-for="item in views" :key="item.value" side="bottom" :text="item.label">
+            <SButton
+              variant="tertiary"
+              :icon="item.icon"
+              :aria-label="item.label"
+              :aria-pressed="view === item.value"
+              @click="view = item.value"
+            />
+          </STooltip>
         </div>
         <div class="library__kinds" role="group" :aria-label="t('library.kinds')">
-          <SCheckbox
-            v-for="kind in FILTERS"
-            :key="kind"
-            :data-kind="kind"
-            :model-value="kinds.includes(kind)"
-            @update:model-value="setKind(kind, $event === true)"
-          >
-            <PlayIcon :kind="kind" />
-            <span class="library__hidden">{{ playLabel(kind) }}</span>
-          </SCheckbox>
+          <STooltip v-for="kind in FILTERS" :key="kind" side="bottom" :text="playLabel(kind)">
+            <SCheckbox
+              :data-kind="kind"
+              :model-value="kinds.includes(kind)"
+              @update:model-value="setKind(kind, $event === true)"
+            >
+              <PlayIcon :kind="kind" />
+              <span class="library__hidden">{{ playLabel(kind) }}</span>
+            </SCheckbox>
+          </STooltip>
         </div>
         <div class="library__choice" role="group" :aria-label="t('library.order')">
-          <SButton
-            v-for="item in orders"
-            :key="item.value"
-            variant="tertiary"
-            :icon="item.icon"
-            :aria-label="item.label"
-            :aria-pressed="order === item.value"
-            @click="order = item.value"
-          />
+          <STooltip v-for="item in orders" :key="item.value" side="bottom" :text="item.label">
+            <SButton
+              variant="tertiary"
+              :icon="item.icon"
+              :aria-label="item.label"
+              :aria-pressed="order === item.value"
+              @click="order = item.value"
+            />
+          </STooltip>
         </div>
       </div>
       <SButton
@@ -295,16 +296,17 @@ const matches = computed(() => {
             {{ match.score }}
             <span v-if="match.mode !== ''" class="library__mode">{{ match.mode }}</span>
             <small>{{ match.ago }}</small>
-            <SButton
-              v-if="match.chronological.length > 1"
-              class="library__montage"
-              variant="tertiary"
-              icon="i-lucide-clapperboard"
-              :disabled="montage !== null"
-              :label="progressOf(match.id)"
-              :aria-label="t('montage.match')"
-              @click="assemble(match.id, 'highlights', match.chronological)"
-            />
+            <STooltip v-if="match.chronological.length > 1" side="left" :text="t('montage.match')">
+              <SButton
+                class="library__montage"
+                variant="tertiary"
+                icon="i-lucide-clapperboard"
+                :disabled="montage !== null"
+                :label="progressOf(match.id)"
+                :aria-label="t('montage.match')"
+                @click="assemble(match.id, 'highlights', match.chronological)"
+              />
+            </STooltip>
           </h2>
           <div class="library__grid">
             <ClipCard
