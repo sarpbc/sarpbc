@@ -116,7 +116,7 @@ onMounted(async () => {
 
     <div class="settings__group">
       <SFormField
-        class="settings__row"
+        class="settings__player"
         :label="t('settings.player')"
         :help="t('settings.playerHint')"
       >
@@ -290,6 +290,26 @@ onMounted(async () => {
 .settings__scope :deep(.sb-radio[data-state="checked"]) {
   background: var(--sb-text-highlighted);
   color: var(--sb-bg);
+}
+
+.sb-form-field.settings__player {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings__player :deep(.sb-form-field__control) {
+  order: 1;
+  margin-top: 8px;
+}
+
+.settings__player :deep(.sb-input) {
+  width: 100%;
+}
+
+.settings__player :deep(.sb-form-field__message) {
+  margin: 0;
+  font-size: 12.5px;
 }
 
 .settings__checks {

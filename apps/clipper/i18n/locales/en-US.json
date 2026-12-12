@@ -31,7 +31,12 @@
     "loadFailed": "Could not read the clips folder. Check that it still exists, then try again.",
     "empty": "No clips yet",
     "emptyHint": "Play a match with Clipper open or in the tray. Your goals, assists and saves are saved here when the match ends.",
-    "score": "{own} - {other}"
+    "score": "{own} - {other}",
+    "view": "Display",
+    "byMatch": "By match",
+    "list": "List",
+    "kinds": "Clip types",
+    "noneShown": "No clip matches these filters"
   },
   "clip": {
     "score": "{blue} {blueScore} to {orangeScore} {orange}",

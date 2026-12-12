@@ -31,7 +31,12 @@
     "loadFailed": "Der Clip-Ordner konnte nicht gelesen werden. Prüfe, ob er noch existiert, und versuche es erneut.",
     "empty": "Noch keine Clips",
     "emptyHint": "Spiele ein Match, während Clipper geöffnet ist oder im Infobereich läuft. Deine Tore, Vorlagen und Paraden erscheinen hier, sobald das Match endet.",
-    "score": "{own} - {other}"
+    "score": "{own} - {other}",
+    "view": "Ansicht",
+    "byMatch": "Nach Match",
+    "list": "Liste",
+    "kinds": "Clip-Arten",
+    "noneShown": "Kein Clip passt zu diesen Filtern"
   },
   "clip": {
     "score": "{blue} {blueScore} zu {orangeScore} {orange}",

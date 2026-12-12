@@ -1,11 +1,23 @@
 <script lang="ts">
+import { ref } from "vue";
+
 // WARNING: the cards rise in once per launch; coming back from a clip or the settings, they are already there.
 let firstVisit = true;
+
+const FILTERS = ["goal", "save", "assist"] as const;
+
+type Filter = (typeof FILTERS)[number];
+
+// WARNING: kept outside the component so the choices survive a visit to a clip or the settings.
+const view = ref("matches");
+const order = ref("newest");
+const kinds = ref<readonly Filter[]>(FILTERS);
 </script>
 
 <script setup lang="ts">
 import {
   Button as SButton,
+  Checkbox as SCheckbox,
   EmptyState as SEmptyState,
   ErrorState as SErrorState,
   Modal as SModal,
@@ -15,13 +27,14 @@ import {
 } from "@sarpbc/design";
 import { listen } from "@tauri-apps/api/event";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { deleteClip, exportMontage } from "../api.ts";
 import type { Clip } from "../api.ts";
-import { formatAgo, headlineOf } from "../clip.ts";
+import { formatAgo, headlineOf, playKindOf } from "../clip.ts";
 import ClipCard from "../components/ClipCard.vue";
+import PlayIcon from "../components/PlayIcon.vue";
 import { useClipLabels } from "../labels.ts";
 import { overlayToBase64, renderOverlay } from "../overlay.ts";
 
@@ -37,7 +50,7 @@ const emit = defineEmits<{ deleted: []; retry: [] }>();
 
 const { locale, t } = useI18n();
 
-const { modeLabel } = useClipLabels();
+const { modeLabel, playLabel } = useClipLabels();
 
 const openedAt = Date.now();
 const toast = useToast();
@@ -130,24 +143,46 @@ const remove = async () => {
   }
 };
 
-const order = ref("newest");
+const views = computed(() => [
+  { label: t("library.byMatch"), value: "matches" },
+  { label: t("library.list"), value: "list" },
+]);
 
 const orders = computed(() => [
   { label: t("library.newest"), value: "newest" },
   { label: t("library.best"), value: "best" },
 ]);
 
-const sorted = computed(() =>
-  order.value === "best"
-    ? (clips ?? []).toSorted((left, right) => right.interest - left.interest)
-    : (clips ?? []),
-);
+const setKind = (kind: Filter, shown: boolean) => {
+  kinds.value = FILTERS.filter((candidate) =>
+    candidate === kind ? shown : kinds.value.includes(candidate),
+  );
+};
+
+const passes = (clip: Clip) => {
+  const kind = playKindOf(clip);
+
+  if (kind === null || kind === "manual") {
+    return true;
+  }
+
+  return kinds.value.includes(kind === "epicSave" ? "save" : kind);
+};
+
+const shown = computed(() => {
+  const kept = (clips ?? []).filter(passes);
+
+  return order.value === "best"
+    ? kept.toSorted((left, right) => right.interest - left.interest)
+    : kept.toSorted((left, right) => right.createdAt - left.createdAt);
+});
 
 interface Match {
   ago: string;
   chronological: Clip[];
   clips: { clip: Clip; order: number }[];
   id: string;
+  latest: number;
   mode: string;
   score: string;
 }
@@ -155,26 +190,27 @@ interface Match {
 const matches = computed(() => {
   const groups = new Map<string, Match>();
 
-  for (const [position, clip] of (clips ?? []).entries()) {
+  for (const [position, clip] of shown.value.entries()) {
     const own = clip.localTeam === 1 ? 1 : 0;
 
     const group = groups.get(clip.matchId) ?? {
       ago: formatAgo(locale.value, clip.createdAt, openedAt),
-      chronological: [],
+      chronological: (clips ?? [])
+        .filter((candidate) => candidate.matchId === clip.matchId)
+        .toSorted((left, right) => left.createdAt - right.createdAt),
       clips: [],
       id: clip.matchId,
+      latest: 0,
       mode: modeLabel(clip),
       score: t("library.score", { other: clip.finalScore[1 - own], own: clip.finalScore[own] }),
     };
 
     group.clips.push({ clip, order: position });
-    group.chronological = [...group.chronological, clip].toSorted(
-      (left, right) => left.createdAt - right.createdAt,
-    );
+    group.latest = Math.max(group.latest, clip.createdAt);
     groups.set(clip.matchId, group);
   }
 
-  return [...groups.values()];
+  return [...groups.values()].toSorted((left, right) => right.latest - left.latest);
 });
 </script>
 
@@ -184,19 +220,12 @@ const matches = computed(() => {
       <h1>{{ t("library.title") }}</h1>
       <SButton
         v-if="todaysGoals.length > 1"
+        class="library__today"
         variant="secondary"
         icon="i-lucide-film"
         :disabled="montage !== null"
         :label="montageLabel('today', t('montage.today'))"
         @click="assemble('today', 'goals-of-the-day', todaysGoals)"
-      />
-      <STabs
-        v-if="clips !== null && clips.length > 1"
-        v-model="order"
-        class="library__order"
-        variant="subtle"
-        :items="orders"
-        :ariaLabel="t('library.order')"
       />
     </header>
 
@@ -213,42 +242,70 @@ const matches = computed(() => {
       :hint="t('library.emptyHint')"
     />
 
-    <div v-else-if="order === 'best'" class="library__grid">
-      <ClipCard
-        v-for="(clip, index) in sorted"
-        :key="clip.id"
-        :clip="clip"
-        :order="index"
-        @remove="doomed = clip"
-      />
-    </div>
-
     <template v-else>
-      <section v-for="match in matches" :key="match.id" class="library__match">
-        <h2 class="library__score">
-          {{ match.score }}
-          <span v-if="match.mode !== ''" class="library__mode">{{ match.mode }}</span>
-          <small>{{ match.ago }}</small>
-          <SButton
-            v-if="match.clips.length > 1"
-            class="library__montage"
-            variant="tertiary"
-            icon="i-lucide-film"
-            :disabled="montage !== null"
-            :label="montageLabel(match.id, t('montage.match'))"
-            @click="assemble(match.id, 'highlights', match.chronological)"
-          />
-        </h2>
-        <div class="library__grid">
-          <ClipCard
-            v-for="entry in match.clips"
-            :key="entry.clip.id"
-            :clip="entry.clip"
-            :order="entry.order"
-            @remove="doomed = entry.clip"
-          />
+      <div class="library__filters">
+        <STabs v-model="view" variant="subtle" :items="views" :ariaLabel="t('library.view')" />
+        <div class="library__kinds" role="group" :aria-label="t('library.kinds')">
+          <SCheckbox
+            v-for="kind in FILTERS"
+            :key="kind"
+            class="library__kind"
+            :data-kind="kind"
+            :model-value="kinds.includes(kind)"
+            @update:model-value="setKind(kind, $event === true)"
+          >
+            <PlayIcon :kind="kind" />
+            {{ playLabel(kind) }}
+          </SCheckbox>
         </div>
-      </section>
+        <STabs
+          v-model="order"
+          class="library__order"
+          variant="subtle"
+          :items="orders"
+          :ariaLabel="t('library.order')"
+        />
+      </div>
+
+      <p v-if="shown.length === 0" class="library__none">{{ t("library.noneShown") }}</p>
+
+      <div v-else-if="view === 'list'" class="library__grid">
+        <ClipCard
+          v-for="(clip, index) in shown"
+          :key="clip.id"
+          :clip="clip"
+          :order="index"
+          @remove="doomed = clip"
+        />
+      </div>
+
+      <template v-else>
+        <section v-for="match in matches" :key="match.id" class="library__match">
+          <h2 class="library__score">
+            {{ match.score }}
+            <span v-if="match.mode !== ''" class="library__mode">{{ match.mode }}</span>
+            <small>{{ match.ago }}</small>
+            <SButton
+              v-if="match.chronological.length > 1"
+              class="library__montage"
+              variant="tertiary"
+              icon="i-lucide-film"
+              :disabled="montage !== null"
+              :label="montageLabel(match.id, t('montage.match'))"
+              @click="assemble(match.id, 'highlights', match.chronological)"
+            />
+          </h2>
+          <div class="library__grid">
+            <ClipCard
+              v-for="entry in match.clips"
+              :key="entry.clip.id"
+              :clip="entry.clip"
+              :order="entry.order"
+              @remove="doomed = entry.clip"
+            />
+          </div>
+        </section>
+      </template>
     </template>
 
     <SModal
@@ -279,8 +336,63 @@ const matches = computed(() => {
   min-height: 28px;
 }
 
+.library__today,
 .library__order {
   margin-inline-start: auto;
+}
+
+.library__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.library__kinds {
+  display: flex;
+  gap: 6px;
+}
+
+.library__kinds :deep(.sb-checkbox) {
+  position: relative;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: var(--sb-bg-muted);
+  color: var(--sb-text-highlighted);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+}
+
+.library__kinds :deep(.sb-checkbox:hover) {
+  filter: brightness(0.82);
+}
+
+.library__kinds :deep(.sb-checkbox:has([data-state="unchecked"])) {
+  opacity: 0.4;
+}
+
+.library__kinds :deep(.sb-checkbox__box) {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+}
+
+.library__kinds :deep(.sb-checkbox__label) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.library__none {
+  padding-block: 48px;
+  color: var(--sb-text-muted);
+  text-align: center;
 }
 
 .library__grid {

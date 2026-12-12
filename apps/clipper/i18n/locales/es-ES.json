@@ -31,7 +31,12 @@
     "loadFailed": "No se pudo leer la carpeta de clips. Comprueba que sigue existiendo y vuelve a intentarlo.",
     "empty": "Todavía no hay clips",
     "emptyHint": "Juega un partido con Clipper abierto o en la bandeja del sistema. Tus goles, asistencias y paradas aparecen aquí cuando termina el partido.",
-    "score": "{own} - {other}"
+    "score": "{own} - {other}",
+    "view": "Vista",
+    "byMatch": "Por partido",
+    "list": "Lista",
+    "kinds": "Tipos de clip",
+    "noneShown": "Ningún clip coincide con estos filtros"
   },
   "clip": {
     "score": "{blue} {blueScore} a {orangeScore} {orange}",

@@ -31,7 +31,12 @@
     "loadFailed": "Impossible de lire le dossier des clips. Vérifiez qu’il existe toujours, puis réessayez.",
     "empty": "Aucun clip pour le moment",
     "emptyHint": "Jouez un match avec Clipper ouvert ou dans la zone de notification. Vos buts, passes décisives et arrêts arrivent ici à la fin du match.",
-    "score": "{own} - {other}"
+    "score": "{own} - {other}",
+    "view": "Affichage",
+    "byMatch": "Par match",
+    "list": "Liste",
+    "kinds": "Types de clips",
+    "noneShown": "Aucun clip ne correspond à ces filtres"
   },
   "clip": {
     "score": "{blue} {blueScore} à {orangeScore} {orange}",
