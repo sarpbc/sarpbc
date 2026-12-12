@@ -83,10 +83,10 @@ const todaysGoals = computed(() => {
 
 const montage = ref<{ id: string; ratio: number } | null>(null);
 
-const montageLabel = (id: string, idle: string) =>
+const progressOf = (id: string) =>
   montage.value?.id === id
     ? t("export.percent", { percent: Math.round(montage.value.ratio * 100) })
-    : idle;
+    : undefined;
 
 const assemble = async (id: string, fileLabel: string, parts: readonly Clip[]) => {
   if (montage.value !== null) {
@@ -255,10 +255,10 @@ const matches = computed(() => {
       </div>
       <SButton
         v-if="todaysGoals.length > 1"
-        variant="secondary"
-        icon="i-lucide-film"
+        variant="tertiary"
+        icon="i-lucide-clapperboard"
         :disabled="montage !== null"
-        :label="montageLabel('today', t('montage.today'))"
+        :label="progressOf('today') ?? t('montage.today')"
         @click="assemble('today', 'goals-of-the-day', todaysGoals)"
       />
     </header>
@@ -299,9 +299,10 @@ const matches = computed(() => {
               v-if="match.chronological.length > 1"
               class="library__montage"
               variant="tertiary"
-              icon="i-lucide-film"
+              icon="i-lucide-clapperboard"
               :disabled="montage !== null"
-              :label="montageLabel(match.id, t('montage.match'))"
+              :label="progressOf(match.id)"
+              :aria-label="t('montage.match')"
               @click="assemble(match.id, 'highlights', match.chronological)"
             />
           </h2>
