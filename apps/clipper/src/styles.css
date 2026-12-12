@@ -190,12 +190,28 @@
   animation-timing-function: var(--clip-out);
 }
 
-::view-transition-old(library-bar) {
+[data-filtering]::view-transition-old(*) {
   display: none;
 }
 
-::view-transition-new(library-bar) {
+[data-filtering]::view-transition-new(*) {
   animation: none;
+}
+
+[data-filtering]::view-transition-old(*):only-child {
+  display: block;
+  animation: clip-leave 0.2s var(--clip-out) both;
+}
+
+[data-filtering]::view-transition-new(*):only-child {
+  animation: clip-leave 0.35s var(--clip-out) reverse both;
+}
+
+@keyframes clip-leave {
+  to {
+    opacity: 0;
+    scale: 0.85;
+  }
 }
 
 .sb-button:is([data-variant="primary"], [data-variant="secondary"]) {

@@ -54,7 +54,7 @@ const { modeLabel, playLabel } = useClipLabels();
 
 const openedAt = Date.now();
 const toast = useToast();
-const entering = firstVisit;
+const entering = ref(firstVisit);
 
 firstVisit = false;
 
@@ -153,12 +153,11 @@ const orders = computed(() => [
   { icon: "i-lucide-trophy", label: t("library.best"), value: "best" },
 ]);
 
-const filtering = ref(false);
-
 let running: ViewTransition | null = null;
 
 const change = async (apply: () => void) => {
-  filtering.value = true;
+  entering.value = false;
+  document.documentElement.dataset.filtering = "";
 
   const transition = document.startViewTransition(async () => {
     apply();
@@ -169,7 +168,7 @@ const change = async (apply: () => void) => {
   await transition.finished;
 
   if (running === transition) {
-    filtering.value = false;
+    delete document.documentElement.dataset.filtering;
   }
 };
 
@@ -239,11 +238,7 @@ const matches = computed(() => {
   <section class="library" :data-entering="entering || undefined">
     <header class="library__head">
       <h1>{{ t("library.title") }}</h1>
-      <div
-        v-if="clips !== null && clips.length > 0"
-        class="library__bar"
-        :style="{ viewTransitionName: filtering ? 'library-bar' : undefined }"
-      >
+      <div v-if="clips !== null && clips.length > 0" class="library__bar">
         <div class="library__choice" role="group" :aria-label="t('library.view')">
           <STooltip v-for="item in views" :key="item.value" side="bottom" :text="item.label">
             <SButton
