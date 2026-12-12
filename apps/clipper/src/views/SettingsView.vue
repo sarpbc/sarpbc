@@ -143,6 +143,7 @@ onMounted(async () => {
 
       <SFormField class="settings__scope" :label="t('settings.scope.label')">
         <SRadioGroup
+          class="radio-tiles"
           :model-value="settings.scope"
           orientation="horizontal"
           :items="scopes"
@@ -300,21 +301,7 @@ onMounted(async () => {
 .settings__scope :deep(.sb-radio) {
   flex: 1;
   min-height: 2.5rem;
-  background: var(--sb-bg-elevated);
   font-weight: 600;
-  transition:
-    transform 0.3s var(--clip-spring),
-    filter 0.2s,
-    color 0.2s,
-    background-color 0.2s;
-}
-
-.settings__scope :deep(.sb-radio:hover) {
-  filter: brightness(0.82);
-}
-
-.settings__scope :deep(.sb-radio:active) {
-  transform: scale(0.96);
 }
 
 .settings__scope :deep(.sb-radio[data-state="checked"]) {

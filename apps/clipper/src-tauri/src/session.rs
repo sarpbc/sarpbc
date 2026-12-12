@@ -10,7 +10,7 @@ use anyhow::{Context as _, Result, anyhow};
 use serde::Serialize;
 use uuid::Uuid;
 
-use crate::ffmpeg::Ffmpeg;
+use crate::ffmpeg::{CutJob, Ffmpeg};
 use crate::library::{Clip, Library};
 use crate::plan::{
     ClipMoment, MatchLog, Moment, MomentKind, PlanOptions, Replay, Snapshot, TaggedGoal, plan,
@@ -119,10 +119,21 @@ fn save_clips(mut active: ActiveMatch, context: &SessionContext) -> Result<usize
         let id = Uuid::new_v4().to_string();
         let video = library.video_path(&id);
         let planned = clip.end - clip.start;
+        let headline = clip
+            .moments
+            .iter()
+            .find(|moment| moment.kind == MomentKind::Goal)
+            .or(clip.moments.first());
 
-        context
-            .ffmpeg
-            .cut(&active.source, clip.start, planned, &video)?;
+        context.ffmpeg.cut(&CutJob {
+            duration: planned,
+            output: &video,
+            source: &active.source,
+            start: clip.start,
+            thumbnail: &library.thumbnail_path(&id),
+            thumbnail_at: headline
+                .map_or(0.0, |moment| (moment.at - THUMBNAIL_BEFORE_MOMENT).max(0.0)),
+        })?;
 
         // WARNING: a cut starts on the key frame before the planned start, so the clip runs longer and its moments sit later.
         let duration = context.ffmpeg.duration(&video)?;
@@ -135,16 +146,6 @@ fn save_clips(mut active: ActiveMatch, context: &SessionContext) -> Result<usize
                 ..moment.clone()
             })
             .collect();
-        let headline = moments
-            .iter()
-            .find(|moment| moment.kind == MomentKind::Goal)
-            .or(moments.first());
-
-        context.ffmpeg.thumbnail(
-            &video,
-            headline.map_or(0.0, |moment| (moment.at - THUMBNAIL_BEFORE_MOMENT).max(0.0)),
-            &library.thumbnail_path(&id),
-        )?;
 
         library.save(&Clip {
             arena: active.game.arena.clone(),
@@ -193,9 +194,7 @@ struct Session {
     active: Option<ActiveMatch>,
     connected: bool,
     context: Arc<SessionContext>,
-    /// The match is over but the game still reports its podium; nothing new to record until the next one.
     match_over: bool,
-    /// One report per match is enough: the recorder retries every few seconds.
     recording_failure_reported: bool,
     retry_recording_at: Instant,
     watching_replay_file: bool,
@@ -263,6 +262,13 @@ impl Session {
                 (self.context.notify)(SessionEvent::RecordingFailed(format!("{error:#}")));
             }
         }
+    }
+
+    fn end_match(&mut self) {
+        self.match_over = false;
+        self.recording_failure_reported = false;
+        self.watching_replay_file = false;
+        self.finish();
     }
 
     fn finish(&mut self) {
@@ -360,11 +366,7 @@ impl Session {
             GameEvent::State(game) => return self.on_state(game),
             GameEvent::MatchStarted => self.match_over = false,
             GameEvent::MatchDestroyed => {
-                self.match_over = false;
-                self.recording_failure_reported = false;
-                self.watching_replay_file = false;
-
-                return self.finish();
+                return self.end_match();
             }
             GameEvent::ReplayCreated => self.watching_replay_file = true,
             _ => {}
@@ -462,10 +464,7 @@ pub fn run(feed: Receiver<Feed>, context: Arc<SessionContext>) {
             Ok(Feed::Connected) => session.connected = true,
             Ok(Feed::Disconnected) => {
                 session.connected = false;
-                session.match_over = false;
-                session.recording_failure_reported = false;
-                session.watching_replay_file = false;
-                session.finish();
+                session.end_match();
             }
             Ok(Feed::Event(event)) => session.on_event(event),
             Err(RecvTimeoutError::Timeout) => {}

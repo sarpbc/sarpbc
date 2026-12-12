@@ -12,6 +12,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { reducedMotion } from "./actions.ts";
 import { getSettings, getStatus, listClips, localize, saveSettings } from "./api.ts";
 import type { Clip, Settings, Status } from "./api.ts";
 import AppIcon from "./AppIcon.vue";
@@ -84,7 +85,7 @@ const loadStatus = async () => {
 };
 
 const syncRoute = () => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (reducedMotion.matches) {
     route.value = readRoute();
 
     return;
@@ -96,9 +97,13 @@ const syncRoute = () => {
   });
 };
 
-const closeClip = async () => {
+const forget = (id: string) => {
+  clips.value = clips.value?.filter((clip) => clip.id !== id) ?? null;
+};
+
+const closeDeletedClip = (id: string) => {
   location.hash = "#/";
-  await loadClips();
+  forget(id);
 };
 
 const changeLocale = (code: string) => {
@@ -224,14 +229,14 @@ onBeforeUnmount(() => {
         v-else-if="openClip !== null && settings !== null"
         :key="openClip.id"
         :clip="openClip"
-        @deleted="closeClip"
+        @deleted="closeDeletedClip"
       />
       <LibraryView
         v-else
         :clips="clips"
         :failed="clipsFailed"
         @retry="loadClips"
-        @deleted="loadClips"
+        @deleted="forget"
       />
     </main>
 

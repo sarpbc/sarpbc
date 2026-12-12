@@ -39,7 +39,7 @@ pub struct Status {
     saving: bool,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_status(app: State<App>) -> Status {
     Status {
         game_running: find_game_window().is_some(),
@@ -110,7 +110,6 @@ pub fn localize(app: State<App>, labels: Labels) -> CommandResult<()> {
 pub struct ExportRequest {
     clip_id: String,
     end: f64,
-    /// Shown in the name of the exported file.
     file_label: String,
     format: ExportFormat,
     start: f64,
@@ -123,7 +122,6 @@ struct ExportProgress<'a> {
     ratio: f64,
 }
 
-/// Names the exported file after its label.
 fn output_path(library: &Library, file_label: &str) -> anyhow::Result<PathBuf> {
     let exports = library.exports_directory()?;
     let stamp = SystemTime::now()
@@ -183,9 +181,7 @@ pub fn export_clip(handle: AppHandle, request: ExportRequest) -> CommandResult<S
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MontageRequest {
-    /// In the order they play.
     clip_ids: Vec<String>,
-    /// Shown in the name of the exported file.
     file_label: String,
 }
 

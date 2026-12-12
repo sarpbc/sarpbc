@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ContextMenu as SContextMenu, useToast } from "@sarpbc/design";
+import { ContextMenu as SContextMenu } from "@sarpbc/design";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { copyFile } from "../api.ts";
+import { reducedMotion, useClipActions } from "../actions.ts";
 import type { Clip } from "../api.ts";
 import { playKindOf } from "../clip.ts";
 import { useClipLabels } from "../labels.ts";
@@ -25,16 +25,7 @@ const { playLabel } = useClipLabels();
 
 const kind = computed(() => playKindOf(clip));
 
-const toast = useToast();
-
-const copy = async () => {
-  try {
-    await copyFile(clip.videoPath);
-    toast.add({ color: "success", title: t("clip.copied") });
-  } catch (error) {
-    toast.add({ color: "danger", description: String(error), title: t("clip.copyFailed") });
-  }
-};
+const { copy } = useClipActions();
 
 const actions = computed(() => [
   [
@@ -50,7 +41,7 @@ const actions = computed(() => [
       label: t("clip.reveal"),
       onSelect: () => revealItemInDir(clip.videoPath),
     },
-    { icon: "i-lucide-copy", label: t("clip.copy"), onSelect: copy },
+    { icon: "i-lucide-copy", label: t("clip.copy"), onSelect: () => copy(clip.videoPath) },
   ],
   [
     {
@@ -71,23 +62,35 @@ const follow = (event: Event) => {
   }
 };
 
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let box: DOMRect | null = null;
+
+const enter = (event: PointerEvent) => {
+  previewing.value = true;
+
+  if (event.currentTarget instanceof HTMLElement) {
+    box = event.currentTarget.getBoundingClientRect();
+  }
+};
 
 const tilt = (event: PointerEvent) => {
-  if (calm.matches || !(event.currentTarget instanceof HTMLElement)) {
+  if (reducedMotion.matches || box === null || !(event.currentTarget instanceof HTMLElement)) {
     return;
   }
 
-  const box = event.currentTarget.getBoundingClientRect();
   const across = (event.clientX - box.left) / box.width - 0.5;
   const down = (event.clientY - box.top) / box.height - 0.5;
 
   event.currentTarget.style.transform = `rotateX(${-down * TILT_DEGREES}deg) rotateY(${across * TILT_DEGREES}deg)`;
 };
 
+const preview = useTemplateRef("preview");
+
 const settle = (event: PointerEvent) => {
+  preview.value?.removeAttribute("src");
+  preview.value?.load();
   previewing.value = false;
   played.value = 0;
+  box = null;
 
   if (event.currentTarget instanceof HTMLElement) {
     event.currentTarget.style.transform = "";
@@ -103,7 +106,7 @@ const settle = (event: PointerEvent) => {
       :data-kind="kind"
       :aria-label="kind === null ? undefined : playLabel(kind)"
       :style="{ animationDelay: `${Math.min(order, STAGGERED_CARDS) * STAGGER_MS}ms` }"
-      @pointerenter="previewing = true"
+      @pointerenter="enter"
       @pointermove="tilt"
       @pointerleave="settle"
     >
@@ -111,6 +114,7 @@ const settle = (event: PointerEvent) => {
         <img :src="convertFileSrc(clip.thumbnailPath)" alt="" loading="lazy" />
         <video
           v-if="previewing"
+          ref="preview"
           class="card__video"
           :src="convertFileSrc(clip.videoPath)"
           muted

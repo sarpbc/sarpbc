@@ -2,7 +2,6 @@
 import {
   Button as SButton,
   FormField as SFormField,
-  Modal as SModal,
   Radio as SRadio,
   RadioGroup as SRadioGroup,
   Switch as SSwitch,
@@ -15,11 +14,13 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { EXPORT_FORMATS, copyFile, deleteClip, exportClip } from "../api.ts";
+import { reducedMotion, useClipActions } from "../actions.ts";
+import { EXPORT_FORMATS, exportClip } from "../api.ts";
 import type { Clip, ExportFormat, ExportProgress } from "../api.ts";
 import { formatTimecode, headlineOf } from "../clip.ts";
 import ClipPreview from "../components/ClipPreview.vue";
 import ClipTimeline from "../components/ClipTimeline.vue";
+import DeleteClipModal from "../components/DeleteClipModal.vue";
 import { useClipLabels } from "../labels.ts";
 
 const DONE_FOR_MS = 2600;
@@ -28,12 +29,13 @@ const CONFETTI_COLORS = ["#ffd23f", "#f2f2f3", "#8b8b90"];
 
 const { clip } = defineProps<{ clip: Clip }>();
 
-const emit = defineEmits<{ deleted: [] }>();
+const emit = defineEmits<{ deleted: [id: string] }>();
 
 const { t } = useI18n();
 const { captionOf, kindLabel } = useClipLabels();
 const exportArea = useTemplateRef("exportArea");
 const toast = useToast();
+const { copy, remove } = useClipActions();
 
 const format = ref<ExportFormat>("landscape");
 const start = ref(0);
@@ -75,7 +77,7 @@ let doneTimer = 0;
 const celebrate = () => {
   const area = exportArea.value;
 
-  if (area === null || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (area === null || reducedMotion.matches) {
     return;
   }
 
@@ -133,24 +135,14 @@ const save = async () => {
 };
 
 const copyExport = async () => {
-  if (exported.value === null) {
-    return;
-  }
-
-  try {
-    await copyFile(exported.value);
-    toast.add({ color: "success", title: t("clip.copied") });
-  } catch (error) {
-    toast.add({ color: "danger", description: String(error), title: t("clip.copyFailed") });
+  if (exported.value !== null) {
+    await copy(exported.value);
   }
 };
 
-const remove = async () => {
-  try {
-    await deleteClip(clip.id);
-    emit("deleted");
-  } catch (error) {
-    toast.add({ color: "danger", description: String(error), title: t("clip.deleteFailed") });
+const removeClip = async () => {
+  if (await remove(clip.id)) {
+    emit("deleted", clip.id);
   }
 };
 
@@ -189,11 +181,7 @@ onBeforeUnmount(() => {
     <header class="editor__head">
       <SButton variant="tertiary" icon="i-lucide-arrow-left" :label="t('clip.back')" to="#/" />
       <h1 v-if="headline !== null">{{ headline.player || kindLabel(headline) }}</h1>
-      <SModal
-        v-model:open="confirmingDelete"
-        :title="t('clip.deleteTitle')"
-        :description="t('clip.deleteHint')"
-      >
+      <DeleteClipModal v-model:open="confirmingDelete" @confirm="removeClip">
         <SButton
           class="editor__delete"
           variant="tertiary"
@@ -201,15 +189,7 @@ onBeforeUnmount(() => {
           icon="i-lucide-trash-2"
           :label="t('clip.delete')"
         />
-        <template #footer>
-          <SButton
-            variant="secondary"
-            :label="t('clip.cancel')"
-            @click="confirmingDelete = false"
-          />
-          <SButton danger :label="t('clip.delete')" @click="remove" />
-        </template>
-      </SModal>
+      </DeleteClipModal>
     </header>
 
     <div class="editor__body">
@@ -259,7 +239,7 @@ onBeforeUnmount(() => {
       <aside class="editor__panel">
         <SRadioGroup
           v-model="format"
-          class="formats"
+          class="formats radio-tiles"
           orientation="horizontal"
           :aria-label="t('export.format.label')"
         >
@@ -436,18 +416,8 @@ onBeforeUnmount(() => {
 .formats :deep(.sb-radio.formats__tile) {
   padding: 14px 8px 10px;
   border-radius: var(--sb-radius-surface);
-  background: var(--sb-bg-elevated);
   font-size: 12px;
   font-weight: 700;
-  transition:
-    transform 0.3s var(--clip-spring),
-    filter 0.2s,
-    color 0.2s,
-    background-color 0.2s;
-}
-
-.formats :deep(.sb-radio.formats__tile:hover) {
-  filter: brightness(0.82);
 }
 
 .formats :deep(.sb-radio.formats__tile:active) {
@@ -548,7 +518,6 @@ onBeforeUnmount(() => {
   transform: translateY(4px);
 }
 
-/* The stripes are the one gradient of the app: they show the export filling up. */
 .go::before {
   position: absolute;
   inset: 0;

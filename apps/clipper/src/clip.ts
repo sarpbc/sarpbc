@@ -36,9 +36,14 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
 /** How long ago a moment was, in the words of a locale. */
 export const formatAgo = (locale: string, timestamp: number, now: number) => {
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const format =
+    relativeFormats.get(locale) ?? new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+
+  relativeFormats.set(locale, format);
   const elapsed = Math.max(0, now - timestamp);
 
   if (elapsed < HOUR) {

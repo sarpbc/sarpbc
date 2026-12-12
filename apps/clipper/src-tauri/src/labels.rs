@@ -1,8 +1,9 @@
-use std::fs;
 use std::path::Path;
 
-use anyhow::{Context as _, Result};
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
+
+use crate::json_file;
 
 /// The wording the application shows outside its window, in the language the interface last ran in.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -30,17 +31,10 @@ impl Default for Labels {
 
 impl Labels {
     pub fn load(file: &Path) -> Self {
-        fs::read_to_string(file)
-            .ok()
-            .and_then(|contents| serde_json::from_str(&contents).ok())
-            .unwrap_or_default()
+        json_file::read(file).unwrap_or_default()
     }
 
     pub fn save(&self, file: &Path) -> Result<()> {
-        if let Some(directory) = file.parent() {
-            fs::create_dir_all(directory).context("creating the settings folder")?;
-        }
-
-        fs::write(file, serde_json::to_string(self)?).context("writing the labels")
+        json_file::write(file, self)
     }
 }

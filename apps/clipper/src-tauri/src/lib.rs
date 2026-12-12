@@ -1,5 +1,6 @@
 mod commands;
 pub mod ffmpeg;
+mod json_file;
 mod labels;
 pub mod library;
 pub mod plan;
@@ -23,6 +24,7 @@ use tauri_plugin_updater::UpdaterExt as _;
 
 use crate::ffmpeg::Ffmpeg;
 use crate::labels::Labels;
+use crate::library::Library;
 use crate::session::{RecorderState, SessionContext, SessionEvent};
 use crate::settings::Settings;
 use crate::stats_api::client::Feed;
@@ -90,7 +92,6 @@ pub fn rebind_clip_shortcut(app: &AppHandle, previous: &str, next: &str) -> anyh
     Ok(())
 }
 
-/// Installs a newer version when one is published, unless a match is being recorded.
 fn update(app: AppHandle, context: Arc<SessionContext>) {
     tauri::async_runtime::spawn(async move {
         let update = match app.updater() {
@@ -114,7 +115,6 @@ fn update(app: AppHandle, context: Arc<SessionContext>) {
     });
 }
 
-/// Tells the player what the recorder did, in the window when they are looking at it and as a system notification otherwise.
 fn report(app: &AppHandle, labels: &RwLock<Labels>, event: SessionEvent) {
     let watching = app
         .get_webview_window(MAIN_WINDOW)
@@ -126,7 +126,7 @@ fn report(app: &AppHandle, labels: &RwLock<Labels>, event: SessionEvent) {
         }
     };
 
-    let labels = labels.read().expect("labels lock").clone();
+    let labels = labels.read().expect("labels lock");
 
     match event {
         SessionEvent::ClipsSaved(count) => {
@@ -167,6 +167,10 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let stats_api_config = config::config_path(&paths.document_dir()?);
 
     let clip_shortcut = settings.clip_shortcut.clone();
+
+    if let Ok(library) = Library::open(&settings.library_dir) {
+        library.clear_recordings();
+    }
 
     app.asset_protocol_scope()
         .allow_directory(&settings.library_dir, true)?;

@@ -20,7 +20,6 @@ import {
   Checkbox as SCheckbox,
   EmptyState as SEmptyState,
   ErrorState as SErrorState,
-  Modal as SModal,
   Skeleton as SSkeleton,
   Tooltip as STooltip,
   useToast,
@@ -30,10 +29,12 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { computed, nextTick, onBeforeUnmount, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { deleteClip, exportMontage } from "../api.ts";
+import { useClipActions } from "../actions.ts";
+import { exportMontage } from "../api.ts";
 import type { Clip } from "../api.ts";
 import { formatAgo, headlineOf, playKindOf } from "../clip.ts";
 import ClipCard from "../components/ClipCard.vue";
+import DeleteClipModal from "../components/DeleteClipModal.vue";
 import PlayIcon from "../components/PlayIcon.vue";
 import { useClipLabels } from "../labels.ts";
 
@@ -44,7 +45,7 @@ const { clips, failed } = defineProps<{
   failed: boolean;
 }>();
 
-const emit = defineEmits<{ deleted: []; retry: [] }>();
+const emit = defineEmits<{ deleted: [id: string]; retry: [] }>();
 
 const { locale, t } = useI18n();
 
@@ -52,6 +53,7 @@ const { modeLabel, playLabel } = useClipLabels();
 
 const openedAt = Date.now();
 const toast = useToast();
+const { remove: removeClip } = useClipActions();
 const entering = ref(firstVisit);
 
 firstVisit = false;
@@ -67,18 +69,15 @@ const confirming = computed({
   },
 });
 
-const todaysGoals = computed(() => {
-  const today = new Date(openedAt).toDateString();
+const startOfToday = new Date(openedAt).setHours(0, 0, 0, 0);
 
-  return (clips ?? [])
-    .filter(
-      (clip) =>
-        new Date(clip.createdAt).toDateString() === today && headlineOf(clip)?.kind === "goal",
-    )
+const todaysGoals = computed(() =>
+  (clips ?? [])
+    .filter((clip) => clip.createdAt >= startOfToday && headlineOf(clip)?.kind === "goal")
     .toSorted((left, right) => right.interest - left.interest)
     .slice(0, DAY_GOALS)
-    .toSorted((left, right) => left.createdAt - right.createdAt);
-});
+    .toSorted((left, right) => left.createdAt - right.createdAt),
+);
 
 const montage = ref<{ id: string; ratio: number } | null>(null);
 
@@ -129,11 +128,8 @@ const remove = async () => {
 
   doomed.value = null;
 
-  try {
-    await deleteClip(clip.id);
-    emit("deleted");
-  } catch (error) {
-    toast.add({ color: "danger", description: String(error), title: t("clip.deleteFailed") });
+  if (await removeClip(clip.id)) {
+    emit("deleted", clip.id);
   }
 };
 
@@ -201,6 +197,22 @@ interface Match {
   score: string;
 }
 
+const chronologicalByMatch = computed(() => {
+  const byMatch = new Map<string, Clip[]>();
+
+  for (const clip of (clips ?? []).toSorted((left, right) => left.createdAt - right.createdAt)) {
+    const group = byMatch.get(clip.matchId);
+
+    if (group === undefined) {
+      byMatch.set(clip.matchId, [clip]);
+    } else {
+      group.push(clip);
+    }
+  }
+
+  return byMatch;
+});
+
 const matches = computed(() => {
   const groups = new Map<string, Match>();
 
@@ -209,9 +221,7 @@ const matches = computed(() => {
 
     const group = groups.get(clip.matchId) ?? {
       ago: formatAgo(locale.value, clip.createdAt, openedAt),
-      chronological: (clips ?? [])
-        .filter((candidate) => candidate.matchId === clip.matchId)
-        .toSorted((left, right) => left.createdAt - right.createdAt),
+      chronological: chronologicalByMatch.value.get(clip.matchId) ?? [],
       clips: [],
       id: clip.matchId,
       latest: 0,
@@ -233,7 +243,7 @@ const matches = computed(() => {
     <header class="library__head">
       <h1>{{ t("library.title") }}</h1>
       <div v-if="clips !== null && clips.length > 0" class="library__bar">
-        <div class="library__choice" role="group" :aria-label="t('library.view')">
+        <div class="library__choice pill-track" role="group" :aria-label="t('library.view')">
           <STooltip v-for="item in views" :key="item.value" side="bottom" :text="item.label">
             <SButton
               variant="tertiary"
@@ -260,7 +270,7 @@ const matches = computed(() => {
             </SCheckbox>
           </STooltip>
         </div>
-        <div class="library__choice" role="group" :aria-label="t('library.order')">
+        <div class="library__choice pill-track" role="group" :aria-label="t('library.order')">
           <STooltip v-for="item in orders" :key="item.value" side="bottom" :text="item.label">
             <SButton
               variant="tertiary"
@@ -344,16 +354,7 @@ const matches = computed(() => {
       </template>
     </template>
 
-    <SModal
-      v-model:open="confirming"
-      :title="t('clip.deleteTitle')"
-      :description="t('clip.deleteHint')"
-    >
-      <template #footer>
-        <SButton variant="secondary" :label="t('clip.cancel')" @click="doomed = null" />
-        <SButton danger :label="t('clip.delete')" @click="remove" />
-      </template>
-    </SModal>
+    <DeleteClipModal v-model:open="confirming" @confirm="remove" />
   </section>
 </template>
 
@@ -383,41 +384,17 @@ const matches = computed(() => {
 .library__kinds {
   display: flex;
   gap: 2px;
+}
+
+.library__kinds {
   padding: 3px;
   border-radius: 999px;
   background: var(--sb-bg-muted);
 }
 
-.library__choice {
-  position: relative;
-  anchor-scope: --choice;
-}
-
-.library__choice::before {
-  position: absolute;
-  inset-block-start: anchor(top);
-  inset-inline-start: anchor(left);
-  width: anchor-size(width);
-  height: anchor-size(height);
-  border-radius: 999px;
-  background: var(--sb-text-highlighted);
-  content: "";
-  position-anchor: --choice;
-  transition: inset-inline-start 0.45s var(--clip-spring);
-}
-
 .library__choice :deep(.sb-button) {
-  position: relative;
   width: 2.25rem;
   height: 1.625rem;
-  border-radius: 999px;
-  color: var(--sb-text-muted);
-}
-
-.library__choice :deep(.sb-button[aria-pressed="true"]) {
-  background: transparent;
-  color: var(--sb-bg);
-  anchor-name: --choice;
 }
 
 .library__kinds :deep(.sb-checkbox) {

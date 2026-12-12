@@ -43,7 +43,6 @@ fn stat(name: &str, target: Value) -> Value {
     json!({ "MatchGuid": "FAKE", "EventName": name, "Type": name, "MainTarget": target })
 }
 
-/// Plays a scripted match on the Stats API port: a save and an assisted aerial goal by Ana, then an epic save by Cy.
 fn main() -> std::io::Result<()> {
     let port: u16 = std::env::args()
         .nth(1)

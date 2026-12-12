@@ -1,9 +1,9 @@
-use std::fs;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context as _, Result};
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
+use crate::json_file;
 use crate::plan::Scope;
 use crate::recorder::Quality;
 use crate::stats_api::message::Queue;
@@ -31,28 +31,21 @@ pub struct Settings {
 
 impl Settings {
     pub fn load(file: &Path, default_library: PathBuf) -> Self {
-        fs::read_to_string(file)
-            .ok()
-            .and_then(|contents| serde_json::from_str(&contents).ok())
-            .unwrap_or(Self {
-                clip_shortcut: "F9".to_owned(),
-                frame_rate: 60,
-                include_replay: false,
-                library_dir: default_library,
-                player_name: String::new(),
-                quality: Quality::High,
-                recorded_queues: Queue::ALL.to_vec(),
-                scope: Scope::default(),
-                seconds_after: 4,
-                seconds_before: 10,
-            })
+        json_file::read(file).unwrap_or(Self {
+            clip_shortcut: "F9".to_owned(),
+            frame_rate: 60,
+            include_replay: false,
+            library_dir: default_library,
+            player_name: String::new(),
+            quality: Quality::High,
+            recorded_queues: Queue::ALL.to_vec(),
+            scope: Scope::default(),
+            seconds_after: 4,
+            seconds_before: 10,
+        })
     }
 
     pub fn save(&self, file: &Path) -> Result<()> {
-        if let Some(directory) = file.parent() {
-            fs::create_dir_all(directory).context("creating the settings folder")?;
-        }
-
-        fs::write(file, serde_json::to_string_pretty(self)?).context("writing the settings")
+        json_file::write(file, self)
     }
 }

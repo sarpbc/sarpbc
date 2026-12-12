@@ -71,7 +71,6 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         run: pnpm --filter clipper run package --config src-tauri/tauri.release.conf.json
 
-      # The application reads latest.json from the clipper-latest release to find its next version.
       - name: Publish the installer and the update feed
         shell: bash
         working-directory: apps/clipper/src-tauri/target/release/bundle/nsis

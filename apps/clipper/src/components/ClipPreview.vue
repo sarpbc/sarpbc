@@ -22,7 +22,7 @@ const { end, format, muted, poster, source, start, transitionName } = defineProp
 const canvas = useTemplateRef("canvas");
 const video = useTemplateRef("video");
 
-let frame = 0;
+let frameRequest = 0;
 
 const paint = () => {
   const context = canvas.value?.getContext("2d");
@@ -34,17 +34,18 @@ const paint = () => {
   drawFrame(context, video.value, format);
 };
 
-const tick = () => {
-  if (video.value !== null) {
-    if (video.value.currentTime >= end) {
-      video.value.currentTime = start;
-    }
-
-    position.value = video.value.currentTime;
+const showFrame = () => {
+  if (video.value === null) {
+    return;
   }
 
+  if (video.value.currentTime >= end) {
+    video.value.currentTime = start;
+  }
+
+  position.value = video.value.currentTime;
   paint();
-  frame = requestAnimationFrame(tick);
+  frameRequest = video.value.requestVideoFrameCallback(showFrame);
 };
 
 const sync = async () => {
@@ -63,6 +64,13 @@ const sync = async () => {
   }
 };
 
+const restart = async () => {
+  if (video.value !== null) {
+    video.value.currentTime = start;
+    await sync();
+  }
+};
+
 watch(playing, sync);
 
 watch(position, (seconds) => {
@@ -71,12 +79,26 @@ watch(position, (seconds) => {
   }
 });
 
+watch(
+  () => [start, end],
+  () => {
+    if (
+      video.value !== null &&
+      (video.value.currentTime < start || video.value.currentTime >= end)
+    ) {
+      video.value.currentTime = start;
+    }
+  },
+);
+
+watch(() => format, paint, { flush: "post" });
+
 onMounted(() => {
-  frame = requestAnimationFrame(tick);
+  frameRequest = video.value?.requestVideoFrameCallback(showFrame) ?? 0;
 });
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(frame);
+  video.value?.cancelVideoFrameCallback(frameRequest);
 });
 </script>
 
@@ -102,6 +124,7 @@ onBeforeUnmount(() => {
       preload="auto"
       playsinline
       @loadeddata="sync"
+      @ended="restart"
     />
   </div>
 </template>

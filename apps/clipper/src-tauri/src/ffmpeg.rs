@@ -10,6 +10,7 @@ use serde::Deserialize;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const HARDWARE_ENCODERS: [&str; 3] = ["h264_nvenc", "h264_amf", "h264_qsv"];
 const SOFTWARE_ENCODER: &str = "h264_mf";
+const FIT_1080P: &str = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -31,17 +32,16 @@ impl ExportFormat {
     }
 
     // WARNING: the bundled ffmpeg is an LGPL build, which has no boxblur or eq filter.
-    fn picture(self) -> &'static str {
+    fn picture(self) -> String {
         match self {
-            Self::Landscape => {
-                "[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1[picture]"
-            }
-            Self::VerticalCrop => "[0:v]scale=-2:1920,crop=1080:1920,setsar=1[picture]",
+            Self::Landscape => format!("[0:v]{FIT_1080P}[picture]"),
+            Self::VerticalCrop => "[0:v]scale=-2:1920,crop=1080:1920,setsar=1[picture]".to_owned(),
             Self::VerticalFit => {
                 "[0:v]split[backdrop][whole];\
                  [backdrop]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=10,lutyuv=y=val*0.8,scale=1080:1920[blurred];\
                  [whole]scale=1080:-2[fitted];\
                  [blurred][fitted]overlay=0:(H-h)/2,setsar=1[picture]"
+                    .to_owned()
             }
         }
     }
@@ -52,7 +52,6 @@ pub fn filter_graph(format: ExportFormat) -> String {
     format!("{};[picture]format=yuv420p[out]", format.picture())
 }
 
-/// Reads the `Duration: 00:00:15.21` line ffmpeg prints about an input file, in seconds.
 fn parse_duration(report: &str) -> Option<f64> {
     let (_, after) = report.split_once("Duration: ")?;
     let mut parts = after.split([':', ',']).map(str::trim);
@@ -61,6 +60,15 @@ fn parse_duration(report: &str) -> Option<f64> {
     let seconds: f64 = parts.next()?.parse().ok()?;
 
     Some(hours * 3600.0 + minutes * 60.0 + seconds)
+}
+
+pub struct CutJob<'a> {
+    pub duration: f64,
+    pub output: &'a Path,
+    pub source: &'a Path,
+    pub start: f64,
+    pub thumbnail: &'a Path,
+    pub thumbnail_at: f64,
 }
 
 pub struct ExportJob<'a> {
@@ -85,7 +93,7 @@ pub fn montage_graph(sources: usize) -> String {
 
     for index in 0..sources {
         graph.push_str(&format!(
-            "[{index}:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1[v{index}];[{index}:a]aresample=48000[a{index}];"
+            "[{index}:v]{FIT_1080P}[v{index}];[{index}:a]aresample=48000[a{index}];"
         ));
         joined.push_str(&format!("[v{index}][a{index}]"));
     }
@@ -119,12 +127,17 @@ impl Ffmpeg {
         )
     }
 
-    fn command(&self) -> Command {
+    fn quiet_command(&self) -> Command {
         let mut command = Command::new(&self.binary);
 
+        command.creation_flags(CREATE_NO_WINDOW).arg("-hide_banner");
         command
-            .creation_flags(CREATE_NO_WINDOW)
-            .args(["-hide_banner", "-loglevel", "error", "-y"]);
+    }
+
+    fn command(&self) -> Command {
+        let mut command = self.quiet_command();
+
+        command.args(["-loglevel", "error", "-y"]);
         command
     }
 
@@ -143,16 +156,18 @@ impl Ffmpeg {
         Ok(())
     }
 
-    /// Copies a time range out of a recording without re-encoding; it starts on the key frame before `start`.
-    pub fn cut(&self, source: &Path, start: f64, duration: f64, output: &Path) -> Result<()> {
+    /// Copies a time range out of a recording without re-encoding, which starts it on the key frame before `job.start`, and saves the picture at `job.thumbnail_at` seconds after `job.start`.
+    pub fn cut(&self, job: &CutJob) -> Result<()> {
         let mut command = self.command();
 
         command
-            .args(["-ss", &format!("{start:.3}"), "-i"])
-            .arg(source)
+            .args(["-ss", &format!("{:.3}", job.start), "-i"])
+            .arg(job.source)
             .args([
+                "-map",
+                "0",
                 "-t",
-                &format!("{duration:.3}"),
+                &format!("{:.3}", job.duration),
                 "-c",
                 "copy",
                 "-avoid_negative_ts",
@@ -160,15 +175,28 @@ impl Ffmpeg {
                 "-movflags",
                 "+faststart",
             ])
-            .arg(output);
+            .arg(job.output)
+            .args([
+                "-map",
+                "0:v",
+                "-ss",
+                &format!("{:.3}", job.thumbnail_at),
+                "-frames:v",
+                "1",
+                "-vf",
+                "scale=640:-2",
+                "-q:v",
+                "4",
+            ])
+            .arg(job.thumbnail);
 
         Self::run(command, "cutting the clip")
     }
 
     pub fn duration(&self, source: &Path) -> Result<f64> {
-        let output = Command::new(&self.binary)
-            .creation_flags(CREATE_NO_WINDOW)
-            .args(["-hide_banner", "-i"])
+        let output = self
+            .quiet_command()
+            .arg("-i")
             .arg(source)
             .stdin(Stdio::null())
             .output()
@@ -176,18 +204,6 @@ impl Ffmpeg {
 
         parse_duration(&String::from_utf8_lossy(&output.stderr))
             .context("reading the duration of the clip")
-    }
-
-    pub fn thumbnail(&self, source: &Path, at: f64, output: &Path) -> Result<()> {
-        let mut command = self.command();
-
-        command
-            .args(["-ss", &format!("{at:.3}"), "-i"])
-            .arg(source)
-            .args(["-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "4"])
-            .arg(output);
-
-        Self::run(command, "making the thumbnail")
     }
 
     fn encodes_with(&self, encoder: &str) -> bool {
@@ -330,7 +346,6 @@ impl Ffmpeg {
 mod tests {
     use super::*;
 
-    /// The pinned build fetched by `pnpm --filter clipper run fetch:ffmpeg`.
     fn bundled() -> Ffmpeg {
         Ffmpeg::at(
             Path::new(env!("CARGO_MANIFEST_DIR"))

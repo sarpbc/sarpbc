@@ -106,17 +106,22 @@
   --kind: var(--clip-assist);
 }
 
-.sb-tabs {
+.sb-tabs,
+.pill-track {
   position: relative;
-  display: inline-flex;
-  gap: 0;
   padding: 3px;
   border-radius: 999px;
   background: var(--sb-bg-muted);
-  anchor-scope: --tab-active;
+  anchor-scope: --pill;
 }
 
-.sb-tabs::before {
+.sb-tabs {
+  display: inline-flex;
+  gap: 0;
+}
+
+.sb-tabs::before,
+.pill-track::before {
   position: absolute;
   inset-block-start: anchor(top);
   inset-inline-start: anchor(left);
@@ -125,7 +130,7 @@
   border-radius: 999px;
   background: var(--sb-text-highlighted);
   content: "";
-  position-anchor: --tab-active;
+  position-anchor: --pill;
   transition:
     inset-inline-start 0.45s var(--clip-spring),
     width 0.45s var(--clip-spring);
@@ -149,9 +154,37 @@
   color: var(--sb-text-highlighted);
 }
 
-.sb-tabs__trigger[data-state="active"] {
+.pill-track .sb-button {
+  position: relative;
+  border-radius: 999px;
+  color: var(--sb-text-muted);
+}
+
+.sb-tabs__trigger[data-state="active"],
+.pill-track .sb-button[aria-pressed="true"] {
   color: var(--sb-bg);
-  anchor-name: --tab-active;
+  anchor-name: --pill;
+}
+
+.pill-track .sb-button[aria-pressed="true"] {
+  background: transparent;
+}
+
+.radio-tiles .sb-radio {
+  background: var(--sb-bg-elevated);
+  transition:
+    transform 0.3s var(--clip-spring),
+    filter 0.2s,
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.radio-tiles .sb-radio:hover {
+  filter: brightness(0.82);
+}
+
+.radio-tiles .sb-radio:active {
+  transform: scale(0.96);
 }
 
 .sb-popover {

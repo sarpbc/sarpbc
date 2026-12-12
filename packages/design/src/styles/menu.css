@@ -1,4 +1,4 @@
-/* Not scoped: Reka renders the content through a portal, which drops the scope attribute. */
+/* WARNING: not scoped: Reka renders the content through a portal, which drops the scope attribute. */
 @layer components {
   .sb-menu {
     z-index: 50;

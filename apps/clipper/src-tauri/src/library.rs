@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -6,6 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::plan::ClipMoment;
 use crate::stats_api::message::Queue;
+
+const RECORDINGS: &str = ".recording";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -19,9 +23,9 @@ pub struct Clip {
     pub final_score: [u32; 2],
     pub id: String,
     pub interest: u8,
-    /// The team of the player the clips were made for, when the game told.
     /// The player the clips were made for, when the game told.
     pub local_player: Option<String>,
+    /// The team of the player the clips were made for, when the game told.
     pub local_team: Option<u8>,
     /// Shared by the clips of one match.
     pub match_id: String,
@@ -70,21 +74,27 @@ impl Library {
         self.file(id, "jpg")
     }
 
-    pub fn exports_directory(&self) -> Result<PathBuf> {
-        let directory = self.directory.join("exports");
+    fn subdirectory(&self, name: &str) -> Result<PathBuf> {
+        let directory = self.directory.join(name);
 
-        fs::create_dir_all(&directory).context("creating the exports folder")?;
+        fs::create_dir_all(&directory)
+            .with_context(|| format!("creating {}", directory.display()))?;
 
         Ok(directory)
     }
 
+    pub fn exports_directory(&self) -> Result<PathBuf> {
+        self.subdirectory("exports")
+    }
+
     /// Where a match is recorded before its clips are cut out; nothing in it outlives a match.
     pub fn recordings_directory(&self) -> Result<PathBuf> {
-        let directory = self.directory.join(".recording");
+        self.subdirectory(RECORDINGS)
+    }
 
-        fs::create_dir_all(&directory).context("creating the recording folder")?;
-
-        Ok(directory)
+    /// Removes the recordings a crash or a forced quit left behind.
+    pub fn clear_recordings(&self) {
+        let _ = fs::remove_dir_all(self.directory.join(RECORDINGS));
     }
 
     pub fn save(&self, clip: &Clip) -> Result<()> {
@@ -115,17 +125,25 @@ impl Library {
 
     /// Every clip, newest first.
     pub fn list(&self) -> Result<Vec<ClipEntry>> {
-        let mut clips: Vec<ClipEntry> = fs::read_dir(&self.directory)
+        let files: Vec<PathBuf> = fs::read_dir(&self.directory)
             .context("reading the clips folder")?
-            .filter_map(|file| {
-                let path = file.ok()?.path();
+            .filter_map(|file| Some(file.ok()?.path()))
+            .collect();
+        let videos: HashSet<&OsStr> = files
+            .iter()
+            .filter(|path| path.extension().is_some_and(|extension| extension == "mp4"))
+            .filter_map(|path| path.file_stem())
+            .collect();
 
+        let mut clips: Vec<ClipEntry> = files
+            .iter()
+            .filter(|path| {
                 path.extension()
                     .is_some_and(|extension| extension == "json")
-                    .then_some(path)
             })
-            .filter_map(|path| self.entry(path.file_stem()?.to_str()?).ok())
-            .filter(|entry| entry.video_path.exists())
+            .filter_map(|path| path.file_stem())
+            .filter(|id| videos.contains(id))
+            .filter_map(|id| self.entry(id.to_str()?).ok())
             .collect();
 
         clips.sort_by_key(|entry| std::cmp::Reverse(entry.clip.created_at));

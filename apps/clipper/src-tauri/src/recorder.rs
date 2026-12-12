@@ -50,7 +50,6 @@ impl Quality {
     }
 }
 
-/// The recording rate for a screen: the highest one up to `highest` that keeps every recorded frame the same number of screen refreshes apart, since any other rate judders.
 fn frame_rate_for(refresh_rate: u32, highest: u32) -> u32 {
     (1..=refresh_rate)
         .filter(|divisor| refresh_rate.is_multiple_of(*divisor))
@@ -192,6 +191,7 @@ fn pump_audio(client: &AudioClient, shared: &Shared) -> Result<()> {
         .map_err(|error| anyhow!("{error}"))?;
     let mut queue: VecDeque<u8> = VecDeque::new();
     let mut frames_sent: u64 = 0;
+    let mut buffer: Vec<u8> = Vec::new();
 
     client.start_stream().map_err(|error| anyhow!("{error}"))?;
 
@@ -216,7 +216,7 @@ fn pump_audio(client: &AudioClient, shared: &Shared) -> Result<()> {
 
         let expected = (first_frame.elapsed().as_secs_f64() * f64::from(AUDIO_SAMPLE_RATE)) as u64;
         let queued = (queue.len() / AUDIO_BLOCK_ALIGN) as u64;
-        let mut buffer: Vec<u8> = Vec::new();
+        buffer.clear();
 
         if frames_sent + queued + AUDIO_MAX_LAG_FRAMES < expected {
             let silence = expected - frames_sent - queued - AUDIO_LAG_AFTER_PADDING_FRAMES;

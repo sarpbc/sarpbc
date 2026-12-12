@@ -1,4 +1,5 @@
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 #[derive(Deserialize)]
@@ -182,17 +183,19 @@ fn team_field<T: Default>(teams: &mut Vec<Team>, field: impl Fn(Team) -> T) -> [
     ]
 }
 
+fn decode<T: DeserializeOwned>(data: &Value) -> Option<T> {
+    match data {
+        // WARNING: on the TCP socket `Data` is a JSON document inside a string, while the docs show an object.
+        Value::String(text) => serde_json::from_str(text).ok(),
+        data => T::deserialize(data).ok(),
+    }
+}
+
 /// Turns one Stats API message into the event the recorder acts on, if it is one of those.
 pub fn parse(envelope: Envelope) -> Option<GameEvent> {
-    // WARNING: on the TCP socket `Data` is a JSON document inside a string, while the docs show an object.
-    let data = match envelope.data {
-        Value::String(text) => serde_json::from_str(&text).ok()?,
-        data => data,
-    };
-
     match envelope.event.as_str() {
         "UpdateState" => {
-            let state: UpdateState = serde_json::from_value(data).ok()?;
+            let state: UpdateState = decode(&envelope.data)?;
             let mut names = state.game.teams;
             let score = [
                 names.first().map_or(0, |team| team.score),
@@ -214,7 +217,7 @@ pub fn parse(envelope: Envelope) -> Option<GameEvent> {
             }))
         }
         "GoalScored" => {
-            let goal: GoalScored = serde_json::from_value(data).ok()?;
+            let goal: GoalScored = decode(&envelope.data)?;
 
             (!goal.scorer.name.is_empty()).then(|| GameEvent::Goal {
                 assister: goal.assister.filter(|assister| !assister.name.is_empty()),
@@ -223,7 +226,7 @@ pub fn parse(envelope: Envelope) -> Option<GameEvent> {
             })
         }
         "StatfeedEvent" => {
-            let stat: StatfeedEvent = serde_json::from_value(data).ok()?;
+            let stat: StatfeedEvent = decode(&envelope.data)?;
 
             match stat.event_name.as_str() {
                 "Save" => Some(GameEvent::Save {
