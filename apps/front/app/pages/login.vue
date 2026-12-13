@@ -102,20 +102,18 @@ const signIn = async (event: Event) => {
 
         <Transition name="auth-step" mode="out-in" @after-enter="focusEmail">
           <div v-if="!emailOpen" key="methods" class="w-full flex flex-col gap-3">
-            <div v-for="method in SIGN_IN_METHODS" :key="method.id" class="relative">
-              <SButton
-                :label="$t(method.label)"
-                variant="secondary"
-                block
-                @click="chooseMethod(method.id)"
-              />
-              <SBadge
-                v-if="lastMethod === method.id"
-                :label="$t('page.authentication.lastUsed')"
-                color="info"
-                class="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2"
-              />
-            </div>
+            <SButton
+              v-for="method in SIGN_IN_METHODS"
+              :key="method.id"
+              :label="$t(method.label)"
+              variant="secondary"
+              block
+              @click="chooseMethod(method.id)"
+            >
+              <template v-if="lastMethod === method.id" #trailing>
+                <SBadge :label="$t('page.authentication.lastUsed')" color="info" />
+              </template>
+            </SButton>
 
             <p class="mt-3 text-center text-sm text-muted">
               {{ $t("page.authentication.noAccount") }}
