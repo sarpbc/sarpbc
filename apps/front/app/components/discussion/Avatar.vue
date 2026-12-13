@@ -22,7 +22,7 @@ const hue = computed(() => {
 <template>
   <span
     aria-hidden="true"
-    class="grid size-5 shrink-0 place-items-center rounded-full text-[0.625rem] font-semibold uppercase"
+    class="grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium uppercase"
     :class="hue"
   >
     {{ name.charAt(0) }}

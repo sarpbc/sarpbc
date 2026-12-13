@@ -264,7 +264,7 @@ setPageSeo({
             :class="
               notification.readAt
                 ? 'text-default'
-                : 'bg-elevated text-highlighted hover:bg-[color-mix(in_oklch,var(--ui-bg-elevated),var(--ui-bg-accented)_35%)]'
+                : 'bg-elevated text-highlighted hover:bg-accented'
             "
             @click="onNotificationClick(notification)"
           >

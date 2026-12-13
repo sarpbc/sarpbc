@@ -101,7 +101,7 @@ const signIn = async (event: Event) => {
         </h1>
 
         <Transition name="auth-step" mode="out-in" @after-enter="focusEmail">
-          <div v-if="!emailOpen" key="methods" class="w-full flex flex-col gap-3">
+          <div v-if="!emailOpen" key="methods" class="w-full flex flex-col gap-4">
             <div v-for="method in SIGN_IN_METHODS" :key="method.id" class="relative">
               <SButton
                 :label="$t(method.label)"
@@ -109,12 +109,16 @@ const signIn = async (event: Event) => {
                 block
                 @click="chooseMethod(method.id)"
               />
-              <SBadge
+              <span
                 v-if="lastMethod === method.id"
-                :label="$t('page.authentication.lastUsed')"
-                color="info"
-                class="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2"
-              />
+                class="pointer-events-none absolute top-0 right-0 flex translate-x-1/4 -translate-y-2/3 rounded-full bg-default"
+              >
+                <SBadge
+                  :label="$t('page.authentication.lastUsed')"
+                  color="info"
+                  class="rounded-full py-0.5"
+                />
+              </span>
             </div>
 
             <p class="mt-3 text-center text-sm text-muted">
