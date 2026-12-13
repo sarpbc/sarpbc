@@ -129,7 +129,7 @@ const sourceLink = { external: true, rel: "noopener noreferrer", target: "_blank
           :aria-label="$t('components.footer.navLabel')"
         >
           <div v-for="column in columns" :key="column.title" class="flex flex-col gap-4">
-            <h2 class="text-xs font-medium tracking-wide text-dimmed uppercase">
+            <h2 class="text-sm font-medium text-highlighted">
               {{ column.title }}
             </h2>
             <ul class="flex flex-col items-start gap-2.5">

@@ -47,9 +47,7 @@ useHead({ title: heading });
       class="flex min-h-[60svh] flex-col items-center justify-center text-center"
       aria-labelledby="error-title"
     >
-      <p
-        class="font-display text-8xl font-medium leading-none tracking-tight text-highlighted tabular-nums sm:text-9xl"
-      >
+      <p class="font-mono text-sm text-muted tabular-nums">
         <span aria-hidden="true">{{ status }}</span>
         <span class="sr-only">{{ t("common.errorPage.statusLabel", { code: status }) }}</span>
       </p>

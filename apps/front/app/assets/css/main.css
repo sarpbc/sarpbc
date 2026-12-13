@@ -33,6 +33,13 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    hanging-punctuation: first allow-end last;
+    scroll-padding-top: calc(var(--spacing-header) + --spacing(6));
+  }
+
   body {
     overflow-wrap: break-word;
   }
@@ -41,6 +48,25 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :where(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--ui-primary) 32%, transparent);
+    color: var(--ui-text-highlighted);
+  }
+
+  :where(input, textarea, [contenteditable="true"]) {
+    caret-color: var(--ui-primary);
+  }
+
+  :where(a) {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: from-font;
   }
 }
 

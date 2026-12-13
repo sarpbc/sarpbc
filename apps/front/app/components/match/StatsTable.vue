@@ -215,7 +215,7 @@ const best = computed(
                 class="px-3 text-right tabular-nums"
                 :class="
                   row[column] > 0 && row[column] === best.get(column)
-                    ? 'font-semibold text-highlighted'
+                    ? 'font-medium text-highlighted'
                     : 'text-default'
                 "
               >

@@ -123,6 +123,15 @@ Text uses Geist (`font-sans`). Headings `h1`–`h3` use Funnel Display (`font-di
 
 Headings in news prose are real `##` / `###` headings, larger than the body text. Do not fake a heading with a bold paragraph.
 
+**Sentence case everywhere.** Captions, footer columns and labels are never `uppercase` or widely tracked; hierarchy comes from the text steps above. Error pages show the status code as a quiet `font-mono text-sm text-muted` line above the heading, not as a display number.
+
+**Details set once, globally** (`app/assets/css/main.css`, `@layer base`). Do not repeat them per component:
+
+- `h1`–`h3` balance their lines (`text-wrap: balance`) and paragraphs, list items and captions avoid orphans (`text-wrap: pretty`), so two-line row titles never end on one word.
+- Text selection uses the primary at 32 % over the page with `text-highlighted`; text fields use a primary caret.
+- Underlines sit `0.2em` below the baseline at the font's own thickness.
+- Anchored headings land below the fixed header (`scroll-padding-top`); punctuation hangs at the edge of a line; mobile browsers do not inflate text.
+
 ---
 
 ## Grid module
