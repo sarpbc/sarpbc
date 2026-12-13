@@ -10,6 +10,9 @@ import { redistributableCompetition } from "../redistributable-competition";
 import { jsonOf } from "../../../../test/mcp-result";
 import { readTools } from "./read-tools";
 import { fakePlayerStats } from "../../../match-stats/application/fake-player-stats.test-utils";
+import { Match } from "../../../tournament/domain/match";
+import type { GameStatsStore } from "../../../match-stats/application/ports";
+import type { TransferService } from "../../../roster/application/transfer.service";
 import type { NewsService } from "../../../news/application/news.service";
 import type { ContractService } from "../../../roster/application/contract.service";
 import type { PlayerService } from "../../../roster/application/player.service";
@@ -65,12 +68,20 @@ const setup = () => {
   const listed: Parameters<MatchService["list"]>[] = [];
 
   const matchService = {
+    findDetail: async (ref) =>
+      Object.assign(new Match(), {
+        id: String(ref.value),
+        source: "startgg",
+        tournament: { source: "manual" },
+      }),
+    getMatchesByPlayer: async () => [],
+    getMatchesByTeam: async () => [],
     list: async (...args) => {
       listed.push(args);
 
       return [[], 0];
     },
-  } satisfies Pick<MatchService, "list">;
+  } satisfies Pick<MatchService, "findDetail" | "getMatchesByPlayer" | "getMatchesByTeam" | "list">;
 
   const matchLineupService = {
     find: async (matchId) => ({
@@ -122,6 +133,15 @@ const setup = () => {
     winner: null,
   });
 
+  const startggCup = Object.assign(new Tournament(), {
+    event: manualCup.event,
+    id: "c1",
+    name: "Open",
+    participants: [],
+    slug: "open",
+    source: "startgg",
+  });
+
   const tournamentQueries: Parameters<TournamentQueries["find"]>[0][] = [];
 
   const tournaments = {
@@ -132,7 +152,19 @@ const setup = () => {
     },
     findById: async (id) =>
       id === manualCup.id ? manualCup : Object.assign(new Tournament(), { id, source: "startgg" }),
-  } satisfies Pick<TournamentQueries, "find" | "findById">;
+    getTournamentsByPlayer: async () => [manualCup, startggCup],
+    getTournamentsByTeam: async () => [startggCup],
+    getTournamentsWonByPlayer: async () => [startggCup],
+    getTournamentsWonByTeam: async () => [manualCup],
+  } satisfies Pick<
+    TournamentQueries,
+    | "find"
+    | "findById"
+    | "getTournamentsByPlayer"
+    | "getTournamentsByTeam"
+    | "getTournamentsWonByPlayer"
+    | "getTournamentsWonByTeam"
+  >;
 
   const prizes: PrizeState = {
     distribution: { prizepool: null, prizes: [], source: "manual" },
@@ -158,6 +190,7 @@ const setup = () => {
   >;
 
   const playerAwardService = {
+    findByPlayerId: async () => [],
     findByTournamentId: async () => [
       {
         awardType: "mvp",
@@ -167,7 +200,7 @@ const setup = () => {
         sourceUrl: "https://rlesports.com/news/mvp",
       },
     ],
-  } satisfies Pick<PlayerAwardService, "findByTournamentId">;
+  } satisfies Pick<PlayerAwardService, "findByPlayerId" | "findByTournamentId">;
 
   const playerService = {
     find: async () => [player],
@@ -198,6 +231,7 @@ const setup = () => {
     competition: redistributableCompetition({
       catalogService,
       events: { list: vi.fn<EventQueries["list"]>() },
+      gameStats: { byMatch: vi.fn<GameStatsStore["byMatch"]>() },
       matchLineupService,
       matchService,
       playerAwardService,
@@ -212,6 +246,7 @@ const setup = () => {
     },
     playerService,
     teamService,
+    transferService: { findAndCount: vi.fn<TransferService["findAndCount"]>() },
   });
 
   const call = async (name: string, args = {}) => {
@@ -286,6 +321,31 @@ describe("MCP read tools", () => {
     });
     const callResult = await call("get_tournament", { id: "c1" });
     expect(callResult.isError).toBe(true);
+  });
+
+  it("leaves start.gg stages out of a player and team history", async () => {
+    const { json } = setup();
+
+    await expect(json("get_player_history", { idOrSlug: "scout" })).resolves.toMatchObject({
+      awards: [],
+      matches: [],
+      tournaments: [{ id: "manual-cup" }],
+      trophies: [],
+    });
+    await expect(json("get_team_history", { idOrSlug: "scouted" })).resolves.toMatchObject({
+      tournaments: [],
+      trophies: [{ id: "manual-cup" }],
+    });
+  });
+
+  it("hides a start.gg match and rejects a ref that is neither a UUID nor a number", async () => {
+    const { call } = setup();
+
+    const startgg = await call("get_match", { ref: "00000000-0000-4000-8000-000000000001" });
+    const invalid = await call("get_match", { ref: "not-a-match" });
+
+    expect(startgg.isError).toBe(true);
+    expect(invalid.isError).toBe(true);
   });
 
   it("aggregates player stats for a tournament", async () => {

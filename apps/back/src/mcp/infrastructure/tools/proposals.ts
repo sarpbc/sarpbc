@@ -6,7 +6,13 @@ import type {
   ProposedChange,
   RosterProposalService,
 } from "../../../roster-proposal/application/roster-proposal.service";
+import {
+  PROPOSAL_REF_PATTERN,
+  isReferenceable,
+  proposalRef,
+} from "../../../roster-proposal/domain/proposal-ref";
 import type { RosterProposal } from "../../../roster-proposal/domain/roster-proposal";
+import { z } from "zod";
 import { roleHasPermission } from "../../../user/domain/staff-access";
 import { adminRosterProposalsUrl } from "../urls";
 import { dataSourceUrlField } from "./tool-input";
@@ -18,10 +24,21 @@ export const proposalSourceUrlSchema = dataSourceUrlField(
   "Required public source: the official team or player announcement, the official Rocket League rules, RLEsports, the PandaScore page, or the start.gg event. Never Liquipedia, a mirror of it or BLAST.tv. A start.gg source marks created players and teams as start.gg data; they stay public and readable through the MCP.",
 );
 
+export const entityIdField = (entity: "player" | "team", description: string) =>
+  z
+    .union([z.uuid(), z.string().regex(PROPOSAL_REF_PATTERN)])
+    .describe(
+      `${description} Or the entityRef ("proposal:<id>") of a pending create_${entity} proposal: this proposal then applies once that one is approved.`,
+    );
+
+const entityRefOf = ({ id, status, change }: RosterProposal) =>
+  status === "pending" && isReferenceable(change.kind) ? proposalRef(id) : undefined;
+
 export const proposed = (proposal: RosterProposal, sourceUrl: string | undefined) => ({
   entityId: proposal.id,
   result: {
     change: proposal.change,
+    entityRef: entityRefOf(proposal),
     kind: proposal.change.kind,
     note: REVIEW_NOTE,
     proposalId: proposal.id,

@@ -6,6 +6,8 @@ export interface RosterProposalStore {
   findById: (id: string) => Promise<RosterProposal | null>;
   list: (status: RosterProposalStatus, limit: number) => Promise<RosterProposal[]>;
   save: (proposal: RosterProposal) => Promise<void>;
+  /** Pending proposals whose change references one of these proposals, locked inside a transaction. */
+  pendingReferencing: (proposalIds: readonly string[]) => Promise<RosterProposal[]>;
   names: (ids: RosterNameIds) => Promise<Record<string, string>>;
 }
 

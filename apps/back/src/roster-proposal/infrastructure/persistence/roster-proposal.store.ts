@@ -1,6 +1,8 @@
 import { LockMode } from "@mikro-orm/core";
 import { EntityManager } from "@mikro-orm/postgresql";
 import { v4 } from "uuid";
+import { z } from "zod";
+import { proposalRef } from "../../domain/proposal-ref";
 import { RosterProposal } from "../../domain/roster-proposal";
 import type { RosterProposalStore, RosterProposalTransaction } from "../../application/ports";
 import { Player, Team } from "../../../roster/infrastructure/roster-persistence";
@@ -14,6 +16,8 @@ import {
 import * as Row from "./roster-proposal.entity";
 
 const entry = (id: string, label: string) => [id, label] satisfies [string, string];
+
+const idRows = z.array(z.object({ id: z.string() }));
 
 const toProposal = (row: Row.RosterProposal) =>
   Object.assign(new RosterProposal(), {
@@ -98,6 +102,34 @@ export const rosterProposalStore = (em: EntityManager, inTransaction = false) =>
           ),
         ),
       ]);
+    },
+    pendingReferencing: async (proposalIds) => {
+      if (proposalIds.length === 0) {
+        return [];
+      }
+
+      const rows = idRows.parse(
+        await em.execute(
+          `select "id" from "roster_proposal" where "status" = 'pending' and (${proposalIds
+            .map(() => `"change"::text like ?`)
+            .join(" or ")})`,
+          proposalIds.map((id) => `%"${proposalRef(id)}"%`),
+        ),
+      );
+
+      if (rows.length === 0) {
+        return [];
+      }
+
+      const found = await em.find(
+        Row.RosterProposal,
+        { id: { $in: rows.map(({ id }) => id) } },
+        inTransaction
+          ? { lockMode: LockMode.PESSIMISTIC_WRITE, orderBy: { createdAt: "asc" } }
+          : { orderBy: { createdAt: "asc" } },
+      );
+
+      return found.map(toProposal);
     },
     save: async (model) => {
       const row = model.id

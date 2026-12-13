@@ -38,28 +38,43 @@ Every call rechecks the signed-in user's current staff role, so a role change ap
 
 ## Tools
 
-Every tool ends its description with the permission it requires and is refused before it runs when the signed-in user's role lacks it. A player or team given as `idOrSlug`, or in `create_match` `teams`, is read as an id first when it is a UUID, then as a slug; any other value is a slug. Tool failures are logged with the tool name and user. A refusal the application words for staff (not found, invalid input, conflict) is returned as the tool error; any other failure returns a generic message and its detail stays in the server log.
+The server sends the client short instructions on how to use it, and marks read tools `readOnlyHint` so a client can run them without asking. Results are compact JSON. Every tool ends its description with the permission it requires and is refused before it runs when the signed-in user's role lacks it. A player or team given as `idOrSlug`, or in `create_match` `teams`, is read as an id first when it is a UUID, then as a slug; any other value is a slug. Tool failures are logged with the tool name and user. A refusal the application words for staff (not found, invalid input, conflict) is returned as the tool error; any other failure returns a generic message and its detail stays in the server log.
+
+### Chaining calls with `batch`
+
+`batch` runs up to 200 tool calls in order in one request. Each step is `{ id?, tool, input }` and runs exactly like a direct call of its tool: same permission check, validation, logging and, for roster tools, a pending proposal. A string input value that is a whole `$<step id>.<path>` reference is replaced by that value of an earlier step's result, of any type: `"$stage.id"`, `"$stage.participants.0.id"`, `"$kc.entityRef"`. Unknown tools, duplicate step ids and references to a later or unknown step are refused before anything runs. The batch stops at the first failed step unless `continueOnError` is true, in which case a step that references a failed step fails too. Nothing already done is undone: the response gives each step's result or error and lists the steps not run, so the model resends only those.
+
+A typical bracket: `create_tournament` with `id: "stage"`, then each `create_match` with `tournamentId: "$stage.id"`, team slugs and `previousMatches` pointing at `"$qf1.id"`, in one call.
 
 Read tools (any staff role):
 
-| Tool                    | Description                                            |
-| ----------------------- | ------------------------------------------------------ |
-| `search_players`        | Search players by name                                 |
-| `search_teams`          | Search teams by current or former name                 |
-| `list_team_aliases`     | A team's dated former names, oldest first              |
-| `get_player`            | Player profile by slug or id                           |
-| `list_contracts`        | A player's contracts, oldest first, with roles         |
-| `get_team`              | Team profile and roster by slug or id                  |
-| `get_tournaments`       | List tournaments (`activeOnly`, `limit`)               |
-| `get_tournament`        | Tournament detail with matches and participants        |
-| `get_matches`           | Live, upcoming or recently finished matches (`status`) |
-| `get_tournament_prizes` | Prize distribution of a tournament stage               |
-| `get_match_lineups`     | Players who played each side of a match                |
-| `get_team_earnings`     | Team earnings by year, per currency                    |
-| `get_player_earnings`   | Player earnings by year, per currency                  |
-| `list_leagues`          | Leagues with id, name, slug and source                 |
-| `list_events`           | Events, newest first, with their stages                |
-| `get_event`             | Event by id or slug with its stages and league         |
+| Tool                    | Description                                                               |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `search_players`        | Search players by name                                                    |
+| `search_teams`          | Search teams by current or former name                                    |
+| `list_team_aliases`     | A team's dated former names, oldest first                                 |
+| `get_player`            | Player profile by slug or id                                              |
+| `list_contracts`        | A player's contracts, oldest first, with roles                            |
+| `get_team`              | Team profile and roster by slug or id                                     |
+| `get_tournaments`       | List tournaments (`activeOnly`, `limit`)                                  |
+| `get_tournament`        | Tournament detail with matches and participants                           |
+| `get_matches`           | Live, upcoming or recently finished matches (`status`)                    |
+| `get_tournament_prizes` | Prize distribution of a tournament stage                                  |
+| `get_match_lineups`     | Players who played each side of a match                                   |
+| `get_team_earnings`     | Team earnings by year, per currency                                       |
+| `get_player_earnings`   | Player earnings by year, per currency                                     |
+| `list_leagues`          | Leagues with id, name, slug and source                                    |
+| `list_events`           | Events, newest first, with their stages                                   |
+| `get_event`             | Event by id or slug with its stages and league                            |
+| `get_player_history`    | Tournaments, trophies, stage awards and latest matches of a player        |
+| `get_team_history`      | Tournaments, trophies and latest matches of a team                        |
+| `get_match`             | One match with its lineups and per-game stats, by UUID or public number   |
+| `list_transfers`        | Roster moves, newest first, filtered by team, player, type, role or dates |
+| `get_player_stats`      | A player's career game stats, overall and per event and team              |
+| `get_stats_leaderboard` | The /stats leaderboard of players or teams (`format`, `period`, `venue`)  |
+| `get_records`           | The /records book of all-time records (`venue`)                           |
+| `compare_players`       | Two careers side by side with their head-to-head (`era`)                  |
+| `get_on_this_day`       | What happened on a calendar day in past years                             |
 
 News tools (`news.manage`):
 
@@ -139,6 +154,8 @@ A rebrand or a sponsor name is a dated alias of the same team, never a merge or 
 PandaScore is a provider, not a guarantor of the data. Staff correct a wrong PandaScore value with the entity's own update path: `update_match`, `update_tournament`, `update_event`, `update_league`, `update_player` or `update_team`. A correction needs a `sourceUrl` (the official rules, an organiser announcement or a VOD), or a source already recorded on the entity, and becomes the entity source. The entity remembers each corrected field, and later syncs keep the staff value instead of PandaScore's; other fields keep following the sync. An event, a stage's slug, format, participants and bracket links stay with the sync; a stage roster is corrected with `set_tournament_roster`. An unchanged value sent with a correction does not count as one, and `endAt: null` hands a stage end date back to the sync.
 
 Every value carries a public source. `set_source` corrects only the source of a match, a stage, an event, a league, a team, a player or a stage award, without touching its values; the sync never overwrites a source. Other sources are corrected with the tool that owns them: a prize row with `update_tournament_prize` and an empty patch, a stage roster with `set_tournament_roster`, a contract with `update_contract` (the unchanged `startDate` re-sources the arrival, the unchanged `endDate` the departure) and a former name with `update_team_alias`. An approved `create_player`, `update_player`, `create_team` or `update_team` records its `sourceUrl` as the profile source, and an approved `propose_player_award` records it as the award source and replaces the stage's award of the same type, which is how a wrong award is corrected. `get_player`, `get_team`, `list_leagues`, `list_events`, `get_event` and `get_tournament_awards` return these sources.
+
+A pending `create_team` or `create_player` proposal returns an `entityRef` (`proposal:<id>`) that stands for the team or player it will create. Later proposals accept it in place of that id: `create_player` `teamId`, `add_player_to_team`, `create_contract`, `add_team_alias` `teamId`, and the `playerIds` of `set_tournament_roster` and `set_match_lineups`. So a new team, its players and their contracts can be proposed together, in one `batch`, before anything is approved. A reference must name a pending or applied creation of the right kind. Its checks run on approval, once the entity exists; approving the dependent proposal first is refused with the name of the proposal to approve before it, and the admin's bulk approval goes oldest first, so selecting all applies the chain in order. Rejecting a creation also rejects every pending proposal that references it, directly or through another one. The review page names a reference after the entity to create. Direct writes such as `create_match` or `update_tournament` need the real id: run them after approval.
 
 `list_roster_proposals` (`players.manage`, `teams.manage` or `tournaments.manage`) lists proposals by `status` (`pending` by default, `applied` or `rejected`) with the names they reference. Check it together with `search_players` / `search_teams` before proposing, so a pending creation is not proposed twice; an applied creation carries the new `entityId`.
 

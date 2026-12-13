@@ -61,3 +61,13 @@ export const dataSourceUrlField = (description: string) =>
     .max(DATA_SOURCE_URL_MAX_LENGTH)
     .refine(isAcceptedDataSourceUrl, REFUSED_DATA_SOURCE_MESSAGE)
     .describe(description);
+
+export const matchIdField = z.string().min(1).describe("Match UUID.");
+
+export const stageIdField = z.string().min(1).describe("Tournament stage UUID.");
+
+export const playerUuidField = z.uuid().describe("Player UUID.");
+
+export const teamUuidField = z.uuid().describe("Team UUID.");
+
+export const stageUuidField = z.uuid().describe("Tournament stage UUID.");

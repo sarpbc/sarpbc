@@ -53,6 +53,8 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     StatsPlayerLinkService,
     ManualGameService,
     TournamentPlayerStatsService,
+    PlayerCareerStatsService,
+    CachedOverallPlayerStatsRead,
   ],
   imports: [
     RedisModule,

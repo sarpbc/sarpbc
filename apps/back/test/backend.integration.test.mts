@@ -1897,6 +1897,60 @@ describe("backend integration", () => {
         assert.equal(reviewResult.status, "rejected");
         await review(duplicate, "approve", 400);
 
+        const chain = async (teamName: string, playerName: string) => {
+          const batch = await callTool(
+            "batch",
+            {
+              steps: [
+                { id: "team", input: { name: teamName, sourceUrl: source }, tool: "create_team" },
+                {
+                  input: {
+                    effectiveDate: "2026-01-05",
+                    name: playerName,
+                    sourceUrl: source,
+                    teamId: "$team.entityRef",
+                  },
+                  tool: "create_player",
+                },
+              ],
+            },
+            z.object({ steps: z.array(z.object({ result: toolProposal })) }),
+          );
+
+          const [teamProposal, playerProposal] = batch.steps.map(({ result }) => result);
+          assert.ok(teamProposal !== undefined, "the batch proposed the team");
+          assert.ok(playerProposal !== undefined, "the batch proposed the player");
+
+          return { playerProposal, teamProposal };
+        };
+
+        const chained = await chain("MCP Chained", "MCP Chained Player");
+        await review(chained.playerProposal, "approve", 400);
+        const chainedTeam = await review(chained.teamProposal);
+        const chainedPlayer = await review(chained.playerProposal);
+
+        assert.equal(chainedPlayer.status, "applied", "the player applies once their team exists");
+
+        const chainedPlayerRow = await orm.em
+          .fork()
+          .findOneOrFail(rosterRows.Player, { id: chainedPlayer.entityId ?? "" });
+
+        assert.equal(
+          chainedPlayerRow.team?.id,
+          chainedTeam.entityId,
+          "the player joined the new team",
+        );
+
+        const delta = await chain("MCP Delta", "MCP Delta Player");
+        await review(delta.teamProposal, "reject");
+        const afterReject = await request("GET", "/roster-proposals", undefined, staffCookie);
+        assert.ok(
+          !afterReject
+            .json(z.object({ proposals: z.array(z.object({ id: z.string() })) }))
+            .proposals.some(({ id }) => id === delta.playerProposal.proposalId),
+          "rejecting a team rejects the player proposed to join it",
+        );
+
         const created = await applied("create_player", {
           country: "FR",
           name: "MCP Roster Player",

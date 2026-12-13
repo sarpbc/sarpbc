@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { jsonOf as json } from "../../../../test/mcp-result";
 import type { TournamentPlayerStatsService } from "../../../match-stats/application/tournament-player-stats.service";
 import type { MatchService } from "../../../tournament/application/match/match.service";
+import type { GameStatsStore } from "../../../match-stats/application/ports";
 import type { MatchLineupService } from "../../../tournament/application/match/match-lineup.service";
 import type { PlayerAwardService } from "../../../tournament/application/player-award.service";
 import type { EventQueries, TournamentQueries } from "../../../tournament/application/ports";
@@ -75,9 +76,16 @@ const setup = (role: "admin" | "journalist" = "admin") => {
     competition: redistributableCompetition({
       catalogService,
       events: eventQueries,
+      gameStats: { byMatch: vi.fn<GameStatsStore["byMatch"]>() },
       matchLineupService: { find: vi.fn<MatchLineupService["find"]>() },
-      matchService: { list: vi.fn<MatchService["list"]>() },
+      matchService: {
+        findDetail: vi.fn<MatchService["findDetail"]>(),
+        getMatchesByPlayer: vi.fn<MatchService["getMatchesByPlayer"]>(),
+        getMatchesByTeam: vi.fn<MatchService["getMatchesByTeam"]>(),
+        list: vi.fn<MatchService["list"]>(),
+      },
       playerAwardService: {
+        findByPlayerId: vi.fn<PlayerAwardService["findByPlayerId"]>(),
         findByTournamentId: vi.fn<PlayerAwardService["findByTournamentId"]>(),
       },
       tournamentPlayerStatsService: {
@@ -91,6 +99,10 @@ const setup = (role: "admin" | "journalist" = "admin") => {
       tournaments: {
         find: vi.fn<TournamentQueries["find"]>(),
         findById: vi.fn<TournamentQueries["findById"]>(),
+        getTournamentsByPlayer: vi.fn<TournamentQueries["getTournamentsByPlayer"]>(),
+        getTournamentsByTeam: vi.fn<TournamentQueries["getTournamentsByTeam"]>(),
+        getTournamentsWonByPlayer: vi.fn<TournamentQueries["getTournamentsWonByPlayer"]>(),
+        getTournamentsWonByTeam: vi.fn<TournamentQueries["getTournamentsWonByTeam"]>(),
       },
     }),
   });
