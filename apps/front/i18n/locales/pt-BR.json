@@ -220,10 +220,20 @@
         "rounds": "Rodadas do bracket",
         "round": "Rodada {number}",
         "final": "Final",
-        "upper": "Upper bracket",
-        "lower": "Lower bracket",
         "winnerOf": "Vencedor de {match}",
-        "loserOf": "Perdedor de {match}"
+        "loserOf": "Perdedor de {match}",
+        "upperRound": "Rodada {number} da upper",
+        "upperQuarterfinals": "Quartas da upper",
+        "upperSemifinals": "Semifinais da upper",
+        "upperFinal": "Final da upper",
+        "lowerRound": "Rodada {number} da lower",
+        "lowerQuarterfinals": "Quartas da lower",
+        "lowerSemifinals": "Semifinais da lower",
+        "lowerFinal": "Final da lower",
+        "quarterfinals": "Quartas de final",
+        "semifinals": "Semifinais",
+        "grandFinal": "Grande final",
+        "expand": "Tela cheia"
       }
     },
     "discussion": {
@@ -306,7 +316,9 @@
       },
       "noTeam": "Sem time"
     },
-    "entity": {},
+    "entity": {
+      "teamLogo": "Logo de {team}"
+    },
     "spoiler": {
       "hidden": "Placar oculto",
       "resultHidden": "Resultado oculto",
@@ -896,6 +908,7 @@
         "bracketTitle": "Bracket do torneio",
         "bracketEmpty": "O bracket do torneio ainda não está disponível. Volte depois que as partidas forem anunciadas.",
         "noMatches": "Nenhuma partida disponível para este torneio.",
+        "noMatchesHint": "Volte depois que as partidas forem anunciadas.",
         "matchesError": "Não foi possível carregar as partidas deste torneio. Verifique sua conexão e tente de novo.",
         "notFound": "Torneio não encontrado",
         "error": "Não foi possível carregar este torneio. Verifique sua conexão e tente de novo.",

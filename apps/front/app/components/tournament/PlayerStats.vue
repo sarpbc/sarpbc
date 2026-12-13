@@ -321,7 +321,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
       />
     </div>
 
-    <HubCard v-if="pending" class="min-h-row-stack p-2" aria-live="polite">
+    <HubCard v-if="pending" class="min-h-row-stack p-2">
       <div class="flex w-full flex-col gap-2">
         <SSkeleton v-for="index in 6" :key="index" class="h-row" />
       </div>
@@ -350,6 +350,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
               :team-name="overall ? row.player.currentTeam?.name : row.teams[0]?.name"
               :logo="overall ? row.player.currentTeam : row.teams[0]"
               size="xs"
+              :decorative="!overall"
             />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="flex min-w-0 items-center gap-1.5">
@@ -358,13 +359,14 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
                   {{ row.player.name }}
                 </span>
               </span>
-              <HubMeta
-                :parts="[
-                  overall ? null : row.teams[0]?.name,
-                  t('page.tournaments.stats.gamesCount', row.games),
-                ]"
-                class="text-xs text-muted"
-              />
+              <span class="flex min-w-0 gap-x-3 text-xs text-muted">
+                <span v-if="!overall && row.teams[0]" class="truncate">
+                  {{ row.teams[0].name }}
+                </span>
+                <span class="shrink-0">
+                  {{ t("page.tournaments.stats.gamesCount", row.games) }}
+                </span>
+              </span>
             </span>
             <span class="shrink-0 font-medium text-highlighted tabular-nums">
               {{ display(row, metric) }}
@@ -402,6 +404,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
               :logo="row.original.teams[0]"
               size="xs"
               class="me-1"
+              decorative
             />
             <SLink
               v-if="row.original.teams[0].slug"

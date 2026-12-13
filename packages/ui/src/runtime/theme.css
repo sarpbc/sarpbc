@@ -238,6 +238,7 @@
   --outline-color-inverted: var(--ui-border-inverted);
   --stroke-bg: var(--ui-bg);
   --stroke-default: var(--ui-border);
+  --stroke-accented: var(--ui-border-accented);
   --stroke-inverted: var(--ui-border-inverted);
   --fill-bg: var(--ui-bg);
   --fill-default: var(--ui-border);

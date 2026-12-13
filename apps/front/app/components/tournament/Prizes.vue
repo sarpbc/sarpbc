@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { teamPath } from "@sarpbc/utils";
 import type { TournamentDetail } from "@sarpbc/types";
-import { STARTGG_URL } from "~/composables/prizes";
 
 const { tournament } = defineProps<{
   tournament: TournamentDetail;
@@ -46,7 +45,7 @@ const showSection = computed(
         </h2>
       </template>
 
-      <HubCard v-if="pending" aria-live="polite">
+      <HubCard v-if="pending">
         <HubListItem v-for="index in 3" :key="index">
           <div class="flex w-full min-w-0 items-center gap-2">
             <SSkeleton class="h-3.5 w-8 shrink-0" />
@@ -79,7 +78,7 @@ const showSection = computed(
               <span class="w-10 shrink-0 text-sm text-muted tabular-nums">
                 {{ formatPlacement(prize.placement) }}
               </span>
-              <TeamImg :team-name="prize.team.name" :logo="prize.team" size="xs" />
+              <TeamImg :team-name="prize.team.name" :logo="prize.team" size="xs" decorative />
               <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted">
                 {{ prize.team.name }}
               </span>
@@ -89,15 +88,6 @@ const showSection = computed(
             </HubListItem>
           </li>
         </ol>
-        <p
-          v-if="distribution?.source === 'startgg'"
-          class="flex h-row items-center border-b border-separator px-2 text-xs text-muted"
-        >
-          <span>
-            {{ t("common.prizes.dataFrom") }}
-            <SLink :to="STARTGG_URL" external target="_blank">start.gg</SLink>
-          </span>
-        </p>
       </HubCard>
     </HubRail>
   </section>

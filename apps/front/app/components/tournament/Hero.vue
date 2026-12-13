@@ -174,11 +174,16 @@ const showSubscribeCalendar = computed(
               :to="$localePath(championPath)"
               class="inline-flex min-h-10 items-center gap-2 text-highlighted"
             >
-              <TeamImg :team-name="championName" :logo="participantLogo(champion)" size="xs" />
+              <TeamImg
+                :team-name="championName"
+                :logo="participantLogo(champion)"
+                size="xs"
+                decorative
+              />
               {{ championName }}
             </SLink>
             <span v-else class="inline-flex min-h-10 items-center gap-2 text-highlighted">
-              <TeamImg :team-name="championName" size="xs" />
+              <TeamImg :team-name="championName" size="xs" decorative />
               {{ championName }}
             </span>
           </span>

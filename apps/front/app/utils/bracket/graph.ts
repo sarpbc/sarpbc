@@ -7,6 +7,10 @@ export const getMatchWinnerParticipantId = (match: TournamentDetailMatch) => {
     return match.winnerId;
   }
 
+  if (match.status !== "finished") {
+    return null;
+  }
+
   const participantAId = match.sides[0] ?? undefined;
   const participantBId = match.sides[1] ?? undefined;
   const scoreA = getMatchParticipantScore(match.results, participantAId);

@@ -10,6 +10,7 @@ import type { TeamAlias } from "../../domain/team-alias";
 
 export const mapTeamSummary = (team: Team) =>
   ({
+    darkModeImageUrl: team.darkModeImageUrl,
     id: team.id,
     imageUrl: team.imageUrl,
     location: team.location,

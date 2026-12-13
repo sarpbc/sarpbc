@@ -188,7 +188,7 @@ setJsonLd(
 <template>
   <HubPageBody>
     <template v-if="pending">
-      <HubCard class="min-h-row-stack" aria-live="polite">
+      <HubCard class="min-h-row-stack">
         <div class="w-full p-4 animate-pulse flex flex-col gap-3 items-center">
           <div class="h-3 w-32 rounded-control bg-elevated" />
           <div class="h-8 w-full max-w-md rounded-control bg-elevated" />

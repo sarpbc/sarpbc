@@ -1,5 +1,6 @@
 import type { BracketSlot, TournamentDetailMatch } from "@sarpbc/types";
 import { getMatchWinnerParticipantId } from "./graph";
+import { placeRows } from "./even-rows";
 import type { BracketConnector, BracketFeeder, BracketLayoutMatch, BracketZone } from "./types";
 
 export const buildConnectors = (matches: TournamentDetailMatch[], matchIds: Set<string>) =>
@@ -70,13 +71,13 @@ export const finalizeSectionLayout = (
   layoutMatches: BracketLayoutMatch[],
   maxColumn: number,
 ) => {
-  const matchIds = new Set(matches.map((match) => match.id));
-  const maxRow = Math.max(...layoutMatches.map((match) => match.row), 0);
+  const connectors = buildConnectors(matches, new Set(matches.map((match) => match.id)));
+  const spread = placeRows(layoutMatches, connectors);
 
   return {
     columnCount: maxColumn + 1,
-    connectors: buildConnectors(matches, matchIds),
-    matches: layoutMatches,
-    rowCount: maxRow + 2,
+    connectors,
+    height: spread.height,
+    matches: spread.matches,
   };
 };

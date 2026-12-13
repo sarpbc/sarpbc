@@ -136,6 +136,12 @@ const keepOpen = (event: Event) => {
     .sb-modal[data-size="2xl"] {
       max-width: 56rem;
     }
+
+    .sb-modal[data-size="full"] {
+      inset: 1rem;
+      max-width: none;
+      translate: none;
+    }
   }
 
   .sb-modal:focus-visible {

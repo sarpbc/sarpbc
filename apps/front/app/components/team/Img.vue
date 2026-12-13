@@ -8,6 +8,7 @@ interface Props {
   logo?: ThemedLogo | null;
   size?: "xs" | "list" | "sm" | "md" | "lg" | "xl";
   priority?: boolean;
+  decorative?: boolean;
 }
 
 const SIZES = {
@@ -49,7 +50,19 @@ const SIZES = {
   },
 };
 
-const { teamName = null, logo = null, size = "md", priority = false } = defineProps<Props>();
+const {
+  teamName = null,
+  logo = null,
+  size = "md",
+  priority = false,
+  decorative = false,
+} = defineProps<Props>();
+
+const { t } = useI18n();
+
+const alt = computed(() =>
+  decorative || !teamName ? "" : t("components.entity.teamLogo", { team: teamName }),
+);
 
 // WARNING: the server cannot know the theme stored in the browser and hydration does not patch src, so let CSS pick the variant.
 const variants = computed(() => {
@@ -79,7 +92,7 @@ const failedSrcs = ref(new Set<string>());
       <NuxtImg
         v-if="src && !failedSrcs.has(src)"
         :src="src"
-        :alt="`${teamName} logo`"
+        :alt="alt"
         :width="spec.width"
         :height="spec.height"
         :sizes="spec.sizes"
@@ -92,8 +105,9 @@ const failedSrcs = ref(new Set<string>());
         <svg
           v-if="teamName"
           viewBox="0 0 24 24"
-          role="img"
-          :aria-label="`${teamName} logo`"
+          :role="alt ? 'img' : undefined"
+          :aria-label="alt || undefined"
+          :aria-hidden="alt ? undefined : 'true'"
           class="size-full text-muted"
         >
           <path

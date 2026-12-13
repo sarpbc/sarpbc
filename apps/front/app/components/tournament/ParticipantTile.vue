@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { HoverCard, Popover } from "@sarpbc/design";
 import { participantLogo, playerPath, teamPath } from "@sarpbc/utils";
 import type { TournamentParticipantEntry } from "~/utils/tournament-participants";
 
@@ -17,19 +18,22 @@ const soloPlayer = computed(() =>
 
 const teamHref = computed(() => (entry.team ? localePath(teamPath(entry.team.slug)) : null));
 
+// WARNING: a hover card removes its links from the tab order, so a tile with no team page opens its roster on click.
+const overlay = computed(() => (teamHref.value ? HoverCard : Popover));
+
 const tileClass =
   "flex w-full items-center gap-2 px-2 h-row min-h-row border-r border-b border-separator text-default interactive-surface";
 </script>
 
 <template>
   <SLink v-if="soloPlayer" :to="$localePath(playerPath(soloPlayer.slug))" :class="tileClass">
-    <TeamImg :team-name="entry.name" size="sm" />
+    <TeamImg :team-name="entry.name" size="sm" decorative />
     <span class="text-sm font-medium truncate">{{ entry.name }}</span>
   </SLink>
 
-  <SHoverCard v-else v-model:open="open">
+  <component :is="overlay" v-else v-model:open="open">
     <SLink v-if="teamHref" :to="teamHref" :class="tileClass" translate="no">
-      <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" />
+      <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" decorative />
       <span class="text-sm font-medium truncate">{{ entry.name }}</span>
     </SLink>
     <SButton
@@ -38,11 +42,9 @@ const tileClass =
       block
       class="h-row min-h-row justify-start gap-2 border-r border-b border-separator px-2 text-sm"
       :aria-label="t('page.tournaments.id.participants.openRoster', { team: entry.name })"
-      aria-haspopup="dialog"
-      :aria-expanded="open"
     >
       <template #leading>
-        <TeamImg :team-name="entry.name" size="sm" />
+        <TeamImg :team-name="entry.name" size="sm" decorative />
       </template>
       {{ entry.name }}
     </SButton>
@@ -54,7 +56,7 @@ const tileClass =
           :to="teamHref"
           class="flex min-w-0 items-center gap-3 px-3 py-2 text-highlighted transition-none hover:bg-elevated"
         >
-          <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" />
+          <TeamImg :team-name="entry.name" :logo="participantLogo(entry)" size="sm" decorative />
           <span class="flex-1 truncate font-medium" translate="no">{{ entry.name }}</span>
           <Icon name="i-fluent-chevron-right-24-regular" class="size-4 shrink-0 text-muted" />
         </SLink>
@@ -84,5 +86,5 @@ const tileClass =
         </p>
       </div>
     </template>
-  </SHoverCard>
+  </component>
 </template>
