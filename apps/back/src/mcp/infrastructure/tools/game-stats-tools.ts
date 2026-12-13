@@ -12,7 +12,7 @@ import { attachReplayFields } from "../../../match-stats/infrastructure/http/dto
 import { linkStatsPlayerFields } from "../../../match-stats/infrastructure/http/dto/link-stats-player.dto";
 import { setStatsGroupFields } from "../../../match-stats/infrastructure/http/dto/set-stats-group.dto";
 import { defineTool } from "../define-tool";
-import { describeFields } from "./tool-input";
+import { describeFields, matchIdField } from "./tool-input";
 
 const OUTSIDE_EVENT_REASONS: readonly StatsImportUnmatchedReason[] = [
   "unknown_teams",
@@ -223,7 +223,7 @@ export const gameStatsTools = ({
       },
       input: {
         gameNumber: z.number().int().min(1).describe("Game number to remove."),
-        matchId: z.string().min(1).describe("Match UUID."),
+        matchId: matchIdField,
         tournamentId,
       },
       name: "remove_match_game",
@@ -245,7 +245,7 @@ export const gameStatsTools = ({
       },
       input: {
         gameNumber: z.number().int().min(1).describe("Game number of the replay."),
-        matchId: z.string().min(1).describe("Match UUID."),
+        matchId: matchIdField,
         replay: z
           .string()
           .trim()

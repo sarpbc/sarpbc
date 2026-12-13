@@ -13,6 +13,7 @@ import { PlayerComparisonController } from "./http/player-comparison.controller"
 
 @Module({
   controllers: [PlayerComparisonController],
+  exports: [PlayerComparisonService],
   imports: [RosterModule, TournamentModule],
   providers: [
     {

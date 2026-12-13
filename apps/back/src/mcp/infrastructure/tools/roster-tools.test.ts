@@ -458,3 +458,47 @@ describe("merge proposals", () => {
     expect(rosterProposalService.changes).toStrictEqual([]);
   });
 });
+
+describe("entity references", () => {
+  const PROPOSED_TEAM = "proposal:9b2d6c1e-4f3a-4e8b-9c7d-2a1b3c4d5e6f";
+
+  it("returns an entityRef for a pending create proposal", async () => {
+    const { call } = setup("admin");
+
+    const result = await call("create_team", {
+      name: "Karmine Corp",
+      sourceUrl: "https://kcorp.gg/rocket-league",
+    });
+
+    expect(jsonOf(result)).toMatchObject({ entityRef: "proposal:proposal-1", kind: "create_team" });
+  });
+
+  it("lets a proposal name a player or team still to be created", async () => {
+    const { call, rosterProposalService, tool } = setup("admin");
+    const createPlayer = z.object(tool("create_player").inputSchema);
+
+    await call("create_player", {
+      effectiveDate: "2026-10-24",
+      name: "Atow",
+      sourceUrl: "https://kcorp.gg/rocket-league",
+      teamId: PROPOSED_TEAM,
+    });
+
+    expect(rosterProposalService.changes[0]?.change).toMatchObject({ teamId: PROPOSED_TEAM });
+    expect(
+      createPlayer.safeParse({
+        effectiveDate: "2026-10-24",
+        name: "Atow",
+        sourceUrl: "https://kcorp.gg/rocket-league",
+        teamId: "proposal:kc",
+      }).success,
+    ).toBe(false);
+    expect(
+      z.object(tool("update_team").inputSchema).safeParse({
+        name: "KC",
+        sourceUrl: "https://kcorp.gg/rocket-league",
+        teamId: PROPOSED_TEAM,
+      }).success,
+    ).toBe(false);
+  });
+});

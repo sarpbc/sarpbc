@@ -21,7 +21,7 @@ import { tournamentNotFound } from "../redistributable-competition";
 import { adminNewsEditUrl, matchUrl, tournamentUrl } from "../urls";
 import { BODY_TAGS } from "./news-syntax";
 import { resolveMatchParticipantIds } from "./resolve-match-participants";
-import { dataSourceUrlField, describeFields } from "./tool-input";
+import { dataSourceUrlField, describeFields, matchIdField } from "./tool-input";
 import { toPatchedDate } from "../../../common/infrastructure/http/dto/iso-date.schema";
 import {
   bracketLinksSchema,
@@ -30,6 +30,8 @@ import {
 import { isRedistributable } from "../../../common/domain/data-source";
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import { requireUpdateFields } from "./update-fields";
+
+const bestOf = z.number().int().min(1).max(9);
 
 const matchSourceUrlInput = dataSourceUrlField(
   "Public page the match, its schedule or its score was taken from: the organiser's announcement, the official Rocket League rules or the start.gg or PandaScore page. Never Liquipedia, a mirror of it or BLAST.tv.",
@@ -221,11 +223,7 @@ export const writeTools = ({
         .string()
         .min(1)
         .describe("Match display name carrying its round (e.g. Semi-final 1, Grand Final)."),
-      numberOfGames: z
-        .number()
-        .int()
-        .min(1)
-        .max(9)
+      numberOfGames: bestOf
         .nullable()
         .optional()
         .describe("Best-of series length, or null when unknown."),
@@ -274,7 +272,7 @@ export const writeTools = ({
       };
     },
     input: {
-      matchId: z.string().min(1).describe("Match UUID."),
+      matchId: matchIdField,
       winnerId: z.string().min(1).describe("Tournament participant UUID of the winning team."),
     },
     name: "set_match_winner",
@@ -316,7 +314,7 @@ export const writeTools = ({
         )
         .max(MAX_VODS_PER_GAME)
         .describe("VOD links for this game; replaces the existing ones."),
-      matchId: z.string().min(1).describe("Match UUID."),
+      matchId: matchIdField,
     },
     name: "set_match_game_vods",
     permission: "tournaments.manage",
@@ -348,18 +346,14 @@ export const writeTools = ({
         .nullable()
         .optional()
         .describe("End time (ISO 8601), or null."),
-      matchId: z.string().min(1).describe("Match UUID."),
+      matchId: matchIdField,
       name: z
         .string()
         .trim()
         .min(1)
         .optional()
         .describe("Match display name carrying its round (e.g. Semi-final 1, Grand Final)."),
-      numberOfGames: z
-        .number()
-        .int()
-        .min(1)
-        .max(9)
+      numberOfGames: bestOf
         .nullable()
         .optional()
         .describe("Best-of series length, or null when unknown."),
@@ -395,7 +389,7 @@ export const writeTools = ({
       return { entityId: match.id, result: mapMatchListResponse(match), sourceUrl };
     },
     input: {
-      matchId: z.string().min(1).describe("Match UUID."),
+      matchId: matchIdField,
       participantId: z
         .string()
         .min(1)
@@ -439,13 +433,7 @@ export const writeTools = ({
       };
     },
     input: {
-      numberOfGames: z
-        .number()
-        .int()
-        .min(1)
-        .max(9)
-        .optional()
-        .describe("Best-of length given to every generated match."),
+      numberOfGames: bestOf.optional().describe("Best-of length given to every generated match."),
       teams: emptyBracketTeamsSchema.describe("Number of teams in the bracket: 4, 8 or 16."),
       tournamentId: z.string().min(1).describe("Manual stage UUID."),
     },

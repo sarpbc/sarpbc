@@ -1,4 +1,5 @@
 import type { RosterChange, TeamMergeTransfer } from "@sarpbc/types";
+import { proposalRefId } from "../domain/proposal-ref";
 import type { RosterNameIds } from "./ports";
 
 type Kind = RosterChange["kind"];
@@ -77,3 +78,50 @@ const referencesFor = <K extends Kind>(kind: K, change: ChangeMap[K]) => referen
 
 /** Every entity a change names, by the kind of entity. */
 export const referencesOf = (change: RosterChange) => referencesFor(change.kind, change);
+
+type IdMapper = (id: string) => string;
+
+type IdRewriters = { [K in Kind]?: (change: ChangeMap[K], id: IdMapper) => ChangeMap[K] };
+
+const idRewriters: IdRewriters = {
+  add_player_to_team: (change, id) => ({
+    ...change,
+    playerId: id(change.playerId),
+    teamId: id(change.teamId),
+  }),
+  add_team_alias: (change, id) => ({ ...change, teamId: id(change.teamId) }),
+  create_contract: (change, id) => ({
+    ...change,
+    playerId: id(change.playerId),
+    teamId: id(change.teamId),
+  }),
+  create_player: (change, id) =>
+    change.teamId === undefined ? change : { ...change, teamId: id(change.teamId) },
+  set_match_lineups: (change, id) => ({
+    ...change,
+    lineups: change.lineups.map((lineup) => ({ ...lineup, playerIds: lineup.playerIds.map(id) })),
+  }),
+  set_tournament_roster: (change, id) => ({ ...change, playerIds: change.playerIds.map(id) }),
+};
+
+export const acceptsProposalRefs = (kind: Kind) => kind in idRewriters;
+
+const rewrite = <K extends Kind>(kind: K, change: ChangeMap[K], id: IdMapper) =>
+  idRewriters[kind]?.(change, id) ?? change;
+
+export const rewriteEntityIds = (change: RosterChange, id: IdMapper) =>
+  rewrite(change.kind, change, id);
+
+export const referencedProposalIds = (change: RosterChange) => {
+  const { players = [], teams = [] } = referencesOf(change);
+
+  return [
+    ...new Set(
+      [...players, ...teams].flatMap((id) => {
+        const proposalId = proposalRefId(id);
+
+        return proposalId === null ? [] : [proposalId];
+      }),
+    ),
+  ];
+};

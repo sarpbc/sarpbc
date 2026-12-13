@@ -95,12 +95,18 @@ export const setupRosterProposalService = () => {
     findById: async (id) => saved.get(id) ?? null,
     list: async (status) => [...saved.values()].filter((p) => p.status === status),
     names: async () => ({ kc: "Karmine Corp", zen: "zen" }),
+    pendingReferencing: async (proposalIds) =>
+      [...saved.values()].filter(
+        (proposal) =>
+          proposal.status === "pending" &&
+          proposalIds.some((id) => JSON.stringify(proposal.change).includes(`"proposal:${id}"`)),
+      ),
     save: async (proposal) => {
       throwIfFailing("store.save");
 
       if (proposal.id === "") {
         sequence += 1;
-        proposal.id = `proposal-${sequence}`;
+        proposal.id = `00000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`;
       }
 
       saved.set(proposal.id, proposal);
@@ -132,7 +138,12 @@ export const setupRosterProposalService = () => {
   vi.spyOn(players, "joinTeam");
 
   const teams = {
-    create: async () => Object.assign(new Team(), { id: "new-team" }),
+    create: async ({ name }: { name: string }) => {
+      const team = Object.assign(new Team(), { id: "new-team", name });
+      knownTeams.set(team.id, team);
+
+      return team;
+    },
     delete: async (id: string) => {
       throwIfFailing("teams.delete");
       await teamGuard(id);

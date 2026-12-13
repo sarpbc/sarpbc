@@ -1070,3 +1070,181 @@ describe(RosterProposalService, () => {
     });
   });
 });
+
+describe("references to pending create proposals", () => {
+  const source = "https://x.com/KarmineCorp/status/1";
+
+  const proposeTeam = async (context: ReturnType<typeof setup>) => {
+    const team = await context.service.propose(
+      { kind: "create_team", name: "Karmine Corp" },
+      source,
+      "journalist",
+    );
+
+    return { ref: `proposal:${team.id}`, team };
+  };
+
+  it("applies a player who joins a proposed team once the team is approved", async () => {
+    const context = setup();
+    const { service, players } = context;
+    const { team, ref } = await proposeTeam(context);
+
+    const player = await service.propose(
+      {
+        effectiveDate: "2026-10-24",
+        kind: "create_player",
+        name: "Atow",
+        status: "active",
+        teamId: ref,
+      },
+      source,
+      "journalist",
+    );
+
+    expect(player.change).toMatchObject({ teamId: ref });
+    await expect(service.approve(player.id, "admin")).rejects.toThrow(
+      `Approve the create_team proposal "Karmine Corp" (${team.id}) first`,
+    );
+    expect(players.create).not.toHaveBeenCalled();
+
+    await service.approve(team.id, "admin");
+    const approved = await service.approve(player.id, "admin");
+
+    expect(approved.change).toMatchObject({ teamId: "new-team" });
+    expect(players.joinTeam).toHaveBeenCalledWith("new-player", {
+      effectiveDate: "2026-10-24",
+      role: undefined,
+      sourceUrl: source,
+      teamId: "new-team",
+    });
+  });
+
+  it("resolves a reference to an applied proposal when proposing", async () => {
+    const context = setup();
+    const { service } = context;
+    const { team, ref } = await proposeTeam(context);
+    await service.approve(team.id, "admin");
+
+    const contract = await service.propose(
+      { kind: "create_contract", playerId: "zen", startDate: "2024-01-01", teamId: ref },
+      source,
+      "journalist",
+    );
+
+    expect(contract.change).toMatchObject({ teamId: "new-team" });
+  });
+
+  it("refuses a reference in the wrong place or to a proposal that creates nothing", async () => {
+    const context = setup();
+    const { service } = context;
+    const { ref } = await proposeTeam(context);
+
+    const update = await service.propose(
+      { kind: "update_player", name: "zen.", playerId: "zen" },
+      source,
+      "journalist",
+    );
+
+    await expect(
+      service.propose(
+        { kind: "create_contract", playerId: ref, startDate: "2024-01-01", teamId: "kc" },
+        source,
+        "journalist",
+      ),
+    ).rejects.toThrow(InvalidInputError);
+    await expect(
+      service.propose(
+        {
+          effectiveDate: "2026-10-24",
+          kind: "add_player_to_team",
+          playerId: `proposal:${update.id}`,
+          teamId: "kc",
+        },
+        source,
+        "journalist",
+      ),
+    ).rejects.toThrow("only create_player and create_team proposals can be referenced");
+  });
+
+  const proposeChain = async (context: ReturnType<typeof setup>) => {
+    const { service } = context;
+    const { team, ref } = await proposeTeam(context);
+
+    const player = await service.propose(
+      {
+        effectiveDate: "2026-10-24",
+        kind: "create_player",
+        name: "Atow",
+        status: "active",
+        teamId: ref,
+      },
+      source,
+      "journalist",
+    );
+
+    const contract = await service.propose(
+      {
+        kind: "create_contract",
+        playerId: `proposal:${player.id}`,
+        startDate: "2024-01-01",
+        teamId: ref,
+      },
+      source,
+      "journalist",
+    );
+
+    const unrelated = await service.propose(
+      { kind: "create_team", name: "Vitality" },
+      source,
+      "journalist",
+    );
+
+    return { contract, player, team, unrelated };
+  };
+
+  it("rejects every proposal that depends on a rejected one, directly or not", async () => {
+    const context = setup();
+    const { contract, player, team, unrelated } = await proposeChain(context);
+
+    await context.service.reject(team.id, "admin");
+
+    expect(context.saved.get(player.id)?.status).toBe("rejected");
+    expect(context.saved.get(contract.id)?.status).toBe("rejected");
+    expect(context.saved.get(unrelated.id)?.status).toBe("pending");
+  });
+
+  it("leaves a proposal rejected with its dependency as it is when rejected again", async () => {
+    const context = setup();
+    const { contract, team } = await proposeChain(context);
+    await context.service.reject(team.id, "admin");
+
+    await expect(context.service.reject(contract.id, "admin")).resolves.toMatchObject({
+      status: "rejected",
+    });
+  });
+
+  it("names a referenced proposal after what it creates", async () => {
+    const context = setup();
+    const { service } = context;
+    const { ref } = await proposeTeam(context);
+    await service.propose(
+      {
+        alias: {
+          from: "2020-01-01",
+          logoUrl: null,
+          name: "KC",
+          pandascoreId: null,
+          to: "2021-01-01",
+        },
+        kind: "add_team_alias",
+        teamId: ref,
+      },
+      source,
+      "journalist",
+    );
+
+    const { names } = await service.list("pending");
+
+    expect(names[ref]).toBe("Karmine Corp");
+  });
+});

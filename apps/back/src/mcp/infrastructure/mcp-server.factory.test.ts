@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { unconstructed } from "../../../test/doubles";
+import { PlayerComparisonService } from "../../career/application/player-comparison.service";
+import { PlayerCareerStatsService } from "../../match-stats/application/player-career-stats.service";
+import { CachedOverallPlayerStatsRead } from "../../match-stats/infrastructure/cache/cached-overall-player-stats.read";
+import { OnThisDayService } from "../../on-this-day/application/on-this-day.service";
+import { RecordBookService } from "../../records/application/record-book.service";
+import { TransferService } from "../../roster/application/transfer.service";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
@@ -24,6 +30,16 @@ import { McpServerFactory } from "./mcp-server.factory";
 import type { McpServices } from "./mcp-services";
 
 const TOOL_NAMES = [
+  "compare_players",
+  "get_match",
+  "get_on_this_day",
+  "get_player_history",
+  "get_player_stats",
+  "get_records",
+  "get_stats_leaderboard",
+  "get_team_history",
+  "list_transfers",
+  "batch",
   "search_players",
   "search_teams",
   "get_player",
@@ -100,16 +116,36 @@ const services: McpServices = {
   catalogService: unconstructed(ManualCatalogService),
   contractService: unconstructed(ContractService),
   events: { find: unused, list: unused, stageId: unused, uniqueStageId: unused, unsynced: unused },
+  gameStats: {
+    appendReplay: unused,
+    attachment: unused,
+    byMatch: unused,
+    excluded: unused,
+    game: unused,
+    inTournament: unused,
+    links: unused,
+    locations: unused,
+    playerEvents: unused,
+    playerStats: unused,
+    remove: unused,
+    removeReplay: unused,
+    save: unused,
+  },
   manualGameService: unconstructed(ManualGameService),
   manualTournamentService: unconstructed(ManualTournamentService),
   matchLineupService: unconstructed(MatchLineupService),
   matchService: unconstructed(MatchService),
   newsNoteService: unconstructed(NewsNoteService),
   newsService: unconstructed(NewsService),
+  onThisDayService: unconstructed(OnThisDayService),
+  overallPlayerStats: unconstructed(CachedOverallPlayerStatsRead),
   pandascoreNewTournamentsSync: unconstructed(SyncNewTournamentsUseCase),
   pandascoreTournamentSync: unconstructed(SyncPandascoreTournamentUseCase),
   playerAwardService: unconstructed(PlayerAwardService),
+  playerCareerStatsService: unconstructed(PlayerCareerStatsService),
+  playerComparisonService: unconstructed(PlayerComparisonService),
   playerService: unconstructed(PlayerService),
+  recordBookService: unconstructed(RecordBookService),
   rosterProposalService: unconstructed(RosterProposalService),
   statsImportService: unconstructed(StatsImportService),
   statsPlayerLinkService: unconstructed(StatsPlayerLinkService),
@@ -133,6 +169,7 @@ const services: McpServices = {
     searchByName: unused,
     wonOnDay: unused,
   },
+  transferService: unconstructed(TransferService),
 };
 
 describe(McpServerFactory, () => {

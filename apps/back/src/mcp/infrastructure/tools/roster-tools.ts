@@ -26,11 +26,13 @@ import type {
 } from "../../../roster-proposal/application/roster-proposal.service";
 import { defineTool } from "../define-tool";
 import {
+  entityIdField,
   proposalSourceUrlSchema as sourceUrlSchema,
   proposed,
   proposer,
   requireChangePermission,
 } from "./proposals";
+import { playerUuidField, stageUuidField, teamUuidField } from "./tool-input";
 import { requireUpdateFields } from "./update-fields";
 
 const DEFAULT_PLAYER_STATUS = "free_agent" satisfies PlayerStatus;
@@ -220,10 +222,10 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         ),
       input: {
         effectiveDate: effectiveDateSchema,
-        playerId: z.uuid().describe("Player UUID."),
+        playerId: entityIdField("player", "Player UUID."),
         role: contractRoleSchema.optional(),
         sourceUrl: sourceUrlSchema,
-        teamId: z.uuid().describe("Team UUID."),
+        teamId: entityIdField("team", "Team UUID."),
       },
       name: "add_player_to_team",
       permission: "players.manage",
@@ -245,7 +247,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         ),
       input: {
         effectiveDate: effectiveDateSchema,
-        playerId: z.uuid().describe("Player UUID."),
+        playerId: playerUuidField,
         sourceUrl: sourceUrlSchema,
         status: z
           .enum(["free_agent", "retired"])
@@ -298,7 +300,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         role: contractRoleSchema.optional(),
         sourceUrl: sourceUrlSchema,
         status: playerStatusSchema.optional(),
-        teamId: z.uuid().optional().describe("Optional UUID of the team the player joins."),
+        teamId: entityIdField("team", "Optional UUID of the team the player joins.").optional(),
       },
       name: "create_player",
       permission: "players.manage",
@@ -320,7 +322,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
       input: {
         country: countrySchema.optional(),
         name: z.string().min(1).max(255).optional().describe("In-game name."),
-        playerId: z.uuid().describe("Player UUID."),
+        playerId: playerUuidField,
         sourceUrl: sourceUrlSchema,
         status: playerStatusSchema.optional(),
       },
@@ -331,7 +333,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose creating a team. Run search_teams and list_roster_proposals first to avoid duplicates.",
+        "Propose creating a team. Run search_teams and list_roster_proposals first to avoid duplicates. The result carries an entityRef that later proposals (create_player teamId, add_player_to_team, create_contract, add_team_alias) accept before approval; use batch to send them together.",
       handler: async ({ name, country, imageUrl, sourceUrl }, user) =>
         await propose(
           { imageUrl, kind: "create_team", location: country, name },
@@ -367,7 +369,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         imageUrl: z.url().max(255).optional().describe("Logo URL."),
         name: z.string().min(1).max(255).optional().describe("Team name."),
         sourceUrl: sourceUrlSchema,
-        teamId: z.uuid().describe("Team UUID."),
+        teamId: teamUuidField,
       },
       name: "update_team",
       permission: "teams.manage",
@@ -394,7 +396,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
             "Direct https URL of the official logo file (PNG, WebP or SVG). Never Liquipedia.",
           ),
         sourceUrl: sourceUrlSchema,
-        teamId: z.uuid().describe("Team UUID."),
+        teamId: teamUuidField,
         variant: z
           .enum(TEAM_LOGO_VARIANTS)
           .describe("light for display on light backgrounds, dark for dark backgrounds."),
@@ -412,7 +414,10 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
           sourceUrl,
           user.id,
         ),
-      input: teamAliasInput,
+      input: {
+        ...teamAliasInput,
+        teamId: entityIdField("team", "UUID of the team that used the name."),
+      },
       name: "add_team_alias",
       permission: "teams.manage",
       write: true,
@@ -478,11 +483,11 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         endDate: contractDateSchema
           .optional()
           .describe("Date the player left (YYYY-MM-DD). Omit only for the current team."),
-        playerId: z.uuid().describe("Player UUID."),
+        playerId: entityIdField("player", "Player UUID."),
         role: contractRoleSchema.optional(),
         sourceUrl: sourceUrlSchema,
         startDate: contractDateSchema.describe("Date the player joined (YYYY-MM-DD)."),
-        teamId: z.uuid().describe("Team UUID."),
+        teamId: entityIdField("team", "Team UUID."),
       },
       name: "create_contract",
       permission: "players.manage",
@@ -544,10 +549,10 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
           .describe(
             "Award type: mvp, grand_finals_mvp, offensive_mvp, defensive_mvp or breakthrough_player.",
           ),
-        playerId: z.uuid().describe("Player UUID."),
+        playerId: playerUuidField,
         sourceUrl: sourceUrlSchema,
         teamId: z.uuid().describe("UUID of the team the player represented."),
-        tournamentId: z.uuid().describe("Tournament stage UUID."),
+        tournamentId: stageUuidField,
       },
       name: "propose_player_award",
       permission: "tournaments.manage",
@@ -573,7 +578,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose the lineups of one match (series): for each participant, the players who actually played, substitutes and stand-ins included. Nothing changes until a staff member approves it in the admin app; once approved it replaces every lineup of the match, and a participant left out has no lineup. Read get_tournament for the participant ids and rosters and get_match_lineups for the current lineups. A player outside the participant's tournament roster is shown as a stand-in. Every player must already exist: use search_players, and create_player first if needed. start.gg matches and start.gg sources are refused.",
+        "Propose the lineups of one match (series): for each participant, the players who actually played, substitutes and stand-ins included. Nothing changes until a staff member approves it in the admin app; once approved it replaces every lineup of the match, and a participant left out has no lineup. Read get_tournament for the participant ids and rosters and get_match_lineups for the current lineups. A player outside the participant's tournament roster is shown as a stand-in. Every player must exist or be proposed: use search_players, or create_player and pass its entityRef. start.gg matches and start.gg sources are refused.",
       handler: async ({ matchId, lineups, sourceUrl }, user) =>
         await propose({ kind: "set_match_lineups", lineups, matchId }, sourceUrl, user.id),
       input: {
@@ -587,7 +592,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
                   "Tournament participant id of one side of the match, from get_tournament.",
                 ),
               playerIds: z
-                .array(z.uuid())
+                .array(entityIdField("player", "Player UUID."))
                 .max(MAX_LINEUP_PLAYERS)
                 .describe("Player UUIDs who played for this participant, in lineup order."),
             }),
@@ -604,7 +609,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose correcting the roster of one team participant of a tournament stage: the players who played the stage for that team. Works on any stage, PandaScore included. Nothing changes until a staff member approves it in the admin app; once approved it replaces that participant's roster, records sourceUrl as its roster source, and later PandaScore syncs keep it instead of the imported roster. Read get_tournament for the participants and their current rosters. Every player must already exist: use search_players, and create_player first if needed.",
+        "Propose correcting the roster of one team participant of a tournament stage: the players who played the stage for that team. Works on any stage, PandaScore included. Nothing changes until a staff member approves it in the admin app; once approved it replaces that participant's roster, records sourceUrl as its roster source, and later PandaScore syncs keep it instead of the imported roster. Read get_tournament for the participants and their current rosters. Every player must exist or be proposed: use search_players, or create_player and pass its entityRef.",
       handler: async ({ tournamentId, teamId, playerIds, sourceUrl }, user) =>
         await propose(
           { kind: "set_tournament_roster", playerIds, teamId, tournamentId },
@@ -613,7 +618,7 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
         ),
       input: {
         playerIds: z
-          .array(z.uuid())
+          .array(entityIdField("player", "Player UUID."))
           .min(1)
           .describe("Player UUIDs who played the stage for this team, each listed once."),
         sourceUrl: sourceUrlSchema,

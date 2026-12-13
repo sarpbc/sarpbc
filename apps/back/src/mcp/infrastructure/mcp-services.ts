@@ -1,4 +1,12 @@
 import type { Provider } from "@nestjs/common";
+import { PlayerComparisonService } from "../../career/application/player-comparison.service";
+import { CachedOverallPlayerStatsRead } from "../../match-stats/infrastructure/cache/cached-overall-player-stats.read";
+import type { GameStatsStore } from "../../match-stats/application/ports";
+import { PlayerCareerStatsService } from "../../match-stats/application/player-career-stats.service";
+import { GAME_STATS_STORE } from "../../match-stats/infrastructure/game-stats.tokens";
+import { OnThisDayService } from "../../on-this-day/application/on-this-day.service";
+import { RecordBookService } from "../../records/application/record-book.service";
+import { TransferService } from "../../roster/application/transfer.service";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
@@ -38,16 +46,22 @@ const SERVICES = {
   catalogService: ManualCatalogService,
   contractService: ContractService,
   events: query<EventQueries>(EVENT_QUERIES),
+  gameStats: query<GameStatsStore>(GAME_STATS_STORE),
   manualGameService: ManualGameService,
   manualTournamentService: ManualTournamentService,
   matchLineupService: MatchLineupService,
   matchService: MatchService,
   newsNoteService: NewsNoteService,
   newsService: NewsService,
+  onThisDayService: OnThisDayService,
+  overallPlayerStats: CachedOverallPlayerStatsRead,
   pandascoreNewTournamentsSync: SyncNewTournamentsUseCase,
   pandascoreTournamentSync: SyncPandascoreTournamentUseCase,
   playerAwardService: PlayerAwardService,
+  playerCareerStatsService: PlayerCareerStatsService,
+  playerComparisonService: PlayerComparisonService,
   playerService: PlayerService,
+  recordBookService: RecordBookService,
   rosterProposalService: RosterProposalService,
   statsImportService: StatsImportService,
   statsPlayerLinkService: StatsPlayerLinkService,
@@ -55,6 +69,7 @@ const SERVICES = {
   tournamentPlayerStatsService: TournamentPlayerStatsService,
   tournamentPrizeService: TournamentPrizeService,
   tournaments: query<TournamentQueries>(TOURNAMENT_QUERIES),
+  transferService: TransferService,
 };
 
 type Provided<Entry> =

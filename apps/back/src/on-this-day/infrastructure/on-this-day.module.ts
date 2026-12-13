@@ -14,6 +14,7 @@ import { OnThisDayFactPersistence } from "./persistence/on-this-day-fact.store";
 
 @Module({
   controllers: [OnThisDayController, OnThisDayFactController],
+  exports: [OnThisDayService],
   imports: [RosterModule, TournamentModule],
   providers: [
     {

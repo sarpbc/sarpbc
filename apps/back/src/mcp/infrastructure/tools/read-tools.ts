@@ -1,3 +1,4 @@
+import { CONTRACT_ROLES, TRANSFER_TYPES } from "@sarpbc/types";
 import { DEFAULT_PAGE_SIZE } from "@sarpbc/utils";
 import { z } from "zod";
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
@@ -5,6 +6,10 @@ import type { NewsService } from "../../../news/application/news.service";
 import type { ContractService } from "../../../roster/application/contract.service";
 import type { PlayerService } from "../../../roster/application/player.service";
 import type { TeamService } from "../../../roster/application/team.service";
+import type { TransferService } from "../../../roster/application/transfer.service";
+import { mapTransfer } from "../../../roster/infrastructure/http/transfer.mapper";
+import type { Match } from "../../../tournament/domain/match";
+import type { Tournament } from "../../../tournament/domain/tournament";
 import { defineTool } from "../define-tool";
 import {
   mapCareer,
@@ -20,21 +25,46 @@ import {
 import type { RedistributableCompetition } from "../redistributable-competition";
 import { requireByIdOrSlug } from "./find-by-id-or-slug";
 import { PLAYER_TAG, TEAM_TAG } from "./news-syntax";
-import { SEARCH_LIMIT, idOrSlugField, listLimit } from "./tool-input";
+import { SEARCH_LIMIT, idOrSlugField, listLimit, matchIdField, stageIdField } from "./tool-input";
 
 export interface ReadToolServices {
   playerService: Pick<PlayerService, "find" | "findById" | "findBySlug">;
   teamService: Pick<TeamService, "find" | "findById" | "findBySlug">;
   contractService: Pick<ContractService, "getContractsByPlayer">;
   newsService: Pick<NewsService, "findAll" | "findOneAdminByIdOrSlug">;
+  transferService: Pick<TransferService, "findAndCount">;
   competition: RedistributableCompetition;
 }
+
+const latestFirst = (matches: Match[], limit: number) =>
+  matches
+    .toSorted((a, b) => (b.beginAt?.getTime() ?? 0) - (a.beginAt?.getTime() ?? 0))
+    .slice(0, limit)
+    .map(mapMatchListResponse);
+
+const history = (
+  {
+    tournaments,
+    trophies,
+    matches,
+  }: { tournaments: Tournament[]; trophies: Tournament[]; matches: Match[] },
+  limit: number,
+) => ({
+  matches: latestFirst(matches, limit),
+  matchesTotal: matches.length,
+  tournaments: tournaments.map(mapTournamentListItem),
+  trophies: trophies.map(mapTournamentListItem),
+});
+
+const HISTORY_NOTE =
+  "tournaments lists every stage played and trophies the stages won; matches are the latest series first. start.gg tournaments and matches are left out.";
 
 export const readTools = ({
   playerService,
   teamService,
   contractService,
   newsService,
+  transferService,
   competition,
 }: ReadToolServices) => [
   defineTool({
@@ -130,7 +160,7 @@ export const readTools = ({
     description:
       "Get full tournament detail, including matches (each with forfeitedBy: the participant id of the side that forfeited or was disqualified, or null for a played match), the public URL, and format (1v1, 2v2 or 3v3) and registered participants (participant id, display name, team id, slug and name or null for a participant without a team, and players). start.gg tournaments are not returned.",
     handler: async ({ id }) => mapTournamentDetail(await competition.tournament(id)),
-    input: { id: z.string().min(1).describe("Tournament UUID.") },
+    input: { id: stageIdField },
     name: "get_tournament",
   }),
 
@@ -142,7 +172,7 @@ export const readTools = ({
 
       return { prizepool: distribution.prizepool, prizes: distribution.prizes, tournamentId: id };
     },
-    input: { id: z.string().min(1).describe("Tournament UUID.") },
+    input: { id: stageIdField },
     name: "get_tournament_prizes",
   }),
 
@@ -162,7 +192,7 @@ export const readTools = ({
     },
     input: {
       event: z.string().min(1).optional().describe("Event UUID or slug."),
-      tournamentId: z.string().min(1).optional().describe("Tournament stage UUID."),
+      tournamentId: stageIdField.optional(),
     },
     name: "get_tournament_player_stats",
   }),
@@ -184,7 +214,7 @@ export const readTools = ({
         tournamentId: id,
       };
     },
-    input: { id: z.string().min(1).describe("Tournament stage UUID.") },
+    input: { id: stageIdField },
     name: "get_tournament_awards",
   }),
 
@@ -202,8 +232,93 @@ export const readTools = ({
         matchId,
       };
     },
-    input: { matchId: z.string().min(1).describe("Match UUID.") },
+    input: { matchId: matchIdField },
     name: "get_match_lineups",
+  }),
+
+  defineTool({
+    description: `Get a player's competitive history: tournaments, trophies, stage awards and matches. ${HISTORY_NOTE}`,
+    handler: async ({ idOrSlug, matchLimit }) => {
+      const player = await requireByIdOrSlug(playerService, idOrSlug, "Player");
+      const found = await competition.playerHistory(player.id);
+
+      return {
+        ...history(found, matchLimit ?? DEFAULT_PAGE_SIZE),
+        awards: found.awards,
+        player: mapPlayerSummary(player),
+      };
+    },
+    input: { idOrSlug: idOrSlugField("Player", "zen-rl"), matchLimit: listLimit("matches") },
+    name: "get_player_history",
+  }),
+
+  defineTool({
+    description: `Get a team's competitive history: tournaments, trophies and matches. ${HISTORY_NOTE}`,
+    handler: async ({ idOrSlug, matchLimit }) => {
+      const team = await requireByIdOrSlug(teamService, idOrSlug, "Team");
+
+      return {
+        ...history(await competition.teamHistory(team.id), matchLimit ?? DEFAULT_PAGE_SIZE),
+        team: mapTeamSummary(team),
+      };
+    },
+    input: { idOrSlug: idOrSlugField("Team"), matchLimit: listLimit("matches") },
+    name: "get_team_history",
+  }),
+
+  defineTool({
+    description:
+      "Get one match (series) in full: sides, score, status, bracket links, sources and streams, the lineups entered, and the per-game stats imported from Ballchasing (score and each player's goals, assists, saves, shots and demolitions per game). start.gg matches are not returned.",
+    handler: async ({ ref }) => {
+      const { match, games } = await competition.match(ref);
+
+      return {
+        games,
+        lineups: await competition.matchLineups(match.id),
+        match: mapMatchListResponse(match),
+      };
+    },
+    input: {
+      ref: z
+        .string()
+        .min(1)
+        .describe("Match UUID, or the public number at the start of its URL (e.g. 4821)."),
+    },
+    name: "get_match",
+  }),
+
+  defineTool({
+    description:
+      "List roster moves, newest first, as on the public /transfers page: arrivals, departures and moves with dates, roles, teams and sources. Filter by team, player, type, role or dates.",
+    handler: async ({ team, player, from, to, limit, offset, ...filter }) => {
+      const [teamFilter, playerFilter] = await Promise.all([
+        team === undefined ? undefined : requireByIdOrSlug(teamService, team, "Team"),
+        player === undefined ? undefined : requireByIdOrSlug(playerService, player, "Player"),
+      ]);
+
+      const [transfers, count] = await transferService.findAndCount({
+        ...filter,
+        from: from === undefined ? undefined : new Date(from),
+        limit: limit ?? DEFAULT_PAGE_SIZE,
+        offset: offset ?? 0,
+        playerId: playerFilter?.id,
+        teamId: teamFilter?.id,
+        to: to === undefined ? undefined : new Date(to),
+      });
+
+      return { count, transfers: transfers.map(mapTransfer) };
+    },
+    input: {
+      from: z.iso.date().optional().describe("First day to include (YYYY-MM-DD)."),
+      limit: listLimit("transfers"),
+      offset: z.number().int().min(0).optional().describe("Transfers to skip (default 0)."),
+      player: idOrSlugField("Player", "zen-rl").optional(),
+      roles: z.array(z.enum(CONTRACT_ROLES)).min(1).optional().describe("Contract roles to keep."),
+      team: idOrSlugField("Team").optional(),
+      to: z.iso.date().optional().describe("Last day to include (YYYY-MM-DD)."),
+      type: z.enum(TRANSFER_TYPES).optional().describe("Kind of move to keep."),
+    },
+    name: "list_transfers",
   }),
 
   defineTool({

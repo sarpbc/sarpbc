@@ -8,6 +8,7 @@ import {
 import type { RosterProposalService } from "../../../roster-proposal/application/roster-proposal.service";
 import { defineTool } from "../define-tool";
 import { proposalSourceUrlSchema, proposer } from "./proposals";
+import { stageUuidField, teamUuidField } from "./tool-input";
 
 export interface PrizeToolServices {
   rosterProposalService: Pick<RosterProposalService, "propose">;
@@ -59,13 +60,13 @@ export const prizeTools = ({ rosterProposalService }: PrizeToolServices) => {
                 .describe(
                   "Optional player UUIDs from the team's stage roster who share this prize.",
                 ),
-              teamId: z.uuid().describe("Team UUID."),
+              teamId: teamUuidField,
             }),
           )
           .max(MAX_PRIZE_ENTRIES)
           .describe("Every paid placement of the stage."),
         sourceUrl: proposalSourceUrlSchema,
-        tournamentId: z.uuid().describe("Tournament stage UUID."),
+        tournamentId: stageUuidField,
       },
       name: "propose_tournament_prizes",
       permission: "tournaments.manage",
@@ -112,7 +113,7 @@ export const prizeTools = ({ rosterProposalService }: PrizeToolServices) => {
           "Required public source of the corrected row, usually the official Rocket League rules (prize attachments) or the organiser's announcement. Never Liquipedia, a mirror of it or BLAST.tv.",
         ),
         teamId: z.uuid().describe("UUID of the team whose prize row changes."),
-        tournamentId: z.uuid().describe("Tournament stage UUID."),
+        tournamentId: stageUuidField,
       },
       name: "propose_tournament_prize_update",
       permission: "tournaments.manage",

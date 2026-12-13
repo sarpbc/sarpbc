@@ -1,4 +1,7 @@
 import { Module } from "@nestjs/common";
+import { CareerModule } from "../../career/infrastructure/career.module";
+import { OnThisDayModule } from "../../on-this-day/infrastructure/on-this-day.module";
+import { RecordsModule } from "../../records/infrastructure/records.module";
 import { MatchStatsModule } from "../../match-stats/infrastructure/match-stats.module";
 import { RosterModule } from "../../roster/infrastructure/roster.module";
 import { TournamentModule } from "../../tournament/infrastructure/tournament.module";
@@ -15,7 +18,16 @@ import { mcpServicesProvider } from "./mcp-services";
 
 @Module({
   controllers: [McpController, McpConnectionsController, OAuthDiscoveryController],
-  imports: [RosterModule, TournamentModule, NewsModule, RosterProposalModule, MatchStatsModule],
+  imports: [
+    RosterModule,
+    TournamentModule,
+    NewsModule,
+    RosterProposalModule,
+    MatchStatsModule,
+    CareerModule,
+    OnThisDayModule,
+    RecordsModule,
+  ],
   providers: [
     mcpServicesProvider,
     McpServerFactory,

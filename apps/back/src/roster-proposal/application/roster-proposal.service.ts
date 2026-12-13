@@ -24,6 +24,13 @@ import type { TeamService } from "../../roster/application/team.service";
 import type { TeamAliasService } from "../../roster/application/team-alias.service";
 import { teamLogoField } from "../../roster/domain/team-logo";
 import { RosterProposal } from "../domain/roster-proposal";
+import {
+  REFERENCEABLE_KINDS,
+  isProposalRef,
+  isReferenceable,
+  proposalRef,
+  proposalRefId,
+} from "../domain/proposal-ref";
 import type { UserService } from "../../user/application/user.service";
 import type { MatchService } from "../../tournament/application/match/match.service";
 import type { MatchLineupService } from "../../tournament/application/match/match-lineup.service";
@@ -35,7 +42,12 @@ import type { SyncPandascoreTournamentUseCase } from "../../tournament/applicati
 import type { TournamentPrizeService } from "../../tournament/application/tournament-prize.service";
 import { assertPrizeDistribution } from "../../tournament/domain/prize-distribution";
 import type { RosterProposalTransaction, RosterProposalStore } from "./ports";
-import { referencesOf } from "./roster-change-references";
+import {
+  acceptsProposalRefs,
+  referencedProposalIds,
+  referencesOf,
+  rewriteEntityIds,
+} from "./roster-change-references";
 import type { RosterReferences } from "./roster-change-references";
 
 type Kind = RosterChange["kind"];
@@ -160,7 +172,73 @@ export interface TeamLogoProposal {
 
 type PandascoreLinks = Pick<SyncPandascoreTournamentUseCase, "executeByPandascoreId">;
 
-const LIST_LIMIT = 100;
+const resolveRefs = async (proposals: RosterProposalStore, change: RosterChange) => {
+  const references = referencesOf(change);
+  const entityIds = new Map<string, string>();
+  const pending: RosterProposal[] = [];
+  const referenced = referencedProposalIds(change);
+
+  if (referenced.length > 0 && !acceptsProposalRefs(change.kind)) {
+    throw new InvalidInputError(
+      `A ${change.kind} proposal cannot name a player or team that is still only proposed.`,
+    );
+  }
+
+  await mapSequentially(referenced, async (id) => {
+    const dependency = await proposals.findById(id);
+
+    if (!dependency) {
+      throw new NotFoundError(`Roster proposal "${id}" not found`);
+    }
+
+    if (!isReferenceable(dependency.change.kind)) {
+      throw new InvalidInputError(
+        `Proposal ${id} is a ${dependency.change.kind} proposal; only create_player and create_team proposals can be referenced.`,
+      );
+    }
+
+    const field = REFERENCEABLE_KINDS[dependency.change.kind];
+    const ref = proposalRef(id);
+
+    const misplaced = Object.entries(references).some(
+      ([kind, ids]) => kind !== field && (ids ?? []).includes(ref),
+    );
+
+    if (misplaced || !(references[field] ?? []).includes(ref)) {
+      throw new InvalidInputError(
+        `Proposal ${id} creates a ${field === "players" ? "player" : "team"}; reference it only where one is expected.`,
+      );
+    }
+
+    if (dependency.status === "rejected") {
+      throw new InvalidInputError(`Proposal ${id} was rejected, so it creates nothing.`);
+    }
+
+    if (dependency.status === "applied" && dependency.entityId !== null) {
+      entityIds.set(id, dependency.entityId);
+    } else {
+      pending.push(dependency);
+    }
+  });
+
+  const resolved = rewriteEntityIds(change, (id) => {
+    const proposalId = proposalRefId(id);
+
+    return proposalId === null ? id : (entityIds.get(proposalId) ?? id);
+  });
+
+  return { change: resolved, pending };
+};
+
+const LIST_LIMIT = 500;
+
+const concrete = (ids: readonly string[]) => [...new Set(ids)].filter((id) => !isProposalRef(id));
+
+const createdName = (change: RosterChange) =>
+  "name" in change ? (change.name ?? change.kind) : change.kind;
+
+const describeDependency = ({ id, change }: RosterProposal) =>
+  `the ${change.kind} proposal "${createdName(change)}" (${id})`;
 
 export class RosterProposalService {
   constructor(
@@ -188,9 +266,14 @@ export class RosterProposalService {
       throw new InvalidInputError(REFUSED_DATA_SOURCE_MESSAGE);
     }
 
-    const change = await this.summarized(proposed);
+    const { change, pending } = await resolveRefs(this.store, await this.summarized(proposed));
+
     await this.requireReferences(change);
-    await check(this.handlers(), change.kind, change, sourceUrl);
+
+    // WARNING: a check reads the entities a change names; one still to be created is checked on approval.
+    if (pending.length === 0) {
+      await check(this.handlers(), change.kind, change, sourceUrl);
+    }
 
     const proposal: RosterProposal = Object.assign(new RosterProposal(), {
       change,
@@ -232,11 +315,19 @@ export class RosterProposalService {
 
   async list(status: RosterProposalStatus) {
     const proposals = await this.store.list(status, LIST_LIMIT);
-    const references = proposals.map(({ change }) => referencesOf(change));
+    const dependencies = await this.referencedProposals(proposals);
 
-    const ids = (kind: keyof RosterReferences) => [
-      ...new Set(references.flatMap((referenced) => referenced[kind] ?? [])),
+    const references: RosterReferences[] = [
+      ...proposals.map(({ change }) => referencesOf(change)),
+      ...dependencies.flatMap(({ change, entityId }) =>
+        entityId !== null && isReferenceable(change.kind)
+          ? [{ [REFERENCEABLE_KINDS[change.kind]]: [entityId] }]
+          : [],
+      ),
     ];
+
+    const ids = (kind: keyof RosterReferences) =>
+      concrete(references.flatMap((referenced) => referenced[kind] ?? []));
 
     const names = await this.store.names({
       events: ids("events"),
@@ -251,14 +342,34 @@ export class RosterProposalService {
       ],
     });
 
+    for (const { id, change, entityId } of dependencies) {
+      names[proposalRef(id)] =
+        (entityId === null ? undefined : names[entityId]) ?? createdName(change);
+    }
+
     return { names, proposals };
   }
 
   async approve(id: string, reviewerId: string) {
     return await this.transaction.run(async (proposals) => {
       const proposal = await this.reviewable(proposals, id, reviewerId);
+      const deferred = referencedProposalIds(proposal.change).length > 0;
+      const { change: resolved, pending } = await resolveRefs(proposals, proposal.change);
+
+      if (pending.length > 0) {
+        throw new InvalidInputError(
+          `Approve ${pending.map(describeDependency).join(" and ")} first: this proposal names what it creates.`,
+        );
+      }
+
+      proposal.change = resolved;
       // WARNING: a merge approved since the proposal would leave the change on a redirect record.
       await this.requireReferences(proposal.change);
+
+      if (deferred) {
+        await check(this.handlers(), proposal.change.kind, proposal.change, proposal.sourceUrl);
+      }
+
       proposal.approve(reviewerId, new Date());
 
       if (proposal.change.kind === "upload_team_logo") {
@@ -286,16 +397,60 @@ export class RosterProposalService {
   async reject(id: string, reviewerId: string) {
     return await this.transaction.run(async (proposals) => {
       const proposal = await this.reviewable(proposals, id, reviewerId);
-      proposal.reject(reviewerId, new Date());
 
-      if (proposal.change.kind === "upload_team_logo") {
-        await this.logos.discard(proposal.change.logoKey);
+      // WARNING: rejecting a proposal rejects its dependents, which a bulk rejection may name again.
+      if (proposal.status === "rejected") {
+        return proposal;
       }
 
-      await proposals.save(proposal);
+      const at = new Date();
+      await this.rejectOne(proposals, proposal, reviewerId, at);
+
+      const rejectDependents = async (rejectedIds: string[]): Promise<void> => {
+        const referencing = await proposals.pendingReferencing(rejectedIds);
+        const dependents = referencing.filter(({ status }) => status === "pending");
+
+        if (dependents.length === 0) {
+          return;
+        }
+
+        await mapSequentially(dependents, async (dependent) => {
+          await this.rejectOne(proposals, dependent, reviewerId, at);
+        });
+        await rejectDependents(dependents.map((dependent) => dependent.id));
+      };
+
+      await rejectDependents([proposal.id]);
 
       return proposal;
     });
+  }
+
+  private async rejectOne(
+    proposals: RosterProposalStore,
+    proposal: RosterProposal,
+    reviewerId: string,
+    at: Date,
+  ) {
+    proposal.reject(reviewerId, at);
+
+    if (proposal.change.kind === "upload_team_logo") {
+      await this.logos.discard(proposal.change.logoKey);
+    }
+
+    await proposals.save(proposal);
+  }
+
+  private async referencedProposals(listed: RosterProposal[]) {
+    const byId = new Map(listed.map((proposal) => [proposal.id, proposal]));
+    const ids = [...new Set(listed.flatMap(({ change }) => referencedProposalIds(change)))];
+
+    const found = await mapSequentially(
+      ids,
+      async (id) => byId.get(id) ?? (await this.store.findById(id)),
+    );
+
+    return found.filter((proposal) => proposal !== null);
   }
 
   private async reviewable(proposals: RosterProposalStore, id: string, reviewerId: string) {
@@ -628,10 +783,10 @@ export class RosterProposalService {
   private async requireReferences(change: RosterChange) {
     const { players = [], teams = [] } = referencesOf(change);
 
-    await mapSequentially([...new Set(players)], async (id) => {
+    await mapSequentially(concrete(players), async (id) => {
       requireCurrent("Player", id, await this.players.findById(id));
     });
-    await mapSequentially([...new Set(teams)], async (id) => {
+    await mapSequentially(concrete(teams), async (id) => {
       requireCurrent("Team", id, await this.teams.findById(id));
     });
   }

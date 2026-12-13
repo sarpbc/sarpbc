@@ -304,9 +304,16 @@ const reviewOne = async (proposal: RosterProposal, action: ReviewAction) => {
   }
 };
 
+// WARNING: rejecting a proposal also rejects the pending ones that name what it would have created.
+const refreshAfterReject = async (action: ReviewAction) => {
+  if (action === "reject") {
+    await refresh();
+  }
+};
+
 const review = async (proposal: RosterProposal, action: ReviewAction) => {
-  if (!isReviewing(proposal)) {
-    await reviewOne(proposal, action);
+  if (!isReviewing(proposal) && (await reviewOne(proposal, action))) {
+    await refreshAfterReject(action);
   }
 };
 
@@ -336,6 +343,7 @@ const reviewSelected = async (action: ReviewAction) => {
   }
 
   if (reviewed > 0) {
+    await refreshAfterReject(action);
     toast.add({
       color: "success",
       title: t(
