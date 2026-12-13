@@ -1,0 +1,48 @@
+name: Dependency updates
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update dependencies
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      # Version comes from package.json "packageManager" (do not pin here).
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Open the update pull request
+        uses: pnpm/update@v0
+        with:
+          token: ${{ secrets.DEPENDENCY_UPDATES_TOKEN || github.token }}
+          branch: chore/update-dependencies
+          commit-message: "chore(deps): update dependencies"
+          pr-title: "chore(deps): update dependencies"
+          verify: |
+            pnpm run lint
+            pnpm run fmt:check
+            pnpm run typecheck
+            pnpm --filter front run build
+            pnpm --filter admin run build
+        env:
+          CI: true
+          NODE_OPTIONS: --max-old-space-size=8192
