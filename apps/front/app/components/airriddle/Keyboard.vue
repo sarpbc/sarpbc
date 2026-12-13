@@ -103,6 +103,7 @@ const keyClass = (letter: string) => {
       :key="`row-${rowIndex}`"
       class="flex justify-center gap-1"
     >
+      <!-- design-token: keycaps show capital letters like a physical keyboard -->
       <SButton
         v-for="letter in row"
         :key="letter"
@@ -135,6 +136,7 @@ const keyClass = (letter: string) => {
     </div>
 
     <div class="flex justify-center gap-1">
+      <!-- design-token: keycaps show capital letters like a physical keyboard -->
       <SButton
         type="button"
         variant="secondary"

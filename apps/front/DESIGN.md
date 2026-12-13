@@ -138,19 +138,20 @@ Headings in news prose are real `##` / `###` headings, larger than the body text
 
 Hub lists and rails sit on a **4px base** with a modular **row scale**. Tokens live in `app/assets/css/main.css` (`@theme` → Tailwind spacing). Prefer height utilities: `h-row`, `min-h-row`, `h-row-compact`, …
 
-| Token            | CSS variable             | rem                             | px    | Utilities (examples)               | Use                                                                      |
-| ---------------- | ------------------------ | ------------------------------- | ----- | ---------------------------------- | ------------------------------------------------------------------------ |
-| **row**          | `--spacing-row`          | `3.25rem`                       | 52    | `h-row`, `min-h-row`               | Default list row, news link band, match row, toolbar                     |
-| **row-compact**  | `--spacing-row-compact`  | `calc(row × 2/3)` (~`1.833rem`) | ~29.3 | `h-row-compact`                    | Dense rail rows — **3 compact = 2 row** (forum vs news)                  |
-| **row-header**   | `--spacing-row-header`   | `3.5rem`                        | 56    | `h-row-header`, `min-h-row-header` | Page title band (`HubCrossCard`)                                         |
-| **row-dense**    | `--spacing-row-dense`    | `2.5rem`                        | 40    | `h-row-dense`                      | `HubPanel` band and rows of the tables or lists inside a panel           |
-| **row-double**   | `--spacing-row-double`   | `calc(row × 2)`                 | 104   | `h-row-double`                     | Rare 2× cells                                                            |
-| **row-triple**   | `--spacing-row-triple`   | `calc(row × 3)` (~`8.25rem`)    | ~132  | `h-row-triple`                     | Match hero cards (3× default row)                                        |
-| **row-stack**    | `--spacing-row-stack`    | `calc(row × 6)` (`16.5rem`)     | 264   | `min-h-row-stack`                  | Directory empty/error body                                               |
-| **card-s**       | `--spacing-card-s`       | `calc(row × 4)`                 | 176   | `min-h-card-s`                     | Small padded card (`HubCard size="s"`)                                   |
-| **card-m**       | `--spacing-card-m`       | `calc(row × 6)`                 | 264   | `min-h-card-m`                     | Medium padded card (`HubCard size="m"`)                                  |
-| **card-l**       | `--spacing-card-l`       | `calc(row × 8)`                 | 352   | `min-h-card-l`                     | Large padded card / forms (`HubCard size="l"`)                           |
-| **rail-caption** | `--spacing-rail-caption` | `4.5rem`                        | 72    | `h-rail-caption`                   | **Lead** rail only (first in a hub column); = page title 56 + `gap-4` 16 |
+| Token                  | CSS variable                   | rem                             | px    | Utilities (examples)               | Use                                                                      |
+| ---------------------- | ------------------------------ | ------------------------------- | ----- | ---------------------------------- | ------------------------------------------------------------------------ |
+| **row**                | `--spacing-row`                | `3.25rem`                       | 52    | `h-row`, `min-h-row`               | Default list row, news link band, match row, toolbar                     |
+| **row-compact**        | `--spacing-row-compact`        | `calc(row × 2/3)` (~`1.833rem`) | ~29.3 | `h-row-compact`                    | Dense rail rows — **3 compact = 2 row** (forum vs news)                  |
+| **row-header**         | `--spacing-row-header`         | `3.5rem`                        | 56    | `h-row-header`, `min-h-row-header` | Page title band (`HubCrossCard`)                                         |
+| **row-dense**          | `--spacing-row-dense`          | `2.5rem`                        | 40    | `h-row-dense`                      | `HubPanel` band and rows of the tables or lists inside a panel           |
+| **row-compact-double** | `--spacing-row-compact-double` | `calc(row-compact × 2)`         | ~58.7 | `h-row-compact-double`             | Two compact rail rows as one block (RL Career stat bars)                 |
+| **row-double**         | `--spacing-row-double`         | `calc(row × 2)`                 | 104   | `h-row-double`                     | Rare 2× cells                                                            |
+| **row-triple**         | `--spacing-row-triple`         | `calc(row × 3)` (~`8.25rem`)    | ~132  | `h-row-triple`                     | Match hero cards (3× default row)                                        |
+| **row-stack**          | `--spacing-row-stack`          | `calc(row × 6)` (`16.5rem`)     | 264   | `min-h-row-stack`                  | Directory empty/error body                                               |
+| **card-s**             | `--spacing-card-s`             | `calc(row × 4)`                 | 176   | `min-h-card-s`                     | Small padded card (`HubCard size="s"`)                                   |
+| **card-m**             | `--spacing-card-m`             | `calc(row × 6)`                 | 264   | `min-h-card-m`                     | Medium padded card (`HubCard size="m"`)                                  |
+| **card-l**             | `--spacing-card-l`             | `calc(row × 8)`                 | 352   | `min-h-card-l`                     | Large padded card / forms (`HubCard size="l"`)                           |
+| **rail-caption**       | `--spacing-rail-caption`       | `4.5rem`                        | 72    | `h-rail-caption`                   | **Lead** rail only (first in a hub column); = page title 56 + `gap-4` 16 |
 
 Card floors (`card-s` / `card-m` / `card-l`) are **even** multiples of `row`, so they also land on compact rail rows (3 compact = 2 row). `HubCard` draws a separator above its content with the `frame` utility, and nothing below it, painted over the rows so it adds no height and a hovered row never covers it. Each `HubListItem` draws its own top separator (`row-separator`, an inset shadow). `HubCard size` applies the matching `min-h-card-*` and `h-row-snap`, which rounds extra growth to `n × row-double`. List cards stay content-sized: they are exact row stacks.
 
@@ -310,7 +311,7 @@ API messages from NestJS often surface in toasts — keep them actionable (see [
 
 1. Read this file before changing hub chrome, list density, or `/about`.
 2. **Hub vs marketing:** pick one mode per route; don't add hub sidebars to marketing or marketing heroes to `/`.
-3. **Row heights:** only grid-module utilities — no new arbitrary `h-*` / `py-[…]` for list UI. `scripts/lint-hub-row-heights.ts` (wired into `pnpm lint`) bans a fixed list of literal classes (`h-11.25`, `h-11.5`, `h-8.25`, `h-67`, `mt-11`, `leading-5.5`, `py-[`); other arbitrary heights are caught in review.
+3. **Tokens only:** `scripts/lint-design-tokens.ts` (wired into `pnpm lint`) rejects classes that bypass this document: weights other than `font-normal` / `font-medium`, `uppercase` and wide tracking, numbered palette colors and `white` / `black`, literal radii, shadows, `transition-all`, the legacy row heights, and arbitrary values other than grid templates and aspect ratios. A justified exception carries its reason: `<!-- design-token: reason -->` before the element, or `// design-token: reason` above the line.
 4. **Primitives first:** `@sarpbc/design` (`S*`) → existing `Hub*` (`app/components/hub/`) → a new library component or `Hub*` only when reuse is clear.
 5. **i18n:** every user-visible string in every locale.
 6. **States:** empty, loading (skeleton matching layout), error, success — before shipping.

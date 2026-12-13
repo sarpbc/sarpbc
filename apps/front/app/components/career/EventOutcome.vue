@@ -61,7 +61,7 @@ const formatDelta = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
     <ul
       v-if="statRows.length > 0"
-      class="grid h-[calc(var(--spacing-row-compact)*2)] min-h-[calc(var(--spacing-row-compact)*2)] overflow-hidden rounded-control border border-default divide-x divide-(--ui-border)"
+      class="grid h-row-compact-double min-h-row-compact-double overflow-hidden rounded-control border border-default divide-x divide-(--ui-border)"
       :class="deltaGridClass"
     >
       <li

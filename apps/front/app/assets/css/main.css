@@ -15,6 +15,7 @@
   --spacing-row: 3.25rem; /* 52px — news / match / toolbar row */
   /* Exact 2/3 of row so 3 forum rails = 2 news rows. */
   --spacing-row-compact: calc(var(--spacing-row) * 2 / 3);
+  --spacing-row-compact-double: calc(var(--spacing-row-compact) * 2);
   --spacing-row-header: 3.5rem; /* 56px — page title band */
   --spacing-row-dense: 2.5rem; /* 40px — HubPanel band and dense table row */
   --spacing-row-double: calc(var(--spacing-row) * 2);

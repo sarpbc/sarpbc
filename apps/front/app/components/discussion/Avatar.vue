@@ -20,6 +20,7 @@ const hue = computed(() => {
 </script>
 
 <template>
+  <!-- design-token: initials are capital letters -->
   <span
     aria-hidden="true"
     class="grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium uppercase"

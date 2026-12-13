@@ -63,6 +63,7 @@ const copyHex = async () => {
           class="size-32 md:size-40"
         />
       </div>
+      <!-- design-token: the logo sits on its fixed dark background in both themes -->
       <div class="flex min-h-64 items-center justify-center bg-ink-950">
         <img
           src="/sarpbc.png"

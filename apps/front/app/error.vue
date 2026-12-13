@@ -43,6 +43,7 @@ useHead({ title: heading });
 
 <template>
   <NuxtLayout name="marketing">
+    <!-- design-token: the error page centers in the viewport, outside the hub row grid -->
     <section
       class="flex min-h-[60svh] flex-col items-center justify-center text-center"
       aria-labelledby="error-title"
