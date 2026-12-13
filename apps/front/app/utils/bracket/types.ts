@@ -1,7 +1,7 @@
 import type { BracketLinkType, ParticipantRef, TeamSummary } from "@sarpbc/types";
 import type { MatchResult } from "~/types/matches";
 
-export type BracketZone = "upper" | "lower";
+export type BracketZone = "upper" | "lower" | "final";
 
 export interface BracketFeeder {
   matchName: string;
@@ -42,5 +42,5 @@ export interface BracketSectionLayout {
   matches: BracketLayoutMatch[];
   connectors: BracketConnector[];
   columnCount: number;
-  rowCount: number;
+  height: number;
 }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { participantLogo, participantName } from "@sarpbc/utils";
-import type { BracketFeeder, BracketSectionLayout } from "~/utils/bracket/types";
+import type { BracketFeeder, BracketSectionLayout, BracketZone } from "~/utils/bracket/types";
 import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
 import { shortTeamName } from "~/utils/short-team-name";
 import {
@@ -11,52 +11,138 @@ import {
   bracketMatchCenterY,
   bracketMatchLeft,
   bracketMatchTop,
-  bracketTeamRowCenterY,
 } from "~/utils/bracket/geometry";
+
+const { t } = useI18n();
 
 const { layout, tournamentId } = defineProps<{
   layout: BracketSectionLayout;
   tournamentId: string;
 }>();
 
-const containerHeight = computed(() => layout.rowCount * BRACKET_ROW_STEP + BRACKET_MATCH_HEIGHT);
+const HEADER_SPACE = 28;
+
+type RoundKind = "final" | "semifinals" | "quarterfinals" | "round";
+
+type HeaderZone = BracketZone | "single";
+
+const ROUND_KEYS = {
+  final: {
+    final: "grandFinal",
+    quarterfinals: "quarterfinals",
+    round: "round",
+    semifinals: "semifinals",
+  },
+  lower: {
+    final: "lowerFinal",
+    quarterfinals: "lowerQuarterfinals",
+    round: "lowerRound",
+    semifinals: "lowerSemifinals",
+  },
+  single: {
+    final: "final",
+    quarterfinals: "quarterfinals",
+    round: "round",
+    semifinals: "semifinals",
+  },
+  upper: {
+    final: "upperFinal",
+    quarterfinals: "upperQuarterfinals",
+    round: "upperRound",
+    semifinals: "upperSemifinals",
+  },
+} as const satisfies Record<HeaderZone, Record<RoundKind, string>>;
+
+const FUNNEL = [
+  ["final", 1],
+  ["semifinals", 2],
+  ["quarterfinals", 4],
+] as const satisfies [RoundKind, number][];
+
+const roundKinds = (matchCounts: number[]) => {
+  const kinds = matchCounts.map((): RoundKind => "round");
+
+  for (const [step, [kind, maxMatches]] of FUNNEL.entries()) {
+    const index = matchCounts.length - 1 - step;
+    const matchCount = matchCounts[index];
+
+    if (matchCount === undefined || matchCount > maxMatches) {
+      break;
+    }
+
+    kinds[index] = kind;
+  }
+
+  return kinds;
+};
+
+const roundHeaders = computed(() => {
+  const counts = new Map<HeaderZone, Map<number, number>>();
+  const firstRows = new Map<HeaderZone, number>();
+
+  for (const match of layout.matches) {
+    const zone = match.zone ?? "single";
+    const columns = counts.get(zone) ?? new Map<number, number>();
+
+    columns.set(match.column, (columns.get(match.column) ?? 0) + 1);
+    counts.set(zone, columns);
+    firstRows.set(zone, Math.min(match.row, firstRows.get(zone) ?? match.row));
+  }
+
+  return [...counts].flatMap(([zone, columns]) => {
+    const ordered = [...columns].toSorted(([a], [b]) => a - b);
+    const kinds = roundKinds(ordered.map(([, matchCount]) => matchCount));
+
+    return ordered.map(([column], index) => ({
+      column,
+      label: t(`components.tournament.bracket.${ROUND_KEYS[zone][kinds[index] ?? "round"]}`, {
+        number: index + 1,
+      }),
+      top: zone === "lower" ? bracketMatchTop(firstRows.get(zone) ?? 0) : 0,
+      zone,
+    }));
+  });
+});
+
+const containerHeight = computed(() => HEADER_SPACE + layout.height);
 
 const containerWidth = computed(
   () => layout.columnCount * BRACKET_MATCH_WIDTH + (layout.columnCount - 1) * BRACKET_COLUMN_GAP,
 );
 
-const matchTop = (row: number) => bracketMatchTop(row);
+const matchTop = (row: number) => HEADER_SPACE + bracketMatchTop(row);
+
+const centerY = (row: number) => HEADER_SPACE + bracketMatchCenterY(row);
 
 const connectorPaths = computed(() => {
   const matchMap = new Map(layout.matches.map((match) => [match.matchId, match]));
+  const incoming = new Map<string, { linkType: "winner" | "loser"; segments: string[] }>();
 
-  return layout.connectors
-    .map((connector) => {
-      const from = matchMap.get(connector.fromMatchId);
-      const to = matchMap.get(connector.toMatchId);
+  for (const connector of layout.connectors) {
+    const from = matchMap.get(connector.fromMatchId);
+    const to = matchMap.get(connector.toMatchId);
+    const crossesZones = Boolean(from?.zone && to?.zone && from.zone !== to.zone);
 
-      if (!from || !to) {
-        return null;
-      }
-
-      if (from.zone && to.zone && from.zone !== to.zone) {
-        return null;
-      }
-
-      const fromX = bracketMatchLeft(from.column) + BRACKET_MATCH_WIDTH;
-      const fromY = bracketMatchCenterY(from.row);
-
+    if (from && to && !(crossesZones && connector.linkType === "loser")) {
       const toX = bracketMatchLeft(to.column);
-      const toY = bracketTeamRowCenterY(to.row, connector.targetSlot);
+      const midX = toX - BRACKET_COLUMN_GAP / 2;
+      const fromX = bracketMatchLeft(from.column) + BRACKET_MATCH_WIDTH;
+      const fromY = centerY(from.row);
+      const toY = centerY(to.row);
+      const turn = fromY === toY ? "" : ` H ${midX} V ${toY}`;
+      const known = incoming.get(to.matchId);
 
-      const midX = fromX + BRACKET_COLUMN_GAP / 2;
+      incoming.set(to.matchId, {
+        linkType: known?.linkType === "winner" ? "winner" : connector.linkType,
+        segments: [...(known?.segments ?? []), `M ${fromX} ${fromY}${turn} H ${toX}`],
+      });
+    }
+  }
 
-      return {
-        d: `M ${fromX} ${fromY} H ${midX} V ${toY} H ${toX}`,
-        linkType: connector.linkType,
-      };
-    })
-    .filter((path): path is NonNullable<typeof path> => path !== null);
+  return [...incoming.values()].map(({ linkType, segments }) => ({
+    d: segments.join(" "),
+    linkType,
+  }));
 });
 
 const bracketMatchStatus = (match: (typeof layout.matches)[number]) =>
@@ -65,10 +151,6 @@ const bracketMatchStatus = (match: (typeof layout.matches)[number]) =>
     endAt: match.endAt,
     status: match.status,
   });
-
-const { t } = useI18n();
-
-type LayoutMatch = BracketSectionLayout["matches"][number];
 
 const feederLabel = (feeder: BracketFeeder | undefined) => {
   if (!feeder) {
@@ -101,25 +183,29 @@ const feederLabel = (feeder: BracketFeeder | undefined) => {
   }
 };
 
-const zoneOrder = (match: LayoutMatch) => (match.zone === "lower" ? 1 : 0);
+const ZONE_ORDER = { final: 2, lower: 1, single: 0, upper: 0 } as const satisfies Record<
+  HeaderZone,
+  number
+>;
+
+const roundKey = (zone: HeaderZone, column: number) => `${zone}-${column}`;
 
 const rounds = computed(() =>
-  Array.from({ length: layout.columnCount }, (_, column) => ({
-    column,
-    matches: layout.matches
-      .filter((match) => match.column === column)
-      .toSorted((a, b) => zoneOrder(a) - zoneOrder(b) || a.row - b.row),
-  })).filter((round) => round.matches.length > 0),
+  roundHeaders.value
+    .toSorted((a, b) => ZONE_ORDER[a.zone] - ZONE_ORDER[b.zone] || a.column - b.column)
+    .map((header) => ({
+      key: roundKey(header.zone, header.column),
+      label: header.label,
+      matches: layout.matches
+        .filter(
+          (match) => (match.zone ?? "single") === header.zone && match.column === header.column,
+        )
+        .toSorted((a, b) => a.row - b.row),
+    })),
 );
 
 const roundOptions = computed(() =>
-  rounds.value.map((round, index) => ({
-    label:
-      index === rounds.value.length - 1 && round.matches.length === 1
-        ? t("components.tournament.bracket.final")
-        : t("components.tournament.bracket.round", { number: index + 1 }),
-    value: String(round.column),
-  })),
+  rounds.value.map((round) => ({ label: round.label, value: round.key })),
 );
 
 const currentRound = () => {
@@ -128,7 +214,7 @@ const currentRound = () => {
       candidate.matches.some((match) => match.winnerParticipantId === null),
     ) ?? rounds.value.at(-1);
 
-  return String(round?.column ?? 0);
+  return round?.key ?? "";
 };
 
 const selectedRound = ref(currentRound());
@@ -149,18 +235,9 @@ usePageOptionAgentTool({
   options: roundOptions,
 });
 
-const selectedGroups = computed(() => {
-  const matches =
-    rounds.value.find((round) => String(round.column) === selectedRound.value)?.matches ?? [];
-
-  return (["upper", "lower"] as const).flatMap((zone) => {
-    const zoneMatches = matches.filter(
-      (match) => (match.zone === "lower" ? "lower" : "upper") === zone,
-    );
-
-    return zoneMatches.length > 0 ? [{ matches: zoneMatches, zone }] : [];
-  });
-});
+const selectedMatches = computed(
+  () => rounds.value.find((round) => round.key === selectedRound.value)?.matches ?? [],
+);
 </script>
 
 <template>
@@ -173,32 +250,28 @@ const selectedGroups = computed(() => {
         :ariaLabel="t('components.tournament.bracket.rounds')"
       />
     </div>
-    <section v-for="group in selectedGroups" :key="group.zone" class="flex flex-col gap-2">
-      <h3 v-if="selectedGroups.length > 1" class="text-xs text-muted">
-        {{ t(`components.tournament.bracket.${group.zone}`) }}
-      </h3>
-      <TournamentMatchScoreLink
-        v-for="match in group.matches"
-        :key="match.matchId"
-        :match="{ id: match.matchId, publicId: match.publicId, slug: match.slug }"
-        :name="match.name"
-        :team-a-name="match.participantA && participantName(match.participantA)"
-        :team-b-name="match.participantB && participantName(match.participantB)"
-        :team-a-logo="match.participantA && participantLogo(match.participantA)"
-        :team-b-logo="match.participantB && participantLogo(match.participantB)"
-        :team-a-placeholder="feederLabel(match.feederA)"
-        :team-b-placeholder="feederLabel(match.feederB)"
-        :participant-a-id="match.participantAId"
-        :participant-b-id="match.participantBId"
-        :results="match.results"
-        :winner-participant-id="match.winnerParticipantId"
-        :forfeited-by="match.forfeitedBy"
-        :tournament-id="tournamentId"
-        :match-status="bracketMatchStatus(match)"
-        discovery-source="tournament_hub"
-        :discovery-status="bracketMatchStatus(match)"
-      />
-    </section>
+    <TournamentMatchScoreLink
+      bracket
+      v-for="match in selectedMatches"
+      :key="match.matchId"
+      :match="{ id: match.matchId, publicId: match.publicId, slug: match.slug }"
+      :name="match.name"
+      :team-a-name="match.participantA && participantName(match.participantA)"
+      :team-b-name="match.participantB && participantName(match.participantB)"
+      :team-a-logo="match.participantA && participantLogo(match.participantA)"
+      :team-b-logo="match.participantB && participantLogo(match.participantB)"
+      :team-a-placeholder="feederLabel(match.feederA)"
+      :team-b-placeholder="feederLabel(match.feederB)"
+      :participant-a-id="match.participantAId"
+      :participant-b-id="match.participantBId"
+      :results="match.results"
+      :winner-participant-id="match.winnerParticipantId"
+      :forfeited-by="match.forfeitedBy"
+      :tournament-id="tournamentId"
+      :match-status="bracketMatchStatus(match)"
+      discovery-source="tournament_hub"
+      :discovery-status="bracketMatchStatus(match)"
+    />
   </div>
   <div class="hidden w-full overflow-x-auto md:block">
     <div
@@ -220,10 +293,24 @@ const selectedGroups = computed(() => {
           :key="index"
           :d="path.d"
           fill="none"
-          :class="path.linkType === 'loser' ? 'stroke-muted/50' : 'stroke-default'"
+          :class="path.linkType === 'loser' ? 'stroke-default' : 'stroke-accented'"
           stroke-width="1.5"
         />
       </svg>
+
+      <p
+        v-for="header in roundHeaders"
+        :key="`${header.zone}-${header.column}`"
+        class="absolute flex items-center truncate text-xs font-medium text-muted"
+        :style="{
+          left: `${bracketMatchLeft(header.column)}px`,
+          top: `${header.top}px`,
+          height: `${HEADER_SPACE}px`,
+          width: `${BRACKET_MATCH_WIDTH}px`,
+        }"
+      >
+        {{ header.label }}
+      </p>
 
       <div
         v-for="match in layout.matches"

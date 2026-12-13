@@ -16,6 +16,7 @@ const date = z.iso.datetime().transform((value) => new Date(value));
 const nullableText = z.string().nullable();
 
 const team = z.strictObject({
+  darkModeImageUrl: nullableText,
   id: z.string(),
   imageUrl: nullableText,
   location: nullableText,

@@ -121,7 +121,7 @@ const participantRowClass = (participantId: string | null) => {
     :class="[
       'flex flex-col interactive-surface',
       bracket
-        ? 'w-full p-0 bg-muted/70 border-0'
+        ? 'w-full p-0 bg-muted/70 border border-default'
         : compact
           ? 'w-64 min-h-16 p-2 bg-muted/70 border border-transparent hover:border-separator'
           : 'w-full min-w-0 p-2 sm:p-3 bg-muted/70 border border-separator',
@@ -129,6 +129,7 @@ const participantRowClass = (participantId: string | null) => {
     @click="onMatchClick"
   >
     <p v-if="name && !bracket" class="text-xs text-muted truncate">{{ name }}</p>
+    <span v-else-if="name" class="sr-only">{{ name }}</span>
 
     <template v-if="bracket">
       <div
@@ -137,10 +138,10 @@ const participantRowClass = (participantId: string | null) => {
           participantRowClass(participantAId),
         ]"
       >
-        <TeamImg :team-name="teamAName" :logo="teamALogo" size="xs" />
+        <TeamImg :team-name="teamAName" :logo="teamALogo" size="xs" decorative />
         <span
           :class="['truncate text-xs', !teamAName && teamAPlaceholder && 'text-muted']"
-          :title="teamAName ? undefined : (teamAPlaceholder ?? undefined)"
+          :title="teamAName ?? teamAPlaceholder ?? undefined"
           >{{ displayTeamA }}</span
         >
         <template v-if="showScores">
@@ -155,10 +156,10 @@ const participantRowClass = (participantId: string | null) => {
           participantRowClass(participantBId),
         ]"
       >
-        <TeamImg :team-name="teamBName" :logo="teamBLogo" size="xs" />
+        <TeamImg :team-name="teamBName" :logo="teamBLogo" size="xs" decorative />
         <span
           :class="['truncate text-xs', !teamBName && teamBPlaceholder && 'text-muted']"
-          :title="teamBName ? undefined : (teamBPlaceholder ?? undefined)"
+          :title="teamBName ?? teamBPlaceholder ?? undefined"
           >{{ displayTeamB }}</span
         >
         <template v-if="showScores">

@@ -19,6 +19,24 @@
     box-shadow: inset 0 0 0 1px var(--sb-border);
   }
 
+  .sb-tabs[data-overflow-start] {
+    mask-image: linear-gradient(to right, transparent, black 1.5rem);
+  }
+
+  .sb-tabs[data-overflow-end] {
+    mask-image: linear-gradient(to left, transparent, black 1.5rem);
+  }
+
+  .sb-tabs[data-overflow-start][data-overflow-end] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 1.5rem,
+      black calc(100% - 1.5rem),
+      transparent
+    );
+  }
+
   .sb-tabs[data-variant="subtle"] {
     padding: 0;
     box-shadow: none;

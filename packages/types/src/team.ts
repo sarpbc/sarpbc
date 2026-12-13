@@ -12,7 +12,7 @@ export interface TeamLogos {
   logoDarkUrl: string | null;
 }
 
-export interface TeamSummary extends Omit<TeamLogos, "darkModeImageUrl"> {
+export interface TeamSummary extends TeamLogos {
   id: string;
   name: string;
   slug: string;

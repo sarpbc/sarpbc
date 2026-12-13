@@ -9,6 +9,12 @@ interface Props {
 const { tournament } = defineProps<Props>();
 
 const bracketView = computed(() => buildTournamentBracketView(tournament));
+
+const gridLayout = computed(
+  () => bracketView.value.doubleEliminationLayout ?? bracketView.value.upperLayout,
+);
+
+const expanded = ref(false);
 </script>
 
 <template>
@@ -37,9 +43,9 @@ const bracketView = computed(() => buildTournamentBracketView(tournament));
         :key="group.round"
         class="flex flex-col gap-2"
       >
-        <h2 class="text-sm font-medium text-highlighted">
+        <h3 class="text-sm font-medium text-highlighted">
           {{ group.round }}
-        </h2>
+        </h3>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           <TournamentFlatMatchRow
             v-for="match in group.matches"
@@ -51,20 +57,18 @@ const bracketView = computed(() => buildTournamentBracketView(tournament));
       </section>
     </template>
 
-    <template v-else-if="bracketView.format === 'linked-double-elimination'">
-      <TournamentBracketGrid
-        v-if="bracketView.doubleEliminationLayout"
-        :layout="bracketView.doubleEliminationLayout"
-        :tournament-id="tournament.id"
-      />
-    </template>
-
-    <template v-else>
-      <TournamentBracketGrid
-        v-if="bracketView.upperLayout"
-        :layout="bracketView.upperLayout"
-        :tournament-id="tournament.id"
-      />
-    </template>
+    <div v-else-if="gridLayout" class="flex flex-col gap-2">
+      <div class="hidden justify-end md:flex">
+        <SModal v-model:open="expanded" size="full" :title="$t('page.tournaments.id.bracketTitle')">
+          <SButton variant="tertiary" size="sm" icon="i-lucide-maximize-2">
+            {{ $t("components.tournament.bracket.expand") }}
+          </SButton>
+          <template #body>
+            <TournamentBracketGrid :layout="gridLayout" :tournament-id="tournament.id" />
+          </template>
+        </SModal>
+      </div>
+      <TournamentBracketGrid :layout="gridLayout" :tournament-id="tournament.id" />
+    </div>
   </div>
 </template>

@@ -220,10 +220,20 @@
         "rounds": "Bracket rounds",
         "round": "Round {number}",
         "final": "Final",
-        "upper": "Upper bracket",
-        "lower": "Lower bracket",
         "winnerOf": "Winner of {match}",
-        "loserOf": "Loser of {match}"
+        "loserOf": "Loser of {match}",
+        "upperRound": "Upper round {number}",
+        "upperQuarterfinals": "Upper quarterfinals",
+        "upperSemifinals": "Upper semifinals",
+        "upperFinal": "Upper final",
+        "lowerRound": "Lower round {number}",
+        "lowerQuarterfinals": "Lower quarterfinals",
+        "lowerSemifinals": "Lower semifinals",
+        "lowerFinal": "Lower final",
+        "quarterfinals": "Quarterfinals",
+        "semifinals": "Semifinals",
+        "grandFinal": "Grand final",
+        "expand": "Full screen"
       }
     },
     "discussion": {
@@ -306,7 +316,9 @@
       },
       "noTeam": "No team"
     },
-    "entity": {},
+    "entity": {
+      "teamLogo": "{team} logo"
+    },
     "spoiler": {
       "hidden": "Score hidden",
       "resultHidden": "Result hidden",
@@ -896,6 +908,7 @@
         "bracketTitle": "Tournament Bracket",
         "bracketEmpty": "The tournament bracket is not available yet. Check back after matches are announced.",
         "noMatches": "No matches available for this tournament.",
+        "noMatchesHint": "Check back after matches are announced.",
         "matchesError": "Could not load the matches of this tournament. Check your connection and try again.",
         "notFound": "Tournament not found",
         "error": "Could not load this tournament. Check your connection and try again.",

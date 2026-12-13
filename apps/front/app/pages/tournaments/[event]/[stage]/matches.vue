@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { Tournament } from "~/types/tournament";
 import { formatDayHeaderDate } from "~/utils/date-formatter";
+import { resolveMatchDiscoveryStatus } from "~/utils/match-discovery-analytics";
 import { getTournamentStatus } from "~/utils/tournament-status";
 
 const { tournament } = defineProps<{
@@ -42,6 +43,15 @@ const groupedMatches = computed(() => {
   };
 });
 
+const liveMatchIds = computed(
+  () =>
+    new Set(
+      (matches.value ?? [])
+        .filter((match) => resolveMatchDiscoveryStatus(match) === "live")
+        .map((match) => match.id),
+    ),
+);
+
 const isFinished = computed(() => getTournamentStatus(tournament) === "finished");
 
 const displayGroupedMatches = computed(() => {
@@ -64,6 +74,8 @@ const showSectionTitles = computed(
     displayGroupedMatches.value.upcoming.length > 0 &&
     displayGroupedMatches.value.completed.length > 0,
 );
+
+const dayHeadingTag = computed(() => (showSectionTitles.value ? "h3" : "h2"));
 
 const formatDayHeader = (group: { date: Date | null; dateKey: string }) => {
   if (!group.date) {
@@ -92,13 +104,17 @@ const formatDayHeader = (group: { date: Date | null; dateKey: string }) => {
           :key="`upcoming-${dayGroup.dateKey}`"
           class="flex flex-col"
         >
-          <h3 class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted">
+          <component
+            :is="dayHeadingTag"
+            class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted"
+          >
             {{ formatDayHeader(dayGroup) }}
-          </h3>
+          </component>
           <HubCard class="w-full">
             <MatchLinkRows
               :matches="dayGroup.items"
               variant="upcoming"
+              :live-match-ids="liveMatchIds"
               :source="SOURCE"
               :show-date="false"
             />
@@ -118,9 +134,12 @@ const formatDayHeader = (group: { date: Date | null; dateKey: string }) => {
           :key="`completed-${dayGroup.dateKey}`"
           class="flex flex-col"
         >
-          <h3 class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted">
+          <component
+            :is="dayHeadingTag"
+            class="flex h-row min-h-row items-end pb-2 pl-2 text-sm font-medium text-highlighted"
+          >
             {{ formatDayHeader(dayGroup) }}
-          </h3>
+          </component>
           <HubCard class="w-full">
             <MatchLinkRows
               :matches="dayGroup.items"
@@ -136,6 +155,7 @@ const formatDayHeader = (group: { date: Date | null; dateKey: string }) => {
       <SEmptyState
         icon="i-fluent-calendar-clock-24-regular"
         :title="t('page.tournaments.id.noMatches')"
+        :hint="t('page.tournaments.id.noMatchesHint')"
       />
     </HubCard>
   </div>
