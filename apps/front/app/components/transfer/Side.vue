@@ -34,6 +34,7 @@ const caption = computed(() =>
       <Icon name="i-fluent-shield-24-regular" class="size-4 text-dimmed" aria-hidden="true" />
       <span class="sr-only">{{ t("components.transfer.noTeam") }}</span>
     </span>
+    <!-- design-token: 12px would truncate the role in the w-14 transfer column -->
     <span v-if="caption" class="max-w-full truncate text-[10px] leading-3 text-muted">
       {{ caption }}
     </span>
