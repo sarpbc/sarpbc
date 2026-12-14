@@ -124,7 +124,7 @@ export const MatchSchema = defineEntity({
     numberOfGames: p.integer().nullable(),
     officialStreams: p.json().$type<OfficialMatchStream[]>().default([]),
     pandascoreId: p.integer().nullable().unique(),
-    participants: p.manyToMany(TournamentParticipant).fixedOrder(),
+    participants: p.manyToMany(TournamentParticipant).fixedOrder().index(),
     previousMatches: p.oneToMany(BracketLink).mappedBy("match").orderBy({ slot: "asc" }),
     publicId: p.integer().autoincrement().generated("identity").unique(),
     results: p.oneToMany(MatchResult).mappedBy("match"),
