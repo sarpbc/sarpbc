@@ -17,10 +17,17 @@ export const statsFilterQuery = ({ period, format, venue }: StatsFilter) => ({
 export const statsFilterKey = ({ period, format, venue }: StatsFilter) =>
   `${period}-${format ?? ALL}-${venue ?? ALL}`;
 
-export const getPlayerStatsLeaderboard = async (filter: StatsFilter) =>
-  await apiFetch<TournamentPlayerStatsResponse>("/stats/players", {
+/** The overall leaderboard, without each player's team history: the leaderboard shows only the current team. */
+export const getPlayerStatsLeaderboard = async (filter: StatsFilter) => {
+  const stats = await apiFetch<TournamentPlayerStatsResponse>("/stats/players", {
     query: statsFilterQuery(filter),
   });
+
+  return {
+    ...stats,
+    players: stats.players.map((row) => ({ ...row, teams: [] })),
+  } satisfies TournamentPlayerStatsResponse;
+};
 
 const parseStatsPeriod = (value: string, currentYear: number): StatsPeriod => {
   const rolling = STATS_ROLLING_PERIODS.find((period) => period === value);

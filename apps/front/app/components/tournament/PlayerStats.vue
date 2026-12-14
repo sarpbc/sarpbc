@@ -212,7 +212,7 @@ const rows = computed(() => {
     );
 });
 
-const ROWS_PER_PAGE = 100;
+const ROWS_PER_PAGE = 50;
 const page = ref(1);
 
 watch([rows, view], () => {
