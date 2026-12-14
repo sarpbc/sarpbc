@@ -20,6 +20,29 @@ const adminUrl = envOr(process.env.NUXT_PUBLIC_ADMIN_URL, "https://admin.sarpbc.
 
 const contentSwr = { swr: 300 } as const;
 
+// WARNING: not `swr`, which serves an expired page at any age; a page seen days ago would show days-old data to its next visitor.
+const dataCache = { cache: { maxAge: 60, swr: false } } as const;
+const CACHE_MAX_BYTES = 256 * 1024 * 1024;
+
+// WARNING: `/` stays uncached: it redirects first visits by browser language, which a cached render cannot see.
+const DATA_PAGES = [
+  "/countries/**",
+  "/forum",
+  "/forum/post/**",
+  "/matches/**",
+  "/news/**",
+  "/on-this-day",
+  "/player/**",
+  "/records",
+  "/results/**",
+  "/staff/**",
+  "/stats",
+  "/streamers",
+  "/team/**",
+  "/tournaments/**",
+  "/transfers",
+];
+
 type RouteRules = NonNullable<NuxtConfig["routeRules"]>;
 
 const localizedRouteRules = (rules: RouteRules) =>
@@ -205,11 +228,15 @@ export default defineNuxtConfig({
       gzip: true,
     },
     preset: "node-server",
+    storage: {
+      cache: { driver: "lru-cache", maxSize: CACHE_MAX_BYTES },
+    },
   },
 
   routeRules: {
     // WARNING: the prerendered messages URL carries a hash of every locale file, so a translation change gets a new URL.
     "/_i18n/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
+    ...localizedRouteRules(Object.fromEntries(DATA_PAGES.map((path) => [path, dataCache]))),
     ...localizedRouteRules({
       "/about": { appLayout: "marketing", ...contentSwr },
       "/brand": { appLayout: "marketing", ...contentSwr },
