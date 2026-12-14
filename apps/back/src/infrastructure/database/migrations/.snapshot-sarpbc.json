@@ -2528,12 +2528,28 @@
       },
       "indexes": [
         {
+          "columnNames": ["match_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "match_participants_match_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "match_participants_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["tournament_participant_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "match_participants_tournament_participant_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
