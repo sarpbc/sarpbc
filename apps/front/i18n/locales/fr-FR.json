@@ -176,8 +176,7 @@
     },
     "forum": {
       "recentPosts": "Activités récentes",
-      "recentPostsError": "Impossible de charger l'activité récente. Vérifiez votre connexion et réessayez.",
-      "signInToCreate": "Connectez-vous pour créer un post"
+      "recentPostsError": "Impossible de charger l'activité récente. Vérifiez votre connexion et réessayez."
     },
     "game": {
       "sidebarPromo": {
@@ -1255,8 +1254,7 @@
         "seoTitleWithTitle": "{title} - Forum sarpbc.org",
         "seoTitleDefault": "Post du forum - sarpbc.org",
         "seoDescriptionWithTitle": "Lire \"{title}\" dans le forum sarpbc.org",
-        "seoDescriptionDefault": "Post du forum",
-        "signInToReply": "Connectez-vous pour répondre"
+        "seoDescriptionDefault": "Post du forum"
       }
     },
     "profile": {

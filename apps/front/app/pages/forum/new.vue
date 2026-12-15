@@ -10,7 +10,10 @@ const localePath = useLocalePath();
 const user = useUser();
 
 if (!user.value) {
-  navigateTo(localePath("/login"));
+  navigateTo({
+    path: localePath("/login"),
+    query: { redirect: localePath("/forum/new") },
+  });
 }
 
 setPageSeo({

@@ -113,17 +113,16 @@ const onDelete = async () => {
       </template>
 
       <template #actions>
-        <ForumSignInPrompt action="reply">
-          <SButton
-            variant="tertiary"
-            size="sm"
-            icon="i-fluent-arrow-reply-24-regular"
-            class="text-muted"
-            sound="press"
-            :label="$t('components.discussion.reply')"
-            @click="displayReply = !displayReply"
-          />
-        </ForumSignInPrompt>
+        <SButton
+          v-if="user"
+          variant="tertiary"
+          size="sm"
+          icon="i-fluent-arrow-reply-24-regular"
+          class="text-muted"
+          sound="press"
+          :label="$t('components.discussion.reply')"
+          @click="displayReply = !displayReply"
+        />
 
         <SPopover v-model:open="menuOpen">
           <SButton

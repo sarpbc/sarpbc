@@ -191,7 +191,7 @@ const createAccount = async (event: Event) => {
 
         <p class="mt-6 text-sm text-muted">
           {{ $t("page.authentication.alreadyHaveAnAccount") }}
-          <SLink variant="secondary" :to="$localePath('/login')">
+          <SLink variant="secondary" :to="{ path: $localePath('/login'), query: $route.query }">
             {{ $t("page.authentication.login") }}</SLink
           >.
         </p>

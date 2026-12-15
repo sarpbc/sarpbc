@@ -176,8 +176,7 @@
     },
     "forum": {
       "recentPosts": "Recent Activity",
-      "recentPostsError": "Could not load recent activity. Check your connection and try again.",
-      "signInToCreate": "Sign in to create a post"
+      "recentPostsError": "Could not load recent activity. Check your connection and try again."
     },
     "game": {
       "sidebarPromo": {
@@ -1255,8 +1254,7 @@
         "seoTitleWithTitle": "{title} - sarpbc.org Forum",
         "seoTitleDefault": "Forum Post - sarpbc.org",
         "seoDescriptionWithTitle": "Read \"{title}\" in the sarpbc.org forum",
-        "seoDescriptionDefault": "Forum post",
-        "signInToReply": "Sign in to reply"
+        "seoDescriptionDefault": "Forum post"
       }
     },
     "profile": {

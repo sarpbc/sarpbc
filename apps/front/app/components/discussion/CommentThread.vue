@@ -6,11 +6,13 @@ import { findCommentInTree } from "~/utils/comment-tree";
 const {
   targetType,
   targetId,
+  title = null,
   flushTop = false,
   prompts = [],
 } = defineProps<{
   targetType: ReplyTargetType;
   targetId: string;
+  title?: string | null;
   flushTop?: boolean;
   prompts?: readonly string[];
 }>();
@@ -48,6 +50,10 @@ const comments = computed(() => [...(pageData.value?.replies ?? []), ...appended
 const total = computed(() => pageData.value?.total ?? 0);
 const pageSize = computed(() => pageData.value?.limit ?? 25);
 const hasMore = computed(() => comments.value.length < total.value);
+
+const isVisible = computed(
+  () => pending.value || !!error.value || comments.value.length > 0 || !!user.value,
+);
 
 const resetExtraPages = () => {
   loadedExtraPages.value = 0;
@@ -133,60 +139,62 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="w-full flex flex-col gap-4" :aria-label="t('components.discussion.heading')">
-    <div
-      v-if="pending"
-      class="flex flex-col gap-4"
-      :class="{ '-mt-px': flushTop }"
-      aria-live="polite"
-    >
+  <HubRail v-if="isVisible" :title :caption="title ? 'section' : 'none'">
+    <section class="w-full flex flex-col gap-4" :aria-label="t('components.discussion.heading')">
       <div
-        v-for="n in 3"
-        :key="n"
-        class="h-24 border border-separator bg-elevated/40 animate-pulse"
-      />
-    </div>
-
-    <HubCard v-else-if="error">
-      <SErrorState :message="t('components.discussion.error')" @retry="refresh()" />
-    </HubCard>
-
-    <template v-else>
-      <!-- Boxed comments overlap the caption hairline rather than stacking a second rule. -->
-      <div v-if="comments.length" class="flex flex-col gap-4" :class="{ '-mt-px': flushTop }">
-        <DiscussionCommentItem
-          v-for="comment in comments"
-          :key="comment.id"
-          :comment="comment"
-          :target-type="targetType"
-          :target-id="targetId"
-          @changed="onChanged"
+        v-if="pending"
+        class="flex flex-col gap-4"
+        :class="{ '-mt-px': flushTop }"
+        aria-live="polite"
+      >
+        <div
+          v-for="n in 3"
+          :key="n"
+          class="h-24 border border-separator bg-elevated/40 animate-pulse"
         />
-
-        <div v-if="hasMore" class="flex justify-center">
-          <SButton
-            variant="secondary"
-            :loading="loadingMore"
-            :disabled="loadingMore"
-            @click="loadMore"
-          >
-            {{
-              loadingMore
-                ? t("components.discussion.loadingMore")
-                : t("components.discussion.loadMore")
-            }}
-          </SButton>
-        </div>
       </div>
 
-      <HubCard class="min-h-row h-row-grid px-2" :class="user ? 'pb-3' : 'flex items-center'">
-        <DiscussionCommentComposer
-          :target-type="targetType"
-          :target-id="targetId"
-          :placeholder="prompt"
-          @comment-created="onChanged"
-        />
+      <HubCard v-else-if="error">
+        <SErrorState :message="t('components.discussion.error')" @retry="refresh()" />
       </HubCard>
-    </template>
-  </section>
+
+      <template v-else>
+        <!-- Boxed comments overlap the caption hairline rather than stacking a second rule. -->
+        <div v-if="comments.length" class="flex flex-col gap-4" :class="{ '-mt-px': flushTop }">
+          <DiscussionCommentItem
+            v-for="comment in comments"
+            :key="comment.id"
+            :comment="comment"
+            :target-type="targetType"
+            :target-id="targetId"
+            @changed="onChanged"
+          />
+
+          <div v-if="hasMore" class="flex justify-center">
+            <SButton
+              variant="secondary"
+              :loading="loadingMore"
+              :disabled="loadingMore"
+              @click="loadMore"
+            >
+              {{
+                loadingMore
+                  ? t("components.discussion.loadingMore")
+                  : t("components.discussion.loadMore")
+              }}
+            </SButton>
+          </div>
+        </div>
+
+        <HubCard v-if="user" class="min-h-row h-row-grid px-2 pb-3">
+          <DiscussionCommentComposer
+            :target-type="targetType"
+            :target-id="targetId"
+            :placeholder="prompt"
+            @comment-created="onChanged"
+          />
+        </HubCard>
+      </template>
+    </section>
+  </HubRail>
 </template>

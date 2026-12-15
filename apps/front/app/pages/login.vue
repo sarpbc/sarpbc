@@ -123,7 +123,10 @@ const signIn = async (event: Event) => {
 
             <p class="mt-3 text-center text-sm text-muted">
               {{ $t("page.authentication.noAccount") }}
-              <SLink variant="secondary" :to="$localePath('/register')">
+              <SLink
+                variant="secondary"
+                :to="{ path: $localePath('/register'), query: $route.query }"
+              >
                 {{ $t("page.authentication.register") }}</SLink
               >.
             </p>

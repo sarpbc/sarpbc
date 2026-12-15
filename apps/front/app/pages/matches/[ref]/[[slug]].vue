@@ -579,14 +579,13 @@ const scoreboardLabel = computed(() => {
         </HubRail>
       </template>
 
-      <HubRail :title="t('components.discussion.heading')">
-        <DiscussionCommentThread
-          target-type="match"
-          :target-id="match.id"
-          :prompts="discussionPrompts"
-          flush-top
-        />
-      </HubRail>
+      <DiscussionCommentThread
+        :title="t('components.discussion.heading')"
+        target-type="match"
+        :target-id="match.id"
+        :prompts="discussionPrompts"
+        flush-top
+      />
     </div>
   </HubPageBody>
 </template>

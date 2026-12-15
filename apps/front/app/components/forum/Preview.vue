@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { forumPostPath } from "@sarpbc/utils";
 
+const user = useUser();
+
 const {
   data: recentForumActivities,
   error,
@@ -30,6 +32,14 @@ const activities = computed(() => recentForumActivities.value ?? []);
       >
         <div class="min-w-0 flex-1 truncate">{{ activity.title }}</div>
         <div class="shrink-0 tabular-nums text-muted">{{ activity.replyCount }}</div>
+      </HubListItem>
+      <HubListItem
+        v-if="user"
+        size="compact"
+        :to="$localePath('/forum/new')"
+        class="text-xs font-normal text-muted hover:text-highlighted"
+      >
+        {{ $t("page.forum.index.createNewPost") }}
       </HubListItem>
     </HubCard>
   </HubRail>
