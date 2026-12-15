@@ -26,10 +26,6 @@ const toast = useToast();
 const isSubmitting = ref(false);
 const posthog = usePostHog();
 
-// WARNING: wait for the session to resolve so SSR guest HTML hydrates before auth upgrades it.
-const sessionReady = computed(() => user.value !== undefined);
-const isSignedIn = computed(() => !!user.value);
-
 const schema = z.object({
   content: z
     .string()
@@ -138,13 +134,7 @@ const onEnterKey = (event: KeyboardEvent) => {
 
 <template>
   <div class="w-full">
-    <ForumSignInPrompt v-if="sessionReady && !isSignedIn" action="reply" class="inline-flex py-2" />
-    <form
-      v-else-if="isSignedIn"
-      class="w-full flex flex-col gap-2"
-      novalidate
-      @submit.prevent="postComment"
-    >
+    <form class="w-full flex flex-col gap-2" novalidate @submit.prevent="postComment">
       <SFormField :label="null" :error="errors.content" class="w-full">
         <STextarea
           ref="contentInput"

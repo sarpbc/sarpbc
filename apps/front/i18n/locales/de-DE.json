@@ -176,8 +176,7 @@
     },
     "forum": {
       "recentPosts": "Neueste Aktivität",
-      "recentPostsError": "Die neueste Aktivität konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
-      "signInToCreate": "Melde dich an, um einen Beitrag zu erstellen"
+      "recentPostsError": "Die neueste Aktivität konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
     },
     "game": {
       "sidebarPromo": {
@@ -1255,8 +1254,7 @@
         "seoTitleWithTitle": "{title} - sarpbc.org Forum",
         "seoTitleDefault": "Forenbeitrag - sarpbc.org",
         "seoDescriptionWithTitle": "Lies „{title}“ im sarpbc.org Forum",
-        "seoDescriptionDefault": "Forenbeitrag",
-        "signInToReply": "Melde dich an, um zu antworten"
+        "seoDescriptionDefault": "Forenbeitrag"
       }
     },
     "profile": {
