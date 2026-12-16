@@ -26,28 +26,29 @@ const roleLabel = (role: ContractRole) => t(`common.contractRole.${role}`);
           {{ t("page.player.slug.formerTeams") }}
         </h2>
       </template>
-      <div class="flex flex-col divide-y divide-separator border-x border-b border-separator">
-        <div
-          v-for="contract in contracts"
-          :key="contract.id"
-          class="flex flex-row items-center gap-3 p-3"
-        >
+      <HubCard>
+        <HubListItem v-for="contract in contracts" :key="contract.id" class="gap-3">
           <TeamImg :team-name="contract.team.name" :logo="contract.team" size="sm" />
           <div class="flex-1 min-w-0">
-            <SLink :to="$localePath(teamPath(contract.team.slug))">
+            <SLink
+              :to="$localePath(teamPath(contract.team.slug))"
+              class="block w-fit max-w-full truncate text-sm font-medium"
+            >
               {{ contract.team.name }}
             </SLink>
-            <div class="flex flex-wrap gap-x-3 text-sm text-muted">
-              <span v-if="contract.role !== 'active'">{{ roleLabel(contract.role) }}</span>
-              <span>
+            <div class="flex gap-x-3 text-xs text-muted">
+              <span v-if="contract.role !== 'active'" class="shrink-0">{{
+                roleLabel(contract.role)
+              }}</span>
+              <span class="truncate">
                 {{ formatContractDate(contract.startDate) }}
                 {{ t("page.player.slug.contractTo") }}
                 {{ formatContractDate(contract.endDate) }}
               </span>
             </div>
           </div>
-        </div>
-      </div>
+        </HubListItem>
+      </HubCard>
     </HubRail>
   </section>
 </template>
