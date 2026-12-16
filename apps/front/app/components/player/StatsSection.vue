@@ -159,7 +159,7 @@ const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
 
 const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   { header: t("page.player.slug.stats.event"), id: "event", meta: { fill: true, rowHeader: true } },
-  { header: t("page.tournaments.stats.team"), id: "team", meta: { fill: true } },
+  { header: t("page.tournaments.stats.team"), id: "team" },
   ...COLUMNS.map<TableColumn<PlayerEventStats>>((column) => ({
     cell: ({ row }) => display(row.original, column, view.value),
     header: statHeader(column),
@@ -213,7 +213,7 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   <section v-if="!pending && !error && events.length > 0" :aria-labelledby="eventsHeadingId">
     <HubRail>
       <template #caption>
-        <div class="flex w-full items-end justify-between gap-2 pe-2">
+        <div class="flex w-full items-center justify-between gap-2 pe-2">
           <h2 :id="eventsHeadingId">
             {{ t("page.player.slug.stats.byEvent") }}
           </h2>
