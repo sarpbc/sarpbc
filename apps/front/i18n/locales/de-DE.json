@@ -136,6 +136,7 @@
     "results": "Ergebnisse",
     "transfers": "Transfers",
     "stats": "Stats",
+    "ranking": "Rangliste",
     "records": "Rekorde",
     "countries": "Länder",
     "formerly": "Früher {name}",
@@ -1400,6 +1401,39 @@
       "days": "{count} Tag | {count} Tage",
       "empty": "Noch kein Rekord",
       "error": "Die Rekorde konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "ranking": {
+      "title": "Weltrangliste",
+      "seoTitle": "Rocket League Weltrangliste {'|'} sarpbc.org",
+      "description": "Weltrangliste der Rocket-League-Teams nach Ergebnissen: Punkte aus Majors, Weltmeisterschaft und regionalen Events der letzten Monate, die bei Roster-Wechseln den Spielern folgen.",
+      "points": "{points} Pkt.",
+      "showResults": "Ergebnisse von {team}",
+      "earnedWith": "mit {team}",
+      "places": {
+        "winner": "Sieger",
+        "runnerUp": "Zweiter",
+        "top": "Top {place}"
+      },
+      "rules": {
+        "title": "So funktioniert die Rangliste",
+        "points": {
+          "title": "Woher kommen die Punkte?",
+          "text": "Jedes Event bringt dem Sieger eine bestimmte Punktzahl und dem Zweiten, den Top 4, den Top 8 und den Top 16 einen Teil davon. Internationale Events zählen am meisten. Ein regionales Event zählt mehr, wenn seine Region mehr Teams zu dem Event schickt, für das es qualifiziert."
+        },
+        "rosters": {
+          "title": "Was passiert bei einem Roster-Wechsel?",
+          "text": "Ergebnisse gehören den Spielern. Ein Team behält ein Ergebnis, solange mindestens zwei der drei Spieler, die es erzielt haben, für das Team spielen: mit allen dreien ganz, mit zweien zum Teil. Wechseln die Spieler gemeinsam, nehmen sie ihre Ergebnisse mit."
+        },
+        "age": {
+          "title": "Wie lange zählt ein Ergebnis?",
+          "text": "Ein aktuelles Ergebnis zählt voll und verliert dann Monat für Monat an Wert, bis es verfällt."
+        }
+      },
+      "empty": {
+        "title": "Noch kein Team in der Rangliste",
+        "hint": "Teams erscheinen hier, sobald ein gewertetes Event vorbei ist."
+      },
+      "error": "Die Rangliste konnte nicht geladen werden. Versuche es erneut."
     },
     "streamers": {
       "title": "Live-Streamer",

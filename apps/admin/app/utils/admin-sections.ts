@@ -35,6 +35,12 @@ const ADMIN_SECTIONS = [
     permissions: ["tournaments.manage"],
   },
   {
+    icon: "i-fluent-text-number-list-ltr-24-regular",
+    label: "page.nav.ranking",
+    path: "/ranking",
+    permissions: ["tournaments.manage"],
+  },
+  {
     icon: "i-fluent-calendar-star-24-regular",
     label: "page.nav.onThisDay",
     path: "/on-this-day",

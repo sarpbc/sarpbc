@@ -136,6 +136,7 @@
     "results": "Results",
     "transfers": "Transfers",
     "stats": "Stats",
+    "ranking": "Ranking",
     "records": "Records",
     "countries": "Countries",
     "formerly": "Formerly {name}",
@@ -1400,6 +1401,39 @@
       "days": "{count} day | {count} days",
       "empty": "No record yet",
       "error": "Could not load the records. Check your connection and try again."
+    },
+    "ranking": {
+      "title": "World Ranking",
+      "seoTitle": "Rocket League World Ranking {'|'} sarpbc.org",
+      "description": "World ranking of Rocket League teams by results: points from Majors, the World Championship and regional events over recent months, following the players when rosters change.",
+      "points": "{points} pts",
+      "showResults": "Results of {team}",
+      "earnedWith": "with {team}",
+      "places": {
+        "winner": "Winner",
+        "runnerUp": "Runner-up",
+        "top": "Top {place}"
+      },
+      "rules": {
+        "title": "How the Ranking Works",
+        "points": {
+          "title": "Where do the points come from?",
+          "text": "Each event is worth a number of points for its winner, and a share of them for the runner-up, the top 4, the top 8 and the top 16. International events are worth the most. A regional event weighs more when its region sends more teams to the event it qualifies for."
+        },
+        "rosters": {
+          "title": "What happens when a roster changes?",
+          "text": "Results belong to the players. A team holds a result while it fields at least two of the three players who earned it: the whole result with all three, a reduced part with two. When the players move together, their results move with them."
+        },
+        "age": {
+          "title": "How long does a result count?",
+          "text": "A recent result counts in full, then loses value month after month until it expires."
+        }
+      },
+      "empty": {
+        "title": "No ranked team yet",
+        "hint": "Teams appear here once a ranked event is over."
+      },
+      "error": "The ranking could not be loaded. Try again."
     },
     "streamers": {
       "title": "Live streamers",

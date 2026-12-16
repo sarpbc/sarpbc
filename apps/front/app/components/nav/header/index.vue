@@ -79,6 +79,10 @@ const items = computed<NavigationItem[]>(() => [
     to: localePath("/tournaments"),
   },
   {
+    label: t("general.ranking"),
+    to: localePath("/ranking"),
+  },
+  {
     label: t("general.stats"),
     to: localePath("/stats"),
   },

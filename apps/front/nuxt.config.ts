@@ -33,6 +33,7 @@ const DATA_PAGES = [
   "/news/**",
   "/on-this-day",
   "/player/**",
+  "/ranking",
   "/records",
   "/results/**",
   "/staff/**",
