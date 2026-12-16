@@ -45,9 +45,9 @@ const accountLinksUrl = computed(() =>
 
 type View = "totals" | "perGame";
 
-type Count = keyof PlayerStatCounts;
+type Count = Exclude<keyof PlayerStatCounts, "shots">;
 
-type Column = "games" | Count | "shootingPercentage" | "goalParticipation";
+type Column = "games" | Count | "goalParticipation";
 
 type SortKey = "player" | "team" | Column;
 
@@ -56,13 +56,11 @@ const COLUMNS: readonly Column[] = [
   "goals",
   "assists",
   "saves",
-  "shots",
-  "shootingPercentage",
   "demolitions",
   "goalParticipation",
 ];
 
-const PERCENTAGES: ReadonlySet<Column> = new Set(["shootingPercentage", "goalParticipation"]);
+const PERCENTAGES: ReadonlySet<Column> = new Set(["goalParticipation"]);
 const ALL_TEAMS = "all";
 
 const view = ref<View>("totals");
@@ -163,7 +161,6 @@ const value = (row: TournamentPlayerStats, column: Column) => {
       return row.games;
     }
 
-    case "shootingPercentage":
     case "goalParticipation": {
       return row[column];
     }
@@ -171,7 +168,6 @@ const value = (row: TournamentPlayerStats, column: Column) => {
     case "goals":
     case "assists":
     case "saves":
-    case "shots":
     case "demolitions": {
       return view.value === "totals" ? row.totals[column] : row.perGame[column];
     }
@@ -230,7 +226,12 @@ const averageFormat = computed(
 );
 
 const percentFormat = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1, style: "percent" }),
+  () =>
+    new Intl.NumberFormat(locale.value, {
+      maximumFractionDigits: 1,
+      minimumFractionDigits: 1,
+      style: "percent",
+    }),
 );
 
 const listFormat = computed(() => new Intl.ListFormat(locale.value, { type: "conjunction" }));
@@ -258,7 +259,17 @@ const display = (row: TournamentPlayerStats, column: Column) => {
 
 const hasStats = computed(() => (stats?.players.length ?? 0) > 0);
 
+const rank = (index: number) =>
+  numberFormat.value.format((page.value - 1) * ROWS_PER_PAGE + index + 1);
+
 const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
+  {
+    cell: ({ row }) => rank(row.index),
+    enableSorting: false,
+    header: () => h("span", { class: "sr-only" }, t("page.tournaments.stats.rank")),
+    id: "rank",
+    meta: { align: "end" },
+  },
   {
     header: t("page.tournaments.stats.player"),
     id: "player",
@@ -287,7 +298,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-2">
+  <div class="@container flex w-full flex-col gap-2">
     <div
       v-if="$slots.filters || (!overall && hasStats)"
       class="flex flex-wrap items-center gap-2 px-2"
@@ -311,7 +322,11 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
       />
     </div>
 
-    <div v-if="hasStats && !pending && !error" class="flex items-center gap-2 px-2 md:hidden">
+    <div
+      v-if="hasStats && !pending && !error"
+      class="flex items-center gap-2 px-2"
+      :class="overall ? '@md:hidden' : '@lg:hidden'"
+    >
       <SSelect
         :model-value="metric"
         :items="metricOptions"
@@ -340,18 +355,16 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
     </HubCard>
 
     <HubCard v-else class="flex flex-col">
-      <ol class="flex flex-col md:hidden" :aria-label="caption">
+      <ol
+        class="flex flex-col"
+        :class="overall ? '@md:hidden' : '@lg:hidden'"
+        :aria-label="caption"
+      >
         <li v-for="(row, index) in pageRows" :key="row.player.id">
           <HubListItem :to="$localePath(playerPath(row.player.slug))" class="min-w-0 gap-3">
             <span class="w-6 shrink-0 text-right text-sm text-muted tabular-nums">
-              {{ (page - 1) * ROWS_PER_PAGE + index + 1 }}
+              {{ rank(index) }}
             </span>
-            <TeamImg
-              :team-name="overall ? row.player.currentTeam?.name : row.teams[0]?.name"
-              :logo="overall ? row.player.currentTeam : row.teams[0]"
-              size="xs"
-              :decorative="!overall"
-            />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="flex min-w-0 items-center gap-1.5">
                 <FlagIcon :nationality="row.player.nationality" class="shrink-0" />
@@ -381,35 +394,27 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
         :columns="columns"
         :data="pageRows"
         fit
-        class="hidden md:block"
+        sticky
+        class="hidden"
+        :class="overall ? '@md:block' : '@lg:block'"
       >
         <template #player-cell="{ row }">
           <span class="flex min-w-0 items-center gap-2">
-            <TeamImg
-              v-if="overall"
-              :team-name="row.original.player.currentTeam?.name"
-              :logo="row.original.player.currentTeam"
-              size="xs"
-            />
             <FlagIcon :nationality="row.original.player.nationality" class="shrink-0" />
-            <SLink :to="$localePath(playerPath(row.original.player.slug))" class="truncate">
+            <SLink
+              :to="$localePath(playerPath(row.original.player.slug))"
+              class="truncate text-default after:absolute after:inset-0 hover:text-highlighted"
+            >
               {{ row.original.player.name }}
             </SLink>
           </span>
         </template>
         <template #team-cell="{ row }">
           <span v-if="row.original.teams[0]" class="flex min-w-0 items-center gap-1">
-            <TeamImg
-              :team-name="row.original.teams[0].name"
-              :logo="row.original.teams[0]"
-              size="xs"
-              class="me-1"
-              decorative
-            />
             <SLink
               v-if="row.original.teams[0].slug"
               :to="$localePath(teamPath(row.original.teams[0].slug))"
-              class="truncate"
+              class="relative z-1 truncate"
             >
               {{ row.original.teams[0].name }}
             </SLink>
@@ -417,7 +422,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
             <STooltip v-if="row.original.teams.length > 1" :text="formerTeams(row.original)">
               <span
                 tabindex="0"
-                class="shrink-0 text-xs text-muted"
+                class="relative z-1 shrink-0 text-xs text-muted"
                 :aria-label="formerTeams(row.original)"
               >
                 +{{ row.original.teams.length - 1 }}

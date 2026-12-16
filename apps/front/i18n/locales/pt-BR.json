@@ -903,7 +903,7 @@
         "seoTitleMatches": "Partidas e resultados {tournamentName} {'|'} sarpbc.org",
         "seoDescriptionMatches": "Todas as partidas de Rocket League de {tournamentName} no sarpbc.org: agenda, placares das séries e resultados, rodada a rodada.",
         "seoTitleStats": "Stats dos jogadores {tournamentName} {'|'} sarpbc.org",
-        "seoDescriptionStats": "Stats dos jogadores de Rocket League em {tournamentName} no sarpbc.org: gols, assistências, defesas, chutes e pontuação ao longo do evento.",
+        "seoDescriptionStats": "Stats dos jogadores de Rocket League em {tournamentName} no sarpbc.org: gols, assistências, defesas e pontuação ao longo do evento.",
         "bracketTitle": "Bracket do torneio",
         "bracketEmpty": "O bracket do torneio ainda não está disponível. Volte depois que as partidas forem anunciadas.",
         "noMatches": "Nenhuma partida disponível para este torneio.",
@@ -945,6 +945,7 @@
       "stats": {
         "tab": "Stats",
         "caption": "Stats dos jogadores nos jogos do torneio",
+        "rank": "Posição",
         "player": "Jogador",
         "team": "Time",
         "stage": "Fase",
@@ -960,8 +961,6 @@
           "goals": "Gols",
           "assists": "Assistências",
           "saves": "Defesas",
-          "shots": "Chutes",
-          "shootingPercentage": "% de aproveitamento",
           "demolitions": "Demolições",
           "goalParticipation": "Participação em gols"
         },
@@ -981,14 +980,6 @@
           "saves": {
             "short": "Def",
             "label": "Defesas"
-          },
-          "shots": {
-            "short": "Ch",
-            "label": "Chutes"
-          },
-          "shootingPercentage": {
-            "short": "Ch%",
-            "label": "Aproveitamento de chutes"
           },
           "demolitions": {
             "short": "D",
@@ -1157,10 +1148,6 @@
             "saves": {
               "short": "Def",
               "label": "Defesas"
-            },
-            "shots": {
-              "short": "Ch",
-              "label": "Chutes"
             },
             "demolitions": {
               "short": "D",
@@ -1343,7 +1330,7 @@
       "empty": "Ainda não há stats de jogadores.",
       "seo": {
         "title": "Ranking de stats dos jogadores de Rocket League {'|'} sarpbc.org",
-        "description": "Compare os jogadores dos esports de Rocket League no sarpbc.org: gols, assistências, defesas, chutes, demolições e aproveitamento de chutes nos jogos de torneios."
+        "description": "Compare os jogadores dos esports de Rocket League no sarpbc.org: gols, assistências, defesas, demolições e participação em gols nos jogos de torneios."
       }
     },
     "countries": {
