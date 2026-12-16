@@ -832,6 +832,78 @@
     "permissions": []
   },
   {
+    "controller": "\"ranking-weights\"",
+    "verb": "DELETE",
+    "path": "\"categories/:id\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "GET",
+    "path": "\"categories\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "GET",
+    "path": "\"events\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "GET",
+    "path": "\"settings\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "PATCH",
+    "path": "\"categories/:id\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "POST",
+    "path": "\"categories\"",
+    "status": "HttpStatus.CREATED",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "PUT",
+    "path": "\"events/:id\"",
+    "status": "HttpStatus.NO_CONTENT",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "verb": "PUT",
+    "path": "\"settings\"",
+    "status": null,
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"tournaments.manage\""]
+  },
+  {
+    "controller": "\"ranking\"",
+    "verb": "GET",
+    "path": "\"\"",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
     "controller": "\"records\"",
     "verb": "GET",
     "path": "\"\"",

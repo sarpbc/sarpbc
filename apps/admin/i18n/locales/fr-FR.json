@@ -93,7 +93,8 @@
       "backToSite": "Retour au site",
       "users": "Utilisateurs",
       "streamers": "Streamers en direct",
-      "onThisDay": "Ce jour-là"
+      "onThisDay": "Ce jour-là",
+      "ranking": "Classement mondial"
     },
     "search": {
       "title": "Recherche",
@@ -1442,6 +1443,52 @@
       "allow": "Autoriser",
       "deny": "Refuser",
       "failed": "Impossible d’enregistrer votre choix. Relancez la connexion depuis votre assistant."
+    },
+    "ranking": {
+      "title": "Classement mondial",
+      "description": "Une équipe gagne des points quand elle se place dans un événement : les points de la catégorie de l'événement, multipliés par la part de son classement, puis réduits à mesure que le résultat vieillit. Les points suivent les joueurs : une équipe les garde tant qu'elle aligne au moins deux des joueurs qui les ont gagnés.",
+      "save": "Enregistrer",
+      "saved": "Classement mis à jour",
+      "failed": "Impossible de mettre à jour le classement.",
+      "loadError": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
+      "categories": {
+        "title": "Poids des événements",
+        "hint": "Points du vainqueur de l'événement. Modifier une catégorie recalcule tous ses événements, y compris passés : pour changer le poids à partir d'une nouvelle saison, créez une autre catégorie.",
+        "name": "Nom de la catégorie",
+        "newName": "Nouvelle catégorie",
+        "points": "Points du vainqueur",
+        "add": "Ajouter",
+        "delete": {
+          "label": "Supprimer {name}",
+          "title": "Supprimer la catégorie",
+          "confirmButton": "Supprimer",
+          "confirm": "Supprimer la catégorie {name} ? Ses événements ne compteront plus dans le classement tant que vous ne leur en donnez pas une autre."
+        }
+      },
+      "settings": {
+        "title": "Placements, rosters et ancienneté",
+        "firstShare": "Vainqueur (%)",
+        "secondShare": "Finaliste (%)",
+        "topFourShare": "Top 4 (%)",
+        "topEightShare": "Top 8 (%)",
+        "topSixteenShare": "Top 16 (%)",
+        "partialRosterShare": "Deux joueurs sur trois conservés (%)",
+        "fullMonths": "Mois à pleine valeur",
+        "expiryMonths": "Mois avant expiration d'un résultat",
+        "monthsInvalid": "Un résultat doit expirer après les mois où il compte entièrement."
+      },
+      "events": {
+        "title": "Événements",
+        "empty": "Aucun événement 3v3 terminé n'est assez récent pour compter.",
+        "notCounted": "Non compté",
+        "category": "{name} ({points} pts)",
+        "categoryOf": "Catégorie de {name}",
+        "missingRosters": "Roster inconnu, donc aucun point pour : {teams}"
+      },
+      "preview": {
+        "title": "Classement actuel",
+        "empty": "Aucune équipe n'a encore de points."
+      }
     }
   },
   "newsTag": {

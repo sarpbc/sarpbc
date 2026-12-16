@@ -136,6 +136,7 @@
     "results": "Résultats",
     "transfers": "Transferts",
     "stats": "Stats",
+    "ranking": "Classement",
     "records": "Records",
     "countries": "Pays",
     "formerly": "Anciennement {name}",
@@ -1400,6 +1401,39 @@
       "days": "{count} jour | {count} jours",
       "empty": "Aucun record pour l'instant",
       "error": "Impossible de charger les records. Vérifiez votre connexion et réessayez."
+    },
+    "ranking": {
+      "title": "Classement mondial",
+      "seoTitle": "Classement mondial Rocket League {'|'} sarpbc.org",
+      "description": "Classement mondial des équipes Rocket League selon leurs résultats : points des Majors, du championnat du monde et des événements régionaux des derniers mois, qui suivent les joueurs quand les rosters changent.",
+      "points": "{points} pts",
+      "showResults": "Résultats de {team}",
+      "earnedWith": "avec {team}",
+      "places": {
+        "winner": "Vainqueur",
+        "runnerUp": "Finaliste",
+        "top": "Top {place}"
+      },
+      "rules": {
+        "title": "Comment fonctionne le classement",
+        "points": {
+          "title": "D'où viennent les points ?",
+          "text": "Chaque événement rapporte un nombre de points à son vainqueur, et une part de ces points au finaliste, au top 4, au top 8 et au top 16. Les événements internationaux rapportent le plus. Un événement régional pèse plus lourd quand sa région envoie plus d'équipes à l'événement auquel il qualifie."
+        },
+        "rosters": {
+          "title": "Que se passe-t-il quand un roster change ?",
+          "text": "Les résultats appartiennent aux joueurs. Une équipe garde un résultat tant qu'elle aligne au moins deux des trois joueurs qui l'ont obtenu : en entier avec les trois, en partie avec deux. Quand les joueurs partent ensemble, leurs résultats partent avec eux."
+        },
+        "age": {
+          "title": "Combien de temps compte un résultat ?",
+          "text": "Un résultat récent compte en entier, puis perd de sa valeur mois après mois jusqu'à expirer."
+        }
+      },
+      "empty": {
+        "title": "Aucune équipe classée pour l'instant",
+        "hint": "Les équipes apparaissent ici une fois un événement classé terminé."
+      },
+      "error": "Impossible de charger le classement. Réessayez."
     },
     "streamers": {
       "title": "Streamers en direct",

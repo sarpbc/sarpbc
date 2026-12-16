@@ -27,6 +27,11 @@ import {
   MatchResultSchema,
 } from "./tournament/infrastructure/persistence/tournament.schemas";
 import { OnThisDayFactSchema } from "./on-this-day/infrastructure/persistence/on-this-day-fact.entities";
+import {
+  RankingCategorySchema,
+  RankingEventSchema,
+  RankingSettingsSchema,
+} from "./ranking/infrastructure/persistence/ranking.schemas";
 import { PlayerAwardSchema } from "./tournament/infrastructure/persistence/player-award.entities";
 import { PandascoreExclusionSchema } from "./tournament/infrastructure/persistence/pandascore-exclusion.entity";
 import { TournamentPrizeSchema } from "./tournament/infrastructure/persistence/tournament-prize.entities";
@@ -98,6 +103,9 @@ export const mikroOrmEntities = [
   TournamentPrizeSchema,
   MatchLineupPlayerSchema,
   OnThisDayFactSchema,
+  RankingSettingsSchema,
+  RankingCategorySchema,
+  RankingEventSchema,
   TopicSchema,
   PostSchema,
   PostTranslationSchema,

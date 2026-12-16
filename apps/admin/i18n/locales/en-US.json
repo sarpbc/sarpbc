@@ -93,7 +93,8 @@
       "backToSite": "Back to Site",
       "users": "Users",
       "streamers": "Live Streamers",
-      "onThisDay": "On this day"
+      "onThisDay": "On this day",
+      "ranking": "World ranking"
     },
     "search": {
       "title": "Search",
@@ -1442,6 +1443,52 @@
       "allow": "Allow",
       "deny": "Deny",
       "failed": "Could not save your choice. Start the sign-in again from your assistant."
+    },
+    "ranking": {
+      "title": "World ranking",
+      "description": "A team earns points when it places in an event: the points of the event's category, times the share of its placement, less as the result ages. The points follow the players: a team keeps them while it fields at least two of the players who earned them.",
+      "save": "Save",
+      "saved": "Ranking updated",
+      "failed": "Could not update the ranking.",
+      "loadError": "Could not load the ranking. Check your connection and try again.",
+      "categories": {
+        "title": "Event weights",
+        "hint": "Points of the event's winner. Changing a category recalculates every event in it, past ones included: to change the weight from a new season on, create another category.",
+        "name": "Category name",
+        "newName": "New category",
+        "points": "Winner's points",
+        "add": "Add",
+        "delete": {
+          "label": "Delete {name}",
+          "title": "Delete Category",
+          "confirmButton": "Delete",
+          "confirm": "Delete the category {name}? Its events stop counting in the ranking until you give them another one."
+        }
+      },
+      "settings": {
+        "title": "Placements, rosters and age",
+        "firstShare": "Winner (%)",
+        "secondShare": "Runner-up (%)",
+        "topFourShare": "Top 4 (%)",
+        "topEightShare": "Top 8 (%)",
+        "topSixteenShare": "Top 16 (%)",
+        "partialRosterShare": "Two of three players kept (%)",
+        "fullMonths": "Months at full value",
+        "expiryMonths": "Months until a result expires",
+        "monthsInvalid": "A result must expire after the months it counts in full."
+      },
+      "events": {
+        "title": "Events",
+        "empty": "No finished 3v3 event is recent enough to count.",
+        "notCounted": "Not counted",
+        "category": "{name} ({points} pts)",
+        "categoryOf": "Category of {name}",
+        "missingRosters": "No known roster, so no points for: {teams}"
+      },
+      "preview": {
+        "title": "Current ranking",
+        "empty": "No team has points yet."
+      }
     }
   },
   "newsTag": {

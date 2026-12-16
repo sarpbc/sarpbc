@@ -136,6 +136,7 @@
     "results": "Resultados",
     "transfers": "Transferências",
     "stats": "Stats",
+    "ranking": "Ranking",
     "records": "Recordes",
     "countries": "Países",
     "formerly": "Anteriormente {name}",
@@ -1400,6 +1401,39 @@
       "days": "{count} dia | {count} dias",
       "empty": "Nenhum recorde ainda",
       "error": "Não foi possível carregar os recordes. Verifique sua conexão e tente de novo."
+    },
+    "ranking": {
+      "title": "Ranking mundial",
+      "seoTitle": "Ranking mundial de Rocket League {'|'} sarpbc.org",
+      "description": "Ranking mundial das equipes de Rocket League por resultados: pontos dos Majors, do campeonato mundial e dos eventos regionais dos últimos meses, que acompanham os jogadores quando as lines mudam.",
+      "points": "{points} pts",
+      "showResults": "Resultados de {team}",
+      "earnedWith": "com {team}",
+      "places": {
+        "winner": "Campeão",
+        "runnerUp": "Vice",
+        "top": "Top {place}"
+      },
+      "rules": {
+        "title": "Como funciona o ranking",
+        "points": {
+          "title": "De onde vêm os pontos?",
+          "text": "Cada evento dá uma quantidade de pontos ao campeão e uma parte deles ao vice, ao top 4, ao top 8 e ao top 16. Os eventos internacionais valem mais. Um evento regional pesa mais quando a região envia mais equipes ao evento para o qual ele classifica."
+        },
+        "rosters": {
+          "title": "O que acontece quando uma line muda?",
+          "text": "Os resultados pertencem aos jogadores. Uma equipe mantém um resultado enquanto tiver pelo menos dois dos três jogadores que o conquistaram: inteiro com os três, em parte com dois. Quando os jogadores mudam juntos, os resultados vão com eles."
+        },
+        "age": {
+          "title": "Por quanto tempo um resultado conta?",
+          "text": "Um resultado recente conta por inteiro e depois perde valor mês a mês até expirar."
+        }
+      },
+      "empty": {
+        "title": "Nenhuma equipe no ranking ainda",
+        "hint": "As equipes aparecem aqui quando um evento do ranking termina."
+      },
+      "error": "Não foi possível carregar o ranking. Tente de novo."
     },
     "streamers": {
       "title": "Streamers ao vivo",

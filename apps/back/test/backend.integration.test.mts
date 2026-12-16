@@ -23,6 +23,7 @@ import { verifyMatchStats } from "./scenarios/match-stats.mts";
 import { issueMcpToken } from "./scenarios/mcp-oauth.mts";
 import { verifyOnThisDay } from "./scenarios/on-this-day.mts";
 import { verifyPandascoreLink } from "./scenarios/pandascore-link.mts";
+import { verifyRanking } from "./scenarios/ranking.mts";
 import { verifyRecords } from "./scenarios/records.mts";
 import { verifySitemap } from "./scenarios/sitemap.mts";
 import { verifyStageDeletion } from "./scenarios/stage-deletion.mts";
@@ -3211,6 +3212,13 @@ describe("backend integration", () => {
         "records count event titles, win streaks and young champions by venue without start.gg",
         async () => {
           await verifyRecords({ orm, request, staffCookie });
+        },
+      );
+
+      await check(
+        "the world ranking follows the players to their team and applies the weights staff edit",
+        async () => {
+          await verifyRanking({ memberCookie, orm, request, staffCookie });
         },
       );
 

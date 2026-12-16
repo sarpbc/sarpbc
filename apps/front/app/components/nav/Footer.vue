@@ -21,6 +21,7 @@ const columns = computed<FooterColumn[]>(() => [
       { label: t("general.matches"), to: localePath("/matches") },
       { label: t("general.results"), to: localePath("/results") },
       { label: t("general.tournaments"), to: localePath("/tournaments") },
+      { label: t("general.ranking"), to: localePath("/ranking") },
     ],
     title: t("components.footer.columns.competition"),
   },
