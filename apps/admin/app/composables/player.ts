@@ -45,7 +45,7 @@ export const getPlayerById = async (id: string) => {
   const res = await apiFetch<{ player: Player | null }>(`/player/${id}`);
 
   if (!res.player) {
-    throw createError({ message: "Player not found", statusCode: 404 });
+    throw createError({ data: { message: "Player not found" }, statusCode: 404 });
   }
 
   return res.player;

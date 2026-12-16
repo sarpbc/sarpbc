@@ -11,7 +11,7 @@
     "matchFinal": "Terminé",
     "matchTbd": "À déterminer",
     "matchDataBy": "Données des matchs fournies par",
-    "matchesUnavailable": "Impossible de charger ces matchs."
+    "matchesUnavailable": "Impossible de charger ces matchs. Rechargez la page pour réessayer."
   },
   "design": {
     "breadcrumb": "Fil d’Ariane",

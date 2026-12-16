@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { getApiErrorMessage } from "@sarpbc/utils";
 import type { SocialProvider } from "~/composables/use-auth-flow";
 
 const { t } = useI18n();
@@ -26,6 +25,7 @@ const state = reactive<RegisterState>({
 });
 
 const errorMessage = ref<string | null>(null);
+const emailError = ref<string | null>(null);
 
 type RegisterStep = "methods" | "credentials" | "userName";
 
@@ -45,6 +45,7 @@ const focusStep = () => {
 
 const toUserName = (event: Event) => {
   event.preventDefault();
+  emailError.value = null;
   step.value = "userName";
 };
 
@@ -68,6 +69,35 @@ const chooseMethod = (method: SignInMethod) => {
 
 onMounted(leaveIfSignedIn);
 
+const showSignUpFailure = (cause: unknown) => {
+  const { reason } = apiFailure(cause, "signing up", {
+    codes: { USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "email_taken" },
+    statuses: { 400: "invalid", 422: "invalid", 429: "rate_limited" },
+  });
+
+  switch (reason) {
+    case "email_taken": {
+      emailError.value = t("page.authentication.errors.emailTaken");
+      step.value = "credentials";
+      break;
+    }
+
+    case "invalid": {
+      errorMessage.value = t("page.authentication.errors.signUpFailed");
+      break;
+    }
+
+    case "rate_limited": {
+      errorMessage.value = t("page.authentication.errors.tooManyAttempts");
+      break;
+    }
+
+    default: {
+      errorMessage.value = t("page.authentication.errors.signUpUnavailable");
+    }
+  }
+};
+
 // oxlint-disable-next-line landmines/no-comments
 /**
  * Create a sarpbc.org account. Use when the user has no account yet and wants to comment, post on the forum or play pick'ems.
@@ -85,10 +115,10 @@ const createAccount = async (event: Event) => {
     );
 
     if (!signedUp) {
-      errorMessage.value = t("page.authentication.errors.signUpFailed");
+      errorMessage.value = t("page.authentication.errors.signUpUnavailable");
     }
   } catch (error) {
-    errorMessage.value = getApiErrorMessage(error) ?? t("page.authentication.errors.signUpFailed");
+    showSignUpFailure(error);
   }
 };
 </script>
@@ -120,7 +150,11 @@ const createAccount = async (event: Event) => {
             class="w-full flex flex-col items-center"
           >
             <form class="w-full h-fit" method="post" @submit="toUserName">
-              <SFormField :label="$t('page.authentication.email')" class="w-full pb-4">
+              <SFormField
+                :label="$t('page.authentication.email')"
+                :error="emailError"
+                class="w-full pb-4"
+              >
                 <SInput
                   ref="emailInput"
                   v-model="state.email"
@@ -132,11 +166,17 @@ const createAccount = async (event: Event) => {
                 />
               </SFormField>
 
-              <SFormField :label="$t('page.authentication.password')" class="w-full pb-8">
+              <SFormField
+                :label="$t('page.authentication.password')"
+                :description="$t('page.authentication.passwordDescription')"
+                class="w-full pb-8"
+              >
                 <SInput
                   v-model="state.password"
                   type="password"
                   autocomplete="new-password"
+                  minlength="8"
+                  maxlength="100"
                   required
                   class="w-full"
                 />

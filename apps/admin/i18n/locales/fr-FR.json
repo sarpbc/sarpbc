@@ -2,7 +2,7 @@
   "common": {
     "cancel": "Annuler",
     "retry": "Réessayer",
-    "requestFailed": "L’action a échoué. Réessayez.",
+    "requestFailed": "L’action a échoué",
     "loadFailed": "Impossible de charger cette page. Vérifiez votre connexion et réessayez.",
     "contractRole": {
       "active": "Actif",
@@ -16,7 +16,8 @@
     "sourceUrlInvalid": "Saisissez une URL http ou https valide. Liquipedia et BLAST.tv ne sont pas des sources acceptées.",
     "sourceUrl": "URL de la source",
     "openSource": "Ouvrir la source",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "checkConnection": "Vérifiez votre connexion et réessayez."
   },
   "imageUpload": {
     "hint": "JPEG, PNG, WebP ou GIF, jusqu’à {max} Mo",
@@ -25,7 +26,7 @@
     "remove": "Retirer l’Image",
     "progress": "Import en cours… {percent}%",
     "uploadFailed": "Impossible d’importer l’image",
-    "uploadServerError": "Le serveur n’a pas pu enregistrer cette image. Réessayez ou choisissez un fichier JPEG, PNG, WebP ou GIF plus petit"
+    "uploadServerError": "Vérifiez votre connexion et réessayez, ou choisissez un fichier JPEG, PNG, WebP ou GIF plus petit."
   },
   "source": {
     "action": "Source",
@@ -194,7 +195,7 @@
       },
       "messages": {
         "hidden": "Commentaire masqué",
-        "moderateError": "Impossible de modérer ce commentaire. Réessayez."
+        "moderateError": "Impossible de modérer ce commentaire"
       }
     },
     "moderation": {
@@ -217,7 +218,7 @@
       "messages": {
         "hidden": "Commentaire masqué",
         "deleted": "Commentaire supprimé",
-        "moderateError": "Impossible de modérer ce commentaire. Réessayez."
+        "moderateError": "Impossible de modérer ce commentaire"
       }
     },
     "proposals": {
@@ -333,7 +334,7 @@
       "messages": {
         "bulkApproved": "{count} proposition validée et appliquée | {count} propositions validées et appliquées",
         "bulkRejected": "{count} proposition refusée | {count} propositions refusées",
-        "reviewError": "Impossible d'examiner cette proposition. Réessayez."
+        "reviewError": "Impossible d'examiner cette proposition"
       },
       "deletionWarning": {
         "delete_match": "L'approbation supprime définitivement ce match, ses scores et ses statistiques de manches, et recalcule les classements et bilans d'équipe.",
@@ -417,7 +418,7 @@
         "playersPartner": "Choisissez le partenaire de {name}.",
         "playersRemove": "Retirer {name}",
         "save": "Enregistrer le Tournoi",
-        "saveFailed": "Impossible d’enregistrer le tournoi. Vérifiez les champs et réessayez.",
+        "saveFailed": "Impossible d’enregistrer le tournoi",
         "errors": {
           "nameRequired": "Saisissez un nom de tournoi avant d’enregistrer.",
           "endBeforeStart": "La date de fin doit être égale ou postérieure à la date de début.",
@@ -617,8 +618,8 @@
           "stream_end": "Lue à la fin du stream"
         },
         "errors": {
-          "invalid-json": "Ce texte n'est pas un JSON valide.",
-          "invalid-proposal": "Ce JSON n'est pas une proposition de score du stream.",
+          "invalid-json": "Ce texte n'est pas un JSON valide. Collez tout le fichier produit par l'outil.",
+          "invalid-proposal": "Ce JSON n'est pas une proposition de score du stream. Collez le fichier produit par l'outil.",
           "inconsistent-series": "Le résultat de la série ne correspond pas à ses manches. Relancez l'outil plutôt que de modifier le fichier."
         },
         "blockers": {
@@ -793,7 +794,7 @@
         "loadOneError": "Impossible de charger cet événement. Il n'existe peut-être plus.",
         "noStages": "Aucune phase",
         "save": "Enregistrer l'événement",
-        "saveFailed": "Impossible d'enregistrer l'événement. Vérifiez les champs et réessayez.",
+        "saveFailed": "Impossible d'enregistrer l'événement",
         "columns": {
           "name": "Événement",
           "stages": "Phases"
@@ -834,7 +835,7 @@
         "save": "Enregistrer la ligue",
         "created": "Ligue créée",
         "saved": "Ligue enregistrée",
-        "saveFailed": "Impossible d'enregistrer la ligue. Vérifiez les champs et réessayez.",
+        "saveFailed": "Impossible d'enregistrer la ligue",
         "syncedHint": "Cette ligue est synchronisée depuis PandaScore. Un nom ou un site corrigés demandent une source et sont conservés par les synchronisations suivantes.",
         "form": {
           "name": "Nom",
@@ -953,7 +954,7 @@
         },
         "lift": "Lever l'exclusion",
         "lifted": "{name} peut de nouveau être importé.",
-        "liftFailed": "Impossible de lever l'exclusion."
+        "liftFailed": "Impossible de lever l'exclusion"
       }
     },
     "pickems": {
@@ -1009,7 +1010,7 @@
         "slugHint": "Utilisé dans /news/votre-slug. Laissez vide pour le générer depuis le titre.",
         "slugPlaceholder": "mon-article",
         "saved": "Article enregistré",
-        "saveFailed": "Impossible d’enregistrer l’article. Vérifiez le titre, le slug et le contenu, puis réessayez.",
+        "saveFailed": "Impossible d’enregistrer l’article",
         "cancel": "Annuler",
         "placeholder": "Commencez à écrire le contenu de l’article…",
         "preview": {
@@ -1021,19 +1022,19 @@
       "edit": {
         "save": "Enregistrer l’Article",
         "saved": "Article enregistré",
-        "saveFailed": "Impossible d’enregistrer l’article. Vérifiez le titre, le slug et le contenu, puis réessayez.",
+        "saveFailed": "Impossible d’enregistrer l’article",
         "publish": "Publier",
         "unpublish": "Dépublier",
         "published": "Article publié",
         "unpublished": "Article dépublié",
-        "publishFailed": "Impossible de mettre à jour l’état de publication. Réessayez."
+        "publishFailed": "Impossible de mettre à jour l’état de publication"
       },
       "actions": {
         "menu": "Actions de l’article",
         "editName": "Modifier le Titre",
         "renameTitle": "Modifier le Titre",
         "renamed": "Titre enregistré",
-        "renameFailed": "Impossible d’enregistrer le titre. Réessayez.",
+        "renameFailed": "Impossible d’enregistrer le titre",
         "delete": "Supprimer l’Article",
         "deleteConfirm": "Supprimer « {title} » ? Cette action est irréversible.",
         "deleted": "Article supprimé",
@@ -1129,9 +1130,9 @@
         "showResolved": "Afficher les notes résolues ({count})",
         "hideResolved": "Masquer les notes résolues",
         "loadFailed": "Impossible de charger les notes de relecture.",
-        "addFailed": "Impossible d’ajouter la note. Réessayez.",
-        "resolveFailed": "Impossible de mettre à jour la note. Réessayez.",
-        "deleteFailed": "Impossible de supprimer la note. Réessayez."
+        "addFailed": "Impossible d’ajouter la note",
+        "resolveFailed": "Impossible de mettre à jour la note",
+        "deleteFailed": "Impossible de supprimer la note"
       },
       "status": {
         "draft": "Brouillon",
@@ -1174,7 +1175,7 @@
       },
       "delete": {
         "title": "Supprimer le joueur",
-        "confirm": "Êtes-vous sûr de vouloir supprimer {name} ? Cette action est irréversible.",
+        "confirm": "Supprimer {name} ? Cette action est irréversible.",
         "confirm_button": "Supprimer"
       },
       "info": {
@@ -1274,7 +1275,7 @@
         },
         "errors": {
           "missing-name": "Saisissez le nom.",
-          "name-too-long": "Le nom est trop long.",
+          "name-too-long": "Raccourcissez le nom à 255 caractères maximum.",
           "invalid-from": "Saisissez le premier jour d'usage du nom.",
           "invalid-to": "Saisissez une date valide ou laissez vide.",
           "to-not-after-from": "La date de fin doit suivre la date de début.",
@@ -1325,8 +1326,10 @@
       "logIn": "Se Connecter",
       "loggingIn": "Connexion…",
       "errors": {
-        "loginFailed": "Impossible de se connecter. Vérifiez votre e-mail et mot de passe, puis réessayez.",
-        "notAdmin": "Ce compte n’est pas staff. Contactez un administrateur pour obtenir l’accès."
+        "loginFailed": "Impossible de se connecter. Vérifiez votre e-mail et votre mot de passe, puis réessayez.",
+        "notAdmin": "Ce compte n’est pas staff. Contactez un administrateur pour obtenir l’accès.",
+        "loginUnavailable": "Impossible de se connecter. Vérifiez votre connexion et réessayez.",
+        "tooManyAttempts": "Trop de tentatives. Attendez une minute et réessayez."
       }
     },
     "users": {
@@ -1356,7 +1359,7 @@
       },
       "messages": {
         "updated": "{user} est désormais {role}.",
-        "updateError": "Impossible de modifier ce rôle. Réessayez."
+        "updateError": "Impossible de modifier ce rôle"
       }
     },
     "onThisDay": {
@@ -1380,13 +1383,13 @@
         "title": "Ajouter un fait",
         "submit": "Ajouter le fait",
         "success": "Fait ajouté",
-        "failed": "Impossible d'ajouter le fait."
+        "failed": "Impossible d'ajouter le fait"
       },
       "edit": {
         "title": "Modifier le fait",
         "submit": "Enregistrer",
         "saved": "Fait enregistré",
-        "failed": "Impossible d'enregistrer le fait."
+        "failed": "Impossible d'enregistrer le fait"
       },
       "delete": {
         "title": "Supprimer le fait",
@@ -1453,6 +1456,6 @@
     "system": "Système",
     "light": "Clair",
     "dark": "Sombre",
-    "languageFailed": "Impossible de changer la langue. Réessayez."
+    "languageFailed": "Impossible de changer la langue"
   }
 }

@@ -11,7 +11,7 @@
     "matchFinal": "Beendet",
     "matchTbd": "Offen",
     "matchDataBy": "Matchdaten bereitgestellt von",
-    "matchesUnavailable": "Diese Matches konnten nicht geladen werden."
+    "matchesUnavailable": "Diese Matches konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen."
   },
   "design": {
     "breadcrumb": "Brotkrümelnavigation",

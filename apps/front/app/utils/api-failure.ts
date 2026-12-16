@@ -1,14 +1,8 @@
-import {
-  getApiErrorCode,
-  getApiErrorMessage,
-  getApiErrorStatus,
-  isNonEmptyString,
-} from "@sarpbc/utils";
+import { getApiErrorCode, getApiErrorStatus, isNonEmptyString } from "@sarpbc/utils";
 
 interface ApiFailure<Reason extends string> {
   ok: false;
   reason: Reason | "unauthorized" | "unknown";
-  message?: string;
 }
 
 export const apiFailure = <Reason extends string>(
@@ -18,10 +12,9 @@ export const apiFailure = <Reason extends string>(
 ) => {
   const status = getApiErrorStatus(cause);
   const code = getApiErrorCode(cause);
-  const message = getApiErrorMessage(cause);
 
   if (status === 401) {
-    return { message, ok: false, reason: "unauthorized" } satisfies ApiFailure<Reason>;
+    return { ok: false, reason: "unauthorized" } satisfies ApiFailure<Reason>;
   }
 
   const reason =
@@ -29,12 +22,12 @@ export const apiFailure = <Reason extends string>(
     (status === undefined ? undefined : reasons.statuses?.[status]);
 
   if (reason !== undefined) {
-    return { message, ok: false, reason } satisfies ApiFailure<Reason>;
+    return { ok: false, reason } satisfies ApiFailure<Reason>;
   }
 
   console.error(`Error ${action}:`, cause);
 
-  return { message, ok: false, reason: "unknown" } satisfies ApiFailure<Reason>;
+  return { ok: false, reason: "unknown" } satisfies ApiFailure<Reason>;
 };
 
 /** Resolves `request` to `null` when the API answers 404. */

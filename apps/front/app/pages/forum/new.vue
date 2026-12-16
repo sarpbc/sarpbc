@@ -34,7 +34,7 @@ const schema = z.object({
     .string()
     .min(1, t("page.forum.new.validation.titleMinLength"))
     .max(128, t("page.forum.new.validation.titleMaxLength")),
-  topicId: z.uuid(),
+  topicId: z.uuid(t("page.forum.new.validation.topicRequired")),
 });
 
 type Schema = z.output<typeof schema>;
@@ -74,10 +74,11 @@ const rateLimitMessage = computed(() => {
     new Date(creationStatus.value.nextAvailableAt),
   );
 
-  return t("page.forum.new.rateLimitWait", {
-    hours: creationStatus.value.cooldownHours,
-    time: nextAt,
-  });
+  return t(
+    "page.forum.new.rateLimitWait",
+    { hours: creationStatus.value.cooldownHours, time: nextAt },
+    creationStatus.value.cooldownHours,
+  );
 });
 
 const loadTopics = async () => {
@@ -105,14 +106,14 @@ type CreateForumPostResult = Awaited<ReturnType<typeof createForumPost>>;
 
 const createFailureDescription = (failure: Exclude<CreateForumPostResult, { ok: true }>) => {
   if (failure.reason === "rate_limited") {
-    return failure.message ?? t("page.forum.new.messages.rateLimitDescription");
+    return t("page.forum.new.messages.rateLimitDescription");
   }
 
   if (failure.reason === "unauthorized") {
     return t("page.forum.new.messages.signInRequired");
   }
 
-  return failure.message ?? t("page.forum.new.messages.errorDescription");
+  return t("common.checkConnection");
 };
 
 const { errors, markSubmitted } = useFormErrors(schema, state);

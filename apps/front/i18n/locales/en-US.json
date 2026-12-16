@@ -63,7 +63,8 @@
       "all": "LAN and online",
       "lan": "LAN",
       "online": "Online"
-    }
+    },
+    "checkConnection": "Check your connection and try again."
   },
   "nationalities": {
     "demonym": {
@@ -258,15 +259,14 @@
       "hide": "Hide",
       "delete": "Delete",
       "validation": {
-        "contentMinLength": "Comment must be at least 1 character",
-        "contentMaxLength": "Comment must be at most 2048 characters"
+        "contentMinLength": "Write a comment before posting.",
+        "contentMaxLength": "Shorten your comment to 2048 characters or fewer."
       },
       "messages": {
         "created": "Comment posted",
         "hidden": "Comment hidden",
         "deleted": "Comment deleted",
         "errorTitle": "Could not post comment",
-        "errorDescription": "Something went wrong. Try again.",
         "rateLimitDescription": "You can only post one comment per minute. Wait and try again.",
         "signInRequired": "Sign in to comment.",
         "moderateError": "Could not moderate this comment. Try again."
@@ -327,7 +327,7 @@
     "onThisDay": {
       "title": "On this day",
       "viewAll": "See all ({count})",
-      "error": "Couldn't load what happened on this day. Check your connection and try again.",
+      "error": "Could not load what happened on this day. Check your connection and try again.",
       "empty": {
         "title": "Nothing recorded on this day",
         "hint": "Titles, finals, birthdays, transfers and staff-written facts from earlier years appear here on their anniversary."
@@ -417,7 +417,7 @@
       },
       "empty": "No news published yet.",
       "emptyHint": "New stories will show up here.",
-      "error": "Couldn't load the news. Check your connection and try again.",
+      "error": "Could not load the news. Check your connection and try again.",
       "loadMore": "Load more"
     },
     "game": {
@@ -448,8 +448,8 @@
         "correctPosition": "Correct position",
         "wrongPosition": "Wrong position",
         "notInWord": "Not in word",
-        "failedToLoad": "Failed to load today's challenge",
-        "playerNotFound": "Player Not Found",
+        "failedToLoad": "Could not load today's challenge. Check your connection and try again.",
+        "playerNotFound": "No player has this name. Try another one.",
         "submitFailed": "Could not submit your guess. Check your connection and try again.",
         "seo": {
           "title": "Air Riddle: Guess the Rocket League Player",
@@ -481,7 +481,7 @@
           "signInPrompt": "Sign in to save your picks and climb the leaderboard.",
           "signInCta": "Sign In",
           "pickSaved": "Pick saved",
-          "pickFailed": "Could not save pick. Refresh and try again.",
+          "pickFailed": "Could not save your pick. Refresh the page to check that the match has not started, then try again.",
           "error": "Could not load this pick'em. Check your connection and try again.",
           "emptyMatches": "No matches are available for this pick'em yet.",
           "pickWinner": "Pick the winner of {teamA} vs {teamB}",
@@ -531,7 +531,7 @@
         "description": "Explore Rocket League esports player profiles on sarpbc.org. Browse the alphabetical directory to find teams, recent match results and tournament history.",
         "pageTitle": "Players Directory",
         "noPlayersFound": "No players found",
-        "error": "Couldn't load players. Check your connection and try again."
+        "error": "Could not load players. Check your connection and try again."
       },
       "letter": {
         "title": "Rocket League Players Starting with {letter} {'|'} sarpbc.org",
@@ -594,7 +594,7 @@
         }
       },
       "slug": {
-        "failedToLoadPlayerData": "Failed to load player data",
+        "failedToLoadPlayerData": "Could not load this player. Check your connection and try again.",
         "playerNotFound": "Player Not Found",
         "seoTitleWithName": "{name}: Current Team, Stats & Titles in Rocket League {'|'} sarpbc.org",
         "seoTitleDefault": "Rocket League Player Profile {'|'} sarpbc.org",
@@ -719,7 +719,7 @@
       "slug": {
         "kicker": "Staff",
         "staffNotFound": "Staff Member Not Found",
-        "failedToLoadStaffData": "Failed to load staff data",
+        "failedToLoadStaffData": "Could not load this staff member. Check your connection and try again.",
         "seoTitleWithName": "{name}: Current Team, Role & Rocket League Staff Career {'|'} sarpbc.org",
         "seoDescriptionWithName": "Follow {name}'s Rocket League esports staff career on sarpbc.org: teams, roles such as coach or analyst, and the events worked on.",
         "currentTeam": "Current Team",
@@ -758,7 +758,7 @@
         "description": "Explore Rocket League esports teams on sarpbc.org. Browse the alphabetical directory to find rosters, recent match results and tournament appearances.",
         "pageTitle": "Teams Directory",
         "noTeamsFound": "No teams found",
-        "error": "Couldn't load teams. Check your connection and try again.",
+        "error": "Could not load teams. Check your connection and try again.",
         "activePlayers": "{count} player | {count} players"
       },
       "letter": {
@@ -771,7 +771,7 @@
     "team": {
       "slug": {
         "loadingTeam": "Loading team...",
-        "failedToLoadTeamData": "Failed to load team data",
+        "failedToLoadTeamData": "Could not load this team. Check your connection and try again.",
         "teamNotFound": "Team Not Found",
         "seoTitleWithName": "{name} Rocket League: Roster, Results & Transfers {'|'} sarpbc.org",
         "seoTitleDefault": "Rocket League Team Roster & Results {'|'} sarpbc.org",
@@ -883,7 +883,7 @@
         "title": "Tournaments",
         "description": "Explore Rocket League esports tournaments on sarpbc.org. Find event brackets, match schedules, results and participating teams across the competitive scene.",
         "empty": "No tournaments found.",
-        "error": "Couldn't load tournaments. Check your connection and try again.",
+        "error": "Could not load tournaments. Check your connection and try again.",
         "seoTitle": "Rocket League Tournaments: Brackets & Results {'|'} sarpbc.org"
       },
       "event": {
@@ -1091,11 +1091,11 @@
           "saved": "Replay added",
           "saveError": "Could not add the replay",
           "errors": {
-            "invalid-url": "This link is not valid",
-            "not-https": "The link must start with https",
-            "unsupported-host": "Only Twitch and YouTube are supported",
-            "invalid-timestamp": "The link's timestamp is not valid",
-            "invalid-language": "Enter a 2-letter language code (en, fr…)"
+            "invalid-url": "Paste the full link.",
+            "not-https": "Use a link that starts with https://.",
+            "unsupported-host": "Use a Twitch or YouTube link.",
+            "invalid-timestamp": "Write t= in seconds (123) or as 1h2m3s.",
+            "invalid-language": "Enter a two-letter language code, such as en or fr."
           }
         },
         "watch": {
@@ -1209,7 +1209,7 @@
         "pageTitle": "Forum",
         "createNewPost": "Create New Post",
         "noPosts": "No posts available",
-        "error": "Couldn't load the forum. Check your connection and try again.",
+        "error": "Could not load the forum. Check your connection and try again.",
         "emptyHint": "Start the first community discussion.",
         "columns": {
           "topic": "Topic",
@@ -1232,24 +1232,24 @@
           "submit": "Submit"
         },
         "validation": {
-          "titleMinLength": "Title must be at least 1 character",
-          "titleMaxLength": "Title must be at most 100 characters",
-          "contentMinLength": "Content must be at least 1 character",
-          "contentMaxLength": "Content must be at most 2048 characters"
+          "titleMinLength": "Enter a title.",
+          "titleMaxLength": "Shorten the title to 128 characters or fewer.",
+          "contentMinLength": "Write the content of your post.",
+          "contentMaxLength": "Shorten the content to 2048 characters or fewer.",
+          "topicRequired": "Choose a topic."
         },
         "messages": {
-          "errorTitle": "Error",
-          "errorDescription": "Failed to create post.",
+          "errorTitle": "Could not create the post",
           "rateLimitDescription": "You can only create one post per hour. Wait until the cooldown ends and try again.",
           "signInRequired": "Sign in to create a post."
         },
-        "rateLimitWait": "You can only create one post every {hours} hours. Try again at {time}.",
+        "rateLimitWait": "You can only create one post per hour. You can post again on {time}. | You can only create one post every {hours} hours. You can post again on {time}.",
         "statusLoading": "Checking whether you can post…",
         "statusLoadError": "Could not verify posting limits. Refresh the page and try again.",
         "topicsLoadError": "Could not load topics. Refresh the page and try again."
       },
       "post": {
-        "failedToLoadPostData": "Failed to load post data",
+        "failedToLoadPostData": "Could not load this post. Check your connection and try again.",
         "postNotFound": "Post Not Found",
         "seoTitleWithTitle": "{title} - sarpbc.org Forum",
         "seoTitleDefault": "Forum Post - sarpbc.org",
@@ -1272,11 +1272,12 @@
         "save": "Save",
         "saving": "Saving…",
         "updated": "Username updated",
-        "updateFailed": "Could not update username. Check the name and try again.",
+        "updateFailed": "Could not update username. Check your connection and try again.",
         "validation": {
           "minLength": "Enter a username.",
           "maxLength": "Username must be 100 characters or fewer."
-        }
+        },
+        "taken": "This username is already taken. Choose another one."
       },
       "notifications": {
         "title": "Notifications",
@@ -1310,8 +1311,13 @@
       "errors": {
         "loginFailed": "Could not log in. Check your email and password and try again.",
         "signUpFailed": "Could not create your account. Check your details and try again.",
-        "socialFailed": "{provider} sign-in failed. Try again or use email and password."
-      }
+        "socialFailed": "{provider} sign-in failed. Try again or use email and password.",
+        "loginUnavailable": "Could not log in. Check your connection and try again.",
+        "signUpUnavailable": "Could not create your account. Check your connection and try again.",
+        "emailTaken": "An account already uses this email. Log in or use another email.",
+        "tooManyAttempts": "Too many attempts. Wait a minute and try again."
+      },
+      "passwordDescription": "Use 8 to 100 characters."
     },
     "login": {
       "seoTitle": "Sign In to Your Rocket League Community {'|'} sarpbc.org",
@@ -1346,7 +1352,7 @@
         "seoTitle": "Rocket League Players by Country {'|'} sarpbc.org",
         "description": "Browse Rocket League esports by country on sarpbc.org: the players of each nationality, their current teams and their finished matches.",
         "total": "{count} country | {count} countries",
-        "error": "Couldn't load the countries. Check your connection and try again.",
+        "error": "Could not load the countries. Check your connection and try again.",
         "empty": "No countries yet.",
         "emptyHint": "Countries appear here once sarpbc.org staff record a player's nationality.",
         "titlesRule": "Trophies count the event titles won by a roster with a player of that nationality.",
@@ -1358,7 +1364,7 @@
       },
       "detail": {
         "notFound": "No player from this country is listed on sarpbc.org.",
-        "error": "Couldn't load this country. Check your connection and try again.",
+        "error": "Could not load this country. Check your connection and try again.",
         "allCountries": "All Countries",
         "seoTitle": "{name} Rocket League Players {'|'} sarpbc.org",
         "seoDescription": "Rocket League esports players from {name} on sarpbc.org, with their current teams and finished matches.",
@@ -1406,7 +1412,7 @@
       "years": "{count} year | {count} years",
       "days": "{count} day | {count} days",
       "empty": "No record yet",
-      "error": "The records could not be loaded. Try again."
+      "error": "Could not load the records. Check your connection and try again."
     },
     "streamers": {
       "title": "Live streamers",
@@ -1414,7 +1420,7 @@
       "description": "Rocket League esports players, teams and casters streaming live on Twitch right now, sorted by viewers.",
       "empty": "Nobody is live right now.",
       "emptyHint": "Tracked Rocket League channels appear here as soon as they go live.",
-      "error": "Couldn't load live streamers. Check your connection and try again."
+      "error": "Could not load live streamers. Check your connection and try again."
     }
   }
 }

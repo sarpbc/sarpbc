@@ -73,8 +73,7 @@ const submitReport = async () => {
 
   toast.add({
     color: "danger",
-    description: result.message ?? t("components.discussion.report.messages.error"),
-    title: t("components.discussion.messages.errorTitle"),
+    title: t("components.discussion.report.messages.error"),
   });
 };
 </script>

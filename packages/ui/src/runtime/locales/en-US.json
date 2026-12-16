@@ -11,7 +11,7 @@
     "matchFinal": "Final",
     "matchTbd": "TBD",
     "matchDataBy": "Match data provided by",
-    "matchesUnavailable": "These matches could not be loaded."
+    "matchesUnavailable": "Could not load these matches. Reload the page to try again."
   },
   "design": {
     "breadcrumb": "Breadcrumb",
