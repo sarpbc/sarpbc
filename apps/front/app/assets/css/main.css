@@ -31,6 +31,7 @@
 
 :root {
   --z-base: 1;
+  --sb-sticky-top: var(--spacing-header);
 }
 
 @layer base {

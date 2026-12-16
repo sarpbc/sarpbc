@@ -213,6 +213,7 @@ const table = useTable<TableFeatureSet, T>({
             class="sb-table__td"
             :data-align="alignOf(cell.column)"
             :data-fill="fills(cell.column)"
+            :data-sorted="sorting?.id === cell.column.id || undefined"
             :data-check="cell.column.id === checkColumn.id || undefined"
           >
             <slot :name="`${cell.column.id}-cell`" :row="row">
@@ -249,10 +250,15 @@ const table = useTable<TableFeatureSet, T>({
 
   .sb-table[data-sticky] .sb-table__head {
     position: sticky;
-    z-index: 1;
-    top: 0;
+    z-index: 2;
+    top: var(--sb-sticky-top, 0);
     background: color-mix(in oklab, var(--sb-bg) 75%, transparent);
     backdrop-filter: blur(4px);
+  }
+
+  .sb-table[data-fit][data-sticky] .sb-table__head {
+    background: var(--sb-bg);
+    backdrop-filter: none;
   }
 
   .sb-table__head[data-loading]::after {
@@ -282,12 +288,23 @@ const table = useTable<TableFeatureSet, T>({
 
   .sb-table[data-fit] .sb-table__th,
   .sb-table[data-fit] .sb-table__td {
+    height: 2.5rem;
     padding: 0 0.375rem;
+    border-bottom-color: var(--sb-separator);
+  }
+
+  .sb-table[data-fit] :is(.sb-table__th, .sb-table__td):first-child {
+    padding-inline-start: 0.5rem;
+  }
+
+  .sb-table[data-fit] :is(.sb-table__th, .sb-table__td):last-child {
+    padding-inline-end: 0.5rem;
   }
 
   .sb-table__th[data-fill],
   .sb-table__td[data-fill] {
     width: var(--sb-table-fill);
+    min-width: 6rem;
     max-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -300,6 +317,18 @@ const table = useTable<TableFeatureSet, T>({
 
   .sb-table__td {
     color: var(--sb-text-muted);
+  }
+
+  .sb-table[data-fit] .sb-table__th {
+    color: var(--sb-text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .sb-table[data-fit] .sb-table__th[aria-sort],
+  .sb-table[data-fit] .sb-table__td[data-sorted] {
+    color: var(--sb-text-highlighted);
+    font-weight: 500;
   }
 
   .sb-table__th[data-align="end"],
@@ -331,13 +360,46 @@ const table = useTable<TableFeatureSet, T>({
     display: flex;
   }
 
+  .sb-table[data-fit] .sb-table__row {
+    position: relative;
+  }
+
+  .sb-table[data-fit]:not([data-sticky]) {
+    container-type: inline-size;
+    overflow-x: auto;
+  }
+
+  @container (width < 30rem) {
+    .sb-table[data-fit]:not([data-sticky]) :is(.sb-table__th, .sb-table__td):first-child {
+      position: sticky;
+      z-index: 2;
+      inset-inline-start: 0;
+      background: var(--sb-bg);
+    }
+  }
+
+  .sb-table[data-fit] .sb-table__td:first-child {
+    border-start-start-radius: var(--sb-radius-surface);
+    border-end-start-radius: var(--sb-radius-surface);
+  }
+
+  .sb-table[data-fit] .sb-table__td:last-child {
+    border-start-end-radius: var(--sb-radius-surface);
+    border-end-end-radius: var(--sb-radius-surface);
+  }
+
   @media (hover: hover) {
+    .sb-table[data-fit] .sb-table__row:has(a):hover > .sb-table__td {
+      background: var(--sb-bg-elevated);
+    }
+
     .sb-table__row[data-selectable]:hover:not([data-checked]) {
       background: color-mix(in oklab, var(--sb-bg-elevated) 50%, transparent);
     }
   }
 
   .sb-table__sort {
+    position: relative;
     display: inline-flex;
     gap: 0.25rem;
     align-items: center;
@@ -363,6 +425,17 @@ const table = useTable<TableFeatureSet, T>({
     flex-shrink: 0;
     width: 0.875rem;
     height: 0.875rem;
+  }
+
+  .sb-table[data-fit] .sb-table__sort-icon {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .sb-table[data-fit] .sb-table__th[data-align="end"] .sb-table__sort-icon {
+    position: absolute;
+    inset-inline-end: 100%;
+    margin-inline-end: 0.0625rem;
   }
 
   .sb-table__empty {

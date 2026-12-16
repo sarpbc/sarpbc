@@ -10,7 +10,7 @@ const { games, participants } = defineProps<{
 
 const { t } = useI18n();
 
-const COLUMNS = ["goals", "assists", "saves", "shots", "demolitions"] as const;
+const COLUMNS = ["goals", "assists", "saves", "demolitions"] as const;
 
 const TOTAL = "total";
 

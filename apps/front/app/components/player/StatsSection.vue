@@ -17,28 +17,20 @@ const { controls, filter } = useStatsFilter();
 
 type View = "totals" | "perGame";
 
-type Count = keyof PlayerStatCounts;
+type Count = Exclude<keyof PlayerStatCounts, "shots">;
 
-type Column = "games" | Count | "shootingPercentage" | "goalParticipation";
+type Column = "games" | Count | "goalParticipation";
 
 const COLUMNS: readonly Column[] = [
   "games",
   "goals",
   "assists",
   "saves",
-  "shots",
-  "shootingPercentage",
   "demolitions",
   "goalParticipation",
 ];
 
-const COUNTS: ReadonlySet<Column> = new Set<Count>([
-  "goals",
-  "assists",
-  "saves",
-  "shots",
-  "demolitions",
-]);
+const COUNTS: ReadonlySet<Column> = new Set<Count>(["goals", "assists", "saves", "demolitions"]);
 
 const VIEWS: readonly View[] = ["totals", "perGame"];
 
@@ -87,7 +79,12 @@ const averageFormat = computed(
 );
 
 const percentFormat = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1, style: "percent" }),
+  () =>
+    new Intl.NumberFormat(locale.value, {
+      maximumFractionDigits: 1,
+      minimumFractionDigits: 1,
+      style: "percent",
+    }),
 );
 
 const percent = (value: number | null) =>
@@ -99,7 +96,6 @@ const display = (line: PlayerStatLine, column: Column, lineView: View) => {
       return numberFormat.value.format(line.games);
     }
 
-    case "shootingPercentage":
     case "goalParticipation": {
       return percent(line[column]);
     }
@@ -107,7 +103,6 @@ const display = (line: PlayerStatLine, column: Column, lineView: View) => {
     case "goals":
     case "assists":
     case "saves":
-    case "shots":
     case "demolitions": {
       return lineView === "totals"
         ? numberFormat.value.format(line.totals[column])
@@ -218,7 +213,7 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   <section v-if="!pending && !error && events.length > 0" :aria-labelledby="eventsHeadingId">
     <HubRail>
       <template #caption>
-        <div class="flex w-full items-end justify-between gap-2">
+        <div class="flex w-full items-end justify-between gap-2 pe-2">
           <h2 :id="eventsHeadingId">
             {{ t("page.player.slug.stats.byEvent") }}
           </h2>
@@ -243,7 +238,7 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
             <SLink
               :to="$localePath(tournamentEventPath(row.original.event.slug))"
               :title="row.original.event.name"
-              class="block truncate"
+              class="block truncate text-default after:absolute after:inset-0 hover:text-highlighted"
             >
               {{ row.original.event.name }}
             </SLink>
@@ -253,6 +248,7 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
               <SLink
                 v-if="row.original.teams[0].slug"
                 :to="$localePath(teamPath(row.original.teams[0].slug))"
+                class="relative z-1"
               >
                 {{ row.original.teams[0].name }}
               </SLink>

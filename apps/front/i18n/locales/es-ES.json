@@ -903,7 +903,7 @@
         "seoTitleMatches": "Partidos y resultados de {tournamentName} {'|'} sarpbc.org",
         "seoDescriptionMatches": "Todos los partidos de {tournamentName} de Rocket League en sarpbc.org: calendario, marcadores de las series y resultados, ronda por ronda.",
         "seoTitleStats": "Estadísticas de jugadores de {tournamentName} {'|'} sarpbc.org",
-        "seoDescriptionStats": "Estadísticas de jugadores de {tournamentName} de Rocket League en sarpbc.org: goles, asistencias, paradas, tiros y puntuación en todo el evento.",
+        "seoDescriptionStats": "Estadísticas de jugadores de {tournamentName} de Rocket League en sarpbc.org: goles, asistencias, paradas y puntuación en todo el evento.",
         "bracketTitle": "Bracket del torneo",
         "bracketEmpty": "El bracket del torneo aún no está disponible. Vuelve cuando se anuncien los partidos.",
         "noMatches": "No hay partidos disponibles para este torneo.",
@@ -945,6 +945,7 @@
       "stats": {
         "tab": "Estadísticas",
         "caption": "Estadísticas de jugadores en las partidas del torneo",
+        "rank": "Posición",
         "player": "Jugador",
         "team": "Equipo",
         "stage": "Fase",
@@ -960,8 +961,6 @@
           "goals": "Goles",
           "assists": "Asistencias",
           "saves": "Paradas",
-          "shots": "Tiros",
-          "shootingPercentage": "% de tiro",
           "demolitions": "Demoliciones",
           "goalParticipation": "Participación en goles"
         },
@@ -981,14 +980,6 @@
           "saves": {
             "short": "Par",
             "label": "Paradas"
-          },
-          "shots": {
-            "short": "Ti",
-            "label": "Tiros"
-          },
-          "shootingPercentage": {
-            "short": "Ti%",
-            "label": "Porcentaje de tiro"
           },
           "demolitions": {
             "short": "D",
@@ -1157,10 +1148,6 @@
             "saves": {
               "short": "Par",
               "label": "Paradas"
-            },
-            "shots": {
-              "short": "Ti",
-              "label": "Tiros"
             },
             "demolitions": {
               "short": "D",
@@ -1343,7 +1330,7 @@
       "empty": "Aún no hay estadísticas de jugadores.",
       "seo": {
         "title": "Clasificación de estadísticas de jugadores de Rocket League {'|'} sarpbc.org",
-        "description": "Compara a los jugadores de esports de Rocket League en sarpbc.org: goles, asistencias, paradas, tiros, demoliciones y porcentaje de tiro en las partidas de torneo."
+        "description": "Compara a los jugadores de esports de Rocket League en sarpbc.org: goles, asistencias, paradas, demoliciones y participación en goles en las partidas de torneo."
       }
     },
     "countries": {
