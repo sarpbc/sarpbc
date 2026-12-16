@@ -63,7 +63,8 @@
       "all": "LAN und online",
       "lan": "LAN",
       "online": "Online"
-    }
+    },
+    "checkConnection": "Prüfe deine Verbindung und versuche es erneut."
   },
   "nationalities": {
     "demonym": {
@@ -258,15 +259,14 @@
       "hide": "Ausblenden",
       "delete": "Löschen",
       "validation": {
-        "contentMinLength": "Der Kommentar muss mindestens 1 Zeichen lang sein",
-        "contentMaxLength": "Der Kommentar darf höchstens 2048 Zeichen lang sein"
+        "contentMinLength": "Schreibe einen Kommentar, bevor du ihn postest.",
+        "contentMaxLength": "Kürze deinen Kommentar auf höchstens 2048 Zeichen."
       },
       "messages": {
         "created": "Kommentar gepostet",
         "hidden": "Kommentar ausgeblendet",
         "deleted": "Kommentar gelöscht",
         "errorTitle": "Kommentar konnte nicht gepostet werden",
-        "errorDescription": "Etwas ist schiefgelaufen. Versuche es erneut.",
         "rateLimitDescription": "Du kannst nur einen Kommentar pro Minute posten. Warte kurz und versuche es erneut.",
         "signInRequired": "Melde dich an, um zu kommentieren.",
         "moderateError": "Dieser Kommentar konnte nicht moderiert werden. Versuche es erneut."
@@ -448,8 +448,8 @@
         "correctPosition": "Richtige Position",
         "wrongPosition": "Falsche Position",
         "notInWord": "Nicht im Wort",
-        "failedToLoad": "Die heutige Challenge konnte nicht geladen werden",
-        "playerNotFound": "Spieler nicht gefunden",
+        "failedToLoad": "Die heutige Challenge konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+        "playerNotFound": "Kein Spieler trägt diesen Namen. Versuche einen anderen.",
         "submitFailed": "Dein Tipp konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
         "seo": {
           "title": "Air Riddle: Errate den Rocket League Spieler",
@@ -481,7 +481,7 @@
           "signInPrompt": "Melde dich an, um deine Picks zu speichern und in der Rangliste aufzusteigen.",
           "signInCta": "Anmelden",
           "pickSaved": "Pick gespeichert",
-          "pickFailed": "Pick konnte nicht gespeichert werden. Lade die Seite neu und versuche es erneut.",
+          "pickFailed": "Dein Pick konnte nicht gespeichert werden. Lade die Seite neu, prüfe, ob das Match noch nicht begonnen hat, und versuche es erneut.",
           "error": "Dieses Pick'em konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
           "emptyMatches": "Für dieses Pick'em sind noch keine Matches verfügbar.",
           "pickWinner": "Tippe den Sieger von {teamA} vs. {teamB}",
@@ -594,7 +594,7 @@
         }
       },
       "slug": {
-        "failedToLoadPlayerData": "Spielerdaten konnten nicht geladen werden",
+        "failedToLoadPlayerData": "Dieser Spieler konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
         "playerNotFound": "Spieler nicht gefunden",
         "seoTitleWithName": "{name}: aktuelles Team, Statistiken & Titel in Rocket League {'|'} sarpbc.org",
         "seoTitleDefault": "Rocket League Spielerprofil {'|'} sarpbc.org",
@@ -719,7 +719,7 @@
       "slug": {
         "kicker": "Staff",
         "staffNotFound": "Staff-Mitglied nicht gefunden",
-        "failedToLoadStaffData": "Staff-Daten konnten nicht geladen werden",
+        "failedToLoadStaffData": "Dieses Staff-Mitglied konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
         "seoTitleWithName": "{name}: aktuelles Team, Rolle & Rocket League Staff-Karriere {'|'} sarpbc.org",
         "seoDescriptionWithName": "Verfolge die Staff-Karriere von {name} im Rocket League Esports auf sarpbc.org: Teams, Rollen wie Coach oder Analyst und betreute Events.",
         "currentTeam": "Aktuelles Team",
@@ -771,7 +771,7 @@
     "team": {
       "slug": {
         "loadingTeam": "Team wird geladen...",
-        "failedToLoadTeamData": "Teamdaten konnten nicht geladen werden",
+        "failedToLoadTeamData": "Dieses Team konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
         "teamNotFound": "Team nicht gefunden",
         "seoTitleWithName": "{name} Rocket League: Roster, Ergebnisse & Transfers {'|'} sarpbc.org",
         "seoTitleDefault": "Rocket League Team, Roster & Ergebnisse {'|'} sarpbc.org",
@@ -1091,11 +1091,11 @@
           "saved": "Aufzeichnung hinzugefügt",
           "saveError": "Aufzeichnung konnte nicht hinzugefügt werden",
           "errors": {
-            "invalid-url": "Dieser Link ist ungültig",
-            "not-https": "Der Link muss mit https beginnen",
-            "unsupported-host": "Nur Twitch und YouTube werden unterstützt",
-            "invalid-timestamp": "Der Zeitstempel im Link ist ungültig",
-            "invalid-language": "Gib einen Sprachcode mit 2 Buchstaben ein (en, fr…)"
+            "invalid-url": "Füge den vollständigen Link ein.",
+            "not-https": "Verwende einen Link, der mit https:// beginnt.",
+            "unsupported-host": "Verwende einen Link von Twitch oder YouTube.",
+            "invalid-timestamp": "Gib t= in Sekunden (123) oder im Format 1h2m3s an.",
+            "invalid-language": "Gib einen Sprachcode aus zwei Buchstaben ein, zum Beispiel de oder en."
           }
         },
         "watch": {
@@ -1232,24 +1232,24 @@
           "submit": "Absenden"
         },
         "validation": {
-          "titleMinLength": "Der Titel muss mindestens 1 Zeichen lang sein",
-          "titleMaxLength": "Der Titel darf höchstens 100 Zeichen lang sein",
-          "contentMinLength": "Der Inhalt muss mindestens 1 Zeichen lang sein",
-          "contentMaxLength": "Der Inhalt darf höchstens 2048 Zeichen lang sein"
+          "titleMinLength": "Gib einen Titel ein.",
+          "titleMaxLength": "Kürze den Titel auf höchstens 128 Zeichen.",
+          "contentMinLength": "Schreibe den Inhalt deines Beitrags.",
+          "contentMaxLength": "Kürze den Inhalt auf höchstens 2048 Zeichen.",
+          "topicRequired": "Wähle ein Thema."
         },
         "messages": {
-          "errorTitle": "Fehler",
-          "errorDescription": "Beitrag konnte nicht erstellt werden.",
+          "errorTitle": "Beitrag konnte nicht erstellt werden",
           "rateLimitDescription": "Du kannst nur einen Beitrag pro Stunde erstellen. Warte, bis die Sperre abgelaufen ist, und versuche es erneut.",
           "signInRequired": "Melde dich an, um einen Beitrag zu erstellen."
         },
-        "rateLimitWait": "Du kannst nur alle {hours} Stunden einen Beitrag erstellen. Versuche es um {time} erneut.",
+        "rateLimitWait": "Du kannst nur einen Beitrag pro Stunde erstellen. Den nächsten kannst du am {time} erstellen. | Du kannst nur alle {hours} Stunden einen Beitrag erstellen. Den nächsten kannst du am {time} erstellen.",
         "statusLoading": "Wir prüfen, ob du posten kannst…",
         "statusLoadError": "Die Posting-Limits konnten nicht geprüft werden. Lade die Seite neu und versuche es erneut.",
         "topicsLoadError": "Die Themen konnten nicht geladen werden. Lade die Seite neu und versuche es erneut."
       },
       "post": {
-        "failedToLoadPostData": "Beitrag konnte nicht geladen werden",
+        "failedToLoadPostData": "Dieser Beitrag konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
         "postNotFound": "Beitrag nicht gefunden",
         "seoTitleWithTitle": "{title} - sarpbc.org Forum",
         "seoTitleDefault": "Forenbeitrag - sarpbc.org",
@@ -1272,11 +1272,12 @@
         "save": "Speichern",
         "saving": "Wird gespeichert…",
         "updated": "Benutzername aktualisiert",
-        "updateFailed": "Benutzername konnte nicht aktualisiert werden. Prüfe den Namen und versuche es erneut.",
+        "updateFailed": "Benutzername konnte nicht aktualisiert werden. Prüfe deine Verbindung und versuche es erneut.",
         "validation": {
           "minLength": "Gib einen Benutzernamen ein.",
           "maxLength": "Der Benutzername darf höchstens 100 Zeichen lang sein."
-        }
+        },
+        "taken": "Dieser Benutzername ist bereits vergeben. Wähle einen anderen."
       },
       "notifications": {
         "title": "Benachrichtigungen",
@@ -1310,8 +1311,13 @@
       "errors": {
         "loginFailed": "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort und versuche es erneut.",
         "signUpFailed": "Dein Konto konnte nicht erstellt werden. Prüfe deine Angaben und versuche es erneut.",
-        "socialFailed": "Anmeldung mit {provider} fehlgeschlagen. Versuche es erneut oder nutze E-Mail und Passwort."
-      }
+        "socialFailed": "Anmeldung mit {provider} fehlgeschlagen. Versuche es erneut oder nutze E-Mail und Passwort.",
+        "loginUnavailable": "Anmeldung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+        "signUpUnavailable": "Dein Konto konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es erneut.",
+        "emailTaken": "Für diese E-Mail-Adresse gibt es bereits ein Konto. Melde dich an oder nutze eine andere E-Mail-Adresse.",
+        "tooManyAttempts": "Zu viele Versuche. Warte eine Minute und versuche es erneut."
+      },
+      "passwordDescription": "Verwende 8 bis 100 Zeichen."
     },
     "login": {
       "seoTitle": "Melde dich bei deiner Rocket League Community an {'|'} sarpbc.org",
@@ -1406,7 +1412,7 @@
       "years": "{count} Jahr | {count} Jahre",
       "days": "{count} Tag | {count} Tage",
       "empty": "Noch kein Rekord",
-      "error": "Die Rekorde konnten nicht geladen werden. Versuche es erneut."
+      "error": "Die Rekorde konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
     },
     "streamers": {
       "title": "Live-Streamer",

@@ -11,7 +11,7 @@
     "matchFinal": "Encerrada",
     "matchTbd": "A definir",
     "matchDataBy": "Dados da partida fornecidos por",
-    "matchesUnavailable": "Não foi possível carregar estas partidas."
+    "matchesUnavailable": "Não foi possível carregar estas partidas. Recarregue a página para tentar de novo."
   },
   "design": {
     "breadcrumb": "Trilha de navegação",

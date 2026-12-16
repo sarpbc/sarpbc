@@ -32,6 +32,7 @@ export const useR2Upload = () => {
     isUploading.value = true;
     progress.value = 0;
     error.value = null;
+    let apiMessage = "";
 
     const formData = new FormData();
     formData.append("file", file);
@@ -68,9 +69,8 @@ export const useR2Upload = () => {
           return;
         }
 
-        const serverMessage = messageFromNestBody(xhr.responseText);
-        const fallback = xhr.status >= 500 ? "" : `Upload failed with status ${xhr.status}`;
-        reject(new Error(serverMessage ?? fallback));
+        apiMessage = messageFromNestBody(xhr.responseText) ?? "";
+        reject(new Error(`Upload failed with status ${xhr.status}`));
       });
 
       xhr.addEventListener("error", () => {
@@ -91,10 +91,9 @@ export const useR2Upload = () => {
 
       return publicUrl;
     } catch (error_) {
-      const message = error_ instanceof Error ? error_.message : "Image upload failed";
-      error.value = message;
+      error.value = apiMessage;
       console.error("Error uploading to R2:", error_);
-      throw new Error(message, { cause: error_ });
+      throw error_;
     } finally {
       isUploading.value = false;
     }

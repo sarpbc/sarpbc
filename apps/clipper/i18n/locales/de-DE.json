@@ -43,7 +43,7 @@
     "delete": "Löschen",
     "deleteTitle": "Diesen Clip löschen?",
     "deleteHint": "Das Video wird aus deinem Clip-Ordner entfernt. Bereits erstellte Exporte bleiben erhalten.",
-    "deleteFailed": "Der Clip konnte nicht gelöscht werden",
+    "deleteFailed": "Der Clip konnte nicht gelöscht werden. Versuche es erneut.",
     "cancel": "Abbrechen",
     "play": "Abspielen",
     "pause": "Pause",
@@ -57,7 +57,7 @@
     "reveal": "Im Ordner anzeigen",
     "copy": "Video kopieren",
     "copied": "Video kopiert, überall einfügbar",
-    "copyFailed": "Das Video konnte nicht kopiert werden"
+    "copyFailed": "Das Video konnte nicht kopiert werden. Versuche es erneut."
   },
   "moment": {
     "goal": "Tor",
@@ -87,7 +87,7 @@
     "percent": "{percent} %",
     "reveal": "Exportierte Datei anzeigen",
     "done": "Im Kasten",
-    "failed": "Der Export ist fehlgeschlagen"
+    "failed": "Der Clip konnte nicht exportiert werden. Versuche es erneut."
   },
   "settings": {
     "title": "Einstellungen",
@@ -107,7 +107,7 @@
     "manualClip": "Die letzten 30 Sekunden clippen",
     "queues": "Aufzuzeichnende Modi",
     "shortcutPrompt": "Taste drücken",
-    "saveFailed": "Die Einstellungen konnten nicht gespeichert werden",
+    "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. Wenn du das Tastenkürzel geändert hast, wähle ein anderes.",
     "before": "Vor der Aktion",
     "after": "Nach der Aktion",
     "seconds": "{seconds} s",
@@ -141,6 +141,6 @@
     "match": "Highlight-Video erstellen",
     "today": "Tore des Tages",
     "todayHint": "Video der Tore des Tages erstellen",
-    "failed": "Die Montage ist fehlgeschlagen"
+    "failed": "Das Video konnte nicht erstellt werden. Versuche es erneut."
   }
 }

@@ -34,8 +34,13 @@ export const getApiErrorBody = (cause: unknown) => {
     : undefined;
 };
 
+/**
+ * The message sent by the API, in English. It is undefined when no response came back: the
+ * error then only carries the HTTP client's own text, which must not reach the interface.
+ */
 export const getApiErrorMessage = (cause: unknown) => {
-  const message = getApiErrorBody(cause)?.message;
+  const parsed = apiErrorSchema.safeParse(cause);
+  const message = parsed.data?.data?.message;
 
   if (Array.isArray(message)) {
     return message[0];

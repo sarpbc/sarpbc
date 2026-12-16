@@ -63,10 +63,10 @@ const createFailureDescription = (failure: Exclude<CreateCommentResult, { ok: tr
   }
 
   if (failure.reason === "rate_limited") {
-    return failure.message ?? t("components.discussion.messages.rateLimitDescription");
+    return t("components.discussion.messages.rateLimitDescription");
   }
 
-  return failure.message ?? t("components.discussion.messages.errorDescription");
+  return t("common.checkConnection");
 };
 
 const submitComment = async () => {

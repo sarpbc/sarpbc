@@ -2,7 +2,7 @@
   "common": {
     "cancel": "Cancel",
     "retry": "Try Again",
-    "requestFailed": "The action failed. Try again.",
+    "requestFailed": "The action failed",
     "loadFailed": "Could not load this page. Check your connection and try again.",
     "contractRole": {
       "active": "Active",
@@ -16,7 +16,8 @@
     "sourceUrlInvalid": "Enter a valid http or https URL. Liquipedia and BLAST.tv are not accepted sources.",
     "sourceUrl": "Source URL",
     "openSource": "Open source",
-    "save": "Save"
+    "save": "Save",
+    "checkConnection": "Check your connection and try again."
   },
   "imageUpload": {
     "hint": "JPEG, PNG, WebP or GIF, up to {max} MB",
@@ -25,7 +26,7 @@
     "remove": "Remove Image",
     "progress": "Uploading… {percent}%",
     "uploadFailed": "Could not upload image",
-    "uploadServerError": "The server could not store this image. Try again, or pick a smaller JPEG, PNG, WebP, or GIF"
+    "uploadServerError": "Check your connection and try again, or pick a smaller JPEG, PNG, WebP or GIF."
   },
   "source": {
     "action": "Source",
@@ -194,7 +195,7 @@
       },
       "messages": {
         "hidden": "Comment hidden",
-        "moderateError": "Could not moderate this comment. Try again."
+        "moderateError": "Could not moderate this comment"
       }
     },
     "moderation": {
@@ -217,7 +218,7 @@
       "messages": {
         "hidden": "Comment hidden",
         "deleted": "Comment deleted",
-        "moderateError": "Could not moderate this comment. Try again."
+        "moderateError": "Could not moderate this comment"
       }
     },
     "proposals": {
@@ -333,7 +334,7 @@
       "messages": {
         "bulkApproved": "{count} proposal approved and applied | {count} proposals approved and applied",
         "bulkRejected": "{count} proposal rejected | {count} proposals rejected",
-        "reviewError": "Could not review this proposal. Try again."
+        "reviewError": "Could not review this proposal"
       },
       "deletionWarning": {
         "delete_match": "Approving permanently deletes this match with its scores and game stats, and recomputes standings and team records.",
@@ -417,7 +418,7 @@
         "playersPartner": "Pick the partner of {name}.",
         "playersRemove": "Remove {name}",
         "save": "Save Tournament",
-        "saveFailed": "Could not save tournament. Check the fields and try again.",
+        "saveFailed": "Could not save the tournament",
         "errors": {
           "nameRequired": "Enter a tournament name before saving.",
           "endBeforeStart": "End date must be on or after the start date.",
@@ -617,8 +618,8 @@
           "stream_end": "Read at the end of the stream"
         },
         "errors": {
-          "invalid-json": "This is not valid JSON.",
-          "invalid-proposal": "This JSON is not a stream score proposal.",
+          "invalid-json": "This is not valid JSON. Paste the whole file written by the tool.",
+          "invalid-proposal": "This JSON is not a stream score proposal. Paste the file written by the tool.",
           "inconsistent-series": "The series result does not match its games. Run the tool again rather than editing the file."
         },
         "blockers": {
@@ -793,7 +794,7 @@
         "loadOneError": "Could not load this event. It may not exist anymore.",
         "noStages": "No stages",
         "save": "Save Event",
-        "saveFailed": "Could not save the event. Check the fields and try again.",
+        "saveFailed": "Could not save the event",
         "columns": {
           "name": "Event",
           "stages": "Stages"
@@ -834,7 +835,7 @@
         "save": "Save League",
         "created": "League created",
         "saved": "League saved",
-        "saveFailed": "Could not save the league. Check the fields and try again.",
+        "saveFailed": "Could not save the league",
         "syncedHint": "PandaScore syncs this league. A corrected name or website needs a source and is kept by later syncs.",
         "form": {
           "name": "Name",
@@ -953,7 +954,7 @@
         },
         "lift": "Lift exclusion",
         "lifted": "{name} can be imported again.",
-        "liftFailed": "Could not lift the exclusion."
+        "liftFailed": "Could not lift the exclusion"
       }
     },
     "pickems": {
@@ -1009,7 +1010,7 @@
         "slugHint": "Used in /news/your-slug. Leave empty to generate from the title.",
         "slugPlaceholder": "my-article",
         "saved": "Article saved",
-        "saveFailed": "Could not save article. Check the title, slug, and content, then try again.",
+        "saveFailed": "Could not save the article",
         "cancel": "Cancel",
         "placeholder": "Start writing the article content…",
         "preview": {
@@ -1021,19 +1022,19 @@
       "edit": {
         "save": "Save Article",
         "saved": "Article saved",
-        "saveFailed": "Could not save article. Check the title, slug, and content, then try again.",
+        "saveFailed": "Could not save the article",
         "publish": "Publish",
         "unpublish": "Unpublish",
         "published": "Article published",
         "unpublished": "Article unpublished",
-        "publishFailed": "Could not update publish state. Try again."
+        "publishFailed": "Could not update the publish state"
       },
       "actions": {
         "menu": "Article actions",
         "editName": "Edit Title",
         "renameTitle": "Edit Title",
         "renamed": "Title saved",
-        "renameFailed": "Could not save the title. Try again.",
+        "renameFailed": "Could not save the title",
         "delete": "Delete Article",
         "deleteConfirm": "Delete “{title}”? This cannot be undone.",
         "deleted": "Article deleted",
@@ -1129,9 +1130,9 @@
         "showResolved": "Show resolved notes ({count})",
         "hideResolved": "Hide resolved notes",
         "loadFailed": "Could not load the review notes.",
-        "addFailed": "Could not add the note. Try again.",
-        "resolveFailed": "Could not update the note. Try again.",
-        "deleteFailed": "Could not delete the note. Try again."
+        "addFailed": "Could not add the note",
+        "resolveFailed": "Could not update the note",
+        "deleteFailed": "Could not delete the note"
       },
       "status": {
         "draft": "Draft",
@@ -1174,7 +1175,7 @@
       },
       "delete": {
         "title": "Delete Player",
-        "confirm": "Are you sure you want to delete {name}? This action cannot be undone.",
+        "confirm": "Delete {name}? This cannot be undone.",
         "confirm_button": "Delete"
       },
       "info": {
@@ -1247,7 +1248,7 @@
         "edit": "Edit Former Name",
         "save": "Save",
         "saved": "Former name saved",
-        "saveError": "The former name could not be saved",
+        "saveError": "Could not save the former name",
         "optional": "Optional",
         "period": "{from} – {to}",
         "ongoing": "now",
@@ -1274,7 +1275,7 @@
         },
         "errors": {
           "missing-name": "Enter the name.",
-          "name-too-long": "The name is too long.",
+          "name-too-long": "Shorten the name to 255 characters or fewer.",
           "invalid-from": "Enter the first day the name was used.",
           "invalid-to": "Enter a valid date or leave it empty.",
           "to-not-after-from": "The end date must come after the start date.",
@@ -1326,7 +1327,9 @@
       "loggingIn": "Logging in…",
       "errors": {
         "loginFailed": "Could not log in. Check your email and password and try again.",
-        "notAdmin": "This account is not staff. Contact an administrator for access."
+        "notAdmin": "This account is not staff. Contact an administrator for access.",
+        "loginUnavailable": "Could not log in. Check your connection and try again.",
+        "tooManyAttempts": "Too many attempts. Wait a minute and try again."
       }
     },
     "users": {
@@ -1356,7 +1359,7 @@
       },
       "messages": {
         "updated": "{user} is now {role}.",
-        "updateError": "Could not change this role. Try again."
+        "updateError": "Could not change this role"
       }
     },
     "onThisDay": {
@@ -1380,13 +1383,13 @@
         "title": "Add a Fact",
         "submit": "Add fact",
         "success": "Fact added",
-        "failed": "Could not add the fact."
+        "failed": "Could not add the fact"
       },
       "edit": {
         "title": "Edit Fact",
         "submit": "Save",
         "saved": "Fact saved",
-        "failed": "Could not save the fact."
+        "failed": "Could not save the fact"
       },
       "delete": {
         "title": "Delete Fact",
@@ -1453,6 +1456,6 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark",
-    "languageFailed": "Could not change the language. Try again."
+    "languageFailed": "Could not change the language"
   }
 }

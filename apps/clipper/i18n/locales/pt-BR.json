@@ -43,7 +43,7 @@
     "delete": "Excluir",
     "deleteTitle": "Excluir este clipe?",
     "deleteHint": "O vídeo é removido da sua pasta de clipes. As exportações já feitas são mantidas.",
-    "deleteFailed": "Não foi possível excluir o clipe",
+    "deleteFailed": "Não foi possível excluir o clipe. Tente novamente.",
     "cancel": "Cancelar",
     "play": "Reproduzir",
     "pause": "Pausar",
@@ -57,7 +57,7 @@
     "reveal": "Mostrar na pasta",
     "copy": "Copiar vídeo",
     "copied": "Vídeo copiado, cole onde quiser",
-    "copyFailed": "Não foi possível copiar o vídeo"
+    "copyFailed": "Não foi possível copiar o vídeo. Tente novamente."
   },
   "moment": {
     "goal": "Gol",
@@ -87,7 +87,7 @@
     "percent": "{percent}%",
     "reveal": "Mostrar o arquivo exportado",
     "done": "Está na mão",
-    "failed": "A exportação falhou"
+    "failed": "Não foi possível exportar o clipe. Tente novamente."
   },
   "settings": {
     "title": "Configurações",
@@ -107,7 +107,7 @@
     "manualClip": "Clipar os últimos 30 segundos",
     "queues": "Modos a gravar",
     "shortcutPrompt": "Pressione uma tecla",
-    "saveFailed": "Não foi possível salvar as configurações",
+    "saveFailed": "Não foi possível salvar as configurações. Se você mudou o atalho, escolha outro.",
     "before": "Antes da jogada",
     "after": "Depois da jogada",
     "seconds": "{seconds} s",
@@ -141,6 +141,6 @@
     "match": "Criar o vídeo dos melhores momentos",
     "today": "Gols do dia",
     "todayHint": "Criar o vídeo dos gols do dia",
-    "failed": "A montagem falhou"
+    "failed": "Não foi possível criar o vídeo. Tente novamente."
   }
 }

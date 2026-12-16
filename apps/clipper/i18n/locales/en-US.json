@@ -43,7 +43,7 @@
     "delete": "Delete",
     "deleteTitle": "Delete this clip?",
     "deleteHint": "The video is removed from your clips folder. Exports you already made are kept.",
-    "deleteFailed": "Could not delete the clip",
+    "deleteFailed": "Could not delete the clip. Try again.",
     "cancel": "Cancel",
     "play": "Play",
     "pause": "Pause",
@@ -57,7 +57,7 @@
     "reveal": "Show in folder",
     "copy": "Copy video",
     "copied": "Video copied, paste it anywhere",
-    "copyFailed": "Could not copy the video"
+    "copyFailed": "Could not copy the video. Try again."
   },
   "moment": {
     "goal": "Goal",
@@ -87,7 +87,7 @@
     "percent": "{percent}%",
     "reveal": "Show the exported file",
     "done": "It's in the bag",
-    "failed": "The export failed"
+    "failed": "Could not export the clip. Try again."
   },
   "settings": {
     "title": "Settings",
@@ -107,7 +107,7 @@
     "manualClip": "Clip the last 30 seconds",
     "queues": "Modes to record",
     "shortcutPrompt": "Press a key",
-    "saveFailed": "Could not save the settings",
+    "saveFailed": "Could not save the settings. If you changed the shortcut, choose another one.",
     "before": "Before the play",
     "after": "After the play",
     "seconds": "{seconds} s",
@@ -141,6 +141,6 @@
     "match": "Make the highlights video",
     "today": "Today's goals",
     "todayHint": "Make a video of today's goals",
-    "failed": "The montage failed"
+    "failed": "Could not create the video. Try again."
   }
 }

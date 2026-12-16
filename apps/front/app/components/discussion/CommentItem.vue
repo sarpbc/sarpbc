@@ -65,8 +65,7 @@ const onHide = async () => {
 
   toast.add({
     color: "danger",
-    description: t("components.discussion.messages.moderateError"),
-    title: t("components.discussion.messages.errorTitle"),
+    title: t("components.discussion.messages.moderateError"),
   });
 };
 
@@ -85,8 +84,7 @@ const onDelete = async () => {
 
   toast.add({
     color: "danger",
-    description: t("components.discussion.messages.moderateError"),
-    title: t("components.discussion.messages.errorTitle"),
+    title: t("components.discussion.messages.moderateError"),
   });
 };
 </script>

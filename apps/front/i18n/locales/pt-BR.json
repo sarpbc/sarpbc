@@ -63,7 +63,8 @@
       "all": "LAN e online",
       "lan": "LAN",
       "online": "Online"
-    }
+    },
+    "checkConnection": "Verifique sua conexão e tente de novo."
   },
   "nationalities": {
     "demonym": {
@@ -258,15 +259,14 @@
       "hide": "Ocultar",
       "delete": "Excluir",
       "validation": {
-        "contentMinLength": "O comentário precisa ter pelo menos 1 caractere",
-        "contentMaxLength": "O comentário pode ter no máximo 2048 caracteres"
+        "contentMinLength": "Escreva um comentário antes de publicar.",
+        "contentMaxLength": "Encurte seu comentário para no máximo 2048 caracteres."
       },
       "messages": {
         "created": "Comentário publicado",
         "hidden": "Comentário ocultado",
         "deleted": "Comentário excluído",
         "errorTitle": "Não foi possível publicar o comentário",
-        "errorDescription": "Algo deu errado. Tente de novo.",
         "rateLimitDescription": "Você só pode publicar um comentário por minuto. Aguarde e tente de novo.",
         "signInRequired": "Entre para comentar.",
         "moderateError": "Não foi possível moderar este comentário. Tente de novo."
@@ -448,8 +448,8 @@
         "correctPosition": "Posição correta",
         "wrongPosition": "Posição errada",
         "notInWord": "Não está na palavra",
-        "failedToLoad": "Não foi possível carregar o desafio de hoje",
-        "playerNotFound": "Jogador não encontrado",
+        "failedToLoad": "Não foi possível carregar o desafio de hoje. Verifique sua conexão e tente de novo.",
+        "playerNotFound": "Nenhum jogador tem esse nome. Tente outro.",
         "submitFailed": "Não foi possível enviar seu palpite. Verifique sua conexão e tente de novo.",
         "seo": {
           "title": "Air Riddle: adivinhe o jogador de Rocket League",
@@ -481,7 +481,7 @@
           "signInPrompt": "Entre para salvar seus picks e subir no ranking.",
           "signInCta": "Entrar",
           "pickSaved": "Pick salvo",
-          "pickFailed": "Não foi possível salvar o pick. Atualize a página e tente de novo.",
+          "pickFailed": "Não foi possível salvar seu pick. Atualize a página para conferir se a partida ainda não começou e tente de novo.",
           "error": "Não foi possível carregar este pick'em. Verifique sua conexão e tente de novo.",
           "emptyMatches": "Ainda não há partidas disponíveis neste pick'em.",
           "pickWinner": "Escolha o vencedor de {teamA} x {teamB}",
@@ -594,7 +594,7 @@
         }
       },
       "slug": {
-        "failedToLoadPlayerData": "Não foi possível carregar os dados do jogador",
+        "failedToLoadPlayerData": "Não foi possível carregar este jogador. Verifique sua conexão e tente de novo.",
         "playerNotFound": "Jogador não encontrado",
         "seoTitleWithName": "{name}: time atual, estatísticas e títulos no Rocket League {'|'} sarpbc.org",
         "seoTitleDefault": "Perfil de jogador de Rocket League {'|'} sarpbc.org",
@@ -711,7 +711,7 @@
           "careerCaption": "Estatísticas de carreira do jogador, no total e por partida",
           "event": "Torneio",
           "empty": "Não há estatísticas de partidas deste jogador neste período.",
-          "error": "Não foi possível carregar as estatísticas do jogador. Verifique sua conexão e tente novamente."
+          "error": "Não foi possível carregar as estatísticas do jogador. Verifique sua conexão e tente de novo."
         }
       }
     },
@@ -719,7 +719,7 @@
       "slug": {
         "kicker": "Staff",
         "staffNotFound": "Membro da staff não encontrado",
-        "failedToLoadStaffData": "Não foi possível carregar os dados da staff",
+        "failedToLoadStaffData": "Não foi possível carregar este membro da staff. Verifique sua conexão e tente de novo.",
         "seoTitleWithName": "{name}: time atual, função e carreira na staff de Rocket League {'|'} sarpbc.org",
         "seoDescriptionWithName": "Acompanhe a carreira de {name} na staff dos esports de Rocket League no sarpbc.org: times, funções como coach ou analista e os eventos em que trabalhou.",
         "currentTeam": "Time atual",
@@ -771,7 +771,7 @@
     "team": {
       "slug": {
         "loadingTeam": "Carregando time...",
-        "failedToLoadTeamData": "Não foi possível carregar os dados do time",
+        "failedToLoadTeamData": "Não foi possível carregar este time. Verifique sua conexão e tente de novo.",
         "teamNotFound": "Time não encontrado",
         "seoTitleWithName": "{name} Rocket League: roster, resultados e transferências {'|'} sarpbc.org",
         "seoTitleDefault": "Roster e resultados de time de Rocket League {'|'} sarpbc.org",
@@ -1091,11 +1091,11 @@
           "saved": "Replay adicionado",
           "saveError": "Não foi possível adicionar o replay",
           "errors": {
-            "invalid-url": "Este link não é válido",
-            "not-https": "O link precisa começar com https",
-            "unsupported-host": "Só Twitch e YouTube são aceitos",
-            "invalid-timestamp": "O timestamp do link não é válido",
-            "invalid-language": "Insira um código de idioma de 2 letras (en, pt…)"
+            "invalid-url": "Cole o link completo.",
+            "not-https": "Use um link que comece com https://.",
+            "unsupported-host": "Use um link do Twitch ou do YouTube.",
+            "invalid-timestamp": "Escreva t= em segundos (123) ou no formato 1h2m3s.",
+            "invalid-language": "Digite um código de idioma de duas letras, como pt ou en."
           }
         },
         "watch": {
@@ -1232,24 +1232,24 @@
           "submit": "Enviar"
         },
         "validation": {
-          "titleMinLength": "O título precisa ter pelo menos 1 caractere",
-          "titleMaxLength": "O título pode ter no máximo 100 caracteres",
-          "contentMinLength": "O conteúdo precisa ter pelo menos 1 caractere",
-          "contentMaxLength": "O conteúdo pode ter no máximo 2048 caracteres"
+          "titleMinLength": "Digite um título.",
+          "titleMaxLength": "Encurte o título para no máximo 128 caracteres.",
+          "contentMinLength": "Escreva o conteúdo do seu post.",
+          "contentMaxLength": "Encurte o conteúdo para no máximo 2048 caracteres.",
+          "topicRequired": "Escolha um tema."
         },
         "messages": {
-          "errorTitle": "Erro",
-          "errorDescription": "Não foi possível criar o post.",
+          "errorTitle": "Não foi possível criar o post",
           "rateLimitDescription": "Você só pode criar um post por hora. Aguarde o fim do intervalo e tente de novo.",
           "signInRequired": "Entre para criar um post."
         },
-        "rateLimitWait": "Você só pode criar um post a cada {hours} horas. Tente de novo às {time}.",
+        "rateLimitWait": "Você só pode criar um post por hora. Poderá criar outro em {time}. | Você só pode criar um post a cada {hours} horas. Poderá criar outro em {time}.",
         "statusLoading": "Verificando se você pode publicar…",
         "statusLoadError": "Não foi possível verificar os limites de publicação. Atualize a página e tente de novo.",
         "topicsLoadError": "Não foi possível carregar os temas. Atualize a página e tente de novo."
       },
       "post": {
-        "failedToLoadPostData": "Não foi possível carregar os dados do post",
+        "failedToLoadPostData": "Não foi possível carregar este post. Verifique sua conexão e tente de novo.",
         "postNotFound": "Post não encontrado",
         "seoTitleWithTitle": "{title} - Fórum sarpbc.org",
         "seoTitleDefault": "Post do fórum - sarpbc.org",
@@ -1272,11 +1272,12 @@
         "save": "Salvar",
         "saving": "Salvando…",
         "updated": "Nome de usuário atualizado",
-        "updateFailed": "Não foi possível atualizar o nome de usuário. Verifique o nome e tente de novo.",
+        "updateFailed": "Não foi possível atualizar o nome de usuário. Verifique sua conexão e tente de novo.",
         "validation": {
           "minLength": "Digite um nome de usuário.",
           "maxLength": "O nome de usuário pode ter no máximo 100 caracteres."
-        }
+        },
+        "taken": "Este nome de usuário já está em uso. Escolha outro."
       },
       "notifications": {
         "title": "Notificações",
@@ -1310,8 +1311,13 @@
       "errors": {
         "loginFailed": "Não foi possível entrar. Verifique seu e-mail e sua senha e tente de novo.",
         "signUpFailed": "Não foi possível criar sua conta. Verifique seus dados e tente de novo.",
-        "socialFailed": "Falha ao entrar com {provider}. Tente de novo ou use e-mail e senha."
-      }
+        "socialFailed": "Falha ao entrar com {provider}. Tente de novo ou use e-mail e senha.",
+        "loginUnavailable": "Não foi possível entrar. Verifique sua conexão e tente de novo.",
+        "signUpUnavailable": "Não foi possível criar sua conta. Verifique sua conexão e tente de novo.",
+        "emailTaken": "Já existe uma conta com este e-mail. Entre ou use outro e-mail.",
+        "tooManyAttempts": "Muitas tentativas. Aguarde um minuto e tente de novo."
+      },
+      "passwordDescription": "Use de 8 a 100 caracteres."
     },
     "login": {
       "seoTitle": "Entre na sua comunidade de Rocket League {'|'} sarpbc.org",
@@ -1406,7 +1412,7 @@
       "years": "{count} ano | {count} anos",
       "days": "{count} dia | {count} dias",
       "empty": "Nenhum recorde ainda",
-      "error": "Não foi possível carregar os recordes. Tente de novo."
+      "error": "Não foi possível carregar os recordes. Verifique sua conexão e tente de novo."
     },
     "streamers": {
       "title": "Streamers ao vivo",
@@ -1414,7 +1420,7 @@
       "description": "Jogadores, times e narradores do esport de Rocket League ao vivo na Twitch agora, ordenados por espectadores.",
       "empty": "Ninguém está ao vivo agora.",
       "emptyHint": "Os canais de Rocket League acompanhados aparecem aqui assim que entram ao vivo.",
-      "error": "Não foi possível carregar os streamers ao vivo. Verifique sua conexão e tente novamente."
+      "error": "Não foi possível carregar os streamers ao vivo. Verifique sua conexão e tente de novo."
     }
   }
 }

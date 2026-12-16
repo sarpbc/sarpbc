@@ -74,7 +74,7 @@ const submit = async () => {
   } catch (error) {
     toast.add({
       color: "danger",
-      description: getApiErrorMessage(error) ?? undefined,
+      description: getApiErrorMessage(error) ?? t("common.checkConnection"),
       title: t("page.match.detail.staffEdit.saveError"),
     });
   } finally {

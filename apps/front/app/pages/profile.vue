@@ -2,7 +2,7 @@
 import * as z from "zod";
 import type { AppNotification } from "@sarpbc/types";
 import type { MenuItem } from "@sarpbc/design";
-import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
+import { isStaffUser } from "@sarpbc/utils";
 import { commentPermalinkHash } from "~/utils/comment-permalink";
 
 const { t, locale } = useI18n();
@@ -106,9 +106,11 @@ const saveUserName = async () => {
       title: t("page.profile.username.updated"),
     });
   } catch (error) {
+    const { reason } = apiFailure(error, "updating username", { statuses: { 409: "taken" } });
+
     toast.add({
       color: "danger",
-      title: getApiErrorMessage(error) ?? t("page.profile.username.updateFailed"),
+      title: t(`page.profile.username.${reason === "taken" ? "taken" : "updateFailed"}`),
     });
   } finally {
     isSavingUserName.value = false;

@@ -43,7 +43,7 @@
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce clip ?",
     "deleteHint": "La vidéo est retirée de votre dossier de clips. Les exports déjà créés sont conservés.",
-    "deleteFailed": "Impossible de supprimer le clip",
+    "deleteFailed": "Impossible de supprimer le clip. Réessayez.",
     "cancel": "Annuler",
     "play": "Lire",
     "pause": "Pause",
@@ -57,7 +57,7 @@
     "reveal": "Afficher dans le dossier",
     "copy": "Copier la vidéo",
     "copied": "Vidéo copiée, collez-la où vous voulez",
-    "copyFailed": "Impossible de copier la vidéo"
+    "copyFailed": "Impossible de copier la vidéo. Réessayez."
   },
   "moment": {
     "goal": "But",
@@ -87,7 +87,7 @@
     "percent": "{percent} %",
     "reveal": "Afficher le fichier exporté",
     "done": "C’est dans la boîte",
-    "failed": "L’export a échoué"
+    "failed": "Impossible d’exporter le clip. Réessayez."
   },
   "settings": {
     "title": "Réglages",
@@ -107,7 +107,7 @@
     "manualClip": "Clipper les 30 dernières secondes",
     "queues": "Modes à enregistrer",
     "shortcutPrompt": "Appuyez sur une touche",
-    "saveFailed": "Impossible d’enregistrer les réglages",
+    "saveFailed": "Impossible d’enregistrer les réglages. Si vous avez changé le raccourci, choisissez-en un autre.",
     "before": "Avant l’action",
     "after": "Après l’action",
     "seconds": "{seconds} s",
@@ -141,6 +141,6 @@
     "match": "Créer la vidéo des meilleurs moments",
     "today": "Buts du jour",
     "todayHint": "Créer la vidéo des buts du jour",
-    "failed": "Le montage a échoué"
+    "failed": "Impossible de créer la vidéo. Réessayez."
   }
 }

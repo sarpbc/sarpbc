@@ -5,6 +5,10 @@ export const useReportError = () => {
   const { t } = useI18n();
 
   return (cause: unknown, title: string = t("common.requestFailed")) => {
-    toast.add({ color: "danger", description: getApiErrorMessage(cause), title });
+    toast.add({
+      color: "danger",
+      description: getApiErrorMessage(cause) ?? t("common.checkConnection"),
+      title,
+    });
   };
 };

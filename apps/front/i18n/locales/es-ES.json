@@ -63,7 +63,8 @@
       "all": "LAN y online",
       "lan": "LAN",
       "online": "Online"
-    }
+    },
+    "checkConnection": "Revisa tu conexión e inténtalo de nuevo."
   },
   "nationalities": {
     "demonym": {
@@ -258,15 +259,14 @@
       "hide": "Ocultar",
       "delete": "Eliminar",
       "validation": {
-        "contentMinLength": "El comentario debe tener al menos 1 carácter",
-        "contentMaxLength": "El comentario debe tener como máximo 2048 caracteres"
+        "contentMinLength": "Escribe un comentario antes de publicar.",
+        "contentMaxLength": "Acorta tu comentario a 2048 caracteres como máximo."
       },
       "messages": {
         "created": "Comentario publicado",
         "hidden": "Comentario oculto",
         "deleted": "Comentario eliminado",
         "errorTitle": "No se pudo publicar el comentario",
-        "errorDescription": "Algo salió mal. Inténtalo de nuevo.",
         "rateLimitDescription": "Solo puedes publicar un comentario por minuto. Espera e inténtalo de nuevo.",
         "signInRequired": "Inicia sesión para comentar.",
         "moderateError": "No se pudo moderar este comentario. Inténtalo de nuevo."
@@ -448,8 +448,8 @@
         "correctPosition": "Posición correcta",
         "wrongPosition": "Posición incorrecta",
         "notInWord": "No está en el nombre",
-        "failedToLoad": "No se pudo cargar el reto de hoy",
-        "playerNotFound": "Jugador no encontrado",
+        "failedToLoad": "No se pudo cargar el reto de hoy. Revisa tu conexión e inténtalo de nuevo.",
+        "playerNotFound": "Ningún jugador tiene ese nombre. Prueba con otro.",
         "submitFailed": "No se pudo enviar tu respuesta. Revisa tu conexión e inténtalo de nuevo.",
         "seo": {
           "title": "Air Riddle: adivina el jugador de Rocket League",
@@ -481,7 +481,7 @@
           "signInPrompt": "Inicia sesión para guardar tus picks y subir en la clasificación.",
           "signInCta": "Iniciar sesión",
           "pickSaved": "Pick guardado",
-          "pickFailed": "No se pudo guardar el pick. Actualiza la página e inténtalo de nuevo.",
+          "pickFailed": "No se pudo guardar tu pick. Actualiza la página para comprobar que el partido no ha empezado e inténtalo de nuevo.",
           "error": "No se pudo cargar este pick'em. Revisa tu conexión e inténtalo de nuevo.",
           "emptyMatches": "Todavía no hay partidos disponibles para este pick'em.",
           "pickWinner": "Elige al ganador de {teamA} vs. {teamB}",
@@ -594,7 +594,7 @@
         }
       },
       "slug": {
-        "failedToLoadPlayerData": "No se pudieron cargar los datos del jugador",
+        "failedToLoadPlayerData": "No se pudo cargar este jugador. Revisa tu conexión e inténtalo de nuevo.",
         "playerNotFound": "Jugador no encontrado",
         "seoTitleWithName": "{name}: equipo actual, estadísticas y palmarés en Rocket League {'|'} sarpbc.org",
         "seoTitleDefault": "Perfil de jugador de Rocket League {'|'} sarpbc.org",
@@ -711,7 +711,7 @@
           "careerCaption": "Estadísticas de carrera del jugador, en total y por partida",
           "event": "Torneo",
           "empty": "No hay estadísticas de partidas de este jugador en este período.",
-          "error": "No se pudieron cargar las estadísticas del jugador. Comprueba tu conexión e inténtalo de nuevo."
+          "error": "No se pudieron cargar las estadísticas del jugador. Revisa tu conexión e inténtalo de nuevo."
         }
       }
     },
@@ -719,7 +719,7 @@
       "slug": {
         "kicker": "Staff",
         "staffNotFound": "Miembro del staff no encontrado",
-        "failedToLoadStaffData": "No se pudieron cargar los datos del staff",
+        "failedToLoadStaffData": "No se pudo cargar este miembro del staff. Revisa tu conexión e inténtalo de nuevo.",
         "seoTitleWithName": "{name}: equipo actual, rol y carrera en el staff de Rocket League {'|'} sarpbc.org",
         "seoDescriptionWithName": "Sigue la carrera de {name} en el staff de esports de Rocket League en sarpbc.org: equipos, roles como coach o analista y los eventos en los que trabajó.",
         "currentTeam": "Equipo actual",
@@ -771,7 +771,7 @@
     "team": {
       "slug": {
         "loadingTeam": "Cargando equipo...",
-        "failedToLoadTeamData": "No se pudieron cargar los datos del equipo",
+        "failedToLoadTeamData": "No se pudo cargar este equipo. Revisa tu conexión e inténtalo de nuevo.",
         "teamNotFound": "Equipo no encontrado",
         "seoTitleWithName": "{name} Rocket League: roster, resultados y fichajes {'|'} sarpbc.org",
         "seoTitleDefault": "Roster y resultados de equipo de Rocket League {'|'} sarpbc.org",
@@ -1091,11 +1091,11 @@
           "saved": "Repetición añadida",
           "saveError": "No se pudo añadir la repetición",
           "errors": {
-            "invalid-url": "Este enlace no es válido",
-            "not-https": "El enlace debe empezar por https",
-            "unsupported-host": "Solo se admiten Twitch y YouTube",
-            "invalid-timestamp": "La marca de tiempo del enlace no es válida",
-            "invalid-language": "Introduce un código de idioma de 2 letras (en, fr…)"
+            "invalid-url": "Pega el enlace completo.",
+            "not-https": "Usa un enlace que empiece por https://.",
+            "unsupported-host": "Usa un enlace de Twitch o YouTube.",
+            "invalid-timestamp": "Escribe t= en segundos (123) o con el formato 1h2m3s.",
+            "invalid-language": "Introduce un código de idioma de dos letras, como es o en."
           }
         },
         "watch": {
@@ -1232,24 +1232,24 @@
           "submit": "Publicar"
         },
         "validation": {
-          "titleMinLength": "El título debe tener al menos 1 carácter",
-          "titleMaxLength": "El título debe tener como máximo 100 caracteres",
-          "contentMinLength": "El contenido debe tener al menos 1 carácter",
-          "contentMaxLength": "El contenido debe tener como máximo 2048 caracteres"
+          "titleMinLength": "Introduce un título.",
+          "titleMaxLength": "Acorta el título a 128 caracteres como máximo.",
+          "contentMinLength": "Escribe el contenido de tu publicación.",
+          "contentMaxLength": "Acorta el contenido a 2048 caracteres como máximo.",
+          "topicRequired": "Elige un tema."
         },
         "messages": {
-          "errorTitle": "Error",
-          "errorDescription": "No se pudo crear la publicación.",
+          "errorTitle": "No se pudo crear la publicación",
           "rateLimitDescription": "Solo puedes crear una publicación por hora. Espera a que termine el tiempo de espera e inténtalo de nuevo.",
           "signInRequired": "Inicia sesión para crear una publicación."
         },
-        "rateLimitWait": "Solo puedes crear una publicación cada {hours} horas. Vuelve a intentarlo a las {time}.",
+        "rateLimitWait": "Solo puedes crear una publicación por hora. Podrás crear otra el {time}. | Solo puedes crear una publicación cada {hours} horas. Podrás crear otra el {time}.",
         "statusLoading": "Comprobando si puedes publicar…",
         "statusLoadError": "No se pudieron verificar los límites de publicación. Actualiza la página e inténtalo de nuevo.",
         "topicsLoadError": "No se pudieron cargar los temas. Actualiza la página e inténtalo de nuevo."
       },
       "post": {
-        "failedToLoadPostData": "No se pudieron cargar los datos de la publicación",
+        "failedToLoadPostData": "No se pudo cargar esta publicación. Revisa tu conexión e inténtalo de nuevo.",
         "postNotFound": "Publicación no encontrada",
         "seoTitleWithTitle": "{title} - Foro de sarpbc.org",
         "seoTitleDefault": "Publicación del foro - sarpbc.org",
@@ -1272,11 +1272,12 @@
         "save": "Guardar",
         "saving": "Guardando…",
         "updated": "Nombre de usuario actualizado",
-        "updateFailed": "No se pudo actualizar el nombre de usuario. Revisa el nombre e inténtalo de nuevo.",
+        "updateFailed": "No se pudo actualizar el nombre de usuario. Revisa tu conexión e inténtalo de nuevo.",
         "validation": {
           "minLength": "Introduce un nombre de usuario.",
           "maxLength": "El nombre de usuario debe tener 100 caracteres o menos."
-        }
+        },
+        "taken": "Este nombre de usuario ya está en uso. Elige otro."
       },
       "notifications": {
         "title": "Notificaciones",
@@ -1310,8 +1311,13 @@
       "errors": {
         "loginFailed": "No se pudo iniciar sesión. Revisa tu correo y tu contraseña e inténtalo de nuevo.",
         "signUpFailed": "No se pudo crear tu cuenta. Revisa tus datos e inténtalo de nuevo.",
-        "socialFailed": "Falló el inicio de sesión con {provider}. Inténtalo de nuevo o usa tu correo y contraseña."
-      }
+        "socialFailed": "Falló el inicio de sesión con {provider}. Inténtalo de nuevo o usa tu correo y contraseña.",
+        "loginUnavailable": "No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.",
+        "signUpUnavailable": "No se pudo crear tu cuenta. Revisa tu conexión e inténtalo de nuevo.",
+        "emailTaken": "Ya existe una cuenta con este correo. Inicia sesión o usa otro correo.",
+        "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+      },
+      "passwordDescription": "Usa entre 8 y 100 caracteres."
     },
     "login": {
       "seoTitle": "Inicia sesión en tu comunidad de Rocket League {'|'} sarpbc.org",
@@ -1406,7 +1412,7 @@
       "years": "{count} año | {count} años",
       "days": "{count} día | {count} días",
       "empty": "Aún no hay récords",
-      "error": "No se pudieron cargar los récords. Inténtalo de nuevo."
+      "error": "No se pudieron cargar los récords. Revisa tu conexión e inténtalo de nuevo."
     },
     "streamers": {
       "title": "Streamers en directo",
@@ -1414,7 +1420,7 @@
       "description": "Jugadores, equipos y casters de los esports de Rocket League en directo en Twitch ahora mismo, ordenados por espectadores.",
       "empty": "Nadie está en directo ahora mismo.",
       "emptyHint": "Los canales de Rocket League seguidos aparecen aquí en cuanto empiezan un directo.",
-      "error": "No se pudieron cargar los streamers en directo. Comprueba tu conexión e inténtalo de nuevo."
+      "error": "No se pudieron cargar los streamers en directo. Revisa tu conexión e inténtalo de nuevo."
     }
   }
 }

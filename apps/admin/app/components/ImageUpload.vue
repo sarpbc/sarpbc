@@ -47,11 +47,10 @@ const onFileChange = async (event: Event) => {
 
   try {
     imageUrl.value = await uploadFile(file, { articleSlug, articleTitle, target });
-  } catch (error_) {
-    const message = error_ instanceof Error ? error_.message : "";
+  } catch {
     toast.add({
       color: "danger",
-      description: message || t("imageUpload.uploadServerError"),
+      description: error.value || t("imageUpload.uploadServerError"),
       title: t("imageUpload.uploadFailed"),
     });
   }

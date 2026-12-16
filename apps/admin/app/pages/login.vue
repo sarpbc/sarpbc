@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getApiErrorMessage, isStaffUser } from "@sarpbc/utils";
+import { isStaffUser } from "@sarpbc/utils";
 
 const toast = useToast();
 const { t } = useI18n();
@@ -19,6 +19,23 @@ onMounted(async () => {
   }
 });
 
+const signInFailureMessage = (status: number) => {
+  switch (status) {
+    case 400:
+    case 401: {
+      return t("page.authentication.errors.loginFailed");
+    }
+
+    case 429: {
+      return t("page.authentication.errors.tooManyAttempts");
+    }
+
+    default: {
+      return t("page.authentication.errors.loginUnavailable");
+    }
+  }
+};
+
 const onSubmit = async () => {
   if (pending.value) {
     return;
@@ -35,7 +52,7 @@ const onSubmit = async () => {
     if (error) {
       toast.add({
         color: "danger",
-        title: error.message ?? t("page.authentication.errors.loginFailed"),
+        title: signInFailureMessage(error.status),
       });
 
       return;
@@ -55,10 +72,8 @@ const onSubmit = async () => {
     user.value = null;
     toast.add({ color: "danger", title: t("page.authentication.errors.notAdmin") });
   } catch (error) {
-    toast.add({
-      color: "danger",
-      title: getApiErrorMessage(error) ?? t("page.authentication.errors.loginFailed"),
-    });
+    console.error("Error signing in:", error);
+    toast.add({ color: "danger", title: t("page.authentication.errors.loginUnavailable") });
   } finally {
     pending.value = false;
   }

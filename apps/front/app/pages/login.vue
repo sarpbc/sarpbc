@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { LAST_LOGIN_METHOD_COOKIE } from "@sarpbc/types";
-import { getApiErrorMessage } from "@sarpbc/utils";
 import type { SocialProvider } from "~/composables/use-auth-flow";
 
 const { t } = useI18n();
@@ -58,6 +57,27 @@ const chooseMethod = (method: SignInMethod) => {
 
 onMounted(leaveIfSignedIn);
 
+const signInFailureMessage = (cause: unknown) => {
+  const { reason } = apiFailure(cause, "signing in", {
+    statuses: { 400: "invalid_credentials", 429: "rate_limited" },
+  });
+
+  switch (reason) {
+    case "invalid_credentials":
+    case "unauthorized": {
+      return t("page.authentication.errors.loginFailed");
+    }
+
+    case "rate_limited": {
+      return t("page.authentication.errors.tooManyAttempts");
+    }
+
+    default: {
+      return t("page.authentication.errors.loginUnavailable");
+    }
+  }
+};
+
 // oxlint-disable-next-line landmines/no-comments
 /**
  * Sign in to an existing sarpbc.org account. Use when the user is signed out and wants to comment, post on the forum or play pick'ems.
@@ -81,10 +101,10 @@ const signIn = async (event: Event) => {
     );
 
     if (!signedIn) {
-      errorMessage.value = t("page.authentication.errors.loginFailed");
+      errorMessage.value = t("page.authentication.errors.loginUnavailable");
     }
   } catch (error) {
-    errorMessage.value = getApiErrorMessage(error) ?? t("page.authentication.errors.loginFailed");
+    errorMessage.value = signInFailureMessage(error);
   } finally {
     pending.value = false;
   }

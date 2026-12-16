@@ -11,7 +11,7 @@
     "matchFinal": "Finalizado",
     "matchTbd": "Por definir",
     "matchDataBy": "Datos de partidos proporcionados por",
-    "matchesUnavailable": "No se pudieron cargar estos partidos."
+    "matchesUnavailable": "No se pudieron cargar estos partidos. Recarga la página para intentarlo de nuevo."
   },
   "design": {
     "breadcrumb": "Ruta de navegación",
