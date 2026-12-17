@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # Monorepo context: always build from repository root (--file apps/admin/Dockerfile).
-ARG NODE_VERSION=24.22.1
+ARG NODE_VERSION=26.15.1
 
 FROM node:${NODE_VERSION}-alpine AS base
 
