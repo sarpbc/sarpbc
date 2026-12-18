@@ -406,7 +406,7 @@ describe("StatsImportService.run", () => {
     ]);
   });
 
-  it("prefers an existing link over a name match and links stand-ins off the roster", async () => {
+  it("prefers a link to a player of that roster over a name match and links stand-ins off the roster", async () => {
     const { service, games } = setup({ replays: [game1, game2] });
     games.linked = [
       { platform: "epic", platformId: "Vatira-id", playerId: "Atow" },
@@ -431,6 +431,20 @@ describe("StatsImportService.run", () => {
       "M0nkey M00n-id",
       "Seikoo-id",
     ]);
+  });
+
+  it("names the roster player of an account linked to someone off that roster, as on shared LAN accounts", async () => {
+    const { service, games } = setup({ replays: [game1, game2] });
+    games.linked = [{ platform: "epic", platformId: "Vatira-id", playerId: "Seikoo" }];
+
+    const response = await service.request("e1");
+    await service.run(response.id);
+
+    const [saved] = games.saved;
+    expect(saved.replays[0].players.map((player) => [player.name, player.playerId])).toContainEqual(
+      ["Vatira", "Vatira"],
+    );
+    expect(saved.learnedLinks.map((link) => link.platformId)).not.toContain("Vatira-id");
   });
 
   it("skips already imported replays on a rerun without fetching their stats", async () => {

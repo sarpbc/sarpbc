@@ -6,7 +6,7 @@ import type { StatsImport } from "../../../match-stats/domain/stats-import";
 import type { ManualGameService } from "../../../match-stats/application/manual-game.service";
 import type { StatsImportService } from "../../../match-stats/application/stats-import.service";
 import type { StatsPlayerLinkService } from "../../../match-stats/application/stats-player-link.service";
-import type { PlayerLink } from "../../../match-stats/application/ports";
+import type { MatchScope, PlayerLink } from "../../../match-stats/application/ports";
 import type { GameLocation } from "../../../match-stats/domain/replay-matching";
 import { callLog } from "./call-log.test-utils";
 import type { Call } from "./call-log.test-utils";
@@ -140,8 +140,8 @@ const fakePlayerLinks = () => {
       return accounts;
     },
     calls,
-    link: async (tournamentId: string, link: PlayerLink) => {
-      record("link", tournamentId, link);
+    link: async (tournamentId: string, link: PlayerLink, scope?: MatchScope) => {
+      record("link", tournamentId, link, scope);
 
       return 7;
     },
@@ -310,7 +310,17 @@ describe("game stats tools", () => {
       link,
       linkedRows: 7,
     });
-    expect(statsPlayerLinkService.calls).toContainEqual({ args: ["t1", link], method: "link" });
+    expect(statsPlayerLinkService.calls).toContainEqual({
+      args: ["t1", link, undefined],
+      method: "link",
+    });
+
+    const matchId = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+    await call("link_game_player", { tournamentId: "t1", ...link, gameNumber: 2, matchId });
+    expect(statsPlayerLinkService.calls).toContainEqual({
+      args: ["t1", link, { gameNumber: 2, matchId }],
+      method: "link",
+    });
   });
 
   it("attaches and removes games through the staff service", async () => {

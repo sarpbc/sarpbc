@@ -82,6 +82,10 @@ export interface StatsPlayerLinkInput {
   platform: string;
   platformId: string;
   playerId: string;
+  /** Links the account in this match only, keeping its link everywhere else. */
+  matchId?: string;
+  /** With `matchId`, links the account in this game of the match only. */
+  gameNumber?: number;
 }
 
 export interface StatsPlayerLinkResult {
