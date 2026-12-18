@@ -75,6 +75,17 @@ describe("Match writes", () => {
     expect(match.endAt).toStrictEqual(endAt);
   });
 
+  it("ends a past match created as finished two hours after its start", async () => {
+    const match = await createMatchInTransaction(writer, tournament.id, {
+      beginAt: new Date("2018-11-09T00:00:00Z"),
+      name: "Final",
+      participantIds: ["a", "b"],
+      status: "finished",
+    });
+
+    expect(match.endAt).toStrictEqual(new Date("2018-11-09T02:00:00Z"));
+  });
+
   it("rejects participants belonging to another tournament", async () => {
     await expect(
       createMatchInTransaction(writer, tournament.id, {

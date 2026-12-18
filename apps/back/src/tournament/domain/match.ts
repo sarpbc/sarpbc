@@ -65,6 +65,8 @@ export type MatchStaffField =
   | "results"
   | "bracket";
 
+const MAX_MATCH_DURATION_MS = 2 * 60 * 60 * 1000;
+
 export class Match {
   id = v4();
   publicId!: number;
@@ -93,11 +95,14 @@ export class Match {
   hasEnded() {
     return isMatchFinished(this);
   }
-  /** Match lists read `endAt` as the end marker, so a finished match must carry one. */
+  /** Match lists read `endAt` as the end marker, so a finished match must carry one, at most two hours after its start. */
   stampEnd(at: Date) {
-    if (this.status === "finished") {
-      this.endAt ??= at;
+    if (this.status !== "finished" || this.endAt !== null) {
+      return;
     }
+
+    const latest = this.beginAt === null ? null : this.beginAt.getTime() + MAX_MATCH_DURATION_MS;
+    this.endAt = latest !== null && latest < at.getTime() ? new Date(latest) : at;
   }
   /** The opponent wins by the series default score; an unknown series length keeps the score. */
   declareForfeit(forfeiter: TournamentParticipant) {
