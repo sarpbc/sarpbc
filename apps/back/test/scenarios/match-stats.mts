@@ -697,6 +697,25 @@ export const verifyMatchStats = async ({
   );
   assert.equal(await linkOf("s-learn"), otherId, "a staff link replaces the previous one");
   assert.deepEqual(await rowPlayers("s-learn"), [otherId, otherId]);
+
+  const sharedAccount = { platform: "steam", platformId: "s-learn", playerId };
+  const gameLinkError = await link({ ...sharedAccount, gameNumber: 3 }, 400);
+  assert.equal(gameLinkError.json(errorBody).code, "game_without_match");
+  const absentLinkError = await link({ ...sharedAccount, gameNumber: 9, matchId }, 400);
+  assert.equal(absentLinkError.json(errorBody).code, "account_not_in_match");
+
+  const gameLink = await link({ ...sharedAccount, gameNumber: 3, matchId });
+  assert.equal(gameLink.json(linkResult).linkedRows, 1, "a game link repoints that game only");
+  assert.equal(await linkOf("s-learn"), otherId, "a game link keeps the account's link");
+  assert.deepEqual(await rowPlayers("s-learn"), [otherId, playerId]);
+
+  const relink = await link({ platform: "steam", platformId: "s-learn", playerId: otherId });
+  assert.equal(relink.json(linkResult).linkedRows, 1);
+  assert.deepEqual(
+    await rowPlayers("s-learn"),
+    [otherId, playerId],
+    "a staff link keeps rows tied to a player other than the previous link's",
+  );
   const accountsResult = await accounts();
   assert.deepEqual(
     accountsResult.players.filter((account) => account.player === null),

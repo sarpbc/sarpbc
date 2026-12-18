@@ -133,8 +133,18 @@ export interface PlayerLinkStore {
   accounts: (tournamentId: string) => Promise<StatsPlayerAccount[]>;
   rosters: (tournamentId: string) => Promise<StatsRoster[]>;
   onTournamentRoster: (tournamentId: string, playerId: string) => Promise<boolean>;
-  /** Replaces the account's link and repoints all its stat rows atomically; returns the rows repointed. */
+  /**
+   * Replaces the account's link and repoints its unlinked rows and those of its previous player
+   * atomically, keeping rows tied to another player; returns the rows repointed.
+   */
   link: (link: PlayerLink) => Promise<number>;
+  /** Points the account's rows in one match of the tournament, or one game of it, at the player without touching its link; returns the rows repointed. */
+  linkInMatch: (tournamentId: string, link: PlayerLink, scope: MatchScope) => Promise<number>;
+}
+
+export interface MatchScope {
+  matchId: string;
+  gameNumber?: number;
 }
 
 export interface StatsImportStore {

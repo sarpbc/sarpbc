@@ -1,7 +1,7 @@
 import type { StatsPlayerAccounts, StatsPlayerLinkResult } from "@sarpbc/types";
 import { Body, Controller, Get, Param, Put } from "@nestjs/common";
 import { StatsPlayerLinkService } from "../../application/stats-player-link.service";
-import { LinkStatsPlayerDto } from "./dto/link-stats-player.dto";
+import { LinkStatsPlayerDto, splitLinkInput } from "./dto/link-stats-player.dto";
 import type { LinkStatsPlayerInput } from "./dto/link-stats-player.dto";
 import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
 
@@ -20,7 +20,8 @@ export class StatsPlayerLinkController {
     @Param("id") tournamentId: string,
     @Body({ schema: LinkStatsPlayerDto }) dto: LinkStatsPlayerInput,
   ) {
-    const linkedRows = await this.service.link(tournamentId, dto);
+    const { link, scope } = splitLinkInput(dto);
+    const linkedRows = await this.service.link(tournamentId, link, scope);
 
     return { link: dto, linkedRows } satisfies StatsPlayerLinkResult;
   }

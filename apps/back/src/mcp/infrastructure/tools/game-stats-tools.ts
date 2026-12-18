@@ -9,7 +9,10 @@ import type { StatsImportService } from "../../../match-stats/application/stats-
 import type { StatsPlayerLinkService } from "../../../match-stats/application/stats-player-link.service";
 import type { StatsImport } from "../../../match-stats/domain/stats-import";
 import { attachReplayFields } from "../../../match-stats/infrastructure/http/dto/attach-replay.dto";
-import { linkStatsPlayerFields } from "../../../match-stats/infrastructure/http/dto/link-stats-player.dto";
+import {
+  linkStatsPlayerFields,
+  splitLinkInput,
+} from "../../../match-stats/infrastructure/http/dto/link-stats-player.dto";
 import { setStatsGroupFields } from "../../../match-stats/infrastructure/http/dto/set-stats-group.dto";
 import { defineTool } from "../define-tool";
 import { describeFields, matchIdField } from "./tool-input";
@@ -157,16 +160,20 @@ export const gameStatsTools = ({
 
     defineTool({
       description:
-        "Link a game account to a sarpbc.org player from any roster of the tournament, stand-ins from another team included. Replaces the account's previous link and repoints every stat row of that account, in all tournaments; later imports use the link. Returns the number of rows repointed.",
-      handler: async ({ tournamentId: id, platform, platformId, playerId }) => {
-        const link = { platform, platformId, playerId };
-        const linkedRows = await statsPlayerLinkService.link(id, link);
+        "Link a game account to a sarpbc.org player from any roster of the tournament, stand-ins from another team included. Without matchId, replaces the account's link: later imports use it, and every stat row of the account in all tournaments that was unlinked or tied to the previously linked player is repointed; rows tied to another player stay. With matchId (and optionally gameNumber), only the account's rows in that match or game are repointed and its link is kept, for LAN PCs whose Steam account several players shared. Imports already name the roster player by in-game name when a link points to a player off that side's roster. Returns the number of rows repointed.",
+      handler: async ({ tournamentId: id, ...input }) => {
+        const { link, scope } = splitLinkInput(input);
+        const linkedRows = await statsPlayerLinkService.link(id, link, scope);
 
-        return { entityId: playerId, result: { link, linkedRows } };
+        return { entityId: link.playerId, result: { link: input, linkedRows } };
       },
       input: {
         tournamentId,
         ...describeFields(linkStatsPlayerFields, {
+          gameNumber:
+            "Game number in the match, starting at 1, to link the account in that game only. Needs matchId.",
+          matchId:
+            "Match UUID to link the account in that match only, keeping its link everywhere else.",
           platform: "Platform from list_unlinked_game_players (e.g. steam, epic).",
           platformId: "Platform id from list_unlinked_game_players.",
           playerId: "Player UUID from one of the tournament's rosters.",

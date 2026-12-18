@@ -76,16 +76,21 @@ export const buildReplayRecord = (
   const players = stats.players.map((player) => {
     const side = swapped ? OPPOSITE[player.side] : player.side;
     const { platform, platformId } = player;
+    const roster = rosters.get(gameSides[side]) ?? [];
 
     const linked = links.find(
       (link) => link.platform === platform && link.platformId === platformId,
     );
 
-    if (linked) {
+    if (linked && roster.some(({ id }) => id === linked.playerId)) {
       return { ...player, playerId: linked.playerId, side };
     }
 
-    const playerId = resolvePlayerId(player.name, rosters.get(gameSides[side]) ?? []);
+    const playerId = resolvePlayerId(player.name, roster);
+
+    if (linked) {
+      return { ...player, playerId: playerId ?? linked.playerId, side };
+    }
 
     if (playerId !== null && playerId !== "" && platformId !== null && platformId !== "") {
       learnedLinks.push({ platform, platformId, playerId });

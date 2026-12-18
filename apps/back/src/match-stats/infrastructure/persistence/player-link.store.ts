@@ -1,7 +1,9 @@
 import { EntityManager, QueryOrder } from "@mikro-orm/postgresql";
+import type { FilterQuery } from "@mikro-orm/postgresql";
 import type { StatsPlayerAccount, StatsRoster } from "@sarpbc/types";
 import { TournamentParticipant } from "../../../tournament/infrastructure/competition-persistence";
-import type { PlayerLink, PlayerLinkStore } from "../../application/ports";
+import type { MatchScope, PlayerLink, PlayerLinkStore } from "../../application/ports";
+import type { MatchGame } from "./match-game.entity";
 import { MatchGamePlayer } from "./match-game-player.entity";
 import { PlayerPlatformLink } from "./player-platform-link.entity";
 import { nameOf } from "./participant-name";
@@ -100,6 +102,9 @@ export class MikroOrmPlayerLinkStore implements PlayerLinkStore {
 
   async link({ playerId, ...account }: PlayerLink) {
     return await this.em.transactional(async (em) => {
+      const previous = await em.findOne(PlayerPlatformLink, account);
+      const replaced = previous ? [previous.player.id] : [];
+
       await em.upsert(
         PlayerPlatformLink,
         { ...account, player: playerId },
@@ -110,7 +115,39 @@ export class MikroOrmPlayerLinkStore implements PlayerLinkStore {
         },
       );
 
-      return await em.nativeUpdate(MatchGamePlayer, account, { player: playerId });
+      return await em.nativeUpdate(
+        MatchGamePlayer,
+        { ...account, $or: [{ player: null }, { player: { $in: replaced } }] },
+        { player: playerId },
+      );
     });
+  }
+
+  async linkInMatch(
+    tournamentId: string,
+    { playerId, ...account }: PlayerLink,
+    { matchId, gameNumber }: MatchScope,
+  ) {
+    const game: FilterQuery<MatchGame> = { match: { id: matchId, tournament: tournamentId } };
+
+    if (gameNumber !== undefined) {
+      game.number = gameNumber;
+    }
+
+    const rows = await this.em.find(
+      MatchGamePlayer,
+      { ...account, replay: { game } },
+      { fields: ["id"] },
+    );
+
+    if (rows.length === 0) {
+      return 0;
+    }
+
+    return await this.em.nativeUpdate(
+      MatchGamePlayer,
+      { id: { $in: rows.map(({ id }) => id) } },
+      { player: playerId },
+    );
   }
 }
