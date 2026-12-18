@@ -147,7 +147,7 @@
         "allow": {
           "apps/back/scripts/check-migrations.test.mts": 6,
           "apps/back/test/backend.integration.test.mts": 8,
-          "scripts/check-git-names.test.ts": 36,
+          "scripts/check-git-names.test.ts": 39,
           "tools/stream-score-ocr/src/cli.test.ts": 4
         }
       }

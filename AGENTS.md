@@ -135,7 +135,7 @@ natural French. Human staff review and publish drafts in admin.
 
 ## Code Changes
 
-- Branches must use `<type>/<kebab-case-description>` and commit subjects and PR titles must use `<type>(optional-scope): description`. Allowed types: `feat`, `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert`. Never use a tool or agent name as a prefix. Never add `Co-authored-by` or session trailers crediting an agent to commits or PR descriptions. See `CONTRIBUTING.md`.
+- Branches must use `<type>/<kebab-case-description>` and commit subjects and PR titles must use `<type>(optional-scope): description`. Allowed types: `feat`, `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert`. Never use a tool or agent name as a prefix. Never mention or credit a coding agent in commits, PR titles or PR descriptions: no `Co-authored-by` or session trailers, no "Generated with" footers. See `CONTRIBUTING.md`.
 - Prefer minimal, focused diffs.
 - Name test files `*.test.ts` (`*.test.mts` in `apps/back`), with `*.e2e.test.ts` and `*.integration.test.mts` for specialized suites.
 - Avoid unrelated refactors.

@@ -6,8 +6,10 @@ const types = "feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert";
 const branchPattern = new RegExp(`^(${types})/[a-z0-9]+(?:-[a-z0-9]+)*$`, "u");
 const subjectPattern = new RegExp(`^(${types})(\\([a-z0-9][a-z0-9/-]*\\))?!?: \\S.*$`, "u");
 
-const agentTrailerPattern =
-  /^(?:co-authored-by:.*\b(?:claude|codex|cursor|anthropic|openai)\b.*|(?:claude|codex|cursor)-session:.*)$/imu;
+const agentPatterns = [
+  /^.*\b(?:claude|codex|anthropic|openai)\b.*$/imu,
+  /^(?:co-authored-by:.*\bcursor\b.*|cursor-session:.*)$/imu,
+];
 
 const pullRequestEvent = z.object({
   pull_request: z.object({
@@ -36,12 +38,12 @@ const checkSubject = (subject: string, label: string) => {
   }
 };
 
-const checkTrailers = (message: string, label: string) => {
-  const trailer = agentTrailerPattern.exec(message)?.[0];
+const checkAgentMentions = (message: string, label: string) => {
+  const mention = agentPatterns.map((pattern) => pattern.exec(message)?.[0]).find(Boolean);
 
-  if (trailer !== undefined) {
+  if (mention !== undefined) {
     throw new Error(
-      `Invalid ${label}: remove ${JSON.stringify(trailer.trim())}. Agents are not credited as co-authors.`,
+      `Invalid ${label}: remove ${JSON.stringify(mention.trim())}. Commit messages and pull requests do not mention or credit coding agents.`,
     );
   }
 };
@@ -56,7 +58,7 @@ try {
     case "commit-msg": {
       const message = readFileSync(process.argv[3], "utf-8");
       checkSubject(message.split(/\r?\n/u, 1)[0], "commit subject");
-      checkTrailers(message, "commit message");
+      checkAgentMentions(message, "commit message");
       break;
     }
 
@@ -91,7 +93,8 @@ try {
 
       checkBranch(pr.head.ref);
       checkSubject(pr.title, "pull request title");
-      checkTrailers(pr.body ?? "", "pull request description");
+      checkAgentMentions(pr.title, "pull request title");
+      checkAgentMentions(pr.body ?? "", "pull request description");
 
       const commits = git("log", "-z", "--format=%H%n%B", `${pr.base.sha}..${pr.head.sha}`, "--");
 
@@ -102,7 +105,7 @@ try {
 
         const [sha, subject] = commit.split("\n");
         checkSubject(subject, `commit ${sha}`);
-        checkTrailers(commit, `commit ${sha}`);
+        checkAgentMentions(commit, `commit ${sha}`);
       }
 
       break;
