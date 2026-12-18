@@ -39,7 +39,7 @@ Use one of these types: `feat`, `fix`, `perf`, `refactor`, `docs`, `style`, `tes
 - Branches: `<type>/<kebab-case-description>`, for example `feat/player-search` or `fix/159-localized-seo`. The permanent `main` branch is exempt.
 - Commit subjects and PR titles: `<type>(optional-scope): description`, for example `fix(back): repair player sync`. Use `!` before the colon for breaking changes, such as `feat(api)!: change player response`.
 - Tool or agent name prefixes are rejected. The same naming rules apply to people and agents.
-- Agents are not credited as co-authors. Commit messages and PR descriptions with a `Co-authored-by:` trailer naming an AI agent or its vendor, or with an agent session trailer, are rejected. Turn off your tool's commit attribution setting.
+- Coding agents are neither mentioned nor credited. Commit messages, PR titles and PR descriptions that name Claude, Codex, Anthropic or OpenAI, such as a `Co-authored-by:` trailer or a "Generated with" footer, are rejected, as are Cursor co-author and session trailers. Turn off your tool's commit and pull request attribution settings.
 
 `pnpm install` installs Lefthook. The hooks check the current branch before commits, commit messages before saving, and destination branches before pushes. Tags and branch deletions are exempt from the push check.
 
