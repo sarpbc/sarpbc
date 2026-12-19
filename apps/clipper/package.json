@@ -20,7 +20,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",
     "@iconify-json/lucide": "catalog:",
-    "@iconify/vue": "^5.0.5",
+    "@iconify/vue": "^5.0.6",
     "@sarpbc/design": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-autostart": "^2.7.0",
@@ -29,11 +29,11 @@
     "vue-i18n": "catalog:"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "catalog:",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "vue-tsc": "catalog:"
   }
 }
