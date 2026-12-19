@@ -27,9 +27,12 @@ export const useCareerMessages = async () => {
     i18n.mergeLocaleMessage(code, messages);
   };
 
-  watch(i18n.locale, async (code) => {
-    await load(code);
+  // WARNING: a locale watcher runs after the switch, so the page renders raw keys until the new locale's file arrives; this hook holds the switch until then.
+  const removeHook = useNuxtApp().hook("i18n:beforeLocaleSwitch", async ({ newLocale }) => {
+    await load(newLocale);
   });
+
+  onScopeDispose(removeHook);
 
   await load(i18n.locale.value);
 };

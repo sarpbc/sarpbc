@@ -3,7 +3,7 @@ const localePath = useLocalePath();
 </script>
 
 <template>
-  <main class="w-full min-h-svh flex flex-col bg-default">
+  <main class="w-full min-h-svh flex flex-col bg-default touch-manipulation">
     <header class="w-full shrink-0 border-b border-default">
       <div class="w-full max-w-7xl mx-auto px-2 xl:px-0 h-12 flex flex-row items-center gap-3">
         <SLink
