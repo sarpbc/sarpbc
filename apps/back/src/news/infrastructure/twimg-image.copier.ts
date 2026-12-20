@@ -1,18 +1,29 @@
-import {
-  canonicalImageContentType,
-  IMAGE_CONTENT_TYPES,
-  isTweetImageUrl,
-  MAX_IMAGE_BYTES,
-} from "@sarpbc/utils";
+import { canonicalImageContentType, MAX_IMAGE_BYTES } from "@sarpbc/utils";
 import { ApplicationError } from "../../common/domain/errors/application-error";
 import { IntegrationError } from "../../common/domain/errors/integration-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import type { TweetImageGateway } from "../application/tweet-image.service";
+import type { ObjectStorage } from "../../storage/application/ports/object-storage";
+import type { TweetImageCopier } from "../application/tweet-embed.service";
 
 const FETCH_TIMEOUT_MS = 5000;
 const MAX_REDIRECTS = 2;
 
-const TWIMG_CONTENT_TYPES = new Set<string>([...IMAGE_CONTENT_TYPES, "image/avif"]);
+const KEY_PREFIX = "news/tweets";
+
+const TWIMG_EXTENSIONS = new Map([
+  ["image/avif", "avif"],
+  ["image/gif", "gif"],
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+]);
+
+const isTweetImageUrl = (url: URL) =>
+  url.protocol === "https:" &&
+  url.hostname === "pbs.twimg.com" &&
+  url.port === "" &&
+  url.username === "" &&
+  url.password === "";
 
 const unavailable = () =>
   new IntegrationError("Could not load this image from X. Try again in a moment.");
@@ -26,7 +37,7 @@ const twimgUrl = (input: string, base?: string) => {
     return null;
   }
 
-  if (!isTweetImageUrl(url.href)) {
+  if (!isTweetImageUrl(url)) {
     return null;
   }
 
@@ -45,7 +56,7 @@ const readImage = async (response: Response) => {
   if (
     !response.ok ||
     !response.body ||
-    !TWIMG_CONTENT_TYPES.has(contentType) ||
+    !TWIMG_EXTENSIONS.has(contentType) ||
     Number(response.headers.get("content-length")) > MAX_IMAGE_BYTES
   ) {
     await response.body?.cancel();
@@ -99,10 +110,14 @@ const fetchImage = async (target: string | null, redirects: number, signal: Abor
   return await fetchImage(twimgUrl(location, target), redirects + 1, signal);
 };
 
-export class TwimgImageGateway implements TweetImageGateway {
-  async load(url: string) {
+export class TwimgImageCopier implements TweetImageCopier {
+  constructor(private readonly storage: Pick<ObjectStorage, "putObject">) {}
+
+  async copy(url: string, name: string) {
+    let image: Awaited<ReturnType<typeof readImage>>;
+
     try {
-      return await fetchImage(twimgUrl(url), 0, AbortSignal.timeout(FETCH_TIMEOUT_MS));
+      image = await fetchImage(twimgUrl(url), 0, AbortSignal.timeout(FETCH_TIMEOUT_MS));
     } catch (error) {
       if (error instanceof ApplicationError) {
         throw error;
@@ -110,5 +125,15 @@ export class TwimgImageGateway implements TweetImageGateway {
 
       throw unavailable();
     }
+
+    const extension = TWIMG_EXTENSIONS.get(image.contentType) ?? "jpg";
+
+    const { publicUrl } = await this.storage.putObject(
+      `${KEY_PREFIX}/${name}.${extension}`,
+      image.body,
+      image.contentType,
+    );
+
+    return publicUrl;
   }
 }

@@ -1107,7 +1107,8 @@
           "urlLabel": "Post URL",
           "urlPlaceholder": "https://x.com/user/status/…",
           "urlInvalid": "Paste a full X post URL (x.com/…/status/…).",
-          "insert": "Insert Post"
+          "insert": "Insert Post",
+          "captureFailed": "Could not save this X post. Check the URL and try again."
         },
         "underline": "Underline"
       },

@@ -11,8 +11,10 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const reportError = useReportError();
 const url = ref("");
 const submitted = ref(false);
+const isCapturing = ref(false);
 
 const parsed = computed(() => parseTweetUrl(url.value));
 const invalid = computed(() => submitted.value && url.value.trim().length > 0 && !parsed.value);
@@ -27,11 +29,22 @@ watch(
   },
 );
 
-const confirm = () => {
+const confirm = async () => {
   submitted.value = true;
 
-  if (parsed.value) {
+  if (!parsed.value || isCapturing.value) {
+    return;
+  }
+
+  isCapturing.value = true;
+
+  try {
+    await captureNewsTweet(parsed.value.url);
     emit("select", parsed.value.url);
+  } catch (captureError) {
+    reportError(captureError, t("page.news.editor.tweet.captureFailed"));
+  } finally {
+    isCapturing.value = false;
   }
 };
 </script>
@@ -63,6 +76,7 @@ const confirm = () => {
         icon="i-ri-twitter-x-fill"
         :label="t('page.news.editor.tweet.insert')"
         :disabled="!parsed"
+        :loading="isCapturing"
         @click="confirm"
       />
       <SButton

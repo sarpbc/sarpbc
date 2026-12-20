@@ -2,10 +2,9 @@ import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { IntegrationError } from "../../common/domain/errors/integration-error";
-import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
-import { TwimgImageGateway } from "../infrastructure/twimg-image.gateway";
-import { TweetImageService } from "./tweet-image.service";
+import type { ObjectStorage } from "../../storage/application/ports/object-storage";
+import { TwimgImageCopier } from "./twimg-image.copier";
 
 const image = (body: ConstructorParameters<typeof Response>[0], init: ResponseInit = {}) =>
   new HttpResponse(body, { headers: { "content-type": "image/jpeg" }, status: 200, ...init });
@@ -13,12 +12,23 @@ const image = (body: ConstructorParameters<typeof Response>[0], init: ResponseIn
 const redirect = (location: string | null, status = 302) =>
   new HttpResponse(null, { headers: location === null ? {} : { location }, status });
 
-describe(TweetImageService, () => {
+describe(TwimgImageCopier, () => {
   const server = setupServer();
   const imageUrl = "https://pbs.twimg.com/media/photo.jpg?name=small";
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
-  let service: TweetImageService;
+  let copier: TwimgImageCopier;
   let requested: Request[];
+  let stored: { key: string; bytes: Uint8Array; contentType: string }[];
+
+  const storage: Pick<ObjectStorage, "putObject"> = {
+    putObject: async (key: string, bytes: Uint8Array, contentType: string) => {
+      stored.push({ bytes, contentType, key });
+
+      return await Promise.resolve({ key, publicUrl: `https://cdn.sarpbc.org/${key}` });
+    },
+  };
+
+  const copy = async (url: string) => await copier.copy(url, "2095971934320071030/1");
 
   const serve = (respond: (index: number) => Response) => {
     server.use(
@@ -35,8 +45,9 @@ describe(TweetImageService, () => {
   });
 
   beforeEach(() => {
-    service = new TweetImageService(new TwimgImageGateway());
+    copier = new TwimgImageCopier(storage);
     requested = [];
+    stored = [];
   });
 
   afterEach(() => {
@@ -47,12 +58,19 @@ describe(TweetImageService, () => {
     server.close();
   });
 
-  it("loads an allowlisted image without a Referer and without following other hosts", async () => {
+  it("copies an allowlisted image to storage without sending a Referer", async () => {
     serve(() => image(jpeg));
 
-    const result = await service.load(imageUrl);
-
-    expect(result).toStrictEqual({ body: Buffer.from(jpeg), contentType: "image/jpeg" });
+    await expect(copy(imageUrl)).resolves.toBe(
+      "https://cdn.sarpbc.org/news/tweets/2095971934320071030/1.jpg",
+    );
+    expect(stored).toStrictEqual([
+      {
+        bytes: Buffer.from(jpeg),
+        contentType: "image/jpeg",
+        key: "news/tweets/2095971934320071030/1.jpg",
+      },
+    ]);
     expect(requested.map(({ url }) => url)).toStrictEqual([imageUrl]);
     expect(requested[0]?.headers.has("referer")).toBe(false);
   });
@@ -70,7 +88,7 @@ describe(TweetImageService, () => {
     "pbs.twimg.com/media/photo.jpg",
     "not a url",
   ])("rejects %s before fetching", async (url) => {
-    await expect(service.load(url)).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(copy(url)).rejects.toBeInstanceOf(IntegrationError);
     expect(requested).toHaveLength(0);
   });
 
@@ -78,14 +96,14 @@ describe(TweetImageService, () => {
     const next = "https://pbs.twimg.com/media/photo.jpg?name=orig";
     serve((index) => (index === 0 ? redirect(next) : image(jpeg)));
 
-    await expect(service.load(imageUrl)).resolves.toMatchObject({ contentType: "image/jpeg" });
+    await expect(copy(imageUrl)).resolves.toMatch(/\/1\.jpg$/u);
     expect(requested[1]?.url).toBe(next);
   });
 
   it("keeps a protocol-relative looking path on the allowlisted host", async () => {
     serve(() => image(jpeg));
 
-    await service.load("https://pbs.twimg.com//evil.example/photo.jpg#frag");
+    await copy("https://pbs.twimg.com//evil.example/photo.jpg#frag");
 
     expect(requested[0]?.url).toBe("https://pbs.twimg.com//evil.example/photo.jpg");
   });
@@ -93,7 +111,7 @@ describe(TweetImageService, () => {
   it("resolves a relative redirect against the allowlisted host", async () => {
     serve((index) => (index === 0 ? redirect("/media/photo.jpg?name=orig") : image(jpeg)));
 
-    await expect(service.load(imageUrl)).resolves.toMatchObject({ contentType: "image/jpeg" });
+    await expect(copy(imageUrl)).resolves.toMatch(/\/1\.jpg$/u);
     expect(requested[1]?.url).toBe("https://pbs.twimg.com/media/photo.jpg?name=orig");
   });
 
@@ -106,14 +124,14 @@ describe(TweetImageService, () => {
   ])("rejects a redirect to %j", async (location) => {
     serve(() => redirect(location === "" ? null : location, 301));
 
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
     expect(requested).toHaveLength(1);
   });
 
   it("stops after too many redirects", async () => {
     serve(() => redirect(imageUrl));
 
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
     expect(requested).toHaveLength(3);
   });
 
@@ -122,7 +140,8 @@ describe(TweetImageService, () => {
     async (contentType) => {
       serve(() => image("<svg/>", { headers: { "content-type": contentType } }));
 
-      await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+      await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+      expect(stored).toHaveLength(0);
     },
   );
 
@@ -134,25 +153,25 @@ describe(TweetImageService, () => {
         : image(tooLarge),
     );
 
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
   });
 
   it.each([404, 410])("reports an image removed from X (%i) as not found", async (status) => {
     serve(() => image(null, { status }));
 
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it.each([403, 500, 503])("reports an upstream %i as an integration failure", async (status) => {
     serve(() => image(null, { status }));
 
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
   });
 
   it("reports network failures as integration failures", async () => {
     serve(() => HttpResponse.error());
 
-    await expect(service.load(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
+    await expect(copy(imageUrl)).rejects.toBeInstanceOf(IntegrationError);
   });
 });

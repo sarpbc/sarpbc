@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NewsService } from "./news.service";
 import type { NewsArticleRecord } from "./models";
-import type { NewsComments, NewsIndexing } from "./ports";
+import type { NewsComments, NewsIndexing, NewsTweets } from "./ports";
 import { MemoryNewsStore } from "./news-store.test-utils";
 
 const comments: NewsComments = {
   countByTargetIds: async () => await Promise.resolve(new Map<string, number>()),
 };
+
+const noTweets: NewsTweets = { captureContent: async () => {} };
 
 const draftArticle = (overrides: Partial<NewsArticleRecord>) => {
   const base = {
@@ -50,7 +52,7 @@ const noIndexing: NewsIndexing = {
 };
 
 const serviceOver = (store: MemoryNewsStore) =>
-  new NewsService(store, store.transaction, comments, noIndexing);
+  new NewsService(store, store.transaction, comments, noIndexing, noTweets);
 
 describe("NewsService findPublishedShortsByWeek", () => {
   it("rejects an invalid ISO week id", async () => {
@@ -109,7 +111,7 @@ describe("news publication notifications", () => {
       },
     };
 
-    service = new NewsService(store, store.transaction, comments, indexing);
+    service = new NewsService(store, store.transaction, comments, indexing, noTweets);
   });
 
   it("notifies both the old and new URLs only after the article transaction commits", async () => {
@@ -268,5 +270,48 @@ describe("news SEO overrides", () => {
 
     expect(article.seoTitle).toBeNull();
     expect(article.seoDescription).toBe("Summary");
+  });
+});
+
+describe("news X post snapshots", () => {
+  const tweet = ':tweet{url="https://x.com/RLEsports/status/1"}';
+  let captured: (string | null | undefined)[][];
+  let failure: Error | null;
+  let store: MemoryNewsStore;
+  let service: NewsService;
+
+  beforeEach(() => {
+    captured = [];
+    failure = null;
+    store = new MemoryNewsStore([draftArticle({})]);
+
+    service = new NewsService(store, store.transaction, comments, noIndexing, {
+      captureContent: async (contents) => {
+        captured.push([...contents]);
+
+        if (failure) {
+          throw failure;
+        }
+
+        await Promise.resolve();
+      },
+    });
+  });
+
+  it("captures the posts of both bodies before saving", async () => {
+    await service.update("old-slug", { content: `Results\n\n${tweet}`, contentFr: tweet });
+
+    expect(captured).toStrictEqual([[`Results\n\n${tweet}`, tweet]]);
+    expect(store.commits).toBe(1);
+  });
+
+  it("saves nothing when a post cannot be captured", async () => {
+    failure = new InvalidInputError("unavailable");
+
+    await expect(
+      service.update("old-slug", { content: `Results\n\n${tweet}` }),
+    ).rejects.toBeInstanceOf(InvalidInputError);
+    expect(store.commits).toBe(0);
+    expect(store.articles[0]?.content).toBe("Final results");
   });
 });
