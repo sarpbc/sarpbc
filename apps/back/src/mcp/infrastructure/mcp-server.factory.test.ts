@@ -9,6 +9,7 @@ import { OnThisDayService } from "../../on-this-day/application/on-this-day.serv
 import { RecordBookService } from "../../records/application/record-book.service";
 import { TransferService } from "../../roster/application/transfer.service";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
+import { ReplayAnalysisService } from "../../match-stats/application/replay-analysis.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../../match-stats/application/tournament-player-stats.service";
@@ -53,6 +54,7 @@ const TOOL_NAMES = [
   "get_match_lineups",
   "get_team_earnings",
   "get_player_earnings",
+  "get_replay_analysis",
   "get_matches",
   "list_news_articles",
   "get_news_article",
@@ -93,6 +95,7 @@ const TOOL_NAMES = [
   "create_empty_bracket",
   "update_contract",
   "propose_tournament_prizes",
+  "queue_replay_analysis",
   "propose_tournament_prize_update",
   "propose_player_award",
   "set_streams",
@@ -126,7 +129,9 @@ const services: McpServices = {
     inTournament: unused,
     links: unused,
     locations: unused,
+    matchHeatmaps: unused,
     playerEvents: unused,
+    playerHeatmaps: unused,
     playerStats: unused,
     remove: unused,
     removeReplay: unused,
@@ -148,6 +153,7 @@ const services: McpServices = {
   playerComparisonService: unconstructed(PlayerComparisonService),
   playerService: unconstructed(PlayerService),
   recordBookService: unconstructed(RecordBookService),
+  replayAnalysisService: unconstructed(ReplayAnalysisService),
   rosterProposalService: unconstructed(RosterProposalService),
   statsImportService: unconstructed(StatsImportService),
   statsPlayerLinkService: unconstructed(StatsPlayerLinkService),

@@ -210,6 +210,8 @@ const handleSubmit = async () => {
           </section>
 
           <TournamentEventStatsSync :event-id="event.id" />
+
+          <TournamentEventReplayAnalysis :event-id="event.id" />
         </template>
       </div>
     </DashboardContent>

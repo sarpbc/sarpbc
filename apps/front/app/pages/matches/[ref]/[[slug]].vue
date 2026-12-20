@@ -507,7 +507,7 @@ const scoreboardLabel = computed(() => {
         <HubRail v-if="games.length > 0 && !concealed" :title="t('page.match.detail.stats.title')">
           <div class="flex flex-col gap-4">
             <MatchGameScores :games="games" :participants="participants" />
-            <MatchStatsTable :games="games" :participants="participants" />
+            <MatchStatsTable :games="games" :match-id="match.id" :participants="participants" />
           </div>
         </HubRail>
 

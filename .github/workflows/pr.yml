@@ -27,6 +27,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       admin: ${{ steps.filter.outputs.admin }}
+      replay-worker: ${{ steps.filter.outputs.replay-worker }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -84,6 +85,9 @@ jobs:
               - 'turbo.json'
               - '.nvmrc'
               - '.npmrc'
+              - '.github/workflows/**'
+            replay-worker:
+              - 'apps/replay-worker/**'
               - '.github/workflows/**'
 
   quality:
@@ -335,9 +339,32 @@ jobs:
           CI: true
           NODE_OPTIONS: --max-old-space-size=8192
 
+  replay-worker:
+    name: Replay worker checks
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.replay-worker == 'true') }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/replay-worker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
   ci:
     name: CI
-    needs: [changes, quality, backend, back-image, frontend, admin]
+    needs: [changes, quality, backend, back-image, frontend, admin, replay-worker]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -367,6 +394,7 @@ jobs:
           check back-image "${{ needs.back-image.result }}"
           check frontend "${{ needs.frontend.result }}"
           check admin "${{ needs.admin.result }}"
+          check replay-worker "${{ needs.replay-worker.result }}"
 
           if [ "$EVENT_NAME" = "push" ]; then
             echo "All jobs succeeded."

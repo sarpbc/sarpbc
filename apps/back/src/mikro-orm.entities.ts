@@ -64,6 +64,7 @@ import {
   MatchGameReplaySchema,
   MatchStatsImportSchema,
   PlayerPlatformLinkSchema,
+  ReplayAnalysisSchema,
 } from "./match-stats/infrastructure/persistence/match-stats.schemas";
 
 export const mikroOrmEntities = [
@@ -100,6 +101,7 @@ export const mikroOrmEntities = [
   MatchStatsImportSchema,
   EventBallchasingGroupSchema,
   PlayerPlatformLinkSchema,
+  ReplayAnalysisSchema,
   PlayerAwardSchema,
   TournamentPrizeSchema,
   MatchLineupPlayerSchema,

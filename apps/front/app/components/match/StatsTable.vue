@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import { participantLogo, participantName, playerPath, teamPath } from "@sarpbc/utils";
-import type { MatchGamePlayerStats, MatchGameStats } from "@sarpbc/types";
+import type { Heatmap, MatchGamePlayerStats, MatchGameStats } from "@sarpbc/types";
 import type { TournamentParticipant } from "~/types/tournament";
 
-const { games, participants } = defineProps<{
+const { games, matchId, participants } = defineProps<{
   games: MatchGameStats[];
+  matchId: string;
   participants: TournamentParticipant[];
 }>();
 
@@ -141,6 +142,50 @@ const teams = computed(() => {
     });
 });
 
+const { data: heatmaps } = useLazyAsyncData(
+  () => `match-heatmaps-${matchId}`,
+  () => getMatchHeatmaps(matchId),
+  { default: () => null, server: false, watch: [() => matchId] },
+);
+
+const heatmapsByTeam = computed(() => {
+  const chosen = isTotal.value
+    ? games
+    : games.filter(({ number }) => number === game.value?.number);
+
+  const byTeam = new Map<string, Map<string, Heatmap[]>>();
+
+  for (const { number, players } of heatmaps.value?.games ?? []) {
+    const statsGame = chosen.find((candidate) => candidate.number === number);
+
+    for (const entry of statsGame ? players : []) {
+      const participantId = statsGame?.teams[entry.side === "blue" ? 0 : 1]?.participantId;
+      const key = entry.player?.id ?? entry.name;
+
+      if (participantId !== undefined) {
+        const team = byTeam.get(participantId) ?? new Map<string, Heatmap[]>();
+
+        team.set(key, [...(team.get(key) ?? []), entry.heatmap]);
+        byTeam.set(participantId, team);
+      }
+    }
+  }
+
+  return byTeam;
+});
+
+const teamHeatmaps = (participantId: string, players: MatchGamePlayerStats[]) => {
+  const team = heatmapsByTeam.value.get(participantId);
+
+  return players.flatMap((row) => {
+    const parts = team?.get(playerKey(row));
+
+    return parts
+      ? [{ heatmap: sumHeatmaps(parts), key: playerKey(row), name: playerLabel(row) }]
+      : [];
+  });
+};
+
 const hasRatings = computed(() =>
   teams.value.some((team) => team.players.some((row) => row.rating !== null)),
 );
@@ -273,6 +318,21 @@ const best = computed(
             </tr>
           </tbody>
         </table>
+      </div>
+      <div
+        v-if="teamHeatmaps(team.participantId, team.players).length > 0"
+        class="flex flex-col gap-2 border-t border-default p-3"
+      >
+        <p class="text-xs text-muted">{{ t("components.heatmap.orientation") }}</p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatsHeatmap
+            v-for="entry in teamHeatmaps(team.participantId, team.players)"
+            :key="entry.key"
+            :heatmap="entry.heatmap"
+            :name="entry.name"
+            compact
+          />
+        </div>
       </div>
     </HubPanel>
   </div>

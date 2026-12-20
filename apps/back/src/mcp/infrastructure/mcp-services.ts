@@ -8,6 +8,7 @@ import { OnThisDayService } from "../../on-this-day/application/on-this-day.serv
 import { RecordBookService } from "../../records/application/record-book.service";
 import { TransferService } from "../../roster/application/transfer.service";
 import { ManualGameService } from "../../match-stats/application/manual-game.service";
+import { ReplayAnalysisService } from "../../match-stats/application/replay-analysis.service";
 import { StatsImportService } from "../../match-stats/application/stats-import.service";
 import { StatsPlayerLinkService } from "../../match-stats/application/stats-player-link.service";
 import { TournamentPlayerStatsService } from "../../match-stats/application/tournament-player-stats.service";
@@ -62,6 +63,7 @@ const SERVICES = {
   playerComparisonService: PlayerComparisonService,
   playerService: PlayerService,
   recordBookService: RecordBookService,
+  replayAnalysisService: ReplayAnalysisService,
   rosterProposalService: RosterProposalService,
   statsImportService: StatsImportService,
   statsPlayerLinkService: StatsPlayerLinkService,
