@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 import nodePath from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { mapSequentially } from "../src/common/application/sequentially.ts";
+import type { TournamentQueries } from "../src/tournament/application/ports.ts";
+import { TOURNAMENT_QUERIES } from "../src/tournament/infrastructure/competition-queries.tokens.ts";
 import { verifyCompetitionImport } from "./scenarios/competition-import.mts";
 import {
   verifyCompetitionSyncLookups,
@@ -3305,6 +3307,20 @@ describe("backend integration", () => {
         );
 
         assert.equal(crowned.tournaments.find((t) => t.id === tournament.id)?.winner?.id, winnerId);
+
+        const crownedTeam = tournament.participants[0].team.id;
+
+        const teamStages = await RequestContext.create(
+          orm.em.fork(),
+          async () =>
+            await app.get<TournamentQueries>(TOURNAMENT_QUERIES).getTournamentsByTeam(crownedTeam),
+        );
+
+        assert.equal(
+          teamStages.find((t) => t.id === tournament.id)?.winner?.id,
+          winnerId,
+          "a stage won by the team's own entry lost its winner",
+        );
 
         const response91 = await request("GET", "/search?q=Integration&type=all&limit=20&offset=0");
 
