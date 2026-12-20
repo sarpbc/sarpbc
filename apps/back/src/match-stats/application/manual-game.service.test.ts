@@ -31,16 +31,15 @@ const match: CandidateMatch = {
 
 const line = (name: string, platformId: string) => ({
   assists: 0,
+  ballchasingStats: { core: { goals: 1 } },
   demolitions: 0,
   goals: 1,
   name,
   platform: "steam",
   platformId,
   saves: 2,
-  score: 250,
   secondsPlayed: 300,
   shots: 3,
-  stolenBigPads: 1,
 });
 
 const stats: ReplayStats = {

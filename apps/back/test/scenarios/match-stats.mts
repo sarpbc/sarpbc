@@ -9,6 +9,7 @@ import type {
   PlayerLink,
 } from "../../src/match-stats/application/ports.ts";
 import { mapSequentially } from "../../src/common/application/sequentially.ts";
+import { emptyRatingInputs, rating } from "../../src/match-stats/domain/rating.ts";
 import type { Side } from "../../src/match-stats/domain/replay-matching.ts";
 import type { Application, Orm, Request } from "./support.mts";
 import { verifyReplayAnalysis } from "./replay-analysis.mts";
@@ -213,16 +214,22 @@ export const verifyMatchStats = async ({
   assert.deepEqual(await groups().awaitingStats(new Date(0), randomUUID()), []);
   assert.deepEqual(await groups().awaitingStats(new Date(Date.now() + 86_400_000)), []);
 
+  const ballchasingStats = {
+    boost: { count_stolen_small: 20 },
+    core: { goals: 1, saves: 2, shots: 3 },
+    demo: { inflicted: 1, taken: 1 },
+    positioning: { time_behind_ball: 200, time_offensive_third: 60 },
+  };
+
   const stat = {
     assists: 0,
+    ballchasingStats,
     demolitions: 1,
     goals: 1,
     platform: "epic",
     saves: 2,
-    score: 300,
     secondsPlayed: 300,
     shots: 3,
-    stolenBigPads: 1,
   };
 
   const record = ({
@@ -301,24 +308,24 @@ export const verifyMatchStats = async ({
   await orm.em
     .fork()
     .getConnection()
-    .execute("update match_game_player set seconds_played = null, score = null");
+    .execute("update match_game_player set ballchasing_stats = null");
   assert.deepEqual(
     [...(await ratingStore().withoutRatingInputs(["integration-replay-1", "other"]))],
     ["integration-replay-1"],
-    "a replay imported before Ballchasing reported play time lacks the rating inputs",
+    "a replay imported before its Ballchasing stats were kept lacks the rating inputs",
   );
   await ratingStore().fillRatingInputs(
     "integration-replay-1",
-    firstPlayers.map((player) => ({ ...player, score: 410, secondsPlayed: 305 })),
+    firstPlayers.map((player) => ({ ...player, secondsPlayed: 305 })),
   );
 
   const filled = await orm.em.fork().find(MatchGamePlayer, {}, { orderBy: { name: "ASC" } });
 
   assert.deepEqual(
-    filled.map((row) => [row.name, row.secondsPlayed, row.score]),
+    filled.map((row) => [row.name, row.secondsPlayed, row.ballchasingStats]),
     [
-      ["KC Veteran", 305, 410],
-      ["Stand-in", 305, 410],
+      ["KC Veteran", 305, ballchasingStats],
+      ["Stand-in", 305, ballchasingStats],
     ],
     "filling matches rows by account, else by name",
   );
@@ -347,6 +354,23 @@ export const verifyMatchStats = async ({
   assert.equal(shown.teams[0].players[0].player?.id, playerId);
   assert.equal(shown.teams[1].players[0].player, null);
   assert.equal(shown.teams[1].players[0].name, "Stand-in");
+  assert.equal(
+    shown.teams[0].players[0].rating,
+    rating({
+      ...emptyRatingInputs(),
+      demolitionsTaken: 1,
+      goalDifference: 1,
+      goals: 1,
+      opponentStrength: -300,
+      saves: 2,
+      seconds: 305,
+      secondsBehindBall: 200,
+      secondsOffensiveThird: 60,
+      shots: 3,
+      smallPadsStolen: 20,
+    }),
+    "a game rates its players against the strength of their opponents over the event",
+  );
 
   const matchesResult = await new MikroOrmStatsCandidates(orm.em.fork()).matches(tournamentId);
   const candidate = matchesResult.find((match) => match.id === matchId);

@@ -1951,6 +1951,23 @@
           "enumItems": [],
           "mappedType": "float"
         },
+        "ballchasing_stats": {
+          "name": "ballchasing_stats",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
         "big_pads": {
           "name": "big_pads",
           "type": "int",
@@ -2189,23 +2206,6 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "score": {
-          "name": "score",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
         "seconds_behind_ball": {
           "name": "seconds_behind_ball",
           "type": "real",
@@ -2378,23 +2378,6 @@
         },
         "small_pads": {
           "name": "small_pads",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "stolen_big_pads": {
-          "name": "stolen_big_pads",
           "type": "int",
           "unsigned": false,
           "autoincrement": false,

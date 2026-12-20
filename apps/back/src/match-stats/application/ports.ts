@@ -32,11 +32,18 @@ export interface ReplayPlayerStats {
   saves: number;
   shots: number;
   demolitions: number;
-  /** Rating inputs; null where Ballchasing reports none. */
+  /** Null where Ballchasing reports no join and leave times. */
   secondsPlayed: number | null;
-  score: number | null;
-  stolenBigPads: number | null;
+  /** Ballchasing's whole stats object for the player, kept so a new rating needs no refetch. */
+  ballchasingStats: BallchasingPlayerStats;
 }
+
+export type BallchasingStat = string | number | boolean | null;
+
+/** Ballchasing's stat groups, such as core or positioning, each mapping a stat to its value. */
+export type BallchasingPlayerStats = Readonly<
+  Record<string, Readonly<Record<string, BallchasingStat>>>
+>;
 
 export interface ReplayStats {
   rocketLeagueId: string | null;

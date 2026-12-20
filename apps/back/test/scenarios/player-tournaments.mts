@@ -242,13 +242,12 @@ export const verifyPlayerTournaments = async ({
 
   const stat = {
     assists: 0,
+    ballchasingStats: { core: { saves: 1, shots: 2 } },
     demolitions: 0,
     platform: "epic",
     saves: 1,
-    score: 250,
     secondsPlayed: 300,
     shots: 2,
-    stolenBigPads: 1,
   } as const;
 
   await new MikroOrmGameStatsStore(orm.em.fork()).save({
