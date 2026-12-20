@@ -19,6 +19,8 @@ import type {
 import { RATED_FORMAT, addRatingInputs, rating } from "../../domain/rating";
 import type { RatingInputs } from "../../domain/rating";
 import type { StatsSelection } from "../../domain/stats-period";
+import { HEATMAP_CELLS } from "../../domain/heatmap";
+import type { HeatmapScope } from "../../domain/heatmap";
 import type {
   GameAttachment,
   GameRecord,
@@ -35,6 +37,7 @@ import { MatchGameExclusion } from "./match-game-exclusion.entity";
 import { MatchGamePlayer } from "./match-game-player.entity";
 import { MatchGameReplay } from "./match-game-replay.entity";
 import { PlayerPlatformLink } from "./player-platform-link.entity";
+import { ReplayAnalysis } from "./replay-analysis.entity";
 import { nameOf } from "./participant-name";
 import { toLink } from "./player-link.store";
 
@@ -231,6 +234,46 @@ const tallyRows = z.array(
   }),
 );
 
+const heatmapCells = z.array(z.number().int().nonnegative()).length(HEATMAP_CELLS);
+
+const matchHeatmapRows = z.array(
+  z.object({
+    game_number: count,
+    heatmap: heatmapCells,
+    name: z.string(),
+    platform: z.string(),
+    platform_id: z.string().nullable(),
+    player_id: z.string().nullable(),
+    player_name: z.string().nullable(),
+    player_slug: z.string().nullable(),
+    side: z.enum(["blue", "orange"]),
+  }),
+);
+
+const playerHeatmapRows = z.array(z.object({ game_id: z.string(), heatmap: heatmapCells }));
+
+const heatmapScopeFilter = (scope: HeatmapScope) => {
+  switch (scope.kind) {
+    case "stage": {
+      return { filter: `${REDISTRIBUTABLE} and m.tournament_id = ?`, params: [scope.id] };
+    }
+
+    case "event": {
+      return { filter: `${REDISTRIBUTABLE} and t.event_id = ?`, params: [scope.id] };
+    }
+
+    case "career": {
+      return redistributableIn(scope.selection);
+    }
+
+    default: {
+      const exhaustive: never = scope;
+
+      return exhaustive;
+    }
+  }
+};
+
 const eventTallyRows = z.array(
   z.object({
     assists: count,
@@ -404,6 +447,15 @@ const createReplay = (
   { players, ...replay }: GameReplayRecord,
 ) => {
   const row = em.create(MatchGameReplay, { ...replay, game, position });
+  const queuedAt = new Date();
+  em.create(ReplayAnalysis, {
+    attempts: 0,
+    availableAt: queuedAt,
+    fileStored: false,
+    queuedAt,
+    replay: row,
+    status: "queued",
+  });
 
   for (const { playerId, ...player } of players) {
     em.create(MatchGamePlayer, { ...player, player: playerId, replay: row });
@@ -697,6 +749,55 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
       })),
       unlinkedAccounts: summary?.unlinked_accounts ?? 0,
     } satisfies PlayerStatsSummary;
+  }
+
+  async matchHeatmaps(matchId: string) {
+    const rows = matchHeatmapRows.parse(
+      await this.em.getConnection().execute(
+        `select g.number as game_number, p.side, p.name, p.platform, p.platform_id,
+          p.heatmap, pl.id as player_id, pl.name as player_name,
+          pl.slug as player_slug
+        from match_game_player p
+        join match_game_replay r on r.id = p.replay_id
+        join match_game g on g.id = r.game_id
+        left join player pl on pl.id = p.player_id
+        where g.match_id = ? and p.heatmap is not null
+        order by g.number, p.side, p.name, r.position`,
+        [matchId],
+      ),
+    );
+
+    return rows.map((row) => ({
+      cells: row.heatmap,
+      gameNumber: row.game_number,
+      name: row.name,
+      platform: row.platform,
+      platformId: row.platform_id,
+      player:
+        row.player_id === null || row.player_name === null || row.player_slug === null
+          ? null
+          : { id: row.player_id, name: row.player_name, slug: row.player_slug },
+      side: row.side,
+    }));
+  }
+
+  async playerHeatmaps(playerId: string, scope: HeatmapScope) {
+    const { filter, params } = heatmapScopeFilter(scope);
+
+    const rows = playerHeatmapRows.parse(
+      await this.em.getConnection().execute(
+        `select r.game_id, p.heatmap
+        ${STATS_FROM}
+        where p.player_id = ? and p.heatmap is not null
+          and ${filter}`,
+        [playerId, ...params],
+      ),
+    );
+
+    return rows.map((row) => ({
+      cells: row.heatmap,
+      gameId: row.game_id,
+    }));
   }
 
   async playerEvents(playerId: string, selection: StatsSelection) {

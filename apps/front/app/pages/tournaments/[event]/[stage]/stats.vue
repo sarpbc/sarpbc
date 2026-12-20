@@ -23,14 +23,17 @@ const {
 </script>
 
 <template>
-  <TournamentPlayerStats
-    :stats="stats"
-    :pending="pending"
-    :error="Boolean(error)"
-    :caption="$t('page.tournaments.stats.caption')"
-    :empty-title="$t('page.tournaments.stats.empty')"
-    :tournament-id="tournamentId"
-    team-filter
-    @retry="refresh()"
-  />
+  <div class="flex w-full flex-col gap-4">
+    <TournamentPlayerStats
+      :stats="stats"
+      :pending="pending"
+      :error="Boolean(error)"
+      :caption="$t('page.tournaments.stats.caption')"
+      :empty-title="$t('page.tournaments.stats.empty')"
+      :tournament-id="tournamentId"
+      team-filter
+      @retry="refresh()"
+    />
+    <TournamentPlayerHeatmap :stats="stats" :scope="{ stage: tournamentId }" />
+  </div>
 </template>
