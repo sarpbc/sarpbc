@@ -11,6 +11,7 @@ const stats: TournamentPlayerStatsResponse = {
       goalParticipation: 50,
       perGame: { assists: 0.5, demolitions: 1, goals: 1, saves: 2, shots: 3 },
       player: { currentTeam: null, id: "zen", name: "zen", nationality: null, slug: "zen" },
+      rating: 1.02,
       shootingPercentage: 33.3,
       teams: [
         {

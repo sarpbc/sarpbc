@@ -16,6 +16,8 @@ import type {
   StatsMinGames,
   StatsScope,
 } from "../../domain/player-stats";
+import { RATED_FORMAT, addRatingInputs, rating } from "../../domain/rating";
+import type { RatingInputs } from "../../domain/rating";
 import type { StatsSelection } from "../../domain/stats-period";
 import type {
   GameAttachment,
@@ -25,6 +27,7 @@ import type {
   PlatformAccount,
   PlayerLink,
   ReplayAppend,
+  ReplayPlayerStats,
 } from "../../application/ports";
 import type { GameLocation, Side } from "../../domain/replay-matching";
 import { MatchGame } from "./match-game.entity";
@@ -136,6 +139,42 @@ const regularPlayers = (
 
 const count = z.coerce.number().int().nonnegative();
 
+const amount = z.coerce.number().nonnegative();
+
+const RATED = `filter (where p.seconds_played is not null and t.format = '${RATED_FORMAT}')`;
+
+const RATING_COLUMNS = `coalesce(sum(p.seconds_played) ${RATED}, 0) as rated_seconds,
+  coalesce(sum(p.goals) ${RATED}, 0) as rated_goals,
+  coalesce(sum(p.assists) ${RATED}, 0) as rated_assists,
+  coalesce(sum(p.saves) ${RATED}, 0) as rated_saves,
+  coalesce(sum(p.shots) ${RATED}, 0) as rated_shots,
+  coalesce(sum(p.demolitions) ${RATED}, 0) as rated_demolitions,
+  coalesce(sum(p.score) ${RATED}, 0) as rated_score,
+  coalesce(sum(p.stolen_big_pads) ${RATED}, 0) as rated_stolen_big_pads`;
+
+const ratingColumns = {
+  rated_assists: count,
+  rated_demolitions: count,
+  rated_goals: count,
+  rated_saves: count,
+  rated_score: count,
+  rated_seconds: amount,
+  rated_shots: count,
+  rated_stolen_big_pads: count,
+};
+
+const toRatingInputs = (row: z.infer<z.ZodObject<typeof ratingColumns>>) =>
+  ({
+    assists: row.rated_assists,
+    demolitions: row.rated_demolitions,
+    goals: row.rated_goals,
+    saves: row.rated_saves,
+    score: row.rated_score,
+    seconds: row.rated_seconds,
+    shots: row.rated_shots,
+    stolenBigPads: row.rated_stolen_big_pads,
+  }) satisfies RatingInputs;
+
 const summaryRows = z.array(z.object({ games: count, unlinked_accounts: count }));
 
 const statsTeamColumns = {
@@ -187,6 +226,7 @@ const tallyRows = z.array(
     saves: count,
     shots: count,
     team_goals: count,
+    ...ratingColumns,
     ...statsTeamColumns,
   }),
 );
@@ -205,6 +245,7 @@ const eventTallyRows = z.array(
     saves: count,
     shots: count,
     team_goals: count,
+    ...ratingColumns,
     ...statsTeamColumns,
   }),
 );
@@ -225,8 +266,23 @@ const goalsOf = (replays: readonly ReplayScore[], side: Side) =>
     0,
   );
 
-const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
+const rowRatingInputs = (row: MatchGamePlayer) =>
+  row.secondsPlayed === null
+    ? null
+    : ({
+        assists: row.assists,
+        demolitions: row.demolitions,
+        goals: row.goals,
+        saves: row.saves,
+        score: row.score ?? 0,
+        seconds: row.secondsPlayed,
+        shots: row.shots,
+        stolenBigPads: row.stolenBigPads ?? 0,
+      } satisfies RatingInputs);
+
+const teamPlayers = (replays: readonly MatchGameReplay[], side: Side, rated: boolean) => {
   const players = new Map<string, MatchGamePlayerStats>();
+  const timed = new Map<string, RatingInputs | null>();
 
   for (const row of replays.flatMap((replay) => replay.players.getItems())) {
     if (row.side !== side) {
@@ -235,14 +291,25 @@ const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
 
     const key = JSON.stringify([row.platform, row.platformId ?? row.name]);
     const known = players.get(key);
+    const inputs = rated ? rowRatingInputs(row) : null;
 
     if (known) {
       for (const stat of STAT_KEYS) {
         known[stat] += row[stat];
       }
 
+      const sum = timed.get(key);
+
+      if (sum && inputs) {
+        addRatingInputs(sum, inputs);
+      } else {
+        timed.set(key, null);
+      }
+
       continue;
     }
+
+    timed.set(key, inputs);
 
     players.set(key, {
       assists: row.assists,
@@ -257,19 +324,30 @@ const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
             slug: row.player.slug,
           }
         : null,
+      rating: null,
       saves: row.saves,
+      secondsPlayed: null,
       shots: row.shots,
     });
+  }
+
+  for (const [key, player] of players) {
+    const inputs = timed.get(key);
+
+    if (inputs) {
+      player.rating = rating(inputs);
+      player.secondsPlayed = Math.round(inputs.seconds);
+    }
   }
 
   return [...players.values()].toSorted((a, b) => a.name.localeCompare(b.name));
 };
 
-const toTeam = (game: MatchGame, replays: readonly MatchGameReplay[], side: Side) =>
+const toTeam = (game: MatchGame, replays: readonly MatchGameReplay[], side: Side, rated: boolean) =>
   ({
     goals: goalsOf(replays, side),
     participantId: (side === "blue" ? game.blueParticipant : game.orangeParticipant).id,
-    players: teamPlayers(replays, side),
+    players: teamPlayers(replays, side, rated),
   }) satisfies MatchGameTeamStats;
 
 type GameKey = Pick<
@@ -381,6 +459,44 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     return new Set(rows.map((row) => row.ballchasingId));
   }
 
+  async withoutRatingInputs(replayIds: string[]) {
+    if (replayIds.length === 0) {
+      return new Set<string>();
+    }
+
+    const rows = await this.em.find(
+      MatchGamePlayer,
+      { replay: { ballchasingId: { $in: replayIds } }, secondsPlayed: null },
+      { fields: ["replay.ballchasingId"] },
+    );
+
+    return new Set(rows.map((row) => row.replay.ballchasingId));
+  }
+
+  async fillRatingInputs(replayId: string, players: readonly ReplayPlayerStats[]) {
+    await this.em.transactional(async (em) => {
+      const replay = await em.findOne(MatchGameReplay, { ballchasingId: replayId });
+
+      if (!replay) {
+        return;
+      }
+
+      await mapSequentially(players, async (player) => {
+        await em.nativeUpdate(
+          MatchGamePlayer,
+          player.platformId === null
+            ? { name: player.name, platformId: null, replay }
+            : { platform: player.platform, platformId: player.platformId, replay },
+          {
+            score: player.score,
+            secondsPlayed: player.secondsPlayed,
+            stolenBigPads: player.stolenBigPads,
+          },
+        );
+      });
+    });
+  }
+
   async attachment(replayId: string) {
     const replay = await this.em.findOne(
       MatchGameReplay,
@@ -473,17 +589,18 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     const games = await this.em.find(
       MatchGame,
       { match: matchId },
-      { orderBy: { number: "ASC" }, populate: ["replays.players.player"] },
+      { orderBy: { number: "ASC" }, populate: ["replays.players.player", "match.tournament"] },
     );
 
     return games.map((game) => {
       const replays = replaysOf(game);
+      const rated = game.match.tournament.format === RATED_FORMAT;
 
       return {
         ballchasingIds: replays.map((replay) => replay.ballchasingId),
         number: game.number,
         playedAt: replays.at(0)?.playedAt?.toISOString() ?? null,
-        teams: [toTeam(game, replays, "blue"), toTeam(game, replays, "orange")],
+        teams: [toTeam(game, replays, "blue", rated), toTeam(game, replays, "orange", rated)],
       };
     }) satisfies MatchGameStats[];
   }
@@ -528,6 +645,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           sum(p.goals) as goals, sum(p.assists) as assists, sum(p.saves) as saves,
           sum(p.shots) as shots, sum(p.demolitions) as demolitions,
           sum(case when p.side = 'blue' then r.blue_goals else r.orange_goals end) as team_goals,
+          ${RATING_COLUMNS},
           max(${PLAYED_ON}) as last_played_at
         ${STATS_FROM}
         join player pl on pl.id = p.player_id
@@ -566,6 +684,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           nationality: row.player_nationality,
           slug: row.player_slug,
         },
+        rating: toRatingInputs(row),
         team: toStatsTeam(row, lineups),
         teamGoals: row.team_goals,
         totals: {
@@ -592,6 +711,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           sum(p.goals) as goals, sum(p.assists) as assists, sum(p.saves) as saves,
           sum(p.shots) as shots, sum(p.demolitions) as demolitions,
           sum(case when p.side = 'blue' then r.blue_goals else r.orange_goals end) as team_goals,
+          ${RATING_COLUMNS},
           max(${PLAYED_ON}) as last_played_at
         ${STATS_FROM}
         join tournament_event e on e.id = t.event_id
@@ -610,6 +730,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
       event: { id: row.event_id, name: row.event_name, slug: row.event_slug },
       games: row.games,
       lastPlayedAt: row.last_played_at,
+      rating: toRatingInputs(row),
       team: toStatsTeam(row, lineups),
       teamGoals: row.team_goals,
       totals: {

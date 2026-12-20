@@ -25,6 +25,10 @@ export interface ReplayPlayerStats {
   saves: number;
   shots: number;
   demolitions: number;
+  /** Rating inputs; null where Ballchasing reports none. */
+  secondsPlayed: number | null;
+  score: number | null;
+  stolenBigPads: number | null;
 }
 
 export interface ReplayStats {
@@ -103,6 +107,10 @@ export interface GameAttachment extends GameLocation {
 export interface GameStatsStore {
   locations: (replayIds: string[]) => Promise<Map<string, GameLocation>>;
   excluded: (replayIds: string[]) => Promise<Set<string>>;
+  /** The stored replays among these with a player row Ballchasing has not filled the rating inputs of. */
+  withoutRatingInputs: (replayIds: string[]) => Promise<Set<string>>;
+  /** Fills the rating inputs of a stored replay's player rows, matched by account, else by name. */
+  fillRatingInputs: (replayId: string, players: readonly ReplayPlayerStats[]) => Promise<void>;
   attachment: (replayId: string) => Promise<GameAttachment | null>;
   links: (accounts: PlatformAccount[]) => Promise<PlayerLink[]>;
   /**

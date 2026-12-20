@@ -60,8 +60,11 @@ export const MatchGamePlayerSchema = defineEntity({
     player: p.manyToOne(Player).nullable().deleteRule("set null"),
     replay: p.manyToOne(MatchGameReplay).deleteRule("cascade"),
     saves: p.integer(),
+    score: p.integer().nullable(),
+    secondsPlayed: p.float().nullable(),
     shots: p.integer(),
     side: p.text().$type<Side>(),
+    stolenBigPads: p.integer().nullable(),
   },
 });
 

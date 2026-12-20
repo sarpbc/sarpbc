@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { playerCareerStats, playerStatsResponse } from "./player-stats";
 import type { PlayerEventTally, PlayerTally } from "./player-stats";
+import { emptyRatingInputs } from "./rating";
 
 const noLogos = { darkModeImageUrl: null, imageUrl: null, logoDarkUrl: null, logoLightUrl: null };
 
@@ -29,9 +30,17 @@ const tally = (
   games,
   lastPlayedAt: lastPlayedAt === null ? null : new Date(lastPlayedAt),
   player,
+  rating: emptyRatingInputs(),
   team,
   teamGoals,
   totals: { assists, demolitions, goals, saves, shots },
+});
+
+const analysed = (goals: number) => ({
+  ...emptyRatingInputs(),
+  goals,
+  saves: 2,
+  seconds: 900,
 });
 
 describe(playerStatsResponse, () => {
@@ -56,6 +65,7 @@ describe(playerStatsResponse, () => {
           goalParticipation: 100,
           perGame: { assists: 0.5, demolitions: 1, goals: 2, saves: 2, shots: 3.5 },
           player: kaydop,
+          rating: null,
           shootingPercentage: 57.1,
           teams: [solary],
           totals: { assists: 1, demolitions: 2, goals: 4, saves: 4, shots: 7 },
@@ -65,6 +75,7 @@ describe(playerStatsResponse, () => {
           goalParticipation: 100,
           perGame: { assists: 1, demolitions: 1.33, goals: 0.67, saves: 1.67, shots: 1.67 },
           player: zen,
+          rating: null,
           shootingPercentage: 40,
           teams: [vitality],
           totals: { assists: 3, demolitions: 4, goals: 2, saves: 5, shots: 5 },
@@ -120,6 +131,7 @@ describe(playerStatsResponse, () => {
         goalParticipation: 50,
         perGame: { assists: 0.4, demolitions: 0.6, goals: 0.6, saves: 1, shots: 2 },
         player: kaydop,
+        rating: null,
         shootingPercentage: 30,
         teams: [solary, vitality],
         totals: { assists: 2, demolitions: 3, goals: 3, saves: 5, shots: 10 },
@@ -161,6 +173,26 @@ describe(playerStatsResponse, () => {
     expect(row).toMatchObject({ goalParticipation: null, shootingPercentage: null });
   });
 
+  it("rates each row from the timed replays of every team", () => {
+    const { players } = playerStatsResponse(
+      {
+        games: 6,
+        tallies: [
+          { ...tally(zen, vitality, 3, 5, [5, 0, 2, 5, 0]), rating: analysed(5) },
+          { ...tally(zen, solary, 3, 5, [0, 0, 2, 5, 0]), rating: analysed(0) },
+          { ...tally(kaydop, solary, 3, 5, [4, 0, 2, 5, 0]), rating: analysed(4) },
+        ],
+        unlinkedAccounts: 0,
+      },
+      "player",
+    );
+
+    expect(players.map(({ player, rating }) => [player.id, rating])).toStrictEqual([
+      ["kaydop", 0.74],
+      ["zen", 0.5],
+    ]);
+  });
+
   it("returns no rows and no games when nothing was imported", () => {
     expect(
       playerStatsResponse({ games: 0, tallies: [], unlinkedAccounts: 0 }, "player"),
@@ -186,6 +218,7 @@ const eventTally = (
   event,
   games,
   lastPlayedAt: lastPlayedAt === null ? null : new Date(lastPlayedAt),
+  rating: emptyRatingInputs(),
   team,
   teamGoals,
   totals: { assists, demolitions, goals, saves, shots },
@@ -204,6 +237,7 @@ describe(playerCareerStats, () => {
         games: 8,
         goalParticipation: 55.6,
         perGame: { assists: 0.38, demolitions: 0.38, goals: 0.88, saves: 1.25, shots: 2 },
+        rating: null,
         shootingPercentage: 43.8,
         totals: { assists: 3, demolitions: 3, goals: 7, saves: 10, shots: 16 },
       },
@@ -214,6 +248,7 @@ describe(playerCareerStats, () => {
           goalParticipation: 50,
           lastPlayedAt: "2026-09-01T00:00:00.000Z",
           perGame: { assists: 0.25, demolitions: 0.5, goals: 0.75, saves: 1, shots: 1.5 },
+          rating: null,
           shootingPercentage: 50,
           teams: [vitality, solary],
           totals: { assists: 1, demolitions: 2, goals: 3, saves: 4, shots: 6 },
@@ -224,6 +259,7 @@ describe(playerCareerStats, () => {
           goalParticipation: 60,
           lastPlayedAt: "2026-03-01T00:00:00.000Z",
           perGame: { assists: 0.5, demolitions: 0.25, goals: 1, saves: 1.5, shots: 2.5 },
+          rating: null,
           shootingPercentage: 40,
           teams: [solary],
           totals: { assists: 2, demolitions: 1, goals: 4, saves: 6, shots: 10 },
@@ -238,6 +274,7 @@ describe(playerCareerStats, () => {
         games: 0,
         goalParticipation: null,
         perGame: { assists: 0, demolitions: 0, goals: 0, saves: 0, shots: 0 },
+        rating: null,
         shootingPercentage: null,
         totals: { assists: 0, demolitions: 0, goals: 0, saves: 0, shots: 0 },
       },

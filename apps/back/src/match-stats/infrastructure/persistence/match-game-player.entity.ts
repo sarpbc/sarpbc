@@ -15,4 +15,7 @@ export class MatchGamePlayer {
   saves!: number;
   shots!: number;
   demolitions!: number;
+  secondsPlayed: number | null = null;
+  score: number | null = null;
+  stolenBigPads: number | null = null;
 }

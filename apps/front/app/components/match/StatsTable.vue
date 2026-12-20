@@ -8,7 +8,7 @@ const { games, participants } = defineProps<{
   participants: TournamentParticipant[];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const COLUMNS = ["goals", "assists", "saves", "demolitions"] as const;
 
@@ -26,6 +26,20 @@ watch(
 
 const playerKey = (row: MatchGamePlayerStats) => row.player?.id ?? row.name;
 
+const seriesRating = (rows: MatchGamePlayerStats[]) => {
+  let seconds = 0;
+  let weighted = 0;
+
+  for (const row of rows) {
+    if (row.rating !== null && row.secondsPlayed !== null) {
+      seconds += row.secondsPlayed;
+      weighted += row.rating * row.secondsPlayed;
+    }
+  }
+
+  return seconds === 0 ? null : { rating: weighted / seconds, secondsPlayed: seconds };
+};
+
 const sumPlayers = (rows: MatchGamePlayerStats[]) => {
   const totals = new Map<string, MatchGamePlayerStats>();
 
@@ -42,6 +56,7 @@ const sumPlayers = (rows: MatchGamePlayerStats[]) => {
             goals: total.goals + row.goals,
             saves: total.saves + row.saves,
             shots: total.shots + row.shots,
+            ...seriesRating([total, row]),
           }
         : { ...row },
     );
@@ -116,12 +131,27 @@ const teams = computed(() => {
         logo: participant ? participantLogo(participant) : null,
         name: (participant && participantName(participant)) || t("page.match.detail.unknownTeam"),
         players: team.players.toSorted(
-          (a, b) => b.goals - a.goals || playerLabel(a).localeCompare(playerLabel(b)),
+          (a, b) =>
+            (b.rating ?? 0) - (a.rating ?? 0) ||
+            b.goals - a.goals ||
+            playerLabel(a).localeCompare(playerLabel(b)),
         ),
         slug: participant?.team?.slug ?? null,
       };
     });
 });
+
+const hasRatings = computed(() =>
+  teams.value.some((team) => team.players.some((row) => row.rating !== null)),
+);
+
+const ratingFormat = computed(
+  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
+);
+
+const bestRating = computed(() =>
+  Math.max(0, ...teams.value.flatMap((team) => team.players.map((row) => row.rating ?? 0))),
+);
 
 const best = computed(
   () =>
@@ -174,6 +204,14 @@ const best = computed(
                   <span class="truncate">{{ team.name }}</span>
                 </span>
               </th>
+              <th v-if="hasRatings" scope="col" class="w-14 px-3 text-right font-normal">
+                <abbr
+                  :title="t('page.tournaments.stats.columns.rating.label')"
+                  class="no-underline"
+                >
+                  {{ t("page.tournaments.stats.columns.rating.short") }}
+                </abbr>
+              </th>
               <th
                 v-for="column in COLUMNS"
                 :key="column"
@@ -209,6 +247,17 @@ const best = computed(
                   <span v-else class="truncate text-muted">{{ playerLabel(row) }}</span>
                 </span>
               </th>
+              <td
+                v-if="hasRatings"
+                class="px-3 text-right tabular-nums"
+                :class="
+                  row.rating !== null && row.rating === bestRating
+                    ? 'font-medium text-highlighted'
+                    : 'text-default'
+                "
+              >
+                {{ row.rating === null ? "–" : ratingFormat.format(row.rating) }}
+              </td>
               <td
                 v-for="column in COLUMNS"
                 :key="column"

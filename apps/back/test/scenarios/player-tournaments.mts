@@ -60,7 +60,9 @@ const gameBody = z.object({
       teams: z.array(
         z.object({
           participantId: z.string(),
-          players: z.array(z.object({ player: z.object({ id: z.string() }) })),
+          players: z.array(
+            z.object({ player: z.object({ id: z.string() }), rating: z.number().nullable() }),
+          ),
         }),
       ),
     }),
@@ -238,7 +240,17 @@ export const verifyPlayerTournaments = async ({
     orange: soloParticipant,
   });
 
-  const stat = { assists: 0, demolitions: 0, platform: "epic", saves: 1, shots: 2 } as const;
+  const stat = {
+    assists: 0,
+    demolitions: 0,
+    platform: "epic",
+    saves: 1,
+    score: 250,
+    secondsPlayed: 300,
+    shots: 2,
+    stolenBigPads: 1,
+  } as const;
+
   await new MikroOrmGameStatsStore(orm.em.fork()).save({
     blueParticipantId: rivalParticipant,
     learnedLinks: [],
@@ -281,6 +293,11 @@ export const verifyPlayerTournaments = async ({
       [rivalParticipant, rival.id],
       [soloParticipant, solo.id],
     ],
+  );
+  assert.deepEqual(
+    game.teams.flatMap(({ players }) => players.map(({ rating }) => rating)),
+    [null, null],
+    "only 3v3 games are rated",
   );
   const attachment = await new MikroOrmGameStatsStore(orm.em.fork()).attachment("fake-1v1-replay");
   assert.ok(attachment, "the replay is attached");

@@ -958,6 +958,7 @@
         "sortBy": "Trier par",
         "gamesCount": "{count} partie | {count} parties",
         "metric": {
+          "rating": "Note",
           "games": "Parties jouées",
           "goals": "Buts",
           "assists": "Passes décisives",
@@ -966,6 +967,10 @@
           "goalParticipation": "Participation aux buts"
         },
         "columns": {
+          "rating": {
+            "short": "Note",
+            "label": "Note : impact par minute, 1,00 étant un joueur moyen"
+          },
           "games": {
             "short": "PJ",
             "label": "Parties jouées"
