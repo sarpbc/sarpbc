@@ -29,18 +29,19 @@ export const RATING_WEIGHTS = {
 } as const satisfies Record<RatingComponent, number>;
 
 /**
- * What an average player does per second of a 3v3 game, measured over the 2,418 player games of
- * the 2026 World Championship and the RLCS 2027 Club season. Fixed, so a rating never depends on
- * the other rows it is shown with; recalibrating it is a new rating version.
+ * What an average player does per second of a 3v3 game, measured over the 14,466 player games of
+ * every RLCS Major and World Championship from 2023 to 2026 and the RLCS 2027 Club season. Fixed,
+ * so a rating never depends on the other rows it is shown with; recalibrating it is a new rating
+ * version.
  */
 export const RATING_BASELINE = {
-  assists: 0.001279,
-  demolitions: 0.004031,
-  goals: 0.00164,
-  saves: 0.004821,
-  score: 1.019,
-  shots: 0.007555,
-  stolenBigPads: 0.01058,
+  assists: 0.001356,
+  demolitions: 0.003748,
+  goals: 0.001714,
+  saves: 0.004664,
+  score: 1.013,
+  shots: 0.007517,
+  stolenBigPads: 0.01051,
 } as const satisfies Record<RatingComponent, number>;
 
 const COMPONENTS = [
