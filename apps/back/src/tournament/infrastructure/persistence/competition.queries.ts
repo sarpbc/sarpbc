@@ -221,6 +221,8 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
   private async tournamentsByParticipants(where: FilterQuery<TournamentParticipant>) {
     const participants = await this.em.find(TournamentParticipant, where, {
       populate: [
+        "team",
+        "players",
         "tournament.league",
         "tournament.event",
         "tournament.winner.team",
