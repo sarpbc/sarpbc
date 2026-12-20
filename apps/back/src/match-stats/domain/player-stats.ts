@@ -1,4 +1,6 @@
 import type { StatsSelection } from "./stats-period";
+import { addRatingInputs, emptyRatingInputs, rating } from "./rating";
+import type { RatingInputs } from "./rating";
 import type {
   PlayerCareerStats,
   PlayerEventStats,
@@ -18,6 +20,7 @@ export interface PlayerTally {
   totals: PlayerStatCounts;
   teamGoals: number;
   lastPlayedAt: Date | null;
+  rating: RatingInputs;
 }
 
 export interface PlayerEventTally {
@@ -27,6 +30,7 @@ export interface PlayerEventTally {
   totals: PlayerStatCounts;
   teamGoals: number;
   lastPlayedAt: Date | null;
+  rating: RatingInputs;
 }
 
 export interface PlayerStatsSummary {
@@ -75,11 +79,17 @@ interface PlayerRow {
   games: number;
   totals: PlayerStatCounts;
   teamGoals: number;
+  rating: RatingInputs;
 }
 
 const playedTime = (date: Date | null) => date?.getTime() ?? Number.NEGATIVE_INFINITY;
 
-const statLine = (games: number, totals: PlayerStatCounts, teamGoals: number) => {
+const statLine = (
+  games: number,
+  totals: PlayerStatCounts,
+  teamGoals: number,
+  inputs: RatingInputs,
+) => {
   const perGame = emptyCounts();
 
   for (const count of COUNTS) {
@@ -90,6 +100,7 @@ const statLine = (games: number, totals: PlayerStatCounts, teamGoals: number) =>
     games,
     goalParticipation: percentage(totals.goals + totals.assists, teamGoals),
     perGame,
+    rating: rating(inputs),
     shootingPercentage: percentage(totals.goals, totals.shots),
     totals,
   } satisfies PlayerStatLine;
@@ -100,9 +111,9 @@ const latestFirst = (teams: Map<string, Pick<PlayerTally, "team" | "lastPlayedAt
     .toSorted((a, b) => playedTime(b.lastPlayedAt) - playedTime(a.lastPlayedAt))
     .map(({ team }) => team);
 
-const toStats = ({ player, teams, games, totals, teamGoals }: PlayerRow) =>
+const toStats = ({ player, teams, games, totals, teamGoals, rating: inputs }: PlayerRow) =>
   ({
-    ...statLine(games, totals, teamGoals),
+    ...statLine(games, totals, teamGoals, inputs),
     player,
     teams: latestFirst(teams),
   }) satisfies TournamentPlayerStats;
@@ -127,11 +138,12 @@ const rowKey = (tally: PlayerTally, by: StatsGrouping) => {
   }
 };
 
-type Tallied = Pick<PlayerRow, "teams" | "games" | "totals" | "teamGoals">;
+type Tallied = Pick<PlayerRow, "teams" | "games" | "totals" | "teamGoals" | "rating">;
 
 const add = (row: Tallied, tally: Omit<PlayerTally, "player">) => {
   row.games += tally.games;
   row.teamGoals += tally.teamGoals;
+  addRatingInputs(row.rating, tally.rating);
 
   for (const count of COUNTS) {
     row.totals[count] += tally.totals[count];
@@ -159,6 +171,7 @@ export const playerStatsResponse = (
       row = {
         games: 0,
         player: tally.player,
+        rating: emptyRatingInputs(),
         teamGoals: 0,
         teams: new Map(),
         totals: emptyCounts(),
@@ -189,7 +202,7 @@ interface EventRow extends Tallied {
 
 export const playerCareerStats = (tallies: readonly PlayerEventTally[]) => {
   const events = new Map<string, EventRow>();
-  const career = { games: 0, teamGoals: 0, totals: emptyCounts() };
+  const career = { games: 0, rating: emptyRatingInputs(), teamGoals: 0, totals: emptyCounts() };
 
   for (const tally of tallies) {
     let row = events.get(tally.event.id);
@@ -199,6 +212,7 @@ export const playerCareerStats = (tallies: readonly PlayerEventTally[]) => {
         event: tally.event,
         games: 0,
         lastPlayedAt: null,
+        rating: emptyRatingInputs(),
         teamGoals: 0,
         teams: new Map(),
         totals: emptyCounts(),
@@ -214,6 +228,7 @@ export const playerCareerStats = (tallies: readonly PlayerEventTally[]) => {
 
     career.games += tally.games;
     career.teamGoals += tally.teamGoals;
+    addRatingInputs(career.rating, tally.rating);
 
     for (const count of COUNTS) {
       career.totals[count] += tally.totals[count];
@@ -221,7 +236,7 @@ export const playerCareerStats = (tallies: readonly PlayerEventTally[]) => {
   }
 
   return {
-    career: statLine(career.games, career.totals, career.teamGoals),
+    career: statLine(career.games, career.totals, career.teamGoals, career.rating),
     events: [...events.values()]
       .toSorted(
         (a, b) =>
@@ -229,9 +244,9 @@ export const playerCareerStats = (tallies: readonly PlayerEventTally[]) => {
           a.event.name.localeCompare(b.event.name),
       )
       .map(
-        ({ event, teams, games, totals, teamGoals, lastPlayedAt }) =>
+        ({ event, teams, games, totals, teamGoals, lastPlayedAt, rating: inputs }) =>
           ({
-            ...statLine(games, totals, teamGoals),
+            ...statLine(games, totals, teamGoals, inputs),
             event,
             lastPlayedAt: lastPlayedAt?.toISOString() ?? null,
             teams: latestFirst(teams),

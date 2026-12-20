@@ -958,6 +958,7 @@
         "sortBy": "Ordenar por",
         "gamesCount": "{count} partida | {count} partidas",
         "metric": {
+          "rating": "Valoración",
           "games": "Partidas jugadas",
           "goals": "Goles",
           "assists": "Asistencias",
@@ -966,6 +967,10 @@
           "goalParticipation": "Participación en goles"
         },
         "columns": {
+          "rating": {
+            "short": "Val",
+            "label": "Valoración: impacto por minuto, siendo 1,00 un jugador medio"
+          },
           "games": {
             "short": "PJ",
             "label": "Partidas jugadas"

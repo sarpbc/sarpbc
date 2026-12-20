@@ -11,6 +11,10 @@ export interface MatchGamePlayerStats {
   saves: number;
   shots: number;
   demolitions: number;
+  /** Play time Ballchasing timed, the weight of `rating` when averaging games; null until it has. */
+  secondsPlayed: number | null;
+  /** Rating of this game, 1 being an average player; null until Ballchasing has timed it. */
+  rating: number | null;
 }
 
 export interface MatchGameTeamStats {
@@ -186,6 +190,8 @@ export interface PlayerStatLine {
   perGame: PlayerStatCounts;
   shootingPercentage: number | null;
   goalParticipation: number | null;
+  /** 1 is an average player, whatever the games compared; null without play Ballchasing timed. */
+  rating: number | null;
 }
 
 export interface TournamentPlayerStats extends PlayerStatLine {

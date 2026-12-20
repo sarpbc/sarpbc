@@ -19,9 +19,9 @@ type View = "totals" | "perGame";
 
 type Count = Exclude<keyof PlayerStatCounts, "shots">;
 
-type Column = "games" | Count | "goalParticipation";
+type Column = "rating" | "games" | Count | "goalParticipation";
 
-const COLUMNS: readonly Column[] = [
+const STAT_COLUMNS: readonly Column[] = [
   "games",
   "goals",
   "assists",
@@ -51,6 +51,10 @@ const {
 const events = computed(() => stats.value?.events ?? []);
 const career = computed(() => stats.value?.career ?? null);
 const hasStats = computed(() => (career.value?.games ?? 0) > 0);
+
+const shownColumns = computed<readonly Column[]>(() =>
+  (career.value?.rating ?? null) === null ? STAT_COLUMNS : ["rating", ...STAT_COLUMNS],
+);
 
 const view = ref<View>("totals");
 
@@ -94,6 +98,10 @@ const display = (line: PlayerStatLine, column: Column, lineView: View) => {
   switch (column) {
     case "games": {
       return numberFormat.value.format(line.games);
+    }
+
+    case "rating": {
+      return line.rating === null ? "–" : averageFormat.value.format(line.rating);
     }
 
     case "goalParticipation": {
@@ -146,7 +154,7 @@ const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
     id: "view",
     meta: { fill: true, rowHeader: true },
   },
-  ...COLUMNS.map<TableColumn<CareerRow>>((column) => ({
+  ...shownColumns.value.map<TableColumn<CareerRow>>((column) => ({
     cell: ({ row }) =>
       row.original.view === "totals" || COUNTS.has(column)
         ? display(row.original.line, column, row.original.view)
@@ -160,7 +168,7 @@ const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
 const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   { header: t("page.player.slug.stats.event"), id: "event", meta: { fill: true, rowHeader: true } },
   { header: t("page.tournaments.stats.team"), id: "team" },
-  ...COLUMNS.map<TableColumn<PlayerEventStats>>((column) => ({
+  ...shownColumns.value.map<TableColumn<PlayerEventStats>>((column) => ({
     cell: ({ row }) => display(row.original, column, view.value),
     header: statHeader(column),
     id: column,

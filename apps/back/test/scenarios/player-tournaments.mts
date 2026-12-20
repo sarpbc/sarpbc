@@ -238,7 +238,17 @@ export const verifyPlayerTournaments = async ({
     orange: soloParticipant,
   });
 
-  const stat = { assists: 0, demolitions: 0, platform: "epic", saves: 1, shots: 2 } as const;
+  const stat = {
+    assists: 0,
+    demolitions: 0,
+    platform: "epic",
+    saves: 1,
+    score: null,
+    secondsPlayed: null,
+    shots: 2,
+    stolenBigPads: null,
+  } as const;
+
   await new MikroOrmGameStatsStore(orm.em.fork()).save({
     blueParticipantId: rivalParticipant,
     learnedLinks: [],
