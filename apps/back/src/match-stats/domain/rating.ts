@@ -37,16 +37,16 @@ type ProcessStat =
 
 /**
  * Goal difference a team gains per 5 minutes for each extra unit per 5 minutes of a stat, fitted
- * with a ridge regression on the team totals of 14 RLCS events, the Majors and World Championships
- * from 2023 to 2026, the 2027 Club season and the 2027 Kick-Off.
+ * with a ridge regression on the team totals of the 13 RLCS Majors and World Championships from
+ * the 2023 Winter Major to the 2027 Kick-Off.
  */
 export const PROCESS_WEIGHTS = {
-  demolitionsTaken: -0.0464,
-  saves: 0.142,
-  secondsBehindBall: 0.0152,
-  secondsOffensiveThird: 0.00518,
-  shots: 0.267,
-  smallPadsStolen: 0.000651,
+  demolitionsTaken: -0.032,
+  saves: 0.139,
+  secondsBehindBall: 0.0157,
+  secondsOffensiveThird: 0.00505,
+  shots: 0.26,
+  smallPadsStolen: 0.00111,
 } as const satisfies Record<ProcessStat, number>;
 
 /**
@@ -54,22 +54,22 @@ export const PROCESS_WEIGHTS = {
  * the other rows it is shown with; recalibrating it is a new rating version.
  */
 export const RATING_BASELINE = {
-  assists: 0.404,
-  demolitionsTaken: 1.1299,
-  goals: 0.5104,
-  goalsConcededAsLastDefender: 0.5104,
-  saves: 1.4048,
-  secondsBehindBall: 214.39,
-  secondsOffensiveThird: 61.442,
-  shots: 2.2552,
-  smallPadsStolen: 18.499,
+  assists: 0.4066,
+  demolitionsTaken: 1.125,
+  goals: 0.5139,
+  goalsConcededAsLastDefender: 0.5139,
+  saves: 1.3997,
+  secondsBehindBall: 214.31,
+  secondsOffensiveThird: 61.463,
+  shots: 2.255,
+  smallPadsStolen: 18.447,
 } as const satisfies Record<
   ProcessStat | "goals" | "assists" | "goalsConcededAsLastDefender",
   number
 >;
 
 /** Turns goals per 5 minutes into rating points, for a standard deviation of about 0.15. */
-export const RATING_SCALE = 0.454;
+export const RATING_SCALE = 0.449;
 
 const PROCESS_STATS = [
   "shots",

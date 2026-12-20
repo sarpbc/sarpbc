@@ -100,19 +100,19 @@ Match games were not modelled before. The match only stored the series score and
 Every stat line carries a `rating`: each game of a match, a stage or event's player rows, and a player's career and events. It is computed on read from the rows that hold Ballchasing's stats and play time, and estimates the goals per 5 minutes a player adds over an average one. It is the mean of three estimates:
 
 - **Plus-minus.** Goals plus half the assists, minus the goals conceded while the player was the last defender (`positioning.goals_against_while_last_defender`).
-- **Predicted goal difference.** The goal difference the player's stats predict for a team. The weights come from a ridge regression of each team's goal difference per 5 minutes on its stats, over the 14 events below; it explains about two thirds of the differences between teams.
+- **Predicted goal difference.** The goal difference the player's stats predict for a team. The weights come from a ridge regression of each team's goal difference per 5 minutes on its stats, over the 13 events below; it explains about two thirds of the differences between teams.
 - **Team.** A third of the team's goal difference per 5 minutes while the player was on the pitch, plus a third of the average strength of the opponents faced. A team's strength is its goal difference per 5 minutes over the rated games of the event, so it changes as games of the event are imported.
 
 | Predicted goal difference stat | Goal difference per extra unit |
 | ------------------------------ | ------------------------------ |
-| Shots                          | 0.267                          |
-| Saves                          | 0.142                          |
-| Seconds behind the ball        | 0.0152                         |
-| Seconds in the offensive third | 0.00518                        |
-| Small boost pads stolen        | 0.000651                       |
-| Demolitions taken              | -0.0464                        |
+| Shots                          | 0.26                           |
+| Saves                          | 0.139                          |
+| Seconds behind the ball        | 0.0157                         |
+| Seconds in the offensive third | 0.00505                        |
+| Small boost pads stolen        | 0.00111                        |
+| Demolitions taken              | -0.032                         |
 
-Each stat counts as its rate per 5 minutes minus a fixed baseline rate, so the impact of an average player is 0 and the rating, `1 + 0.454 × impact`, is 1.00. The scale gives a standard deviation of about 0.15. The baselines are what an average player does per 5 minutes of a 3v3 game over every RLCS Major and World Championship from the 2023 Winter Major to the 2026 World Championship, the RLCS 2027 Club season and the 2027 Kick-Off, from the cumulative stats of each Ballchasing group, regional qualifiers excluded. Those cumulatives do not hold `end_time` minus `start_time`, the play time the rating divides by, so it is taken as the time spent in the three thirds of the pitch times 1.0143, the ratio measured replay by replay on the 2026 World Championship (1.0147) and the RLCS 2027 Club season (1.0138). The constants live in `domain/rating.ts`; changing them is a new version of the rating.
+Each stat counts as its rate per 5 minutes minus a fixed baseline rate, so the impact of an average player is 0 and the rating, `1 + 0.449 × impact`, is 1.00. The scale gives a standard deviation of about 0.15. The baselines are what an average player does per 5 minutes of a 3v3 game over every RLCS Major and World Championship from the 2023 Winter Major to the 2026 World Championship and the 2027 Kick-Off, from the cumulative stats of each Ballchasing group, regional qualifiers excluded. Those cumulatives do not hold `end_time` minus `start_time`, the play time the rating divides by, so it is taken as the time spent in the three thirds of the pitch times 1.0143, the ratio measured replay by replay on the 2026 World Championship (1.0147) and the 2027 Kick-Off (1.0138). The constants live in `domain/rating.ts`; changing them is a new version of the rating.
 
 On the six of those events whose games were checked one by one, a player's rating correlates at 0.91 with their team's strength, at 0.69 with their rating at the next event, and at 0.61 with the strength of the next team of a player who changed teams. In-game score was left out because it adds nothing to goals and shots, and saves count only through the predicted goal difference, since a team that saves a lot is under pressure. On the 2027 Kick-Off, zen, Vatira, Atow and Nwpo rate highest.
 
