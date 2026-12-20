@@ -149,23 +149,9 @@ export const stripNewsTweetTags = (content: string) =>
     (afterBrace) => afterBrace,
   );
 
-export const isTweetImageUrl = (input: string) => {
-  let url: URL;
+const TWEET_TAG_SEARCH = /:{1,2}tweet\{[^}]*\}/gu;
 
-  try {
-    url = new URL(input);
-  } catch {
-    return false;
-  }
-
-  return (
-    url.protocol === "https:" &&
-    url.hostname === "pbs.twimg.com" &&
-    url.port === "" &&
-    url.username === "" &&
-    url.password === ""
+export const newsTweetUrls = (content: string) =>
+  [...content.matchAll(TWEET_TAG_SEARCH)].flatMap(
+    (match) => parseNewsTweetTag(match[0])?.parsed ?? [],
   );
-};
-
-export const tweetImageProxyPath = (url: string) =>
-  isTweetImageUrl(url) ? `/news/embed/tweet/image?url=${encodeURIComponent(url)}` : null;

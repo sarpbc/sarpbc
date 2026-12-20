@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { parseTweetUrl, tweetImageProxyPath } from "@sarpbc/utils";
+import { parseTweetUrl } from "@sarpbc/utils";
 import type { TweetEmbed } from "@sarpbc/utils";
 
 const { url } = defineProps<{
@@ -7,7 +7,6 @@ const { url } = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
-const config = useRuntimeConfig();
 const parsed = computed(() => parseTweetUrl(url));
 
 const { data, status, error } = useAsyncData(
@@ -20,12 +19,6 @@ const { data, status, error } = useAsyncData(
     return apiFetch<TweetEmbed>(`/news/embed/tweet?url=${encodeURIComponent(parsed.value.url)}`);
   },
 );
-
-const imageSrc = (source: string) => {
-  const path = tweetImageProxyPath(source);
-
-  return path ? `${config.public.apiBase}${path}` : source;
-};
 
 const href = computed(() => data.value?.url ?? parsed.value?.url ?? url);
 const showError = computed(() => !parsed.value || status.value === "error" || error.value);
@@ -82,9 +75,8 @@ const postedAtLabel = computed(() =>
         >
           <img
             v-if="data.authorImageUrl"
-            :src="imageSrc(data.authorImageUrl)"
+            :src="data.authorImageUrl"
             alt=""
-            referrerpolicy="no-referrer"
             width="40"
             height="40"
             loading="lazy"
@@ -124,12 +116,11 @@ const postedAtLabel = computed(() =>
           :class="{ 'col-span-2': data.media.length === 3 && index === 0 }"
         >
           <img
-            :src="imageSrc(media.url)"
+            :src="media.url"
             :alt="media.alt || t('newsTag.tweetImage', { index: index + 1 })"
             :width="media.width"
             :height="media.height"
             loading="lazy"
-            referrerpolicy="no-referrer"
             class="block w-full object-contain"
             :class="data.media.length > 1 ? 'aspect-square' : 'max-h-96'"
           />

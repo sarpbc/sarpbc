@@ -1,4 +1,5 @@
 import { isNonEmptyString } from "@sarpbc/utils";
+import type { TweetEmbed } from "@sarpbc/utils";
 import type { NewsArticleAdmin, NewsType, PaginatedNewsArticles } from "@sarpbc/types";
 
 export const createNewsArticle = async (body: {
@@ -10,6 +11,9 @@ export const createNewsArticle = async (body: {
   contentFr?: string | null;
   type?: NewsType;
 }) => await apiFetch<NewsArticleAdmin>("/news", { body, method: "POST" });
+
+export const captureNewsTweet = async (url: string) =>
+  await apiFetch<TweetEmbed>("/news/embed/tweet", { body: { url }, method: "POST" });
 
 export const getNewsArticlesAdmin = async (query: {
   limit: number;

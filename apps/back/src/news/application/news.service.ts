@@ -18,7 +18,7 @@ import type {
   CreateNewsArticleInput,
   UpdateNewsArticleInput,
 } from "./models";
-import type { NewsQueries, NewsTransaction, NewsComments, NewsIndexing } from "./ports";
+import type { NewsQueries, NewsTransaction, NewsComments, NewsIndexing, NewsTweets } from "./ports";
 import type {
   NewsArticleAdmin,
   NewsType,
@@ -147,9 +147,12 @@ export class NewsService {
     private readonly transaction: NewsTransaction,
     private readonly replyService: NewsComments,
     private readonly indexing: NewsIndexing,
+    private readonly tweets: NewsTweets,
   ) {}
 
   async create(dto: CreateNewsArticleInput, userId: string) {
+    await this.tweets.captureContent([dto.content, dto.contentFr]);
+
     return (await this.transaction.run(async (scope) => {
       const author = await scope.users.findById(userId);
 
@@ -283,6 +286,8 @@ export class NewsService {
   }
 
   async update(slug: string, dto: UpdateNewsArticleInput) {
+    await this.tweets.captureContent([dto.content, dto.contentFr]);
+
     const result = await this.transaction.run(async (scope) => {
       const article = await this.requireBySlug(slug, scope.articles);
 

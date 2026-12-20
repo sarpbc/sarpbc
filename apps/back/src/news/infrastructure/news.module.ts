@@ -9,9 +9,12 @@ import { NewsService } from "../application/news.service";
 import { NewsNoteService } from "../application/news-note.service";
 import { MikroNewsNoteStore } from "./persistence/news-note.store";
 import { TweetEmbedService } from "../application/tweet-embed.service";
-import { TweetSyndicationGateway } from "./tweet-syndication.gateway";
-import { TweetImageService } from "../application/tweet-image.service";
-import { TwimgImageGateway } from "./twimg-image.gateway";
+import { FxTwitterTweetSource } from "./fxtwitter-tweet.source";
+import { TwimgImageCopier } from "./twimg-image.copier";
+import { MikroNewsTweetStore } from "./persistence/news-tweet.store";
+import { NewsTweetBackfill } from "./news-tweet.backfill";
+import { R2Service } from "../../storage/infrastructure/r2.service";
+import { StorageModule } from "../../storage/infrastructure/storage.module";
 import { MikroNewsStore } from "./persistence/news.store";
 import { transactionalNews } from "./composition";
 import { IndexNowService } from "./indexnow.service";
@@ -19,9 +22,10 @@ import { IndexNowService } from "./indexnow.service";
 @Module({
   controllers: [NewsController, NewsNoteController],
   exports: [NewsService, NewsNoteService],
-  imports: [ReplyModule],
+  imports: [ReplyModule, StorageModule],
   providers: [
     IndexNowService,
+    NewsTweetBackfill,
     {
       inject: [EntityManager],
       provide: NewsNoteService,
@@ -29,18 +33,25 @@ import { IndexNowService } from "./indexnow.service";
         new NewsNoteService(new MikroNewsStore(em), authorReader(em), new MikroNewsNoteStore(em)),
     },
     {
-      inject: [EntityManager, ReplyService, IndexNowService],
+      inject: [EntityManager, ReplyService, IndexNowService, TweetEmbedService],
       provide: NewsService,
-      useFactory: (em: EntityManager, replies: ReplyService, indexing: IndexNowService) =>
-        new NewsService(new MikroNewsStore(em), transactionalNews(em), replies, indexing),
+      useFactory: (
+        em: EntityManager,
+        replies: ReplyService,
+        indexing: IndexNowService,
+        tweets: TweetEmbedService,
+      ) =>
+        new NewsService(new MikroNewsStore(em), transactionalNews(em), replies, indexing, tweets),
     },
     {
+      inject: [EntityManager, R2Service],
       provide: TweetEmbedService,
-      useFactory: () => new TweetEmbedService(new TweetSyndicationGateway()),
-    },
-    {
-      provide: TweetImageService,
-      useFactory: () => new TweetImageService(new TwimgImageGateway()),
+      useFactory: (em: EntityManager, storage: R2Service) =>
+        new TweetEmbedService(
+          new FxTwitterTweetSource(),
+          new TwimgImageCopier(storage),
+          new MikroNewsTweetStore(em),
+        ),
     },
   ],
 })

@@ -410,14 +410,6 @@
   {
     "controller": "\"news\"",
     "verb": "GET",
-    "path": "\"embed/tweet/image\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"news\"",
-    "verb": "GET",
     "path": "\"embed/tweet\"",
     "status": null,
     "guards": [],
@@ -468,6 +460,14 @@
     "verb": "POST",
     "path": "\"\"",
     "status": "HttpStatus.CREATED",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "permissions": ["\"news.manage\""]
+  },
+  {
+    "controller": "\"news\"",
+    "verb": "POST",
+    "path": "\"embed/tweet\"",
+    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
     "permissions": ["\"news.manage\""]
   },

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseNewsTweetTag, serializeNewsTweetTag, stripNewsTweetTags } from "./news-tweet-tag";
+import {
+  newsTweetUrls,
+  parseNewsTweetTag,
+  serializeNewsTweetTag,
+  stripNewsTweetTags,
+} from "./news-tweet-tag";
 
 const TWEET_URL = "https://x.com/RLEsports/status/1234567890";
 
@@ -66,5 +71,16 @@ void describe("stripNewsTweetTags", () => {
   void it("leaves pathological unclosed tags untouched without stalling", () => {
     const unclosed = "::tweet{".repeat(50_000);
     assert.equal(stripNewsTweetTags(unclosed), unclosed);
+  });
+});
+
+void describe("newsTweetUrls", () => {
+  void it("lists every block and inline tweet tag in order", () => {
+    const content = `Intro :tweet{url="${TWEET_URL}"}\n\n::tweet{url="https://twitter.com/i/web/status/42"}\n::\n:tweet{url="https://x.com/RL_Comm"}`;
+
+    assert.deepEqual(
+      newsTweetUrls(content).map((parsed) => parsed.url),
+      [TWEET_URL, "https://x.com/i/web/status/42"],
+    );
   });
 });

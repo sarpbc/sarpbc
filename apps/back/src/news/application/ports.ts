@@ -39,6 +39,10 @@ export interface NewsIndexing {
   submitNewsSlugs: (slugs: string[]) => Promise<void>;
 }
 
+export interface NewsTweets {
+  captureContent: (contents: readonly (string | null | undefined)[]) => Promise<void>;
+}
+
 export interface NewsNoteStore {
   listForArticle: (articleId: string) => Promise<NewsNoteRecord[]>;
   find: (id: string) => Promise<NewsNoteRecord | null>;

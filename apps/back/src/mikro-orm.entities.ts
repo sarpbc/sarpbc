@@ -10,6 +10,7 @@ import { ReplySchema, ReplyReportSchema } from "./reply/infrastructure/persisten
 import { ImageSchema } from "./images/infrastructure/persistence/image.entity";
 import { NewsArticleSchema } from "./news/infrastructure/persistence/news-article.entity";
 import { NewsNoteSchema } from "./news/infrastructure/persistence/news-note.entity";
+import { NewsTweetSchema } from "./news/infrastructure/persistence/news-tweet.entity";
 import {
   PlayerSchema,
   ContractSchema,
@@ -114,6 +115,7 @@ export const mikroOrmEntities = [
   ReplyNotificationSchema,
   NewsArticleSchema,
   NewsNoteSchema,
+  NewsTweetSchema,
   PickemChoiceSchema,
   AirRiddleSchema,
   ImageSchema,

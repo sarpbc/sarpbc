@@ -53,12 +53,11 @@ export {
 } from "./news-match-block";
 
 export {
-  isTweetImageUrl,
   newsTweetTagStart,
+  newsTweetUrls,
   parseNewsTweetTag,
   parseTweetUrl,
   serializeNewsTweetTag,
-  tweetImageProxyPath,
   type ParsedTweetUrl,
   type TweetEmbed,
 } from "./news-tweet-tag";
