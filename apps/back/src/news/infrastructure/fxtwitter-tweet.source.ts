@@ -51,11 +51,12 @@ const largePhoto = (url: string) => {
 
 export class FxTwitterTweetSource implements TweetSource {
   async load(parsed: ParsedTweetUrl) {
+    const statusUrl = new URL(BigInt(parsed.id).toString(), FXTWITTER_STATUS_URL);
     let response: Response;
     let payload: unknown;
 
     try {
-      response = await fetch(`${FXTWITTER_STATUS_URL}${parsed.id}`, {
+      response = await fetch(statusUrl, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
