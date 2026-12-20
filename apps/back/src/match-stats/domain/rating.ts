@@ -1,3 +1,5 @@
+import type { TournamentFormat } from "@sarpbc/types";
+
 /** Sums over the replays Ballchasing reported play time for, so every input covers the same minutes. */
 export interface RatingInputs {
   seconds: number;
@@ -9,6 +11,9 @@ export interface RatingInputs {
   score: number;
   stolenBigPads: number;
 }
+
+/** The baseline is measured on 3v3 games, so only they are rated. */
+export const RATED_FORMAT = "3v3" satisfies TournamentFormat;
 
 export type RatingComponent = Exclude<keyof RatingInputs, "seconds">;
 
@@ -24,18 +29,18 @@ export const RATING_WEIGHTS = {
 } as const satisfies Record<RatingComponent, number>;
 
 /**
- * What an average player does per second of a 3v3 game, measured over the 666 player games of
- * Coupe de France Slash 2026. Fixed, so a rating never depends on the other rows it is shown with;
- * recalibrating it is a new rating version.
+ * What an average player does per second of a 3v3 game, measured over the 2,418 player games of
+ * the 2026 World Championship and the RLCS 2027 Club season. Fixed, so a rating never depends on
+ * the other rows it is shown with; recalibrating it is a new rating version.
  */
 export const RATING_BASELINE = {
-  assists: 0.00143,
-  demolitions: 0.004283,
-  goals: 0.001911,
-  saves: 0.004759,
-  score: 1.0468,
-  shots: 0.00778,
-  stolenBigPads: 0.011189,
+  assists: 0.001279,
+  demolitions: 0.004031,
+  goals: 0.00164,
+  saves: 0.004821,
+  score: 1.019,
+  shots: 0.007555,
+  stolenBigPads: 0.01058,
 } as const satisfies Record<RatingComponent, number>;
 
 const COMPONENTS = [

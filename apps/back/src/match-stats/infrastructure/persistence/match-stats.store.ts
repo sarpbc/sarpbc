@@ -16,7 +16,7 @@ import type {
   StatsMinGames,
   StatsScope,
 } from "../../domain/player-stats";
-import { addRatingInputs, rating } from "../../domain/rating";
+import { RATED_FORMAT, addRatingInputs, rating } from "../../domain/rating";
 import type { RatingInputs } from "../../domain/rating";
 import type { StatsSelection } from "../../domain/stats-period";
 import type {
@@ -141,7 +141,7 @@ const count = z.coerce.number().int().nonnegative();
 
 const amount = z.coerce.number().nonnegative();
 
-const RATED = "filter (where p.seconds_played is not null)";
+const RATED = `filter (where p.seconds_played is not null and t.format = '${RATED_FORMAT}')`;
 
 const RATING_COLUMNS = `coalesce(sum(p.seconds_played) ${RATED}, 0) as rated_seconds,
   coalesce(sum(p.goals) ${RATED}, 0) as rated_goals,
@@ -280,7 +280,7 @@ const rowRatingInputs = (row: MatchGamePlayer) =>
         stolenBigPads: row.stolenBigPads ?? 0,
       } satisfies RatingInputs);
 
-const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
+const teamPlayers = (replays: readonly MatchGameReplay[], side: Side, rated: boolean) => {
   const players = new Map<string, MatchGamePlayerStats>();
   const timed = new Map<string, RatingInputs | null>();
 
@@ -291,7 +291,7 @@ const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
 
     const key = JSON.stringify([row.platform, row.platformId ?? row.name]);
     const known = players.get(key);
-    const inputs = rowRatingInputs(row);
+    const inputs = rated ? rowRatingInputs(row) : null;
 
     if (known) {
       for (const stat of STAT_KEYS) {
@@ -343,11 +343,11 @@ const teamPlayers = (replays: readonly MatchGameReplay[], side: Side) => {
   return [...players.values()].toSorted((a, b) => a.name.localeCompare(b.name));
 };
 
-const toTeam = (game: MatchGame, replays: readonly MatchGameReplay[], side: Side) =>
+const toTeam = (game: MatchGame, replays: readonly MatchGameReplay[], side: Side, rated: boolean) =>
   ({
     goals: goalsOf(replays, side),
     participantId: (side === "blue" ? game.blueParticipant : game.orangeParticipant).id,
-    players: teamPlayers(replays, side),
+    players: teamPlayers(replays, side, rated),
   }) satisfies MatchGameTeamStats;
 
 type GameKey = Pick<
@@ -589,17 +589,18 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     const games = await this.em.find(
       MatchGame,
       { match: matchId },
-      { orderBy: { number: "ASC" }, populate: ["replays.players.player"] },
+      { orderBy: { number: "ASC" }, populate: ["replays.players.player", "match.tournament"] },
     );
 
     return games.map((game) => {
       const replays = replaysOf(game);
+      const rated = game.match.tournament.format === RATED_FORMAT;
 
       return {
         ballchasingIds: replays.map((replay) => replay.ballchasingId),
         number: game.number,
         playedAt: replays.at(0)?.playedAt?.toISOString() ?? null,
-        teams: [toTeam(game, replays, "blue"), toTeam(game, replays, "orange")],
+        teams: [toTeam(game, replays, "blue", rated), toTeam(game, replays, "orange", rated)],
       };
     }) satisfies MatchGameStats[];
   }

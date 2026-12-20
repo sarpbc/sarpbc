@@ -188,8 +188,8 @@ describe(playerStatsResponse, () => {
     );
 
     expect(players.map(({ player, rating }) => [player.id, rating])).toStrictEqual([
-      ["kaydop", 0.67],
-      ["zen", 0.46],
+      ["kaydop", 0.77],
+      ["zen", 0.52],
     ]);
   });
 
