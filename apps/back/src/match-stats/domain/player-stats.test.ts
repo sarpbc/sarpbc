@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { playerCareerStats, playerStatsResponse } from "./player-stats";
 import type { PlayerEventTally, PlayerTally } from "./player-stats";
-import { emptyRatingInputs } from "./rating";
+import { emptyRatingInputs, rating } from "./rating";
 
 const noLogos = { darkModeImageUrl: null, imageUrl: null, logoDarkUrl: null, logoLightUrl: null };
 
@@ -187,9 +187,9 @@ describe(playerStatsResponse, () => {
       "player",
     );
 
-    expect(players.map(({ player, rating }) => [player.id, rating])).toStrictEqual([
-      ["kaydop", 0.74],
-      ["zen", 0.5],
+    expect(players.map((row) => [row.player.id, row.rating])).toStrictEqual([
+      ["kaydop", rating(analysed(4))],
+      ["zen", rating({ ...analysed(5), saves: 4, seconds: 1800 })],
     ]);
   });
 

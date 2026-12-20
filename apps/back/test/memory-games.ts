@@ -38,6 +38,7 @@ export class MemoryGames implements GameStatsStore {
   exclusions = new Set<string>();
   attachments = new Map<string, GameAttachment>();
   filled: { replayId: string; players: readonly ReplayPlayerStats[] }[] = [];
+  withoutStats = new Set<string>();
   async locations(ids: string[]) {
     return new Map(
       this.saved.flatMap((game) =>
@@ -51,17 +52,7 @@ export class MemoryGames implements GameStatsStore {
     return new Set(ids.filter((id) => this.exclusions.has(id)));
   }
   async withoutRatingInputs(ids: string[]) {
-    return new Set(
-      this.saved.flatMap((game) =>
-        game.replays
-          .filter(
-            ({ ballchasingId, players }) =>
-              ids.includes(ballchasingId) &&
-              players.some((player) => player.secondsPlayed === null),
-          )
-          .map(({ ballchasingId }) => ballchasingId),
-      ),
-    );
+    return new Set(ids.filter((id) => this.withoutStats.has(id)));
   }
   async fillRatingInputs(replayId: string, players: readonly ReplayPlayerStats[]) {
     this.filled.push({ players, replayId });

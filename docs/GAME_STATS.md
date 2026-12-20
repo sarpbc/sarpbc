@@ -23,7 +23,7 @@ Scope: goals, saves, assists, shots and demolitions inflicted, per player and pe
 - **Retention.** Each import keeps only the event's latest five; older reports are deleted.
 - Without `BALLCHASING_API_KEY`, the automatic import does nothing.
 
-Running the same group again is safe. `match_game_replay.ballchasing_id` is unique, and replays that are already stored are skipped before their details are requested, unless a row lacks its rating inputs (see Rating).
+Running the same group again is safe. `match_game_replay.ballchasing_id` is unique, and replays that are already stored are skipped before their details are requested, unless a row lacks its Ballchasing stats (see Rating).
 
 ## Staff corrections
 
@@ -60,7 +60,7 @@ Facts from the [official API documentation](https://ballchasing.com/doc/api):
 - **Authentication.** The `Authorization` header holds the raw key, with no `Bearer` prefix. The key comes from `BALLCHASING_API_KEY` and is never committed. Without a key the import endpoint answers with an actionable error.
 - **Endpoints used.** `GET /api/groups/{id}` checks that the group exists. `GET /api/replays?group=&count=200` lists the replays directly in a group, and `GET /api/groups?group=&count=200` lists its child groups. Both follow the `next` link. `GET /api/replays/{id}` returns one replay's details and stats. A `next` link outside `https://ballchasing.com/api/` is refused, so the key never leaves that host.
 - **List fields used.** For each replay: `id`, `rocket_league_id`, `replay_title`, `date`, `date_has_tz`, `blue`/`orange` `name` and `goals`, and the players' `name`. `goals` is absent when it is zero.
-- **Detail fields used.** `status`, `<side>.stats.core.goals` for the team score, and for each player `name`, `id.platform`, `id.id`, `stats.core.goals`, `assists`, `saves`, `shots` and `stats.demo.inflicted` (stored as demolitions), and for the rating `stats.core.score`, `stats.boost.count_stolen_big` and `end_time` minus `start_time` (seconds played; null when either is missing, and stolen big pads null without `stats.boost`). The detail endpoint spells the timezone flag `date_has_timezone`, the list `date_has_tz`. The import reads the date from the list; a manual attach reads `date`, `date_has_timezone` and `rocket_league_id` from the detail. Ballchasing omits some zero values, so a number missing inside a present stats object counts as 0. A player without `stats`, `stats.core` or `stats.demo`, or a team without `stats.core`, fails the game with `fetch_failed` rather than storing a false zero.
+- **Detail fields used.** `status`, `<side>.stats.core.goals` for the team score, and for each player `name`, `id.platform`, `id.id`, `stats.core.goals`, `assists`, `saves`, `shots` and `stats.demo.inflicted` (stored as demolitions), and `end_time` minus `start_time` (seconds played; null when either is missing). The whole `stats` object of each player is kept for the rating. The detail endpoint spells the timezone flag `date_has_timezone`, the list `date_has_tz`. The import reads the date from the list; a manual attach reads `date`, `date_has_timezone` and `rocket_league_id` from the detail. Ballchasing omits some zero values, so a number missing inside a present stats object counts as 0. A player without `stats`, `stats.core` or `stats.demo`, or a team without `stats.core`, fails the game with `fetch_failed` rather than storing a false zero.
 - **Source check.** On 5 games compared during a live test, all 125 values (five stats for every player) were identical between the boxcars parser this PR first used and `GET /api/replays/{id}`, demolitions included.
 - **Rate limits** (calls per second, then per hour where capped):
 
@@ -86,7 +86,7 @@ No specialised database is needed. Volumes are tiny: a 3v3 game is six rows, and
 
 - `match_game`: one row per game. It holds the match, the game number (unique within the match) and the blue and orange participants. It cascades with its match. The game's score is the sum of its replays' goals and its date is its first replay's date, both derived on read.
 - `match_game_replay`: one row per Ballchasing replay of a game, 1 to n per game. It holds the game, the 1-based position (unique within the game), the unique `ballchasing_id`, `rocket_league_id`, `played_at` and the goals scored in that replay. It cascades with its game.
-- `match_game_player`: one row per player per replay. It holds the replay, the side, the in-game name, the platform and platform id, a nullable `player_id` (set to null if the player is deleted), five integer columns from Ballchasing, the three nullable rating inputs from Ballchasing (`seconds_played`, `score`, `stolen_big_pads`), and 16 nullable columns and a nullable JSON heatmap from the replay worker. A game counts once per player however many replays it has.
+- `match_game_player`: one row per player per replay. It holds the replay, the side, the in-game name, the platform and platform id, a nullable `player_id` (set to null if the player is deleted), five integer columns from Ballchasing, the nullable `seconds_played` and the player's whole Ballchasing `stats` object as nullable JSON (`ballchasing_stats`), and 16 nullable columns and a nullable JSON heatmap from the replay worker. A game counts once per player however many replays it has.
 - Goals and sides are stored in the game's orientation, set by its first replay. A replay whose blue team is the game's orange participant has its goals and its rows' sides swapped when it is saved.
 - `player_platform_link`: one row per game account (`platform`, `platform_id`, unique together) with its `player_id`. It cascades with the player. The `player` table itself stores no platform id.
 - `match_game_exclusion`: one row per Ballchasing replay id that staff removed, so the import leaves it out. A manual attach of that replay deletes the row.
@@ -97,21 +97,28 @@ Match games were not modelled before. The match only stored the series score and
 
 ## Rating
 
-Every stat line carries a `rating`: each game of a match, a stage or event's player rows, and a player's career and events. It is computed on read from the rows Ballchasing reported play time for. Each component is the player's rate per second played divided by a fixed baseline rate; the rating is the weighted sum, so 1.00 is the baseline player whatever the games compared. The stats tables show it as the first column when a row has one, and the tournament tables sort by it.
+Every stat line carries a `rating`: each game of a match, a stage or event's player rows, and a player's career and events. It is computed on read from the rows that hold Ballchasing's stats and play time, and estimates the goals per 5 minutes a player adds over an average one. It is the mean of three estimates:
 
-| Component       | Weight |
-| --------------- | ------ |
-| Goals           | 0.25   |
-| Saves           | 0.20   |
-| In-game score   | 0.20   |
-| Assists         | 0.15   |
-| Shots           | 0.10   |
-| Demolitions     | 0.05   |
-| Stolen big pads | 0.05   |
+- **Plus-minus.** Goals plus half the assists, minus the goals conceded while the player was the last defender (`positioning.goals_against_while_last_defender`).
+- **Predicted goal difference.** The goal difference the player's stats predict for a team. The weights come from a ridge regression of each team's goal difference per 5 minutes on its stats, over the 14 events below; it explains about two thirds of the differences between teams.
+- **Team.** A third of the team's goal difference per 5 minutes while the player was on the pitch, plus a third of the average strength of the opponents faced. A team's strength is its goal difference per 5 minutes over the rated games of the event, so it changes as games of the event are imported.
 
-The baseline is what an average player does per second of a 3v3 game, measured once over the 14,466 player games (2,411 games) of every RLCS Major and World Championship from the 2023 Winter Major to the 2026 World Championship, plus the RLCS 2027 Club season, and kept in `domain/rating.ts`. Each event comes from the cumulative stats of its Ballchasing group, regional qualifiers excluded. Those cumulatives do not hold `end_time` minus `start_time`, the play time the rating divides by, so it is taken as the time spent in the three thirds of the pitch times 1.0143, the ratio measured replay by replay on the 2026 World Championship (1.0147) and the RLCS 2027 Club season (1.0138). Only 3v3 games are rated, since the baseline says nothing about 1v1 or 2v2; other formats show no rating. There is no adjustment for the strength of the opponents. Because it is fixed, a rating does not change when other games are imported and compares across events; the rating of several games is the average of their ratings weighted by play time, which is how the match page rates a series. Recalibrating the baseline or the weights is a new version of the rating. The weights are a first guess, to be tuned against staff judgement. A line without timed play has no rating (`null`).
+| Predicted goal difference stat | Goal difference per extra unit |
+| ------------------------------ | ------------------------------ |
+| Shots                          | 0.267                          |
+| Saves                          | 0.142                          |
+| Seconds behind the ball        | 0.0152                         |
+| Seconds in the offensive third | 0.00518                        |
+| Small boost pads stolen        | 0.000651                       |
+| Demolitions taken              | -0.0464                        |
 
-Games imported before the rating have no play time. Running an event's import again requests the detail of every stored replay with a row lacking play time and fills its rating inputs, matching rows by platform account, else by name; the report still lists them as already imported.
+Each stat counts as its rate per 5 minutes minus a fixed baseline rate, so the impact of an average player is 0 and the rating, `1 + 0.454 × impact`, is 1.00. The scale gives a standard deviation of about 0.15. The baselines are what an average player does per 5 minutes of a 3v3 game over every RLCS Major and World Championship from the 2023 Winter Major to the 2026 World Championship, the RLCS 2027 Club season and the 2027 Kick-Off, from the cumulative stats of each Ballchasing group, regional qualifiers excluded. Those cumulatives do not hold `end_time` minus `start_time`, the play time the rating divides by, so it is taken as the time spent in the three thirds of the pitch times 1.0143, the ratio measured replay by replay on the 2026 World Championship (1.0147) and the RLCS 2027 Club season (1.0138). The constants live in `domain/rating.ts`; changing them is a new version of the rating.
+
+On the six of those events whose games were checked one by one, a player's rating correlates at 0.91 with their team's strength, at 0.69 with their rating at the next event, and at 0.61 with the strength of the next team of a player who changed teams. In-game score was left out because it adds nothing to goals and shots, and saves count only through the predicted goal difference, since a team that saves a lot is under pressure. On the 2027 Kick-Off, zen, Vatira, Atow and Nwpo rate highest.
+
+Only 3v3 games are rated, since the baselines say nothing about 1v1 or 2v2; other formats show no rating. The inputs add up linearly, so the rating of several games is the average of their ratings weighted by play time, which is how the match page rates a series; a game rates a player only when every replay of it holds their stats. A line without rated play has no rating (`null`). The stats tables show it as the first column when a row has one, and the tournament tables sort by it.
+
+Each row keeps the whole Ballchasing `stats` object of the player (`ballchasing_stats`), so a new version of the rating needs no new request. Rows imported before it lack it. Running an event's import again requests the detail of every stored replay with a row lacking it and fills it with the play time, matching rows by platform account, else by name; the report still lists them as already imported.
 
 ## Replay files
 

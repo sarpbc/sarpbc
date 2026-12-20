@@ -6,6 +6,7 @@ import {
   TournamentEvent,
   TournamentParticipant,
 } from "../../../tournament/infrastructure/competition-persistence";
+import type { BallchasingPlayerStats } from "../../application/ports";
 import type { Side } from "../../domain/replay-matching";
 import { MatchGame } from "./match-game.entity";
 import { MatchGamePlayer } from "./match-game-player.entity";
@@ -55,6 +56,7 @@ export const MatchGamePlayerSchema = defineEntity({
     assists: p.integer(),
     averageBoost: p.float().nullable(),
     averageSpeed: p.float().nullable(),
+    ballchasingStats: p.json().$type<BallchasingPlayerStats>().nullable(),
     bigPads: p.integer().nullable(),
     demolitions: p.integer(),
     demolitionsTaken: p.integer().nullable(),
@@ -69,7 +71,6 @@ export const MatchGamePlayerSchema = defineEntity({
     possessionSeconds: p.float().nullable(),
     replay: p.manyToOne(MatchGameReplay).deleteRule("cascade"),
     saves: p.integer(),
-    score: p.integer().nullable(),
     secondsBehindBall: p.float().nullable(),
     secondsDefensiveThird: p.float().nullable(),
     secondsInAir: p.float().nullable(),
@@ -81,7 +82,6 @@ export const MatchGamePlayerSchema = defineEntity({
     shots: p.integer(),
     side: p.text().$type<Side>(),
     smallPads: p.integer().nullable(),
-    stolenBigPads: p.integer().nullable(),
     touches: p.integer().nullable(),
   },
 });

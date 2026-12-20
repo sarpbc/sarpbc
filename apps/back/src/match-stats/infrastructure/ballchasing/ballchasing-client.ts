@@ -48,6 +48,8 @@ const replayStatus = z.object({ status: z.string() });
 // WARNING: Ballchasing omits zero counts inside a stats object, but a missing stats object must not become zeros.
 const count = z.number().int().nonnegative().default(0);
 
+const stat = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+
 const detailSide = z.object({
   players: z
     .array(
@@ -56,17 +58,14 @@ const detailSide = z.object({
         id: z.object({ id: z.string(), platform: z.string() }).optional(),
         name: z.string(),
         start_time: z.number().nonnegative().optional(),
-        stats: z.object({
-          boost: z.object({ count_stolen_big: count }).optional(),
-          core: z.object({
-            assists: count,
-            goals: count,
-            saves: count,
-            score: z.number().int().default(0),
-            shots: count,
-          }),
-          demo: z.object({ inflicted: count }),
-        }),
+        stats: z
+          .object({
+            core: z
+              .object({ assists: count, goals: count, saves: count, shots: count })
+              .catchall(stat),
+            demo: z.object({ inflicted: count }).catchall(stat),
+          })
+          .catchall(z.record(z.string(), stat)),
       }),
     )
     .default([]),
@@ -119,17 +118,16 @@ const toPlayers = (side: Side, detail: z.infer<typeof detailSide>) =>
     ({ name, id, stats, start_time: start, end_time: end }) =>
       ({
         assists: stats.core.assists,
+        ballchasingStats: stats,
         demolitions: stats.demo.inflicted,
         goals: stats.core.goals,
         name,
         platform: id?.platform ?? "unknown",
         platformId: id?.id === undefined || id.id === "" ? null : id.id,
         saves: stats.core.saves,
-        score: stats.core.score,
         secondsPlayed: secondsPlayed(start, end),
         shots: stats.core.shots,
         side,
-        stolenBigPads: stats.boost?.count_stolen_big ?? null,
       }) satisfies ReplayPlayerStats,
   );
 

@@ -61,17 +61,16 @@ const stranger: ReplaySummary = {
 const side = (names: string[], team: "blue" | "orange") =>
   names.map((name, index) => ({
     assists: 0,
+    ballchasingStats: { demo: { taken: index } },
     demolitions: index,
     goals: 0,
     name: index === 2 ? "Stand-in" : name,
     platform: "epic",
     platformId: `${name}-id`,
     saves: 1,
-    score: 100 * index,
     secondsPlayed: 300,
     shots: 1,
     side: team,
-    stolenBigPads: index,
   }));
 
 const statsFor = (replay: ReplaySummary) => ({
@@ -474,9 +473,7 @@ describe("StatsImportService.run", () => {
     await service.run(first.id);
     source.statsCalls.splice(0);
 
-    for (const replay of games.saved[0]?.replays ?? []) {
-      replay.players = replay.players.map((player) => ({ ...player, secondsPlayed: null }));
-    }
+    games.withoutStats.add("r1");
 
     const { id } = await service.request("e1");
     await service.run(id);

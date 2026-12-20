@@ -16,7 +16,7 @@ import type {
   StatsMinGames,
   StatsScope,
 } from "../../domain/player-stats";
-import { RATED_FORMAT, addRatingInputs, rating } from "../../domain/rating";
+import { RATED_FORMAT, rating } from "../../domain/rating";
 import type { RatingInputs } from "../../domain/rating";
 import type { StatsSelection } from "../../domain/stats-period";
 import { HEATMAP_CELLS } from "../../domain/heatmap";
@@ -144,39 +144,98 @@ const count = z.coerce.number().int().nonnegative();
 
 const amount = z.coerce.number().nonnegative();
 
-const RATED = `filter (where p.seconds_played is not null and t.format = '${RATED_FORMAT}')`;
+const RATED_ROW = `p.ballchasing_stats is not null and p.seconds_played > 0
+  and t.format = '${RATED_FORMAT}'`;
+
+const RATED = `filter (where ${RATED_ROW})`;
+
+const GOAL_DIFFERENCE = `case when p.side = 'blue' then r.blue_goals - r.orange_goals
+  else r.orange_goals - r.blue_goals end`;
+
+const TEAM_KEY = "coalesce(part.team_id::text, part.id)";
+
+const ballchasingStat = (path: string) =>
+  `coalesce((p.ballchasing_stats #>> '{${path}}')::real, 0)`;
+
+const TEAM_STRENGTH = `team_strength as (
+  select event_id, team_key, sum(goal_difference) * 300 / sum(seconds) as goal_difference_rate
+  from (
+    select t.event_id, ${TEAM_KEY} as team_key, max(${GOAL_DIFFERENCE}) as goal_difference,
+      max(p.seconds_played) as seconds
+    ${STATS_FROM}
+    where ${RATED_ROW}
+    group by t.event_id, team_key, r.id
+  ) sides
+  group by event_id, team_key
+)`;
+
+const OPPONENT_STRENGTH = `join tournament_participant opp on opp.id =
+    case when p.side = 'blue' then g.orange_participant_id else g.blue_participant_id end
+  left join team_strength os on os.event_id = t.event_id
+    and os.team_key = coalesce(opp.team_id::text, opp.id)`;
 
 const RATING_COLUMNS = `coalesce(sum(p.seconds_played) ${RATED}, 0) as rated_seconds,
   coalesce(sum(p.goals) ${RATED}, 0) as rated_goals,
   coalesce(sum(p.assists) ${RATED}, 0) as rated_assists,
   coalesce(sum(p.saves) ${RATED}, 0) as rated_saves,
   coalesce(sum(p.shots) ${RATED}, 0) as rated_shots,
-  coalesce(sum(p.demolitions) ${RATED}, 0) as rated_demolitions,
-  coalesce(sum(p.score) ${RATED}, 0) as rated_score,
-  coalesce(sum(p.stolen_big_pads) ${RATED}, 0) as rated_stolen_big_pads`;
+  coalesce(sum(${ballchasingStat("positioning,goals_against_while_last_defender")}) ${RATED}, 0)
+    as rated_goals_conceded_as_last_defender,
+  coalesce(sum(${ballchasingStat("positioning,time_behind_ball")}) ${RATED}, 0)
+    as rated_seconds_behind_ball,
+  coalesce(sum(${ballchasingStat("positioning,time_offensive_third")}) ${RATED}, 0)
+    as rated_seconds_offensive_third,
+  coalesce(sum(${ballchasingStat("boost,count_stolen_small")}) ${RATED}, 0)
+    as rated_small_pads_stolen,
+  coalesce(sum(${ballchasingStat("demo,taken")}) ${RATED}, 0) as rated_demolitions_taken,
+  coalesce(sum(${GOAL_DIFFERENCE}) ${RATED}, 0) as rated_goal_difference,
+  coalesce(sum(coalesce(os.goal_difference_rate, 0) * p.seconds_played) ${RATED}, 0)
+    as rated_opponent_strength`;
 
 const ratingColumns = {
   rated_assists: count,
-  rated_demolitions: count,
+  rated_demolitions_taken: amount,
+  rated_goal_difference: z.coerce.number(),
   rated_goals: count,
+  rated_goals_conceded_as_last_defender: amount,
+  rated_opponent_strength: z.coerce.number(),
   rated_saves: count,
-  rated_score: count,
   rated_seconds: amount,
+  rated_seconds_behind_ball: amount,
+  rated_seconds_offensive_third: amount,
   rated_shots: count,
-  rated_stolen_big_pads: count,
+  rated_small_pads_stolen: amount,
 };
 
 const toRatingInputs = (row: z.infer<z.ZodObject<typeof ratingColumns>>) =>
   ({
     assists: row.rated_assists,
-    demolitions: row.rated_demolitions,
+    demolitionsTaken: row.rated_demolitions_taken,
+    goalDifference: row.rated_goal_difference,
     goals: row.rated_goals,
+    goalsConcededAsLastDefender: row.rated_goals_conceded_as_last_defender,
+    opponentStrength: row.rated_opponent_strength,
     saves: row.rated_saves,
-    score: row.rated_score,
     seconds: row.rated_seconds,
+    secondsBehindBall: row.rated_seconds_behind_ball,
+    secondsOffensiveThird: row.rated_seconds_offensive_third,
     shots: row.rated_shots,
-    stolenBigPads: row.rated_stolen_big_pads,
+    smallPadsStolen: row.rated_small_pads_stolen,
   }) satisfies RatingInputs;
+
+const matchRatingRows = z.array(
+  z.object({
+    account: z.string(),
+    game_id: z.string(),
+    platform: z.string(),
+    side: z.enum(["blue", "orange"]),
+    unrated: count,
+    ...ratingColumns,
+  }),
+);
+
+const accountKey = (side: Side, platform: string, account: string) =>
+  JSON.stringify([side, platform, account]);
 
 const summaryRows = z.array(z.object({ games: count, unlinked_accounts: count }));
 
@@ -309,50 +368,28 @@ const goalsOf = (replays: readonly ReplayScore[], side: Side) =>
     0,
   );
 
-const rowRatingInputs = (row: MatchGamePlayer) =>
-  row.secondsPlayed === null
-    ? null
-    : ({
-        assists: row.assists,
-        demolitions: row.demolitions,
-        goals: row.goals,
-        saves: row.saves,
-        score: row.score ?? 0,
-        seconds: row.secondsPlayed,
-        shots: row.shots,
-        stolenBigPads: row.stolenBigPads ?? 0,
-      } satisfies RatingInputs);
+type GameRatings = ReadonlyMap<string, RatingInputs>;
 
-const teamPlayers = (replays: readonly MatchGameReplay[], side: Side, rated: boolean) => {
+const teamPlayers = (replays: readonly MatchGameReplay[], side: Side, ratings: GameRatings) => {
   const players = new Map<string, MatchGamePlayerStats>();
-  const timed = new Map<string, RatingInputs | null>();
 
   for (const row of replays.flatMap((replay) => replay.players.getItems())) {
     if (row.side !== side) {
       continue;
     }
 
-    const key = JSON.stringify([row.platform, row.platformId ?? row.name]);
+    const key = accountKey(side, row.platform, row.platformId ?? row.name);
     const known = players.get(key);
-    const inputs = rated ? rowRatingInputs(row) : null;
 
     if (known) {
       for (const stat of STAT_KEYS) {
         known[stat] += row[stat];
       }
 
-      const sum = timed.get(key);
-
-      if (sum && inputs) {
-        addRatingInputs(sum, inputs);
-      } else {
-        timed.set(key, null);
-      }
-
       continue;
     }
 
-    timed.set(key, inputs);
+    const inputs = ratings.get(key);
 
     players.set(key, {
       assists: row.assists,
@@ -367,30 +404,26 @@ const teamPlayers = (replays: readonly MatchGameReplay[], side: Side, rated: boo
             slug: row.player.slug,
           }
         : null,
-      rating: null,
+      rating: inputs ? rating(inputs) : null,
       saves: row.saves,
-      secondsPlayed: null,
+      secondsPlayed: inputs ? Math.round(inputs.seconds) : null,
       shots: row.shots,
     });
-  }
-
-  for (const [key, player] of players) {
-    const inputs = timed.get(key);
-
-    if (inputs) {
-      player.rating = rating(inputs);
-      player.secondsPlayed = Math.round(inputs.seconds);
-    }
   }
 
   return [...players.values()].toSorted((a, b) => a.name.localeCompare(b.name));
 };
 
-const toTeam = (game: MatchGame, replays: readonly MatchGameReplay[], side: Side, rated: boolean) =>
+const toTeam = (
+  game: MatchGame,
+  replays: readonly MatchGameReplay[],
+  side: Side,
+  ratings: GameRatings,
+) =>
   ({
     goals: goalsOf(replays, side),
     participantId: (side === "blue" ? game.blueParticipant : game.orangeParticipant).id,
-    players: teamPlayers(replays, side, rated),
+    players: teamPlayers(replays, side, ratings),
   }) satisfies MatchGameTeamStats;
 
 type GameKey = Pick<
@@ -518,7 +551,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
 
     const rows = await this.em.find(
       MatchGamePlayer,
-      { replay: { ballchasingId: { $in: replayIds } }, secondsPlayed: null },
+      { ballchasingStats: null, replay: { ballchasingId: { $in: replayIds } } },
       { fields: ["replay.ballchasingId"] },
     );
 
@@ -539,11 +572,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           player.platformId === null
             ? { name: player.name, platformId: null, replay }
             : { platform: player.platform, platformId: player.platformId, replay },
-          {
-            score: player.score,
-            secondsPlayed: player.secondsPlayed,
-            stolenBigPads: player.stolenBigPads,
-          },
+          { ballchasingStats: player.ballchasingStats, secondsPlayed: player.secondsPlayed },
         );
       });
     });
@@ -641,20 +670,54 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
     const games = await this.em.find(
       MatchGame,
       { match: matchId },
-      { orderBy: { number: "ASC" }, populate: ["replays.players.player", "match.tournament"] },
+      { orderBy: { number: "ASC" }, populate: ["replays.players.player"] },
     );
+
+    const ratings = await this.matchRatings(matchId);
 
     return games.map((game) => {
       const replays = replaysOf(game);
-      const rated = game.match.tournament.format === RATED_FORMAT;
+      const gameRatings = ratings.get(game.id) ?? new Map<string, RatingInputs>();
 
       return {
         ballchasingIds: replays.map((replay) => replay.ballchasingId),
         number: game.number,
         playedAt: replays.at(0)?.playedAt?.toISOString() ?? null,
-        teams: [toTeam(game, replays, "blue", rated), toTeam(game, replays, "orange", rated)],
+        teams: [
+          toTeam(game, replays, "blue", gameRatings),
+          toTeam(game, replays, "orange", gameRatings),
+        ],
       };
     }) satisfies MatchGameStats[];
+  }
+
+  private async matchRatings(matchId: string) {
+    const rows = matchRatingRows.parse(
+      await this.em.getConnection().execute(
+        `with ${TEAM_STRENGTH}
+        select r.game_id, p.side, p.platform, coalesce(p.platform_id, p.name) as account,
+          count(*) - count(*) ${RATED} as unrated, ${RATING_COLUMNS}
+        ${STATS_FROM}
+        ${OPPONENT_STRENGTH}
+        where g.match_id = ?
+        group by r.game_id, p.side, p.platform, account`,
+        [matchId],
+      ),
+    );
+
+    const ratings = new Map<string, Map<string, RatingInputs>>();
+
+    for (const row of rows) {
+      if (row.unrated > 0) {
+        continue;
+      }
+
+      const game = ratings.get(row.game_id) ?? new Map<string, RatingInputs>();
+      game.set(accountKey(row.side, row.platform, row.account), toRatingInputs(row));
+      ratings.set(row.game_id, game);
+    }
+
+    return ratings;
   }
 
   async inTournament(tournamentId: string) {
@@ -685,7 +748,8 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
 
     const rows = tallyRows.parse(
       await connection.execute(
-        `select pl.id as player_id, pl.name as player_name, pl.slug as player_slug,
+        `with ${TEAM_STRENGTH}
+        select pl.id as player_id, pl.name as player_name, pl.slug as player_slug,
           pl.nationality as player_nationality, ${TEAM_COLUMNS},
           ct.name as current_team_name, ct.slug as current_team_slug,
           ct.image_url as current_team_image_url,
@@ -700,6 +764,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           ${RATING_COLUMNS},
           max(${PLAYED_ON}) as last_played_at
         ${STATS_FROM}
+        ${OPPONENT_STRENGTH}
         join player pl on pl.id = p.player_id
         left join team tm on tm.id = part.team_id
         left join team ct on ct.id = pl.team_id
@@ -805,7 +870,8 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
 
     const rows = eventTallyRows.parse(
       await this.em.getConnection().execute(
-        `select e.id as event_id, e.name as event_name, e.slug as event_slug,
+        `with ${TEAM_STRENGTH}
+        select e.id as event_id, e.name as event_name, e.slug as event_slug,
           ${TEAM_COLUMNS},
           case when tm.id is null then part.id end as lineup_id,
           count(distinct r.game_id) as games,
@@ -815,6 +881,7 @@ export class MikroOrmGameStatsStore implements GameStatsStore {
           ${RATING_COLUMNS},
           max(${PLAYED_ON}) as last_played_at
         ${STATS_FROM}
+        ${OPPONENT_STRENGTH}
         join tournament_event e on e.id = t.event_id
         left join team tm on tm.id = part.team_id
         where p.player_id = ? and ${filter}
