@@ -37,7 +37,6 @@ const DATA_PAGES = [
   "/records",
   "/results/**",
   "/staff/**",
-  "/stats",
   "/streamers",
   "/team/**",
   "/tournaments/**",
@@ -258,8 +257,15 @@ export default defineNuxtConfig({
       "/login": { appLayout: "login" },
       "/privacy-policy": { appLayout: "marketing", ...contentSwr },
       "/register": { appLayout: "login" },
+      "/stats/**": { appLayout: "wide", ...dataCache },
       "/terms-of-service": { appLayout: "marketing", ...contentSwr },
     }),
+    ...Object.fromEntries(
+      UI_LOCALES.map((locale) => [
+        localizedPath("/stats", locale),
+        { redirect: { statusCode: 301, to: localizedPath("/stats/players", locale) } },
+      ]),
+    ),
   },
 
   runtimeConfig: {

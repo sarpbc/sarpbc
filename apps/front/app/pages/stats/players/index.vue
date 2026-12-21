@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import { OVERALL_STATS_MIN_GAMES } from "@sarpbc/types";
-
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
-const { controls, filter } = useStatsFilter();
+
+const currentYear = new Date().getUTCFullYear();
+const { controls, filter, hasCustomDates, update } = useStatsFilter(currentYear);
+const { control: minGamesControl, minGames } = useStatsMinGames();
 
 const {
   data: stats,
@@ -11,9 +12,9 @@ const {
   error,
   refresh,
 } = await useAsyncData(
-  () => `player-stats-leaderboard-${statsFilterKey(filter.value)}`,
-  () => getPlayerStatsLeaderboard(filter.value),
-  { default: () => null, watch: [filter] },
+  () => `player-stats-leaderboard-${statsFilterKey(filter.value)}-${minGames.value}`,
+  () => getPlayerStatsLeaderboard(filter.value, minGames.value),
+  { default: () => null, watch: [filter, minGames] },
 );
 
 setPageSeo({
@@ -28,9 +29,18 @@ setPageSeo({
       <template #title>{{ t("page.stats.title") }}</template>
       <template v-if="stats && stats.games > 0" #meta>
         <span>{{ t("page.stats.games", { count: stats.games }) }}</span>
-        <span>{{ t("page.stats.minGames", { count: OVERALL_STATS_MIN_GAMES }) }}</span>
       </template>
     </HubPageHeader>
+
+    <StatsFilters
+      :period="controls.period"
+      :venue="controls.venue"
+      :menu="[controls.format, minGamesControl]"
+      :filter="filter"
+      :custom-dates="hasCustomDates"
+      team-filter
+      @change="update"
+    />
 
     <TournamentPlayerStats
       :stats="stats"
@@ -38,12 +48,10 @@ setPageSeo({
       :error="Boolean(error)"
       :caption="t('page.stats.caption')"
       :empty-title="t('page.stats.empty')"
-      overall
+      :empty-hint="t('page.stats.emptyHint')"
+      leaderboard
+      :player-search="playerStatsSearch(filter, currentYear)"
       @retry="refresh()"
-    >
-      <template #filters>
-        <StatsFilters :controls="controls" />
-      </template>
-    </TournamentPlayerStats>
+    />
   </div>
 </template>

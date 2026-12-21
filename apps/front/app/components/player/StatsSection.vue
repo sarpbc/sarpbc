@@ -3,140 +3,39 @@ import type { TableColumn } from "@sarpbc/design";
 import type {
   PlayerCareerStats,
   PlayerEventStats,
-  PlayerStatCounts,
   PlayerStatLine,
+  StatsFilter,
 } from "@sarpbc/types";
-import { teamPath, tournamentEventPath } from "@sarpbc/utils";
+import { tournamentEventPath } from "@sarpbc/utils";
 
-const { playerId, playerName } = defineProps<{
+const { playerId, playerName, stats, filter, pending, error } = defineProps<{
   playerId: string;
   playerName: string;
+  stats: PlayerCareerStats | null;
+  filter: StatsFilter;
+  pending: boolean;
+  error: boolean;
 }>();
 
-const { t, locale } = useI18n();
-const { controls, filter } = useStatsFilter();
+const emit = defineEmits<{ retry: [] }>();
+
+const { t } = useI18n();
+const { displayStat, statHeader, statTableColumns } = useStatColumns();
 
 type View = "totals" | "perGame";
-
-type Count = Exclude<keyof PlayerStatCounts, "shots">;
-
-type Column = "rating" | "games" | Count | "goalParticipation";
-
-const STAT_COLUMNS: readonly Column[] = [
-  "games",
-  "goals",
-  "assists",
-  "saves",
-  "demolitions",
-  "goalParticipation",
-];
-
-const COUNTS: ReadonlySet<Column> = new Set<Count>(["goals", "assists", "saves", "demolitions"]);
-
-const VIEWS: readonly View[] = ["totals", "perGame"];
 
 const careerHeadingId = "player-career-stats-title";
 const heatmapHeadingId = "player-heatmap-title";
 const eventsHeadingId = "player-event-stats-title";
 
-const {
-  data: stats,
-  pending,
-  error,
-  refresh,
-} = useLazyAsyncData<PlayerCareerStats | null>(
-  () => `player-stats-${playerId}-${statsFilterKey(filter.value)}`,
-  () => getPlayerStats(playerId, filter.value),
-  { default: () => null, watch: [filter] },
-);
-
-const events = computed(() => stats.value?.events ?? []);
-const career = computed(() => stats.value?.career ?? null);
+const events = computed(() => stats?.events ?? []);
+const career = computed(() => stats?.career ?? null);
 const hasStats = computed(() => (career.value?.games ?? 0) > 0);
 
-const shownColumns = computed<readonly Column[]>(() =>
-  (career.value?.rating ?? null) === null ? STAT_COLUMNS : ["rating", ...STAT_COLUMNS],
-);
+const hasRating = computed(() => (career.value?.rating ?? null) !== null);
 
-const view = ref<View>("totals");
-
-const setView = (value: string | number) => {
-  if (value === "totals" || value === "perGame") {
-    view.value = value;
-  }
-};
-
-const viewOptions = computed(() => [
-  { label: t("page.tournaments.stats.totals"), value: "totals" as const },
-  { label: t("page.tournaments.stats.perGame"), value: "perGame" as const },
-]);
-
-usePageOptionAgentTool({
-  choose: setView,
-  control: () => t("page.tournaments.stats.view"),
-  current: view,
-  options: () => (hasStats.value ? viewOptions.value : []),
-});
-
-const numberFormat = computed(() => new Intl.NumberFormat(locale.value));
-
-const averageFormat = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
-);
-
-const percentFormat = computed(
-  () =>
-    new Intl.NumberFormat(locale.value, {
-      maximumFractionDigits: 1,
-      minimumFractionDigits: 1,
-      style: "percent",
-    }),
-);
-
-const percent = (value: number | null) =>
-  value === null ? "–" : percentFormat.value.format(value / 100);
-
-const display = (line: PlayerStatLine, column: Column, lineView: View) => {
-  switch (column) {
-    case "games": {
-      return numberFormat.value.format(line.games);
-    }
-
-    case "rating": {
-      return line.rating === null ? "–" : averageFormat.value.format(line.rating);
-    }
-
-    case "goalParticipation": {
-      return percent(line[column]);
-    }
-
-    case "goals":
-    case "assists":
-    case "saves":
-    case "demolitions": {
-      return lineView === "totals"
-        ? numberFormat.value.format(line.totals[column])
-        : averageFormat.value.format(line.perGame[column]);
-    }
-
-    default: {
-      const unreachable: never = column;
-
-      return unreachable;
-    }
-  }
-};
-
-const statHeader = (column: Column) => () =>
-  h(
-    "abbr",
-    {
-      "aria-label": t(`page.tournaments.stats.columns.${column}.label`),
-      class: "no-underline",
-      title: t(`page.tournaments.stats.columns.${column}.label`),
-    },
-    t(`page.tournaments.stats.columns.${column}.short`),
-  );
+const rated = (columns: readonly StatColumn[]) =>
+  columns.filter((column) => column !== "rating" || hasRating.value);
 
 interface CareerRow {
   line: PlayerStatLine;
@@ -146,7 +45,12 @@ interface CareerRow {
 const careerRows = computed<CareerRow[]>(() => {
   const line = career.value;
 
-  return line === null ? [] : VIEWS.map((lineView) => ({ line, view: lineView }));
+  return line === null
+    ? []
+    : [
+        { line, view: "totals" },
+        { line, view: "perGame" },
+      ];
 });
 
 const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
@@ -156,11 +60,12 @@ const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
     id: "view",
     meta: { fill: true, rowHeader: true },
   },
-  ...shownColumns.value.map<TableColumn<CareerRow>>((column) => ({
-    cell: ({ row }) =>
-      row.original.view === "totals" || COUNTS.has(column)
-        ? display(row.original.line, column, row.original.view)
-        : "",
+  ...rated(CAREER_STAT_COLUMNS).map<TableColumn<CareerRow>>((column) => ({
+    cell: ({ row }) => {
+      const shown = row.original.view === "totals" ? column : perGameColumn(column);
+
+      return shown === null ? null : displayStat(row.original.line, shown);
+    },
     header: statHeader(column),
     id: column,
     meta: { align: "end" },
@@ -170,12 +75,7 @@ const careerColumns = computed<TableColumn<CareerRow>[]>(() => [
 const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   { header: t("page.player.slug.stats.event"), id: "event", meta: { fill: true, rowHeader: true } },
   { header: t("page.tournaments.stats.team"), id: "team" },
-  ...shownColumns.value.map<TableColumn<PlayerEventStats>>((column) => ({
-    cell: ({ row }) => display(row.original, column, view.value),
-    header: statHeader(column),
-    id: column,
-    meta: { align: "end" },
-  })),
+  ...statTableColumns<PlayerEventStats>(rated(ALL_STAT_COLUMNS)),
 ]);
 </script>
 
@@ -188,8 +88,6 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
         </h2>
       </template>
 
-      <StatsFilters :controls="controls" class="px-2 pb-2" />
-
       <HubCard v-if="pending" aria-live="polite">
         <HubListItem v-for="index in 3" :key="index" class="justify-between gap-4">
           <SSkeleton class="h-3.5 w-32" />
@@ -198,14 +96,13 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
       </HubCard>
 
       <HubCard v-else-if="error">
-        <SErrorState :message="t('page.player.slug.stats.error')" @retry="refresh()" />
+        <SErrorState :message="t('page.player.slug.stats.error')" @retry="emit('retry')" />
       </HubCard>
 
       <HubCard v-else-if="!hasStats" class="flex min-h-row-stack h-row-grid items-center">
         <SEmptyState
           icon="i-fluent-data-bar-vertical-24-regular"
           :title="t('page.player.slug.stats.empty')"
-          :hint="t('page.tournaments.stats.emptyHint')"
         />
       </HubCard>
 
@@ -233,21 +130,12 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
   <section v-if="!pending && !error && events.length > 0" :aria-labelledby="eventsHeadingId">
     <HubRail>
       <template #caption>
-        <div class="flex w-full items-center justify-between gap-2 pe-2">
-          <h2 :id="eventsHeadingId">
-            {{ t("page.player.slug.stats.byEvent") }}
-          </h2>
-          <STabs
-            variant="subtle"
-            :model-value="view"
-            :items="viewOptions"
-            :ariaLabel="t('page.tournaments.stats.view')"
-            @update:model-value="setView"
-          />
-        </div>
+        <h2 :id="eventsHeadingId">
+          {{ t("page.player.slug.stats.byEvent") }}
+        </h2>
       </template>
 
-      <HubCard>
+      <HubCard class="@container">
         <STable
           :caption="t('page.player.slug.stats.byEventCaption')"
           :columns="columns"
@@ -264,16 +152,7 @@ const columns = computed<TableColumn<PlayerEventStats>[]>(() => [
             </SLink>
           </template>
           <template #team-cell="{ row }">
-            <span v-if="row.original.teams[0]" class="block truncate">
-              <SLink
-                v-if="row.original.teams[0].slug"
-                :to="$localePath(teamPath(row.original.teams[0].slug))"
-                class="relative z-1"
-              >
-                {{ row.original.teams[0].name }}
-              </SLink>
-              <span v-else class="text-muted">{{ row.original.teams[0].name }}</span>
-            </span>
+            <StatsTeamName v-if="row.original.teams[0]" :team="row.original.teams[0]" compact />
           </template>
         </STable>
       </HubCard>

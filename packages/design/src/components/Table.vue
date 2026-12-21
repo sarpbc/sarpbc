@@ -87,6 +87,9 @@ const alignOf = (column: Column<TableFeatureSet, T>) => column.columnDef.meta?.a
 const fills = (column: Column<TableFeatureSet, T>) =>
   (fit && column.columnDef.meta?.fill === true) || undefined;
 
+const isWide = (column: Column<TableFeatureSet, T>) =>
+  (fit && column.columnDef.meta?.wide === true) || undefined;
+
 const fillShare = computed(() =>
   fit
     ? {
@@ -174,6 +177,7 @@ const table = useTable<TableFeatureSet, T>({
             class="sb-table__th"
             :data-align="alignOf(header.column)"
             :data-fill="fills(header.column)"
+            :data-wide="isWide(header.column)"
             :data-check="header.column.id === checkColumn.id || undefined"
             :aria-sort="ariaSort(header)"
           >
@@ -213,6 +217,7 @@ const table = useTable<TableFeatureSet, T>({
             class="sb-table__td"
             :data-align="alignOf(cell.column)"
             :data-fill="fills(cell.column)"
+            :data-wide="isWide(cell.column)"
             :data-sorted="sorting?.id === cell.column.id || undefined"
             :data-check="cell.column.id === checkColumn.id || undefined"
           >
@@ -367,6 +372,13 @@ const table = useTable<TableFeatureSet, T>({
   .sb-table[data-fit]:not([data-sticky]) {
     container-type: inline-size;
     overflow-x: auto;
+  }
+
+  @container (width < 56rem) {
+    .sb-table__th[data-wide],
+    .sb-table__td[data-wide] {
+      display: none;
+    }
   }
 
   @container (width < 30rem) {

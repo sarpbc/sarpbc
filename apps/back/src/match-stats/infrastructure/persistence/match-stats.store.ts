@@ -60,7 +60,19 @@ const TOURNAMENT_TYPES = {
   online: "online",
 } as const satisfies Record<RecordVenue, string>;
 
-const redistributableIn = ({ range: { from, to }, format, venue }: StatsSelection) => {
+const TEAM_BY_SLUG = "(select id from team where slug = ?)";
+
+const OPPONENT_TEAM = `(select opponent.team_id from tournament_participant opponent
+  where opponent.id =
+    case when p.side = 'blue' then g.orange_participant_id else g.blue_participant_id end)`;
+
+const redistributableIn = ({
+  range: { from, to },
+  format,
+  venue,
+  teamSlug,
+  opponentSlug,
+}: StatsSelection) => {
   const filters = [REDISTRIBUTABLE];
   const params: SqlParam[] = [];
 
@@ -72,6 +84,16 @@ const redistributableIn = ({ range: { from, to }, format, venue }: StatsSelectio
   if (venue) {
     filters.push(`coalesce(t.type, '${TOURNAMENT_TYPES.online}') = ?`);
     params.push(TOURNAMENT_TYPES[venue]);
+  }
+
+  if (teamSlug !== null) {
+    filters.push(`part.team_id = ${TEAM_BY_SLUG}`);
+    params.push(teamSlug);
+  }
+
+  if (opponentSlug !== null) {
+    filters.push(`${OPPONENT_TEAM} = ${TEAM_BY_SLUG}`);
+    params.push(opponentSlug);
   }
 
   if (from) {

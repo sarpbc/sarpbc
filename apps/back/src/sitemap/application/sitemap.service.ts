@@ -10,6 +10,7 @@ import {
   newsPath,
   newsWeekPath,
   playerPath,
+  playerStatsPath,
   staffPath,
   teamPath,
   teamRosterPath,
@@ -97,9 +98,15 @@ export class SitemapService {
       }
 
       case "players": {
-        const slugs = await this.queries.playerSlugs();
+        const [slugs, statsSlugs] = await Promise.all([
+          this.queries.playerSlugs(),
+          this.queries.playerStatsSlugs(),
+        ]);
 
-        return slugs.map((slug) => undated(playerPath(slug)));
+        return [
+          ...slugs.map((slug) => undated(playerPath(slug))),
+          ...statsSlugs.map((slug) => undated(playerStatsPath(slug))),
+        ] satisfies SitemapEntry[];
       }
 
       case "staff": {

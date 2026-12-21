@@ -1,11 +1,15 @@
 import { log } from "evlog";
 import { z } from "zod";
-import type { StatsFilter, StatsGrouping, TournamentPlayerStatsResponse } from "@sarpbc/types";
+import type { StatsFilter, TournamentPlayerStatsResponse } from "@sarpbc/types";
 import type { RedisService } from "../../../infrastructure/redis/redis.service";
 import type { TournamentPlayerStatsService } from "../../application/tournament-player-stats.service";
+import type { StatsMinGames } from "../../domain/player-stats";
 
-const keyOf = ({ period, format, venue }: StatsFilter, by: StatsGrouping) =>
-  `player-stats:overall:${period}:${format ?? "all"}:${venue ?? "all"}:${by}`;
+const keyOf = (
+  { period, since, until, format, venue, team, opponent }: StatsFilter,
+  { count, per }: StatsMinGames,
+) =>
+  `player-stats:overall:${JSON.stringify([period, since, until, format, venue, team, opponent, per, count])}`;
 
 const TTL_SECONDS = 60;
 
@@ -72,12 +76,12 @@ export class CachedOverallPlayerStatsRead {
     private readonly redis: Pick<RedisService, "get" | "set">,
   ) {}
 
-  async overall(filter: StatsFilter, by: StatsGrouping) {
-    const key = keyOf(filter, by);
+  async overall(filter: StatsFilter, minGames: StatsMinGames) {
+    const key = keyOf(filter, minGames);
     let pending = this.pending.get(key);
 
     if (!pending) {
-      pending = this.load(key, filter, by).finally(() => {
+      pending = this.load(key, filter, minGames).finally(() => {
         this.pending.delete(key);
       });
       this.pending.set(key, pending);
@@ -86,14 +90,14 @@ export class CachedOverallPlayerStatsRead {
     return (await pending) satisfies TournamentPlayerStatsResponse;
   }
 
-  private async load(key: string, filter: StatsFilter, by: StatsGrouping) {
+  private async load(key: string, filter: StatsFilter, minGames: StatsMinGames) {
     const cached = await this.readCached(key);
 
     if (cached) {
       return cached satisfies TournamentPlayerStatsResponse;
     }
 
-    const stats = await this.stats.overall(filter, by);
+    const stats = await this.stats.overall(filter, minGames);
 
     try {
       await this.redis.set(key, JSON.stringify(stats), TTL_SECONDS);

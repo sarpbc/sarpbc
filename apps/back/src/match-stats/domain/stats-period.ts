@@ -5,14 +5,16 @@ export interface StatsRange {
   to: Date | null;
 }
 
-/** The games a stats query counts; a null format or venue counts every one. */
+/** The games a stats query counts; a null field counts every one. */
 export interface StatsSelection {
   range: StatsRange;
   format: TournamentFormat | null;
   venue: RecordVenue | null;
+  teamSlug: string | null;
+  opponentSlug: string | null;
 }
 
-export const statsRange = (period: StatsPeriod, now: Date) => {
+const periodRange = (period: StatsPeriod, now: Date) => {
   if (period === "all") {
     return { from: null, to: null } satisfies StatsRange;
   }
@@ -30,5 +32,29 @@ export const statsRange = (period: StatsPeriod, now: Date) => {
   } satisfies StatsRange;
 };
 
-export const statsSelection = ({ period, format, venue }: StatsFilter, now: Date) =>
-  ({ format, range: statsRange(period, now), venue }) satisfies StatsSelection;
+const dayAfter = (day: string) => {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + 1);
+
+  return date;
+};
+
+export const statsRange = (
+  { period, since, until }: Pick<StatsFilter, "period" | "since" | "until">,
+  now: Date,
+) =>
+  since === null && until === null
+    ? periodRange(period, now)
+    : ({
+        from: since === null ? null : new Date(since),
+        to: until === null ? null : dayAfter(until),
+      } satisfies StatsRange);
+
+export const statsSelection = (filter: StatsFilter, now: Date) =>
+  ({
+    format: filter.format,
+    opponentSlug: filter.opponent,
+    range: statsRange(filter, now),
+    teamSlug: filter.team,
+    venue: filter.venue,
+  }) satisfies StatsSelection;

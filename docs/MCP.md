@@ -71,7 +71,7 @@ Read tools (any staff role):
 | `get_match`             | One match with its lineups and per-game stats, by UUID or public number   |
 | `list_transfers`        | Roster moves, newest first, filtered by team, player, type, role or dates |
 | `get_player_stats`      | A player's career game stats, overall and per event and team              |
-| `get_stats_leaderboard` | The /stats leaderboard of players or teams (`format`, `period`, `venue`)  |
+| `get_stats_leaderboard` | The /stats/players leaderboard, by period, dates, format, venue and teams |
 | `get_records`           | The /records book of all-time records (`venue`)                           |
 | `compare_players`       | Two careers side by side with their head-to-head (`era`)                  |
 | `get_on_this_day`       | What happened on a calendar day in past years                             |

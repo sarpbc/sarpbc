@@ -1,11 +1,7 @@
 <script lang="ts" setup>
 import type { TableColumn, TableSort } from "@sarpbc/design";
-import { playerPath, teamPath } from "@sarpbc/utils";
-import type {
-  PlayerStatCounts,
-  TournamentPlayerStats,
-  TournamentPlayerStatsResponse,
-} from "@sarpbc/types";
+import { playerPath, playerStatsPath } from "@sarpbc/utils";
+import type { TournamentPlayerStats, TournamentPlayerStatsResponse } from "@sarpbc/types";
 
 const {
   stats,
@@ -13,8 +9,10 @@ const {
   error,
   caption,
   emptyTitle,
+  emptyHint = null,
   teamFilter,
-  overall,
+  leaderboard,
+  playerSearch = "",
   tournamentId = null,
 } = defineProps<{
   stats: TournamentPlayerStatsResponse | null;
@@ -22,16 +20,25 @@ const {
   error: boolean;
   caption: string;
   emptyTitle: string;
+  emptyHint?: string | null;
   teamFilter?: boolean;
-  overall?: boolean;
+  leaderboard?: boolean;
+  playerSearch?: string;
   tournamentId?: string | null;
 }>();
 
 const emit = defineEmits<{ retry: [] }>();
 
 const { t, locale } = useI18n();
+const localePath = useLocalePath();
+const { displayStat, statName, statTableColumns } = useStatColumns();
 const staffMode = useStaffMode();
 const config = useRuntimeConfig();
+
+const playerLink = (slug: string) =>
+  leaderboard
+    ? `${localePath(playerStatsPath(slug))}${playerSearch}`
+    : localePath(playerPath(slug));
 
 const unlinkedAccounts = computed(() =>
   staffMode.can("tournaments.manage") ? (stats?.unlinkedAccounts ?? 0) : 0,
@@ -45,45 +52,48 @@ const accountLinksUrl = computed(() =>
 
 type View = "totals" | "perGame";
 
-type Count = Exclude<keyof PlayerStatCounts, "shots">;
+type SortKey = "player" | "team" | StatColumn;
 
-type Column = "rating" | "games" | Count | "goalParticipation";
-
-type SortKey = "player" | "team" | Column;
-
-const STAT_COLUMNS: readonly Column[] = [
-  "games",
-  "goals",
-  "assists",
-  "saves",
-  "demolitions",
-  "goalParticipation",
-];
-
-const PERCENTAGES: ReadonlySet<Column> = new Set(["goalParticipation"]);
+const view = ref<View>("totals");
 
 const hasRatings = computed(() => stats?.players.some((row) => row.rating !== null) ?? false);
 
-const shownColumns = computed<readonly Column[]>(() =>
-  hasRatings.value ? ["rating", ...STAT_COLUMNS] : STAT_COLUMNS,
+const viewColumns = computed(() => {
+  if (leaderboard) {
+    return ALL_STAT_COLUMNS;
+  }
+
+  return view.value === "totals" ? TOTAL_STAT_COLUMNS : PER_GAME_STAT_COLUMNS;
+});
+
+const shownColumns = computed(() =>
+  viewColumns.value.filter((column) => column !== "rating" || hasRatings.value),
 );
 
 const ALL_TEAMS = "all";
 
-const view = ref<View>("totals");
 const team = ref(ALL_TEAMS);
 const sort = ref<TableSort>({ desc: true, id: "rating" });
 
+const isColumn = (id: string): id is StatColumn =>
+  shownColumns.value.some((column) => column === id);
+
 const setView = (value: string) => {
-  if (value === "totals" || value === "perGame") {
-    view.value = value;
+  if (value !== "totals" && value !== "perGame") {
+    return;
   }
+
+  const { desc, id } = sort.value;
+  const position = isColumn(id) ? shownColumns.value.indexOf(id) : -1;
+
+  view.value = value;
+  sort.value = { desc, id: shownColumns.value[position] ?? id };
 };
 
-const isColumn = (id: string): id is Column => shownColumns.value.some((column) => column === id);
+const fallbackSort = computed<StatColumn>(() => (isColumn("goals") ? "goals" : "goalsPerGame"));
 
-const metric = computed<Column>({
-  get: () => (isColumn(sort.value.id) ? sort.value.id : "goals"),
+const metric = computed<StatColumn>({
+  get: () => (isColumn(sort.value.id) ? sort.value.id : fallbackSort.value),
   set: (id) => {
     sort.value = { desc: true, id };
   },
@@ -97,7 +107,7 @@ const setMetric = (id: string) => {
 
 const metricOptions = computed(() =>
   shownColumns.value.map((column) => ({
-    label: t(`page.tournaments.stats.metric.${column}`),
+    label: statName(column),
     value: column,
   })),
 );
@@ -136,14 +146,14 @@ usePageOptionAgentTool({
   },
   control: () => t("page.tournaments.stats.team"),
   current: team,
-  options: () => (teamFilter && !overall && teamOptions.value.length > 2 ? teamOptions.value : []),
+  options: () => (teamFilter && teamOptions.value.length > 2 ? teamOptions.value : []),
 });
 
 usePageOptionAgentTool({
   choose: setView,
   control: () => t("page.tournaments.stats.view"),
   current: view,
-  options: () => (overall ? [] : viewOptions.value),
+  options: () => (leaderboard ? [] : viewOptions.value),
 });
 
 usePageOptionAgentTool({
@@ -162,35 +172,6 @@ watch(
   },
 );
 
-const value = (row: TournamentPlayerStats, column: Column) => {
-  switch (column) {
-    case "rating": {
-      return row.rating;
-    }
-
-    case "games": {
-      return row.games;
-    }
-
-    case "goalParticipation": {
-      return row[column];
-    }
-
-    case "goals":
-    case "assists":
-    case "saves":
-    case "demolitions": {
-      return view.value === "totals" ? row.totals[column] : row.perGame[column];
-    }
-
-    default: {
-      const unreachable: never = column;
-
-      return unreachable;
-    }
-  }
-};
-
 const isSortKey = (id: string): id is SortKey => id === "player" || id === "team" || isColumn(id);
 
 const compare = (a: TournamentPlayerStats, b: TournamentPlayerStats, key: SortKey) => {
@@ -202,12 +183,12 @@ const compare = (a: TournamentPlayerStats, b: TournamentPlayerStats, key: SortKe
     return latestTeam(a).localeCompare(latestTeam(b));
   }
 
-  return (value(a, key) ?? -1) - (value(b, key) ?? -1);
+  return (statValue(a, key) ?? -1) - (statValue(b, key) ?? -1);
 };
 
 const rows = computed(() => {
   const { desc, id } = sort.value;
-  const key: SortKey = isSortKey(id) ? id : "goals";
+  const key: SortKey = isSortKey(id) ? id : fallbackSort.value;
 
   return (stats?.players ?? [])
     .filter(
@@ -232,19 +213,6 @@ const pageRows = computed(() =>
 
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value));
 
-const averageFormat = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
-);
-
-const percentFormat = computed(
-  () =>
-    new Intl.NumberFormat(locale.value, {
-      maximumFractionDigits: 1,
-      minimumFractionDigits: 1,
-      style: "percent",
-    }),
-);
-
 const listFormat = computed(() => new Intl.ListFormat(locale.value, { type: "conjunction" }));
 
 const formerTeams = (row: TournamentPlayerStats) =>
@@ -252,25 +220,7 @@ const formerTeams = (row: TournamentPlayerStats) =>
     teams: listFormat.value.format(row.teams.slice(1).map(({ name }) => name)),
   });
 
-const display = (row: TournamentPlayerStats, column: Column) => {
-  const current = value(row, column);
-
-  if (current === null) {
-    return "–";
-  }
-
-  if (PERCENTAGES.has(column)) {
-    return percentFormat.value.format(current / 100);
-  }
-
-  if (column === "rating") {
-    return averageFormat.value.format(current);
-  }
-
-  return view.value === "perGame" && column !== "games"
-    ? averageFormat.value.format(current)
-    : numberFormat.value.format(current);
-};
+const listOnly = computed(() => (leaderboard ? "@2xl:hidden" : "@lg:hidden"));
 
 const hasStats = computed(() => (stats?.players.length ?? 0) > 0);
 
@@ -290,32 +240,15 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
     id: "player",
     meta: { fill: true, rowHeader: true },
   },
-  ...(overall
-    ? []
-    : [{ header: t("page.tournaments.stats.team"), id: "team", meta: { fill: true } }]),
-  ...shownColumns.value.map<TableColumn<TournamentPlayerStats>>((column) => ({
-    cell: ({ row }) => display(row.original, column),
-    header: () =>
-      h(
-        "abbr",
-        {
-          "aria-label": t(`page.tournaments.stats.columns.${column}.label`),
-          class: "no-underline",
-          title: t(`page.tournaments.stats.columns.${column}.label`),
-        },
-        t(`page.tournaments.stats.columns.${column}.short`),
-      ),
-    id: column,
-    meta: { align: "end" },
-    sortDescFirst: true,
-  })),
+  { header: t("page.tournaments.stats.team"), id: "team", meta: { fill: !leaderboard } },
+  ...statTableColumns<TournamentPlayerStats>(shownColumns.value),
 ]);
 </script>
 
 <template>
   <div class="@container flex w-full flex-col gap-2">
     <div
-      v-if="$slots.filters || (!overall && hasStats)"
+      v-if="$slots.filters || (hasStats && !leaderboard)"
       class="flex flex-wrap items-center gap-2 px-2"
     >
       <slot name="filters" />
@@ -328,7 +261,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
       />
       <STabs
         variant="subtle"
-        v-if="!overall && hasStats"
+        v-if="hasStats && !leaderboard"
         :model-value="view"
         :items="viewOptions"
         :ariaLabel="t('page.tournaments.stats.view')"
@@ -340,7 +273,7 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
     <div
       v-if="hasStats && !pending && !error"
       class="flex items-center gap-2 px-2"
-      :class="overall ? '@md:hidden' : '@lg:hidden'"
+      :class="listOnly"
     >
       <SSelect
         :model-value="metric"
@@ -365,18 +298,14 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
       <SEmptyState
         icon="i-fluent-data-bar-vertical-24-regular"
         :title="emptyTitle"
-        :hint="t('page.tournaments.stats.emptyHint')"
+        :hint="emptyHint ?? t('page.tournaments.stats.emptyHint')"
       />
     </HubCard>
 
     <HubCard v-else class="flex flex-col">
-      <ol
-        class="flex flex-col"
-        :class="overall ? '@md:hidden' : '@lg:hidden'"
-        :aria-label="caption"
-      >
+      <ol class="flex flex-col" :class="listOnly" :aria-label="caption">
         <li v-for="(row, index) in pageRows" :key="row.player.id">
-          <HubListItem :to="$localePath(playerPath(row.player.slug))" class="min-w-0 gap-3">
+          <HubListItem :to="playerLink(row.player.slug)" class="min-w-0 gap-3">
             <span class="w-6 shrink-0 text-right text-sm text-muted tabular-nums">
               {{ rank(index) }}
             </span>
@@ -388,8 +317,14 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
                 </span>
               </span>
               <span class="flex min-w-0 gap-x-3 text-xs text-muted">
-                <span v-if="!overall && row.teams[0]" class="truncate">
-                  {{ row.teams[0].name }}
+                <span v-if="row.teams[0]" class="flex min-w-0 items-center gap-1">
+                  <TeamImg
+                    :team-name="row.teams[0].name"
+                    :logo="row.teams[0]"
+                    size="xs"
+                    decorative
+                  />
+                  <span class="truncate">{{ row.teams[0].name }}</span>
                 </span>
                 <span class="shrink-0">
                   {{ t("page.tournaments.stats.gamesCount", row.games) }}
@@ -397,8 +332,8 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
               </span>
             </span>
             <span class="shrink-0 font-medium text-highlighted tabular-nums">
-              {{ display(row, metric) }}
-              <span class="sr-only">{{ t(`page.tournaments.stats.metric.${metric}`) }}</span>
+              {{ displayStat(row, metric) }}
+              <span class="sr-only">{{ statName(metric) }}</span>
             </span>
           </HubListItem>
         </li>
@@ -411,13 +346,13 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
         fit
         sticky
         class="hidden"
-        :class="overall ? '@md:block' : '@lg:block'"
+        :class="leaderboard ? '@2xl:block' : '@lg:block'"
       >
         <template #player-cell="{ row }">
           <span class="flex min-w-0 items-center gap-2">
             <FlagIcon :nationality="row.original.player.nationality" class="shrink-0" />
             <SLink
-              :to="$localePath(playerPath(row.original.player.slug))"
+              :to="playerLink(row.original.player.slug)"
               class="truncate text-default after:absolute after:inset-0 hover:text-highlighted"
             >
               {{ row.original.player.name }}
@@ -425,15 +360,12 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
           </span>
         </template>
         <template #team-cell="{ row }">
-          <span v-if="row.original.teams[0]" class="flex min-w-0 items-center gap-1">
-            <SLink
-              v-if="row.original.teams[0].slug"
-              :to="$localePath(teamPath(row.original.teams[0].slug))"
-              class="relative z-1 truncate"
-            >
-              {{ row.original.teams[0].name }}
-            </SLink>
-            <span v-else class="truncate text-muted">{{ row.original.teams[0].name }}</span>
+          <span
+            v-if="row.original.teams[0]"
+            class="flex min-w-0 items-center gap-1"
+            :class="{ '@4xl:w-48': leaderboard }"
+          >
+            <StatsTeamName :team="row.original.teams[0]" :compact="leaderboard" />
             <STooltip v-if="row.original.teams.length > 1" :text="formerTeams(row.original)">
               <span
                 tabindex="0"

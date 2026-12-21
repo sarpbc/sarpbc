@@ -1,9 +1,20 @@
+import type { StatsFilter } from "@sarpbc/types";
 import { describe, expect, it } from "vitest";
 import type { StatsScope } from "../domain/player-stats";
 import { emptyRatingInputs } from "../domain/rating";
 import { TournamentPlayerStatsService } from "./tournament-player-stats.service";
 
 const scopes: StatsScope[] = [];
+
+const everyGame: StatsFilter = {
+  format: null,
+  opponent: null,
+  period: "all",
+  since: null,
+  team: null,
+  until: null,
+  venue: null,
+};
 
 const service = new TournamentPlayerStatsService(
   {
@@ -64,9 +75,7 @@ describe(TournamentPlayerStatsService, () => {
   it("aggregates every redistributable tournament into the overall leaderboard", async () => {
     scopes.length = 0;
 
-    await expect(
-      service.overall({ format: null, period: "all", venue: null }, "player"),
-    ).resolves.toMatchObject({
+    await expect(service.overall(everyGame, { count: 10, per: "player" })).resolves.toMatchObject({
       games: 2,
       players: [{ games: 2 }],
     });
@@ -74,23 +83,41 @@ describe(TournamentPlayerStatsService, () => {
       {
         kind: "redistributable",
         minGames: { count: 10, per: "player" },
-        selection: { format: null, range: { from: null, to: null }, venue: null },
+        selection: {
+          format: null,
+          opponentSlug: null,
+          range: { from: null, to: null },
+          teamSlug: null,
+          venue: null,
+        },
       },
     ]);
   });
 
-  it("narrows the overall leaderboard to one period, format and venue", async () => {
+  it("narrows the overall leaderboard to one period, format, venue, team and opponent", async () => {
     scopes.length = 0;
 
-    await service.overall({ format: "2v2", period: "last-3-months", venue: "online" }, "team");
+    await service.overall(
+      {
+        ...everyGame,
+        format: "2v2",
+        opponent: "vitality",
+        period: "last-3-months",
+        team: "karmine-corp",
+        venue: "online",
+      },
+      { count: 3, per: "team" },
+    );
 
     expect(scopes).toStrictEqual([
       {
         kind: "redistributable",
-        minGames: { count: 10, per: "team" },
+        minGames: { count: 3, per: "team" },
         selection: {
           format: "2v2",
+          opponentSlug: "vitality",
           range: { from: new Date("2026-03-07T00:00:00.000Z"), to: null },
+          teamSlug: "karmine-corp",
           venue: "online",
         },
       },

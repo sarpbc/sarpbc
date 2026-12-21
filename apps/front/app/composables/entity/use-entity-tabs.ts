@@ -4,7 +4,7 @@ import type { LocationQuery } from "vue-router";
 import type { EntityKind } from "~/types/entity";
 
 const PROFILE_TABS = {
-  player: ["info", "matches", "stats", "events", "trophies", "earnings"],
+  player: ["info", "matches", "events", "trophies", "earnings"],
   team: ["info", "matches", "events", "trophies", "earnings"],
 } as const satisfies Record<EntityKind, readonly string[]>;
 

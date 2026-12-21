@@ -86,7 +86,15 @@ describe(HeatmapService, () => {
 
     await expect(
       empty.service.forPlayer("p-kaydop", {
-        filter: { format: null, period: 2026, venue: null },
+        filter: {
+          format: null,
+          opponent: null,
+          period: 2026,
+          since: null,
+          team: null,
+          until: null,
+          venue: null,
+        },
         kind: "career",
       }),
     ).resolves.toStrictEqual({ games: 0, heatmap: null });

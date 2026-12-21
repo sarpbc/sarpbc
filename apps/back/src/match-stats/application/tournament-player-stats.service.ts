@@ -1,12 +1,7 @@
-import { OVERALL_STATS_MIN_GAMES } from "@sarpbc/types";
-import type {
-  DataSource,
-  StatsFilter,
-  StatsGrouping,
-  TournamentPlayerStatsResponse,
-} from "@sarpbc/types";
+import type { DataSource, StatsFilter, TournamentPlayerStatsResponse } from "@sarpbc/types";
 import { isRedistributable } from "../../common/domain/data-source";
 import { playerStatsResponse } from "../domain/player-stats";
+import type { StatsMinGames } from "../domain/player-stats";
 import { statsSelection } from "../domain/stats-period";
 import type { GameStatsStore } from "./ports";
 
@@ -32,14 +27,14 @@ export class TournamentPlayerStatsService {
     ) satisfies TournamentPlayerStatsResponse;
   }
 
-  async overall(filter: StatsFilter, by: StatsGrouping) {
+  async overall(filter: StatsFilter, minGames: StatsMinGames) {
     return playerStatsResponse(
       await this.games.playerStats({
         kind: "redistributable",
-        minGames: { count: OVERALL_STATS_MIN_GAMES, per: by },
+        minGames,
         selection: statsSelection(filter, this.now()),
       }),
-      by,
+      minGames.per,
     ) satisfies TournamentPlayerStatsResponse;
   }
 }

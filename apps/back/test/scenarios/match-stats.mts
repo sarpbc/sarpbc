@@ -603,6 +603,57 @@ export const verifyMatchStats = async ({
     formatResponse.json(playerStats).games >= stageStats.games,
     "the leaderboard of a format counts its stage games",
   );
+
+  const isRanked = async (query: string) => {
+    const ranking = await request("GET", `/stats/players?minGames=1&${query}`);
+
+    return ranking.json(playerStats).players.some((row) => row.player.id === playerId);
+  };
+
+  const [sides] = z
+    .tuple([z.object({ opponent: z.string(), played_on: z.string(), team: z.string() })])
+    .rest(z.unknown())
+    .parse(
+      await orm.em
+        .fork()
+        .getConnection()
+        .execute(
+          `select own.slug as team, other.slug as opponent,
+            to_char(coalesce(r.played_at, m.begin_at, t.begin_at) at time zone 'utc', 'YYYY-MM-DD')
+              as played_on
+          from match_game_player p
+          join match_game_replay r on r.id = p.replay_id
+          join match_game g on g.id = r.game_id
+          join match m on m.id = g.match_id
+          join tournament t on t.id = m.tournament_id
+          join tournament_participant blue on blue.id = g.blue_participant_id
+          join tournament_participant orange on orange.id = g.orange_participant_id
+          join team own on own.id = case when p.side = 'blue' then blue.team_id else orange.team_id end
+          join team other
+            on other.id = case when p.side = 'blue' then orange.team_id else blue.team_id end
+          where p.player_id = ? and t.id = ?
+          order by played_on`,
+          [playerId, tournamentId],
+        ),
+    );
+
+  assert.equal(await isRanked("period=all"), true, "a lower minimum lists the player");
+  assert.equal(await isRanked(`team=${sides.team}`), true, "a team counts its own players");
+  assert.equal(await isRanked(`team=${sides.opponent}`), false, "a team leaves out its opponents");
+  assert.equal(await isRanked(`opponent=${sides.opponent}`), true, "an opponent counts its games");
+  assert.equal(await isRanked(`opponent=${sides.team}`), false, "a team never plays itself");
+  assert.equal(await isRanked("team=nobody"), false, "an unknown team has no games");
+  assert.equal(
+    await isRanked(`since=${sides.played_on}&until=${sides.played_on}`),
+    true,
+    "custom dates count both of their days",
+  );
+  assert.equal(await isRanked("until=2015-07-01"), false, "custom dates leave out later games");
+  assert.equal(await playsEvent(`opponent=${sides.opponent}`), true, "a career has an opponent");
+  assert.equal(await playsEvent(`opponent=${sides.team}`), false, "a career filters its opponent");
+  await request("GET", `/player/${playerId}/heatmap?opponent=${sides.opponent}`);
+  await request("GET", "/stats/players?since=yesterday", undefined, undefined, 400);
+  await request("GET", "/stats/players?minGames=0", undefined, undefined, 400);
   await request("GET", "/stats/players?format=4v4", undefined, undefined, 400);
   await request("GET", "/stats/players?venue=offline", undefined, undefined, 400);
   await request("GET", `/player/${playerId}/stats?venue=lan-party`, undefined, undefined, 400);

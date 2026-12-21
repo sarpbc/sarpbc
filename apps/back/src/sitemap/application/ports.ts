@@ -40,6 +40,8 @@ export interface SitemapQueries {
   stages: () => Promise<StageSitemapRow[]>;
   matches: () => Promise<MatchSitemapRow[]>;
   playerSlugs: () => Promise<string[]>;
+  /** Players with enough games for their stats page to be indexed. */
+  playerStatsSlugs: () => Promise<string[]>;
   staffSlugs: () => Promise<string[]>;
   teams: () => Promise<TeamSitemapRow[]>;
   countryCodes: () => Promise<string[]>;

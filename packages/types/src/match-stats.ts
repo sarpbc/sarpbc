@@ -247,6 +247,7 @@ export interface TournamentPlayerStatsResponse {
   unlinkedAccounts: number;
 }
 
+/** The games a player needs, by default, to enter the leaderboard, and for their stats page to be indexed. */
 export const OVERALL_STATS_MIN_GAMES = 10;
 
 /** Rocket League came out in July 2015. */
@@ -257,11 +258,19 @@ export const STATS_ROLLING_PERIODS = ["all", "last-3-months"] as const;
 /** Every game, the last three months, or one calendar year (UTC). */
 export type StatsPeriod = (typeof STATS_ROLLING_PERIODS)[number] | number;
 
-/** The games a leaderboard or a career counts; a null format or venue counts every one. */
+/** The games a leaderboard or a career counts; a null field counts every one. */
 export interface StatsFilter {
   period: StatsPeriod;
+  /** First day counted (YYYY-MM-DD, UTC). With `since` or `until`, `period` is ignored. */
+  since: string | null;
+  /** Last day counted (YYYY-MM-DD, UTC). */
+  until: string | null;
   format: TournamentFormat | null;
   venue: RecordVenue | null;
+  /** Slug of the team the player played for. */
+  team: string | null;
+  /** Slug of the team the player played against. */
+  opponent: string | null;
 }
 
 export const STATS_ERAS = ["open", "pre-open"] as const;

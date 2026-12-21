@@ -52,7 +52,8 @@
     "statsPeriod": {
       "label": "Zeitraum",
       "all": "Gesamter Zeitraum",
-      "last3Months": "Letzte 3 Monate"
+      "last3Months": "Letzte 3 Monate",
+      "custom": "Eigener Zeitraum"
     },
     "statsFormat": {
       "label": "Format",
@@ -60,9 +61,30 @@
     },
     "statsVenue": {
       "label": "Austragung",
-      "all": "LAN und online",
+      "all": "Alle",
       "lan": "LAN",
       "online": "Online"
+    },
+    "statsDates": {
+      "from": "Von",
+      "to": "Bis"
+    },
+    "statsFilters": {
+      "label": "Filter",
+      "remove": "Filter entfernen: {filter}",
+      "reset": "Zurücksetzen"
+    },
+    "statsMinGames": {
+      "label": "Mindestanzahl Spiele",
+      "active": "{count}+ Spiele"
+    },
+    "statsTeam": {
+      "team": "Team",
+      "anyTeam": "Alle Teams",
+      "opponent": "Gegen",
+      "anyOpponent": "Alle Teams",
+      "searchHint": "Gib einen Teamnamen ein",
+      "opponentActive": "Gegen {team}"
     },
     "checkConnection": "Prüfe deine Verbindung und versuche es erneut."
   },
@@ -727,7 +749,7 @@
           "byEventCaption": "Spielerstatistiken pro Turnier, neueste zuerst",
           "careerCaption": "Karrierestatistiken des Spielers, insgesamt und pro Spiel",
           "event": "Turnier",
-          "empty": "Keine Spielstatistiken für diesen Spieler in diesem Zeitraum.",
+          "empty": "Keine Spielstatistiken für diesen Spieler mit diesen Filtern.",
           "error": "Die Spielerstatistiken konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
         }
       }
@@ -971,12 +993,15 @@
         "view": "Statistikansicht",
         "totals": "Gesamt",
         "perGame": "Pro Spiel",
+        "perGameStat": "{stat} pro Spiel",
         "sortBy": "Sortieren nach",
         "gamesCount": "{count} Spiel | {count} Spiele",
         "metric": {
           "rating": "Rating",
           "games": "Spiele",
           "goals": "Tore",
+          "shots": "Schüsse",
+          "shootingPercentage": "Schussquote",
           "assists": "Assists",
           "saves": "Saves",
           "demolitions": "Demos",
@@ -994,6 +1019,14 @@
           "goals": {
             "short": "T",
             "label": "Tore"
+          },
+          "shots": {
+            "short": "S",
+            "label": "Schüsse"
+          },
+          "shootingPercentage": {
+            "short": "S%",
+            "label": "Schussquote: Anteil der Schüsse, die zum Tor führen"
           },
           "assists": {
             "short": "A",
@@ -1347,12 +1380,19 @@
     "stats": {
       "title": "Spielerstatistiken",
       "games": "{count} Spiel | {count} Spiele",
-      "minGames": "Spieler mit mindestens {count} Spielen",
       "caption": "Spielerstatistiken über alle Turnierspiele mit importierten Replays",
-      "empty": "Noch keine Spielerstatistiken.",
+      "empty": "Keine Spielerstatistiken für diese Filter.",
+      "emptyHint": "Senke die Mindestanzahl an Spielen oder erweitere die Filter.",
       "seo": {
         "title": "Rocket League Spielerstatistiken & Bestenliste {'|'} sarpbc.org",
         "description": "Vergleiche Rocket League Esports-Spieler auf sarpbc.org: Tore, Assists, Saves, Demos und Torbeteiligung über alle Turnierspiele."
+      },
+      "player": {
+        "title": "Statistiken von {name}",
+        "seo": {
+          "title": "{name}: Statistiken, Rating, Tore & Saves in Rocket League {'|'} sarpbc.org",
+          "description": "Die Rocket League Esports-Statistiken von {name} auf sarpbc.org: Rating, Tore, Assists, Saves und Demos, nach Turnier, nach Gegner, auf LAN oder online."
+        }
       }
     },
     "countries": {
