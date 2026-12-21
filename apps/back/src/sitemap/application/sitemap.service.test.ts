@@ -13,6 +13,7 @@ const serviceOver = (rows: Partial<SitemapRows>) =>
     matches: async () => rows.matches ?? [],
     news: async () => rows.news ?? [],
     playerSlugs: async () => rows.playerSlugs ?? [],
+    playerStatsSlugs: async () => rows.playerStatsSlugs ?? [],
     staffSlugs: async () => rows.staffSlugs ?? [],
     stages: async () => rows.stages ?? [],
     teams: async () => rows.teams ?? [],
@@ -115,9 +116,10 @@ describe(SitemapService, () => {
     await expect(service.entries("matches")).resolves.toHaveLength(1);
   });
 
-  it("links players, staff, teams and the rosters of teams with contracts, without a modification date", async () => {
+  it("links players, the stats of players with enough games, staff, teams and the rosters of teams with contracts, without a modification date", async () => {
     const service = serviceOver({
-      playerSlugs: ["zen"],
+      playerSlugs: ["zen", "rookie"],
+      playerStatsSlugs: ["zen"],
       staffSlugs: ["coach"],
       teams: [
         { hasRoster: true, slug: "vitality" },
@@ -127,6 +129,8 @@ describe(SitemapService, () => {
 
     await expect(service.entries("players")).resolves.toStrictEqual([
       { lastmod: null, path: "/player/zen" },
+      { lastmod: null, path: "/player/rookie" },
+      { lastmod: null, path: "/stats/players/zen" },
     ]);
     await expect(service.entries("staff")).resolves.toStrictEqual([
       { lastmod: null, path: "/staff/coach" },

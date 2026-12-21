@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { forumPostPath, forumPostSlug } from "@sarpbc/utils";
+import { forumPostPath, forumPostSlug, playerStatsPath } from "@sarpbc/utils";
 import { z } from "zod";
 import type { Orm, Request } from "./support.mts";
 
@@ -13,6 +13,10 @@ export interface SitemapContext {
 const matchBody = z.object({ match: z.object({ slug: z.string() }) });
 
 const staffTournamentsBody = z.object({ tournaments: z.array(z.object({ id: z.string() })) });
+
+const rankedPlayers = z.object({
+  players: z.array(z.object({ player: z.object({ slug: z.string() }) })),
+});
 
 const sitemapEntries = z.array(z.object({ lastmod: z.string().nullable(), path: z.string() }));
 
@@ -140,6 +144,15 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
 
   const players = await paths("players");
   assert.ok(!players.includes("/player/sitemap-empty-player"));
+  const leaderboard = await request("GET", "/stats/players");
+  const ranked = leaderboard.json(rankedPlayers).players.map(({ player }) => player.slug);
+
+  assert.deepEqual(
+    players.filter((path) => path.startsWith("/stats/players/")).toSorted(),
+    ranked.map((slug) => playerStatsPath(slug)).toSorted(),
+    "the sitemap lists the stats page of each leaderboard player",
+  );
+
   const mergedPlayers = await em.getRepository(Player).find({ mergedInto: { $ne: null } });
   assert.ok(mergedPlayers.length > 0, "the scenario runs after a player merge");
 

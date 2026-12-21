@@ -1,4 +1,3 @@
-import { STATS_GROUPINGS } from "@sarpbc/types";
 import { parseIsoDay } from "@sarpbc/utils";
 import { z } from "zod";
 import type { PlayerComparisonService } from "../../../career/application/player-comparison.service";
@@ -7,6 +6,7 @@ import { mapComparison } from "../../../career/infrastructure/http/player-compar
 import { InvalidInputError } from "../../../common/domain/errors/invalid-input-error";
 import type { PlayerCareerStatsService } from "../../../match-stats/application/player-career-stats.service";
 import type { CachedOverallPlayerStatsRead } from "../../../match-stats/infrastructure/cache/cached-overall-player-stats.read";
+import { PlayerStatsQueryDto } from "../../../match-stats/infrastructure/http/dto/player-stats-query.dto";
 import { StatsFilterDto } from "../../../match-stats/infrastructure/http/dto/stats-filter.dto";
 import type { OnThisDayService } from "../../../on-this-day/application/on-this-day.service";
 import type { RecordBookService } from "../../../records/application/record-book.service";
@@ -28,11 +28,15 @@ export interface StatsToolServices {
 const STATS_SCOPE =
   "Counts goals, assists, saves, shots and demolitions from the Ballchasing games imported for redistributable matches (start.gg left out).";
 
-const statsFilterInput = describeFields(StatsFilterDto.shape, {
+const STATS_FILTER_FIELDS = {
   format: "Team size to count: 1v1, 2v2 or 3v3. Omit for every format.",
+  opponent: "Slug of the team played against. Omit for every opponent.",
   period: "all (default), last-3-months, or a calendar year such as 2025.",
+  since: "First day to count (YYYY-MM-DD). With since or until, period is ignored.",
+  team: "Slug of the team the player played for. Omit for every team.",
+  until: "Last day to count (YYYY-MM-DD).",
   venue: "lan or online. Omit for both.",
-});
+};
 
 export const statsTools = ({
   playerService,
@@ -52,17 +56,22 @@ export const statsTools = ({
         stats: await playerCareerStatsService.forPlayer(player.id, filter),
       };
     },
-    input: { idOrSlug: idOrSlugField("Player", "zen-rl"), ...statsFilterInput },
+    input: {
+      idOrSlug: idOrSlugField("Player", "zen-rl"),
+      ...describeFields(StatsFilterDto.shape, STATS_FILTER_FIELDS),
+    },
     name: "get_player_stats",
   }),
 
   defineTool({
-    description: `Get the stats leaderboard of the public /stats page: every player (or team) with enough games, with totals, per-game averages, shooting percentage and goal participation. ${STATS_SCOPE}`,
-    handler: async ({ by, ...filter }) => await overallPlayerStats.overall(filter, by ?? "player"),
-    input: {
-      by: z.enum(STATS_GROUPINGS).optional().describe("Rank players (default) or teams."),
-      ...statsFilterInput,
-    },
+    description: `Get the stats leaderboard of the public /stats/players page: every player with enough games, with totals, per-game averages, shooting percentage and goal participation. ${STATS_SCOPE}`,
+    handler: async ({ by, minGames, ...filter }) =>
+      await overallPlayerStats.overall(filter, { count: minGames, per: by }),
+    input: describeFields(PlayerStatsQueryDto.shape, {
+      ...STATS_FILTER_FIELDS,
+      by: "player (default) for one row per player, or team for one row per player and team.",
+      minGames: "Fewest games a row needs. Defaults to 10.",
+    }),
     name: "get_stats_leaderboard",
   }),
 

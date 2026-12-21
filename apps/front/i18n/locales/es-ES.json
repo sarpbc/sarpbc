@@ -52,7 +52,8 @@
     "statsPeriod": {
       "label": "Período",
       "all": "Histórico",
-      "last3Months": "Últimos 3 meses"
+      "last3Months": "Últimos 3 meses",
+      "custom": "Fechas personalizadas"
     },
     "statsFormat": {
       "label": "Formato",
@@ -60,9 +61,30 @@
     },
     "statsVenue": {
       "label": "Sede",
-      "all": "LAN y online",
+      "all": "Todas",
       "lan": "LAN",
       "online": "Online"
+    },
+    "statsDates": {
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "statsFilters": {
+      "label": "Filtros",
+      "remove": "Quitar filtro: {filter}",
+      "reset": "Restablecer"
+    },
+    "statsMinGames": {
+      "label": "Mínimo de partidas",
+      "active": "{count}+ partidas"
+    },
+    "statsTeam": {
+      "team": "Equipo",
+      "anyTeam": "Todos",
+      "opponent": "Contra",
+      "anyOpponent": "Todos",
+      "searchHint": "Escribe el nombre de un equipo",
+      "opponentActive": "Contra {team}"
     },
     "checkConnection": "Revisa tu conexión e inténtalo de nuevo."
   },
@@ -727,7 +749,7 @@
           "byEventCaption": "Estadísticas del jugador por torneo, de la más reciente a la más antigua",
           "careerCaption": "Estadísticas de carrera del jugador, en total y por partida",
           "event": "Torneo",
-          "empty": "No hay estadísticas de partidas de este jugador en este período.",
+          "empty": "No hay estadísticas de partidas de este jugador con estos filtros.",
           "error": "No se pudieron cargar las estadísticas del jugador. Revisa tu conexión e inténtalo de nuevo."
         }
       }
@@ -971,12 +993,15 @@
         "view": "Vista de estadísticas",
         "totals": "Totales",
         "perGame": "Por partida",
+        "perGameStat": "{stat} por partida",
         "sortBy": "Ordenar por",
         "gamesCount": "{count} partida | {count} partidas",
         "metric": {
           "rating": "Valoración",
           "games": "Partidas jugadas",
           "goals": "Goles",
+          "shots": "Tiros",
+          "shootingPercentage": "% de tiro",
           "assists": "Asistencias",
           "saves": "Paradas",
           "demolitions": "Demoliciones",
@@ -994,6 +1019,14 @@
           "goals": {
             "short": "G",
             "label": "Goles"
+          },
+          "shots": {
+            "short": "Ti",
+            "label": "Tiros"
+          },
+          "shootingPercentage": {
+            "short": "Ti%",
+            "label": "Porcentaje de tiro: goles por tiro"
           },
           "assists": {
             "short": "A",
@@ -1347,12 +1380,19 @@
     "stats": {
       "title": "Estadísticas de jugadores",
       "games": "{count} partida | {count} partidas",
-      "minGames": "Jugadores con {count} partidas o más",
       "caption": "Estadísticas de jugadores en todas las partidas de torneo con repeticiones importadas",
-      "empty": "Aún no hay estadísticas de jugadores.",
+      "empty": "Ninguna estadística de jugador coincide con estos filtros.",
+      "emptyHint": "Reduce el mínimo de partidas o amplía los filtros.",
       "seo": {
         "title": "Clasificación de estadísticas de jugadores de Rocket League {'|'} sarpbc.org",
         "description": "Compara a los jugadores de esports de Rocket League en sarpbc.org: goles, asistencias, paradas, demoliciones y participación en goles en las partidas de torneo."
+      },
+      "player": {
+        "title": "Estadísticas de {name}",
+        "seo": {
+          "title": "Estadísticas de {name}: valoración, goles y paradas en Rocket League {'|'} sarpbc.org",
+          "description": "Las estadísticas de {name} en los esports de Rocket League en sarpbc.org: valoración, goles, asistencias, paradas y demoliciones, por torneo, por rival, en LAN u online."
+        }
       }
     },
     "countries": {

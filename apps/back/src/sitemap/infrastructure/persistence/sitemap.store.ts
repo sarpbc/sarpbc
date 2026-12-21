@@ -1,5 +1,5 @@
 import { EntityManager } from "@mikro-orm/postgresql";
-import { STAFF_CONTRACT_ROLES } from "@sarpbc/types";
+import { OVERALL_STATS_MIN_GAMES, STAFF_CONTRACT_ROLES } from "@sarpbc/types";
 import { Post } from "../../../forum/infrastructure/forum-persistence";
 import { WEEKLY_DIGEST_NEWS_TYPE } from "../../../news/domain/news-type";
 import { NewsArticle } from "../../../news/infrastructure/news-persistence";
@@ -125,6 +125,24 @@ export class SitemapStore implements SitemapQueries {
     );
 
     return rows.map((row) => row.slug);
+  }
+
+  async playerStatsSlugs() {
+    const rows: { slug: string }[] = await this.em.getConnection().execute(
+      `select pl.slug from match_game_player p
+        join match_game_replay r on r.id = p.replay_id
+        join match_game g on g.id = r.game_id
+        join match m on m.id = g.match_id
+        join tournament t on t.id = m.tournament_id
+        join player pl on pl.id = p.player_id
+        where t.source <> 'startgg' and pl.merged_into_id is null
+        group by pl.id
+        having count(distinct r.game_id) >= ?
+        order by pl.slug`,
+      [OVERALL_STATS_MIN_GAMES],
+    );
+
+    return rows.map(({ slug }) => slug);
   }
 
   async staffSlugs() {

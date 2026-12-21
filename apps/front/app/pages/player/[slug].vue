@@ -115,9 +115,7 @@ const birthday = computed(() =>
   currentPlayer.value.birthday ? new Date(currentPlayer.value.birthday) : null,
 );
 
-const { tab, tabItems } = useEntityTabs("player", () =>
-  localePath(playerPath(player.value?.slug ?? slug.value)),
-);
+const { tab, tabItems } = usePlayerTabs(() => player.value?.slug ?? slug.value);
 
 const title = computed(() => {
   const { name } = currentPlayer.value;
@@ -312,12 +310,6 @@ setBreadcrumbs(() => [
           @retry="refreshStandIns()"
         />
       </template>
-
-      <PlayerStatsSection
-        v-else-if="tab === 'stats'"
-        :player-id="playerId"
-        :player-name="currentPlayer.name"
-      />
 
       <EntityEventsSection
         kind="player"

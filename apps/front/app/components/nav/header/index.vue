@@ -84,7 +84,7 @@ const items = computed<NavigationItem[]>(() => [
   },
   {
     label: t("general.stats"),
-    to: localePath("/stats"),
+    to: localePath("/stats/players"),
   },
 ]);
 

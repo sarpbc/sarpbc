@@ -9,6 +9,8 @@ export const staffPath = (slug: string) => `/staff/${slug}`;
 
 export const playerPath = (slug: string) => `/player/${slug}`;
 
+export const playerStatsPath = (slug: string) => `/stats/players/${slug}`;
+
 export const teamPath = (slug: string) => `/team/${slug}`;
 
 export const teamRosterPath = (slug: string) => `${teamPath(slug)}/roster`;

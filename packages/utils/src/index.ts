@@ -137,6 +137,7 @@ export {
   newsWeekPath,
   playerPath,
   stageMatchesPath,
+  playerStatsPath,
   stageStatsPath,
   staffPath,
   teamPath,

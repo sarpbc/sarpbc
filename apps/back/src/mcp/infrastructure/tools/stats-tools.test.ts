@@ -60,13 +60,23 @@ const setup = () => {
   return { call, careerFilters, days, overallCalls };
 };
 
+const everyGame = {
+  format: null,
+  opponent: null,
+  period: "all",
+  since: null,
+  team: null,
+  until: null,
+  venue: null,
+};
+
 describe("MCP stats tools", () => {
   it("reads a player's career stats with the default filter", async () => {
     const { call, careerFilters } = setup();
 
     await call("get_player_stats", { idOrSlug: "zen-rl" });
 
-    expect(careerFilters).toStrictEqual([["p1", { format: null, period: "all", venue: null }]]);
+    expect(careerFilters).toStrictEqual([["p1", everyGame]]);
   });
 
   it("names the player it could not find", async () => {
@@ -78,12 +88,31 @@ describe("MCP stats tools", () => {
     expect(textOf(result)).toContain("nobody");
   });
 
-  it("ranks teams on request and coerces a calendar year", async () => {
+  it("ranks players over ten games by default", async () => {
     const { call, overallCalls } = setup();
 
-    await call("get_stats_leaderboard", { by: "team", period: 2025, venue: "lan" });
+    await call("get_stats_leaderboard");
 
-    expect(overallCalls).toStrictEqual([[{ format: null, period: 2025, venue: "lan" }, "team"]]);
+    expect(overallCalls).toStrictEqual([[everyGame, { count: 10, per: "player" }]]);
+  });
+
+  it("splits players by team on request, filters teams and coerces a calendar year", async () => {
+    const { call, overallCalls } = setup();
+
+    await call("get_stats_leaderboard", {
+      by: "team",
+      minGames: 5,
+      opponent: "vitality",
+      period: 2025,
+      venue: "lan",
+    });
+
+    expect(overallCalls).toStrictEqual([
+      [
+        { ...everyGame, opponent: "vitality", period: 2025, venue: "lan" },
+        { count: 5, per: "team" },
+      ],
+    ]);
   });
 
   it("reads today without a date and refuses a day that does not exist", async () => {

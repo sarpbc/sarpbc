@@ -7,18 +7,20 @@ export const getTeamFromSlug = async (slug: string) => {
   return team;
 };
 
-/** `start` filters by first letter. */
+/** `start` filters by first letter, `search` by name. */
 export const getAllTeams = async ({
   limit,
-  offset,
+  offset = 0,
   start,
+  search,
 }: {
   limit: number;
-  offset: number;
+  offset?: number;
   start?: string;
+  search?: string;
 }) => {
   const res = await apiFetch<{ teams: Team[]; count: number }>(`/team`, {
-    query: { limit, offset: offset > 0 ? offset : undefined, start },
+    query: { limit, name: search, offset: offset > 0 ? offset : undefined, start },
   });
 
   return { teams: res.teams, total: res.count };

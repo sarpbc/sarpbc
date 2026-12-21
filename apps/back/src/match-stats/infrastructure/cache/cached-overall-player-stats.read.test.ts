@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { StatsFilter, StatsGrouping, TournamentPlayerStatsResponse } from "@sarpbc/types";
+import type { StatsFilter, TournamentPlayerStatsResponse } from "@sarpbc/types";
+import type { StatsMinGames } from "../../domain/player-stats";
 import { memoryRedis } from "../../../tournament/infrastructure/cache/memory-redis.test-utils";
 import { CachedOverallPlayerStatsRead } from "./cached-overall-player-stats.read";
 
@@ -30,16 +31,29 @@ const stats: TournamentPlayerStatsResponse = {
   unlinkedAccounts: 1,
 };
 
-const ALL: StatsFilter = { format: null, period: "all", venue: null };
+const ALL: StatsFilter = {
+  format: null,
+  opponent: null,
+  period: "all",
+  since: null,
+  team: null,
+  until: null,
+  venue: null,
+};
+
+const BY_PLAYER: StatsMinGames = { count: 10, per: "player" };
+const BY_TEAM: StatsMinGames = { count: 10, per: "team" };
+
+const ALL_KEY = 'player-stats:overall:["all",null,null,null,null,null,null,"player",10]';
 
 const countingStats = (results: (() => Promise<TournamentPlayerStatsResponse>)[] = []) => {
-  const requests: [StatsFilter, StatsGrouping][] = [];
+  const requests: [StatsFilter, StatsMinGames][] = [];
 
   const source = {
     calls: 0,
-    overall: async (filter: StatsFilter, by: StatsGrouping) => {
+    overall: async (filter: StatsFilter, minGames: StatsMinGames) => {
       source.calls += 1;
-      source.requests.push([filter, by]);
+      source.requests.push([filter, minGames]);
 
       return await (results.shift() ?? (async () => stats))();
     },
@@ -55,16 +69,14 @@ describe(CachedOverallPlayerStatsRead, () => {
     const redis = memoryRedis();
     const read = new CachedOverallPlayerStatsRead(source, redis);
 
-    await Promise.all(Array.from({ length: 50 }, async () => await read.overall(ALL, "player")));
-    await expect(read.overall(ALL, "player")).resolves.toStrictEqual(stats);
+    await Promise.all(Array.from({ length: 50 }, async () => await read.overall(ALL, BY_PLAYER)));
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
 
     expect(source.calls).toBe(1);
-    expect(redis.writes).toStrictEqual([
-      { key: "player-stats:overall:all:all:all:player", ttl: 60, value: JSON.stringify(stats) },
-    ]);
+    expect(redis.writes).toStrictEqual([{ key: ALL_KEY, ttl: 60, value: JSON.stringify(stats) }]);
   });
 
-  it("caches each filter and grouping under its own key", async () => {
+  it("caches each filter, grouping and minimum under its own key", async () => {
     const source = countingStats();
     const redis = memoryRedis();
     const read = new CachedOverallPlayerStatsRead(source, redis);
@@ -74,26 +86,25 @@ describe(CachedOverallPlayerStatsRead, () => {
       { ...ALL, period: "last-3-months" },
       { ...ALL, format: "1v1" },
       { ...ALL, venue: "lan" },
+      { ...ALL, since: "2025-01-01" },
+      { ...ALL, until: "2025-01-01" },
+      { ...ALL, team: "vitality" },
+      { ...ALL, opponent: "vitality" },
       ALL,
     ];
 
     await Promise.all([
-      ...filters.map(async (filter) => await read.overall(filter, "player")),
-      read.overall(ALL, "team"),
+      ...filters.map(async (filter) => await read.overall(filter, BY_PLAYER)),
+      read.overall(ALL, BY_TEAM),
+      read.overall(ALL, { count: 50, per: "player" }),
     ]);
 
     expect(source.requests).toStrictEqual([
-      ...filters.map((filter) => [filter, "player"]),
-      [ALL, "team"],
+      ...filters.map((filter) => [filter, BY_PLAYER]),
+      [ALL, BY_TEAM],
+      [ALL, { count: 50, per: "player" }],
     ]);
-    expect(redis.writes.map(({ key }) => key)).toStrictEqual([
-      "player-stats:overall:2024:all:all:player",
-      "player-stats:overall:last-3-months:all:all:player",
-      "player-stats:overall:all:1v1:all:player",
-      "player-stats:overall:all:all:lan:player",
-      "player-stats:overall:all:all:all:player",
-      "player-stats:overall:all:all:all:team",
-    ]);
+    expect(new Set(redis.writes.map(({ key }) => key)).size).toBe(filters.length + 2);
   });
 
   it("falls back to the database when Redis fails", async () => {
@@ -105,8 +116,8 @@ describe(CachedOverallPlayerStatsRead, () => {
 
     const read = new CachedOverallPlayerStatsRead(source, redis);
 
-    await expect(read.overall(ALL, "player")).resolves.toStrictEqual(stats);
-    await expect(read.overall(ALL, "player")).resolves.toStrictEqual(stats);
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
     expect(source.calls).toBe(2);
   });
 
@@ -114,13 +125,10 @@ describe(CachedOverallPlayerStatsRead, () => {
     const source = countingStats();
     const redis = memoryRedis();
 
-    redis.entries.set(
-      "player-stats:overall:all:all:all:player",
-      JSON.stringify({ players: "stale" }),
-    );
+    redis.entries.set(ALL_KEY, JSON.stringify({ players: "stale" }));
 
     await expect(
-      new CachedOverallPlayerStatsRead(source, redis).overall(ALL, "player"),
+      new CachedOverallPlayerStatsRead(source, redis).overall(ALL, BY_PLAYER),
     ).resolves.toStrictEqual(stats);
     expect(source.calls).toBe(1);
   });
@@ -129,7 +137,7 @@ describe(CachedOverallPlayerStatsRead, () => {
     const source = countingStats([async () => await Promise.reject(new Error("db down"))]);
     const read = new CachedOverallPlayerStatsRead(source, memoryRedis());
 
-    await expect(read.overall(ALL, "player")).rejects.toThrow("db down");
-    await expect(read.overall(ALL, "player")).resolves.toStrictEqual(stats);
+    await expect(read.overall(ALL, BY_PLAYER)).rejects.toThrow("db down");
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
   });
 });
