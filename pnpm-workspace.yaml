@@ -23,42 +23,52 @@ allowBuilds:
 
 catalog:
   typescript: ^6.0.3
-  "@types/node": ^26.6.11
+  "@types/node": ^26.6.12
   nuxt: ^4.7.1
   "@nuxt/kit": ^4.7.1
-  vue: 3.5.46
-  vue-router: ^5.6.0
-  vue-i18n: 11.4.24
-  "@nuxtjs/i18n": ^10.7.0
-  "@tiptap/core": ^3.35.1
-  "@tiptap/extension-table": ^3.35.1
-  "@tiptap/extension-code": ^3.35.1
-  "@tiptap/extension-drag-handle-vue-3": ^3.35.1
-  "@tiptap/extension-horizontal-rule": ^3.35.1
-  "@tiptap/extension-image": ^3.35.1
-  "@tiptap/extension-placeholder": ^3.35.1
-  "@tiptap/markdown": ^3.35.1
-  "@tiptap/starter-kit": ^3.35.1
-  "@tiptap/suggestion": ^3.35.1
-  "@tiptap/pm": ^3.35.1
-  "@tiptap/vue-3": ^3.35.1
-  vue-tsc: ^3.3.14
-  "@iconify-json/fluent": ^1.2.62
-  "@iconify-json/lucide": ^1.2.163
+  vue: 3.5.48
+  vue-router: ^5.7.6
+  vue-i18n: 11.5.2
+  "@nuxtjs/i18n": ^10.8.0
+  "@tiptap/core": ^3.35.3
+  "@tiptap/extension-table": ^3.35.3
+  "@tiptap/extension-code": ^3.35.3
+  "@tiptap/extension-drag-handle-vue-3": ^3.35.3
+  "@tiptap/extension-horizontal-rule": ^3.35.3
+  "@tiptap/extension-image": ^3.35.3
+  "@tiptap/extension-placeholder": ^3.35.3
+  "@tiptap/markdown": ^3.35.3
+  "@tiptap/starter-kit": ^3.35.3
+  "@tiptap/suggestion": ^3.35.3
+  "@tiptap/pm": ^3.35.3
+  "@tiptap/vue-3": ^3.35.3
+  vue-tsc: ^3.4.4
+  "@iconify-json/fluent": ^1.2.63
+  "@iconify-json/lucide": ^1.2.168
   "@iconify-json/logos": ^1.2.21
-  evlog: ^2.39.0
-  fastify: 5.12.8
-  "@nestjs/common": 12.6.3
-  "@nestjs/core": 12.6.3
-  "@nestjs/platform-fastify": 12.6.3
-  "@nestjs/testing": 12.6.3
-  "@mikro-orm/cli": ^7.2.13
-  "@mikro-orm/core": ^7.2.13
-  "@mikro-orm/decorators": ^7.2.13
-  "@mikro-orm/migrations": ^7.2.13
-  "@mikro-orm/postgresql": ^7.2.13
-  better-auth: ^1.7.29
-  "@better-auth/oauth-provider": ^1.7.29
+  evlog: ^2.41.0
+  fastify: 5.12.10
+  "@nestjs/common": 12.7.3
+  "@nestjs/core": 12.7.3
+  "@nestjs/platform-fastify": 12.7.3
+  "@nestjs/testing": 12.7.3
+  "@mikro-orm/cli": ^7.2.16
+  "@mikro-orm/core": ^7.2.16
+  "@mikro-orm/decorators": ^7.2.16
+  "@mikro-orm/migrations": ^7.2.16
+  "@mikro-orm/postgresql": ^7.2.16
+  better-auth: ^1.7.31
+  "@better-auth/oauth-provider": ^1.7.31
+  zod: ^4.6.7
+  "@nuxt/fonts": ^1.2.2
+  "@nuxt/icon": ^2.6.5
+  "@nuxtjs/color-mode": ^4.2.0
+  "@tailwindcss/vite": ^4.3.5
+  tailwindcss: ^4.3.5
+  "@vueuse/core": ^15.1.0
+  "@iconify/vue": ^5.0.6
+  "@vitejs/plugin-vue": ^6.1.2
+  vite: ^8.4.4
 
 minimumReleaseAgeExclude:
   - "@nuxt/image@2.2.1"

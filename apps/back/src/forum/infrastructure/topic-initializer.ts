@@ -7,6 +7,7 @@ import { TopicService } from "../application/topic.service";
 export class TopicInitializer implements OnModuleInit {
   constructor(
     private readonly topics: TopicService,
+    // oxlint-disable-next-line no-unused-private-class-members -- read by @CreateRequestContext
     private readonly orm: MikroORM,
   ) {}
   @CreateRequestContext()

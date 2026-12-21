@@ -18,22 +18,22 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.2.8",
+    "@fontsource-variable/geist": "^5.3.1",
     "@iconify-json/lucide": "catalog:",
-    "@iconify/vue": "^5.0.5",
+    "@iconify/vue": "catalog:",
     "@sarpbc/design": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-autostart": "^2.7.0",
-    "@tauri-apps/plugin-opener": "^2.5.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "vue": "catalog:",
     "vue-i18n": "catalog:"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "catalog:",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.1",
+    "vite": "catalog:",
     "vue-tsc": "catalog:"
   }
 }

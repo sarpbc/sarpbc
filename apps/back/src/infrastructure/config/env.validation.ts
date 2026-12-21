@@ -40,7 +40,7 @@ const envSchema = databaseSchema.extend({
   INDEXNOW_KEY: z.union([z.literal(""), z.string().regex(INDEXNOW_KEY_PATTERN)]).optional(),
   INTERNAL_API_TOKEN: optionalText.refine(
     (value) => value === undefined || /^[\u0021-\u007E]{16,}$/u.test(value),
-    { message: "must be at least 16 visible ASCII characters" },
+    { error: "must be at least 16 visible ASCII characters" },
   ),
   PANDASCORE_API_TOKEN: z.string(),
   PANDASCORE_SYNC_ON_BOOT: z.string().optional(),
@@ -58,7 +58,7 @@ const envSchema = databaseSchema.extend({
   REDIS_PORT: z.coerce.number().int().positive().default(6379),
   REPLAY_WORKER_TOKEN: optionalText.refine(
     (value) => value === undefined || /^[\u0021-\u007E]{32,}$/u.test(value),
-    { message: "must be at least 32 visible ASCII characters" },
+    { error: "must be at least 32 visible ASCII characters" },
   ),
   TWITCH_CLIENT_ID: optionalText,
   TWITCH_CLIENT_SECRET: optionalText,

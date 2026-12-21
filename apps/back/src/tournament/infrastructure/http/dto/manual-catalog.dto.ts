@@ -3,13 +3,13 @@ import { DATA_SOURCE_URL_MAX_LENGTH } from "@sarpbc/utils";
 
 const name = z.string().trim().min(1, "Enter a name.").max(255);
 const slug = z.string().trim().min(1, "Enter a slug, or leave it empty.").max(255);
-const leagueId = z.uuidv4({ message: "Choose a valid league from the list." });
+const leagueId = z.uuidv4({ error: "Choose a valid league from the list." });
 
 const url = z
   .string()
   .trim()
   .max(255)
-  .pipe(z.url({ message: "Enter a valid http(s) URL.", protocol: /^https?$/u }));
+  .pipe(z.url({ error: "Enter a valid http(s) URL.", protocol: /^https?$/u }));
 
 const sourceUrl = z.string().max(DATA_SOURCE_URL_MAX_LENGTH).nullable().optional();
 

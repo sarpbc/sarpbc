@@ -21,6 +21,6 @@ export const throwEntityLoadError: (cause: unknown, messages: EntityLoadErrorMes
   throw createError({
     fatal: true,
     message: notFound ? messages.notFound : messages.failed,
-    statusCode: notFound ? 404 : (status ?? 500),
+    status: notFound ? 404 : (status ?? 500),
   });
 };

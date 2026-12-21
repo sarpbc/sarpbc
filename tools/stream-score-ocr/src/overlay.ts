@@ -48,7 +48,7 @@ const overlaySchema = z
           template.rows.length === overlay.glyph.height &&
           template.rows.every((row) => row.length === overlay.glyph.width),
       ),
-    { message: "Every template must match the glyph size." },
+    { error: "Every template must match the glyph size." },
   );
 
 export type Region = z.infer<typeof regionSchema>;

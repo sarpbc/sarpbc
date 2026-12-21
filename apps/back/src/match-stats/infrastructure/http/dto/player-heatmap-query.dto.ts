@@ -23,7 +23,7 @@ export const PlayerHeatmapQueryDto = StatsFilterDto.extend({
   stage: z.uuid().optional(),
 })
   .refine(({ event, stage }) => event === undefined || stage === undefined, {
-    message: "Pass an event or a stage, not both.",
+    error: "Pass an event or a stage, not both.",
   })
   .transform(toRequest);
 

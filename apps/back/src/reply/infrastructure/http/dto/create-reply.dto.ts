@@ -23,7 +23,7 @@ export const CreateReplyDto = ReplyContentDto.extend({
   (dto) =>
     [dto.postId, dto.newsArticleId, dto.matchId].filter((id) => id !== undefined).length === 1,
   {
-    message: "Provide exactly one of postId, newsArticleId, or matchId.",
+    error: "Provide exactly one of postId, newsArticleId, or matchId.",
     path: ["content"],
   },
 );
