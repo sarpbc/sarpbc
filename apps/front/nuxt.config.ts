@@ -44,6 +44,15 @@ const DATA_PAGES = [
   "/transfers",
 ];
 
+const buildId = Date.now().toString(36);
+
+// WARNING: a chunk names the stylesheets of the chunks it loads, but its hash ignores those names; without the build id, a browser holding the chunk from the last deploy loads the last deploy's CSS over the new one.
+const renameChunksPerBuild = () => ({
+  augmentChunkHash: ({ dynamicImports }: { dynamicImports: string[] }) =>
+    dynamicImports.length > 0 ? buildId : undefined,
+  name: "rename-chunks-per-build",
+});
+
 type RouteRules = NonNullable<NuxtConfig["routeRules"]>;
 
 const localizedRouteRules = (rules: RouteRules) =>
@@ -309,7 +318,7 @@ export default defineNuxtConfig({
         "@nuxt/content > @nuxtjs/mdc > unified > extend",
       ],
     },
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), renameChunksPerBuild()],
     server: {
       watch: {
         interval: 1000,
