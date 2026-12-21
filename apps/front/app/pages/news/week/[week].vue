@@ -13,7 +13,7 @@ const weekId = computed(() => String(route.params.week));
 if (!parseIsoWeekId(weekId.value)) {
   throw createError({
     message: t("page.news.articleNotFound"),
-    statusCode: 404,
+    status: 404,
   });
 }
 

@@ -10,6 +10,7 @@ export const RIDDLE_TIME_ZONE = "Europe/Berlin";
 export class AirRiddleJob {
   constructor(
     private readonly service: AirRiddleService,
+    // oxlint-disable-next-line no-unused-private-class-members -- read by @CreateRequestContext
     private readonly orm: MikroORM,
   ) {}
   @Cron("0 0 * * *", { timeZone: RIDDLE_TIME_ZONE })

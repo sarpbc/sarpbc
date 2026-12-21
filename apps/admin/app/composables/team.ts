@@ -49,7 +49,7 @@ export const getTeamById = async (id: string) => {
   const res = await apiFetch<{ team: Team | null }>(`/team/${id}`);
 
   if (!res.team) {
-    throw createError({ data: { message: "Team not found" }, statusCode: 404 });
+    throw createError({ data: { message: "Team not found" }, status: 404 });
   }
 
   return res.team;

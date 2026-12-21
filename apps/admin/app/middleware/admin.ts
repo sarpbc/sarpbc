@@ -18,10 +18,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
     });
   }
 
-  if (!canAccessRoute(user.value, baseName?.toString())) {
-    return await navigateTo({
-      path: localePath("/"),
-      query: { forbidden: "1" },
-    });
+  if (canAccessRoute(user.value, baseName?.toString())) {
+    return;
   }
+
+  return await navigateTo({
+    path: localePath("/"),
+    query: { forbidden: "1" },
+  });
 });

@@ -6,7 +6,7 @@ import { isoDateSchema } from "../../../../common/infrastructure/http/dto/iso-da
 const tournamentWriteFields = {
   beginAt: isoDateSchema.nullish(),
   endAt: isoDateSchema.nullish(),
-  eventId: z.uuidv4({ message: "Choose a valid event." }).optional(),
+  eventId: z.uuidv4({ error: "Choose a valid event." }).optional(),
   format: z.enum(TOURNAMENT_FORMATS).optional(),
   hasBracket: z.boolean().optional(),
   imageUrl: z
@@ -22,7 +22,7 @@ const tournamentWriteFields = {
       ]),
     )
     .nullish(),
-  leagueId: z.uuidv4({ message: "Choose a valid league from the list." }).nullish(),
+  leagueId: z.uuidv4({ error: "Choose a valid league from the list." }).nullish(),
   playerParticipants: z
     .array(z.array(z.uuidv4()).min(1).max(2))
     .refine(

@@ -7,6 +7,7 @@ import { TournamentSyncRunner } from "./tournament-sync.runner";
 @Injectable()
 export class TournamentCron {
   constructor(
+    // oxlint-disable-next-line no-unused-private-class-members -- read by @CreateRequestContext
     private readonly orm: MikroORM,
     private readonly runner: TournamentSyncRunner,
   ) {}

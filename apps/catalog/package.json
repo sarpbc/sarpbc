@@ -14,15 +14,15 @@
   },
   "dependencies": {
     "@iconify-json/lucide": "catalog:",
-    "@iconify/vue": "^5.0.5",
+    "@iconify/vue": "catalog:",
     "@sarpbc/design": "workspace:*",
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.1",
+    "vite": "catalog:",
     "vue-tsc": "catalog:",
-    "zod": "^4.6.7"
+    "zod": "catalog:"
   }
 }

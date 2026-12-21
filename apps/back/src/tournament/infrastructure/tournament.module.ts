@@ -159,6 +159,7 @@ export class TournamentModule implements OnModuleInit {
   constructor(
     private readonly syncAll: SyncAllTournamentsUseCase,
     private readonly configService: ConfigService,
+    // oxlint-disable-next-line no-unused-private-class-members -- read by @CreateRequestContext
     private readonly orm: MikroORM,
   ) {}
   onModuleInit() {

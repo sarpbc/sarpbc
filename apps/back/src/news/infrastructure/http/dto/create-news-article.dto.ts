@@ -6,7 +6,7 @@ export const NewsCoverImageUrl = z
   .string()
   .trim()
   .max(NEWS_TEXT_MAX_LENGTH)
-  .pipe(z.url({ message: "Enter a valid cover image URL.", protocol: /^(?:https?|ftp)$/u }));
+  .pipe(z.url({ error: "Enter a valid cover image URL.", protocol: /^(?:https?|ftp)$/u }));
 
 const optionalPlainText = z
   .string()

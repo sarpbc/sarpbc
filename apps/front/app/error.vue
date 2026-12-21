@@ -6,7 +6,7 @@ const { error } = defineProps<{ error: NuxtError }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
 
-const status = computed(() => error.statusCode ?? 500);
+const status = computed(() => error.status ?? 500);
 const notFound = computed(() => status.value === 404);
 
 const heading = computed(() =>
