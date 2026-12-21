@@ -20,7 +20,7 @@ const MAX_BACKOFF_MS = 30_000;
 const team = z.object({
   goals: z.number().int().nonnegative().optional(),
   name: z.string().optional(),
-  players: z.array(z.object({ name: z.string() })).optional(),
+  players: z.array(z.object({ name: z.string().optional() })).optional(),
 });
 
 const replayList = z.object({
@@ -56,7 +56,7 @@ const detailSide = z.object({
       z.object({
         end_time: z.number().nonnegative().optional(),
         id: z.object({ id: z.string(), platform: z.string() }).optional(),
-        name: z.string(),
+        name: z.string().default(""),
         start_time: z.number().nonnegative().optional(),
         stats: z
           .object({
@@ -85,7 +85,7 @@ type ListedReplay = z.infer<typeof replayList>["list"][number];
 const toTeam = (side: z.infer<typeof team> | undefined) => ({
   goals: side?.goals ?? 0,
   name: nonBlank(side?.name) ?? null,
-  playerNames: (side?.players ?? []).map((player) => player.name),
+  playerNames: (side?.players ?? []).flatMap((player) => nonBlank(player.name) ?? []),
 });
 
 const playedAt = (raw: string | undefined, hasTimezone: boolean | undefined) => {

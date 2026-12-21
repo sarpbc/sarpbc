@@ -179,6 +179,28 @@ describe("BallchasingClient.groupReplays", () => {
     ).rejects.toThrow(IntegrationError);
   });
 
+  it("leaves a player Ballchasing lists without a name out of the team's names", async () => {
+    const replay = listedReplay("r1");
+
+    const { instance } = client((url) =>
+      url.includes("/api/replays?")
+        ? json({
+            list: [
+              {
+                ...replay,
+                orange: { ...replay.orange, players: [{ id: { id: "d", platform: "steam" } }] },
+              },
+            ],
+          })
+        : json({ list: [] }),
+    );
+
+    const [summary] = await instance.groupReplays("pilot");
+
+    expect(summary?.orange.playerNames).toStrictEqual([]);
+    expect(summary?.blue.playerNames).toStrictEqual(["Vatira", "Atow"]);
+  });
+
   it("refuses to follow a pagination link off the API host", async () => {
     const { instance, requests } = client((url) =>
       url.includes("/groups/")
@@ -341,6 +363,27 @@ describe("BallchasingClient.replayStats", () => {
       goals: 2,
       saves: 0,
       shots: 0,
+    });
+  });
+
+  it("keeps the stats of a player without a name", async () => {
+    const detail = replayDetail();
+    const [zen] = detail.orange.players;
+
+    const { instance } = client(() =>
+      json({
+        ...detail,
+        orange: { ...detail.orange, players: [{ id: zen.id, stats: zen.stats }] },
+      }),
+    );
+
+    const stats = await instance.replayStats("r1");
+
+    expect(stats?.players[2]).toMatchObject({
+      demolitions: 4,
+      name: "",
+      platformId: "76561198144145654",
+      saves: 3,
     });
   });
 
