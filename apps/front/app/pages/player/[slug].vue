@@ -4,6 +4,7 @@ import {
   countryPath,
   isStaffContractRole,
   playerPath,
+  playerStatsPath,
   staffPath,
   teamPath,
 } from "@sarpbc/utils";
@@ -31,7 +32,14 @@ if (!player.value) {
   });
 }
 
-if (player.value && player.value.slug !== slug.value) {
+if (player.value && route.query.tab === "stats") {
+  const { tab: _tab, ...query } = route.query;
+
+  await navigateTo(
+    { path: localePath(playerStatsPath(player.value.slug)), query },
+    { redirectCode: 301, replace: true },
+  );
+} else if (player.value && player.value.slug !== slug.value) {
   await redirectToCanonical(route, localePath(playerPath(player.value.slug)));
 }
 
