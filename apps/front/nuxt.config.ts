@@ -52,6 +52,18 @@ const renameChunksPerBuild = () => ({
   name: "rename-chunks-per-build",
 });
 
+const KICK_OFF_PATH = "/tournaments/rlcs-club-championship-kick-off-2027";
+const KICK_OFF_PAGES = ["", "/playoffs", "/playoffs/matches", "/playoffs/stats"];
+
+const MOVED_PAGES = {
+  "/player/zen-aidan-hui": "/player/zen",
+  "/stats": "/stats/players",
+  "/stats/players/zen-aidan-hui": "/stats/players/zen",
+  ...Object.fromEntries(
+    KICK_OFF_PAGES.map((page) => [`${KICK_OFF_PATH}-2${page}`, `${KICK_OFF_PATH}${page}`]),
+  ),
+};
+
 type RouteRules = NonNullable<NuxtConfig["routeRules"]>;
 
 const localizedRouteRules = (rules: RouteRules) =>
@@ -261,10 +273,12 @@ export default defineNuxtConfig({
       "/terms-of-service": { appLayout: "marketing", ...contentSwr },
     }),
     ...Object.fromEntries(
-      UI_LOCALES.map((locale) => [
-        localizedPath("/stats", locale),
-        { redirect: { statusCode: 301, to: localizedPath("/stats/players", locale) } },
-      ]),
+      Object.entries(MOVED_PAGES).flatMap(([from, to]) =>
+        UI_LOCALES.map((locale) => [
+          localizedPath(from, locale),
+          { redirect: { statusCode: 301, to: localizedPath(to, locale) } },
+        ]),
+      ),
     ),
   },
 
