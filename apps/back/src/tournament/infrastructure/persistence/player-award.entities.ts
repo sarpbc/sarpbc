@@ -22,7 +22,7 @@ export const PlayerAwardSchema = defineEntity({
     createdAt: p.datetime().type("timestamptz").defaultRaw("now()"),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
     participant: p.manyToOne(TournamentParticipant),
-    player: p.manyToOne(Player),
+    player: p.manyToOne(Player).index(),
     sourceUrl: p.text().nullable(),
     tournament: p.manyToOne(Tournament),
   },

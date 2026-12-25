@@ -1,4 +1,6 @@
 import { EntityManager } from "@mikro-orm/postgresql";
+import { CONTRACT_ROLES } from "@sarpbc/types";
+import { z } from "zod";
 import { v4 } from "uuid";
 import { Player as PlayerRow } from "./player.entity";
 import { Team as TeamRow } from "./team.entity";
@@ -6,11 +8,25 @@ import { Contract as ContractRow } from "./contract.entity";
 import type { FilterQuery } from "@mikro-orm/core";
 import { toContract } from "./roster.mapper";
 import type { Contract } from "../../domain/contract";
+import type { ContractOutline } from "../../domain/transfer";
 import type {
   ContractMovementFilter,
   ContractQueries,
   ContractWriter,
 } from "../../application/ports";
+
+const outlineRows = z.array(
+  z.object({
+    end_date: z.coerce.date().nullable(),
+    id: z.string(),
+    join_source_url: z.string().nullable(),
+    leave_source_url: z.string().nullable(),
+    player_id: z.string(),
+    role: z.enum(CONTRACT_ROLES),
+    start_date: z.coerce.date(),
+    team_id: z.string(),
+  }),
+);
 
 const contractOptions = { populate: ["player", "player.team", "team"] as const };
 
@@ -50,6 +66,44 @@ export class MikroContractStore implements ContractQueries, ContractWriter {
     };
 
     const rows = await this.em.find(ContractRow, where, { populate: ["player", "team"] });
+
+    return rows.map(toContract);
+  }
+
+  async findOutlines(playerId?: string) {
+    const everyPlayer = playerId === undefined || playerId === "";
+
+    const rows = outlineRows.parse(
+      await this.em.getConnection().execute(
+        `select id, player_id, team_id, role, start_date, end_date, join_source_url,
+          leave_source_url
+        from contract ${everyPlayer ? "" : "where player_id = ?"}`,
+        everyPlayer ? [] : [playerId],
+      ),
+    );
+
+    return rows.map((row) => ({
+      endDate: row.end_date,
+      id: row.id,
+      joinSourceUrl: row.join_source_url,
+      leaveSourceUrl: row.leave_source_url,
+      player: { id: row.player_id },
+      role: row.role,
+      startDate: row.start_date,
+      team: { id: row.team_id },
+    })) satisfies ContractOutline[];
+  }
+
+  async findByIds(ids: readonly string[]) {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const rows = await this.em.find(
+      ContractRow,
+      { id: { $in: [...ids] } },
+      { populate: ["player", "team"] },
+    );
 
     return rows.map(toContract);
   }

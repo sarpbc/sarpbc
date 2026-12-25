@@ -11,7 +11,7 @@ export const apiPreconnectLinks = (apiBase: string) => {
     const { origin } = new URL(apiBase);
 
     return [
-      { crossorigin: "anonymous", href: origin, rel: "preconnect" } as const,
+      { crossorigin: "use-credentials", href: origin, rel: "preconnect" } as const,
       { href: origin, rel: "dns-prefetch" } as const,
     ];
   } catch {

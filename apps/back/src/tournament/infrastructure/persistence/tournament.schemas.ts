@@ -86,7 +86,7 @@ export const TournamentSchema = defineEntity({
       .datetime()
       .type("timestamptz")
       .onUpdate(() => new Date()),
-    winner: p.manyToOne(TournamentParticipant).nullable(),
+    winner: p.manyToOne(TournamentParticipant).nullable().index(),
     winnerType: p.string().nullable(),
   },
   uniques: [{ properties: ["event", "slug"] }],
@@ -99,10 +99,10 @@ export const TournamentParticipantSchema = defineEntity({
     createdAt: p.datetime().type("timestamptz"),
     id: p.string().primary(),
     placement: p.integer().nullable(),
-    players: p.manyToMany(Player),
+    players: p.manyToMany(Player).index(),
     rosterSourceUrl: p.text().nullable(),
     team: p.manyToOne(Team).nullable().deleteRule("no action"),
-    tournament: p.manyToOne(Tournament),
+    tournament: p.manyToOne(Tournament).index(),
     updatedAt: p
       .datetime()
       .type("timestamptz")
@@ -133,13 +133,13 @@ export const MatchSchema = defineEntity({
     staffFields: p.json().$type<MatchStaffField[]>().default([]),
     status: p.string().nullable(),
     streams: p.json().$type<Stream[]>().default([]),
-    tournament: p.manyToOne(Tournament),
+    tournament: p.manyToOne(Tournament).index(),
     updatedAt: p
       .datetime()
       .type("timestamptz")
       .onUpdate(() => new Date()),
     vods: p.json().$type<MatchVod[]>().default([]),
-    winner: p.manyToOne(TournamentParticipant).nullable(),
+    winner: p.manyToOne(TournamentParticipant).nullable().index(),
   },
 });
 
@@ -147,8 +147,8 @@ export const BracketLinkSchema = defineEntity({
   class: BracketLink,
   properties: {
     id: p.string().primary(),
-    match: p.manyToOne(Match),
-    previousMatch: p.manyToOne(Match),
+    match: p.manyToOne(Match).index(),
+    previousMatch: p.manyToOne(Match).index(),
     slot: p.smallint().$type<BracketSlot>(),
     type: p.string().$type<"winner" | "loser">(),
   },

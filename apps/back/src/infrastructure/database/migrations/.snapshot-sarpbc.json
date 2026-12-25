@@ -449,12 +449,28 @@
       },
       "indexes": [
         {
+          "columnNames": ["match_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "bracket_link_match_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "bracket_link_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["previous_match_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "bracket_link_previous_match_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -662,6 +678,22 @@
           "keyName": "contract_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["player_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "contract_player_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["team_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "contract_team_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [
@@ -1627,6 +1659,22 @@
           "keyName": "match_public_id_unique",
           "primary": false,
           "unique": true
+        },
+        {
+          "columnNames": ["tournament_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "match_tournament_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["winner_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "match_winner_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -1951,6 +1999,96 @@
           "enumItems": [],
           "mappedType": "float"
         },
+        "ballchasing_demolitions_taken": {
+          "name": "ballchasing_demolitions_taken",
+          "type": "numeric(10,0)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "decimal",
+          "generated": "((ballchasing_stats #>> '{demo,taken}')::numeric) stored"
+        },
+        "ballchasing_goals_conceded_as_last_defender": {
+          "name": "ballchasing_goals_conceded_as_last_defender",
+          "type": "numeric(10,0)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "decimal",
+          "generated": "((ballchasing_stats #>> '{positioning,goals_against_while_last_defender}')::numeric) stored"
+        },
+        "ballchasing_seconds_behind_ball": {
+          "name": "ballchasing_seconds_behind_ball",
+          "type": "numeric(10,0)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "decimal",
+          "generated": "((ballchasing_stats #>> '{positioning,time_behind_ball}')::numeric) stored"
+        },
+        "ballchasing_seconds_offensive_third": {
+          "name": "ballchasing_seconds_offensive_third",
+          "type": "numeric(10,0)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "decimal",
+          "generated": "((ballchasing_stats #>> '{positioning,time_offensive_third}')::numeric) stored"
+        },
+        "ballchasing_small_pads_stolen": {
+          "name": "ballchasing_small_pads_stolen",
+          "type": "numeric(10,0)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "decimal",
+          "generated": "((ballchasing_stats #>> '{boost,count_stolen_small}')::numeric) stored"
+        },
         "ballchasing_stats": {
           "name": "ballchasing_stats",
           "type": "jsonb",
@@ -2035,6 +2173,24 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "integer"
+        },
+        "has_ballchasing_stats": {
+          "name": "has_ballchasing_stats",
+          "type": "boolean",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "boolean",
+          "generated": "(ballchasing_stats is not null) stored"
         },
         "heatmap": {
           "name": "heatmap",
@@ -6872,6 +7028,14 @@
           "keyName": "player_slug_index",
           "primary": false,
           "unique": false
+        },
+        {
+          "columnNames": ["team_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "player_team_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [
@@ -7045,6 +7209,14 @@
           "unique": true
         },
         {
+          "columnNames": ["player_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "player_award_player_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["tournament_id", "award_type"],
           "composite": true,
           "constraint": true,
@@ -7171,6 +7343,14 @@
           "keyName": "player_photo_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["player_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "player_photo_player_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -7476,6 +7656,14 @@
           "keyName": "post_public_id_unique",
           "primary": false,
           "unique": true
+        },
+        {
+          "columnNames": ["topic_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "post_topic_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [
@@ -8457,12 +8645,44 @@
       },
       "indexes": [
         {
+          "columnNames": ["match_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "reply_match_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["news_article_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "reply_news_article_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "reply_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["post_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "reply_post_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["reply_to_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "reply_reply_to_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -10250,6 +10470,14 @@
           "keyName": "tournament_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["winner_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "tournament_winner_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -10640,6 +10868,14 @@
           "keyName": "tournament_participant_team_id_index",
           "primary": false,
           "unique": false
+        },
+        {
+          "columnNames": ["tournament_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "tournament_participant_tournament_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -10711,6 +10947,14 @@
           "keyName": "tournament_participant_players_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["player_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "tournament_participant_players_player_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -10888,6 +11132,14 @@
           "unique": true
         },
         {
+          "columnNames": ["team_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "tournament_prize_team_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["tournament_id", "team_id"],
           "composite": true,
           "constraint": true,
@@ -10965,6 +11217,14 @@
           "keyName": "tournament_prize_players_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["player_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "tournament_prize_players_player_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],

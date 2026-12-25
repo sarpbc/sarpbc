@@ -40,7 +40,7 @@ export const PostSchema = defineEntity({
       .default(PostType.DISCUSSION),
     publicId: p.integer().autoincrement().generated("identity").unique(),
     title: p.string(),
-    topic: p.manyToOne(Topic),
+    topic: p.manyToOne(Topic).index(),
     translations: p.oneToMany(PostTranslation).mappedBy("post"),
     updatedAt: p
       .datetime()

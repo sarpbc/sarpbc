@@ -1,6 +1,6 @@
 import type { ContractRole, TransferType } from "@sarpbc/types";
 import { deriveTransfers } from "../domain/transfer";
-import type { Transfer } from "../domain/transfer";
+import type { ContractOutline, Movement, Transfer } from "../domain/transfer";
 import type { ContractMovementFilter, ContractQueries } from "./ports";
 
 export interface TransferSearchProps extends ContractMovementFilter {
@@ -16,18 +16,28 @@ export class TransferService {
   constructor(private readonly contracts: ContractQueries) {}
 
   async findAndCount(
-    { type, roles, from, to, limit, offset, ...filter }: TransferSearchProps,
+    { type, roles, from, to, limit, offset, teamId, playerId }: TransferSearchProps,
     now = new Date(),
   ) {
-    const movements = await this.movements(filter, now);
+    const wanted = <C extends ContractOutline>(movements: Movement<C>[]) =>
+      movements.filter(
+        (transfer) =>
+          (!type || transfer.type === type) &&
+          (!roles || roles.includes(transfer.contract.role)) &&
+          (!from || transfer.date >= from) &&
+          (!to || transfer.date <= to),
+      );
 
-    const transfers = movements.filter(
-      (transfer) =>
-        (!type || transfer.type === type) &&
-        (!roles || roles.includes(transfer.contract.role)) &&
-        (!from || transfer.date >= from) &&
-        (!to || transfer.date <= to),
-    );
+    if (teamId === undefined || teamId === "") {
+      const movements = wanted(deriveTransfers(await this.contracts.findOutlines(playerId), now));
+
+      return [
+        await this.withContracts(movements.slice(offset, offset + limit)),
+        movements.length,
+      ] satisfies [Transfer[], number];
+    }
+
+    const transfers = wanted(await this.ofTeam(teamId, playerId, now));
 
     return [transfers.slice(offset, offset + limit), transfers.length] satisfies [
       Transfer[],
@@ -35,11 +45,32 @@ export class TransferService {
     ];
   }
 
-  private async movements({ teamId, playerId }: ContractMovementFilter, now: Date) {
-    if (teamId === undefined || teamId === "") {
-      return deriveTransfers(await this.contracts.findMovements({ playerId }), now);
-    }
+  private async withContracts(movements: Movement<ContractOutline>[]) {
+    const ids = new Set(
+      movements.flatMap(({ contract, previous }) =>
+        previous ? [contract.id, previous.id] : [contract.id],
+      ),
+    );
 
+    const loaded = await this.contracts.findByIds([...ids]);
+    const contracts = new Map(loaded.map((contract) => [contract.id, contract]));
+
+    return movements.flatMap((movement) => {
+      const contract = contracts.get(movement.contract.id);
+
+      return contract
+        ? [
+            {
+              ...movement,
+              contract,
+              previous: movement.previous ? (contracts.get(movement.previous.id) ?? null) : null,
+            },
+          ]
+        : [];
+    }) satisfies Transfer[];
+  }
+
+  private async ofTeam(teamId: string, playerId: string | undefined, now: Date) {
     const roster = await this.contracts.findMovements({ playerId, teamId });
     const playerIds = [...new Set(roster.map((contract) => contract.player.id))];
 

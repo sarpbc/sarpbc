@@ -1,12 +1,12 @@
 import type { RecordBook } from "@sarpbc/types";
 import { Controller, Get, Header, Query } from "@nestjs/common";
-import { RecordBookService } from "../../application/record-book.service";
+import { CachedRecordBookRead } from "../cache/cached-record-book.read";
 import { RecordBookQueryDto } from "./dto/record-book.dto";
 import type { RecordBookQueryInput } from "./dto/record-book.dto";
 
 @Controller("records")
 export class RecordBookController {
-  constructor(private readonly records: RecordBookService) {}
+  constructor(private readonly records: CachedRecordBookRead) {}
 
   @Get()
   @Header("Cache-Control", "public, max-age=3600")

@@ -172,11 +172,13 @@ describe("ContractService staff contracts", () => {
     ];
 
     const queries: ContractQueries = {
+      findByIds: async () => [],
       findByPlayer: async () => career,
       findByTeam: async () => [],
       findFormerPlayersByTeam: async () => [],
       findMovements: async () => [],
       findMovementsOnDay: async () => [],
+      findOutlines: async () => [],
       findPastContractsByPlayer: async () => [],
     };
 

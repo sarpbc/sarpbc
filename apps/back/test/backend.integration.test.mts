@@ -3213,7 +3213,7 @@ describe("backend integration", () => {
       await check(
         "records count event titles, win streaks and young champions by venue without start.gg",
         async () => {
-          await verifyRecords({ orm, request, staffCookie });
+          await verifyRecords({ orm, redis, request, staffCookie });
         },
       );
 

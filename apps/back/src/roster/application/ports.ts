@@ -6,6 +6,7 @@ import type { Team } from "../domain/team";
 import type { TeamAlias } from "../domain/team-alias";
 import type { TeamCompetitionReferences } from "../domain/team-deletion";
 import type { TeamLogoFormat } from "../domain/team-logo";
+import type { ContractOutline } from "../domain/transfer";
 import type { ImportedPlayer } from "./imports";
 
 export interface DirectorySearchProps {
@@ -50,6 +51,8 @@ export interface ContractQueries {
   findByTeam: (teamId: string) => Promise<Contract[]>;
   findFormerPlayersByTeam: (teamId: string) => Promise<Contract[]>;
   findMovements: (filter: ContractMovementFilter) => Promise<Contract[]>;
+  findOutlines: (playerId?: string) => Promise<ContractOutline[]>;
+  findByIds: (ids: readonly string[]) => Promise<Contract[]>;
   findMovementsOnDay: (month: number, day: number) => Promise<Contract[]>;
 }
 

@@ -38,11 +38,18 @@ describe(TransferService, () => {
 
   const fixture = () => {
     const contracts: ContractQueries = {
+      findByIds: async (ids) => career.filter(({ id }) => ids.includes(id)),
       findByPlayer: async () => [],
       findByTeam: async () => [],
       findFormerPlayersByTeam: async () => [],
       findMovements,
       findMovementsOnDay: async () => career,
+      findOutlines: async () =>
+        career.map(({ player, team, ...outline }) => ({
+          ...outline,
+          player: { id: player.id },
+          team: { id: team.id },
+        })),
       findPastContractsByPlayer: async () => [],
     };
 
