@@ -1,15 +1,29 @@
 import type { TransferType, ContractRole } from "@sarpbc/types";
 import { Contract } from "./contract";
 
-export interface Transfer {
+/** The contract fields a movement is derived from. */
+export interface ContractOutline {
+  id: string;
+  player: { id: string };
+  team: { id: string };
+  role: ContractRole;
+  startDate: Date;
+  endDate: Date | null;
+  joinSourceUrl: string | null;
+  leaveSourceUrl: string | null;
+}
+
+export interface Movement<C extends ContractOutline> {
   id: string;
   type: TransferType;
   date: Date;
-  contract: Contract;
+  contract: C;
   /** The contract the player left on the day a join starts; it folds that departure into the move. */
-  previous: Contract | null;
+  previous: C | null;
   sourceUrl: string | null;
 }
+
+export type Transfer = Movement<Contract>;
 
 const JOIN_TYPES = {
   active: "arrival",
@@ -21,10 +35,10 @@ const JOIN_TYPES = {
   manager: "staff",
 } as const satisfies Record<ContractRole, TransferType>;
 
-const handover = (contract: Contract, day: Date) => `${contract.player.id}:${day.getTime()}`;
+const handover = (contract: ContractOutline, day: Date) => `${contract.player.id}:${day.getTime()}`;
 
-export const deriveTransfers = (contracts: Contract[], until: Date) => {
-  const ending = new Map<string, Contract>();
+export const deriveTransfers = <C extends ContractOutline>(contracts: C[], until: Date) => {
+  const ending = new Map<string, C>();
   const starts = new Set<string>();
 
   for (const contract of contracts) {
@@ -35,7 +49,7 @@ export const deriveTransfers = (contracts: Contract[], until: Date) => {
     }
   }
 
-  const transfers: Transfer[] = [];
+  const transfers: Movement<C>[] = [];
 
   for (const contract of contracts) {
     const previous = ending.get(handover(contract, contract.startDate));

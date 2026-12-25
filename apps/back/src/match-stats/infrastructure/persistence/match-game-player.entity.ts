@@ -1,3 +1,4 @@
+import type { Opt } from "@mikro-orm/core";
 import type { Player } from "../../../roster/infrastructure/roster-persistence";
 import type { BallchasingPlayerStats } from "../../application/ports";
 import type { Side } from "../../domain/replay-matching";
@@ -18,6 +19,13 @@ export class MatchGamePlayer {
   demolitions!: number;
   secondsPlayed: number | null = null;
   ballchasingStats: BallchasingPlayerStats | null = null;
+  /** Generated from `ballchasingStats`, so the stats queries never read the whole object. */
+  hasBallchasingStats!: Opt<boolean>;
+  ballchasingGoalsConcededAsLastDefender: number | null = null;
+  ballchasingSecondsBehindBall: number | null = null;
+  ballchasingSecondsOffensiveThird: number | null = null;
+  ballchasingSmallPadsStolen: number | null = null;
+  ballchasingDemolitionsTaken: number | null = null;
   touches: number | null = null;
   aerialTouches: number | null = null;
   kickoffFirstTouches: number | null = null;

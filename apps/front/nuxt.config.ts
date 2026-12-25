@@ -24,7 +24,12 @@ const contentSwr = { swr: 300 } as const;
 const dataCache = { cache: { maxAge: 60, swr: false } } as const;
 const CACHE_MAX_BYTES = 256 * 1024 * 1024;
 
-// WARNING: `/` stays uncached: it redirects first visits by browser language, which a cached render cannot see.
+// WARNING: the driver keeps 1000 entries by default, whatever their size; payloads and redirects would evict pages long before the byte limit.
+const CACHE_MAX_ENTRIES = 20_000;
+
+// WARNING: `/` stays uncached: it redirects first visits by browser language, which a cached render cannot see. The other locales' homes never redirect.
+const [, ...PREFIXED_LOCALES] = UI_LOCALES;
+
 const DATA_PAGES = [
   "/countries/**",
   "/forum",
@@ -181,6 +186,8 @@ export default defineNuxtConfig({
   },
 
   experimental: {
+    // WARNING: `true` leaves the data out of a cached page's HTML, so each first visit renders the page twice, once more for `_payload.json`.
+    payloadExtraction: "client",
     // WARNING: the server builds its route matcher once at startup, so no code may add routes at runtime.
     staticRoutes: true,
     viewTransition: true,
@@ -250,7 +257,7 @@ export default defineNuxtConfig({
     },
     preset: "node-server",
     storage: {
-      cache: { driver: "lru-cache", maxSize: CACHE_MAX_BYTES },
+      cache: { driver: "lru-cache", max: CACHE_MAX_ENTRIES, maxSize: CACHE_MAX_BYTES },
     },
   },
 
@@ -258,6 +265,7 @@ export default defineNuxtConfig({
     // WARNING: the prerendered messages URL carries a hash of every locale file, so a translation change gets a new URL.
     "/_i18n/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
     ...localizedRouteRules(Object.fromEntries(DATA_PAGES.map((path) => [path, dataCache]))),
+    ...Object.fromEntries(PREFIXED_LOCALES.map((locale) => [`/${locale}`, dataCache])),
     ...localizedRouteRules({
       "/about": { appLayout: "marketing", ...contentSwr },
       "/brand": { appLayout: "marketing", ...contentSwr },

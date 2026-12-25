@@ -85,7 +85,7 @@ export const PlayerSchema = defineEntity({
       .enum([...PLAYER_STATUSES])
       .columnType("text")
       .default("active"),
-    team: p.manyToOne(Team).nullable(),
+    team: p.manyToOne(Team).nullable().index(),
   },
 });
 
@@ -104,13 +104,13 @@ export const ContractSchema = defineEntity({
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
     joinSourceUrl: p.text().nullable(),
     leaveSourceUrl: p.text().nullable(),
-    player: p.manyToOne(Player),
+    player: p.manyToOne(Player).index(),
     role: p
       .enum([...CONTRACT_ROLES])
       .columnType("text")
       .default("active"),
     startDate: p.datetime().type("date"),
-    team: p.manyToOne(Team),
+    team: p.manyToOne(Team).index(),
   },
 });
 
@@ -119,7 +119,7 @@ export const PlayerPhotoSchema = defineEntity({
   properties: {
     createdAt: p.datetime().type("timestamptz").defaultRaw("now()"),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
-    player: p.manyToOne(Player),
+    player: p.manyToOne(Player).index(),
     url: p.string(),
   },
 });

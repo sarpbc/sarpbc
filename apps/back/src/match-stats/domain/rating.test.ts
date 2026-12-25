@@ -203,8 +203,8 @@ const KICK_OFF_2027 = {
 
 describe(rating, () => {
   it("rates the baseline player at one, whatever the play time", () => {
-    expect(rating(average(FIVE_MINUTES))).toBe(1);
-    expect(rating(average(40 * FIVE_MINUTES))).toBe(1);
+    expect(rating(average(FIVE_MINUTES))).toBeCloseTo(1, 12);
+    expect(rating(average(40 * FIVE_MINUTES))).toBeCloseTo(1, 12);
   });
 
   it("counts a goal scored as much as a goal conceded as last defender", () => {
@@ -239,7 +239,7 @@ describe(rating, () => {
     addRatingInputs(both, good);
     addRatingInputs(both, poor);
 
-    expect(rating(both)).toBeCloseTo(((rating(good) ?? 0) + 2 * (rating(poor) ?? 0)) / 3, 1);
+    expect(rating(both)).toBeCloseTo(((rating(good) ?? 0) + 2 * (rating(poor) ?? 0)) / 3, 12);
   });
 
   it("leaves a player without timed play unrated", () => {

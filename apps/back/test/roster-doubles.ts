@@ -30,11 +30,13 @@ export const unusedTeamQueries: TeamQueries = {
 };
 
 export const unusedContractQueries: ContractQueries = {
+  findByIds: unused,
   findByPlayer: unused,
   findByTeam: unused,
   findFormerPlayersByTeam: unused,
   findMovements: unused,
   findMovementsOnDay: unused,
+  findOutlines: unused,
   findPastContractsByPlayer: unused,
 };
 

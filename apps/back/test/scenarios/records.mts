@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import type { Redis } from "ioredis";
 import { z } from "zod";
 import { mapSequentially } from "../../src/common/application/sequentially.ts";
 import type { Orm, Payload, Request } from "./support.mts";
 
 export interface RecordsContext {
   orm: Orm;
+  redis: Redis;
   request: Request;
   staffCookie: string;
 }
@@ -53,7 +55,7 @@ const recordBook = z.object({
   ),
 });
 
-export const verifyRecords = async ({ orm, request, staffCookie }: RecordsContext) => {
+export const verifyRecords = async ({ orm, redis, request, staffCookie }: RecordsContext) => {
   const created = async <T,>(schema: z.ZodType<T>, path: string, body: Payload) => {
     const response = await request("POST", path, body, staffCookie, 201);
 
@@ -204,6 +206,19 @@ export const verifyRecords = async ({ orm, request, staffCookie }: RecordsContex
     patched.json(z.object({ team: z.object({ national: z.boolean() }) })).team.national,
     true,
   );
+
+  const cached = await request("GET", "/records");
+
+  assert.equal(
+    titlesOf(recordBook.parse(cached.json(z.json())).teamTitles, rivals.name),
+    1,
+    "the record book is served from Redis until it expires",
+  );
+
+  const ttl = await redis.ttl("record-book:all");
+
+  assert.ok(ttl > 0 && ttl <= 300, "the cached record book expires");
+  await redis.del("record-book:all");
 
   const withNation = await request("GET", "/records");
   const nationBook = recordBook.parse(withNation.json(z.json()));

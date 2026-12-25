@@ -11,7 +11,10 @@ const keyOf = (
 ) =>
   `player-stats:overall:${JSON.stringify([period, since, until, format, venue, team, opponent, per, count])}`;
 
-const TTL_SECONDS = 60;
+const FRESH_SECONDS = 60;
+
+// WARNING: a leaderboard past FRESH_SECONDS is served once more while it is recomputed, so this bounds how old a response can be.
+const KEPT_SECONDS = 600;
 
 const counts = z.object({
   assists: z.number(),
@@ -58,6 +61,8 @@ const response = z.object({
   unlinkedAccounts: z.number(),
 }) satisfies z.ZodType<TournamentPlayerStatsResponse>;
 
+const kept = z.object({ computedAt: z.number(), stats: response });
+
 const diagnose = (key: string, operation: string, error: Error) => {
   log.warn({
     component: "CachedOverallPlayerStatsRead",
@@ -71,9 +76,12 @@ const diagnose = (key: string, operation: string, error: Error) => {
 export class CachedOverallPlayerStatsRead {
   private readonly pending = new Map<string, Promise<TournamentPlayerStatsResponse>>();
 
+  private readonly refreshing = new Set<string>();
+
   constructor(
     private readonly stats: Pick<TournamentPlayerStatsService, "overall">,
     private readonly redis: Pick<RedisService, "get" | "set">,
+    private readonly now: () => number = Date.now,
   ) {}
 
   async overall(filter: StatsFilter, minGames: StatsMinGames) {
@@ -93,14 +101,37 @@ export class CachedOverallPlayerStatsRead {
   private async load(key: string, filter: StatsFilter, minGames: StatsMinGames) {
     const cached = await this.readCached(key);
 
-    if (cached) {
-      return cached satisfies TournamentPlayerStatsResponse;
+    if (!cached) {
+      return (await this.compute(key, filter, minGames)) satisfies TournamentPlayerStatsResponse;
     }
 
+    if (this.now() - cached.computedAt >= FRESH_SECONDS * 1000 && !this.refreshing.has(key)) {
+      this.refreshing.add(key);
+      void this.refresh(key, filter, minGames);
+    }
+
+    return cached.stats satisfies TournamentPlayerStatsResponse;
+  }
+
+  private async refresh(key: string, filter: StatsFilter, minGames: StatsMinGames) {
+    try {
+      await this.compute(key, filter, minGames);
+    } catch (error) {
+      diagnose(key, "refresh", error instanceof Error ? error : new Error(String(error)));
+    } finally {
+      this.refreshing.delete(key);
+    }
+  }
+
+  private async compute(key: string, filter: StatsFilter, minGames: StatsMinGames) {
     const stats = await this.stats.overall(filter, minGames);
 
     try {
-      await this.redis.set(key, JSON.stringify(stats), TTL_SECONDS);
+      await this.redis.set(
+        key,
+        JSON.stringify({ computedAt: this.now(), stats } satisfies z.infer<typeof kept>),
+        KEPT_SECONDS,
+      );
     } catch (error) {
       diagnose(key, "write", error instanceof Error ? error : new Error(String(error)));
     }
@@ -116,7 +147,7 @@ export class CachedOverallPlayerStatsRead {
         return null;
       }
 
-      const result = response.safeParse(JSON.parse(cached));
+      const result = kept.safeParse(JSON.parse(cached));
 
       if (!result.success) {
         diagnose(key, "decode", result.error);
@@ -124,7 +155,7 @@ export class CachedOverallPlayerStatsRead {
         return null;
       }
 
-      return result.data satisfies TournamentPlayerStatsResponse;
+      return result.data;
     } catch (error) {
       diagnose(key, "read", error instanceof Error ? error : new Error(String(error)));
 

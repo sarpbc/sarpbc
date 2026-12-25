@@ -141,6 +141,7 @@ export const impact = (inputs: RatingInputs) => {
 /**
  * One plus the scaled impact, or null without timed play: an average player rates 1. Linear in the
  * inputs, so the rating of several games is the average of their ratings weighted by play time.
+ * Left unrounded so that average stays exact; whoever displays it rounds it.
  */
 export const rating = (inputs: RatingInputs) =>
-  inputs.seconds === 0 ? null : Math.round((1 + RATING_SCALE * impact(inputs)) * 100) / 100;
+  inputs.seconds === 0 ? null : 1 + RATING_SCALE * impact(inputs);

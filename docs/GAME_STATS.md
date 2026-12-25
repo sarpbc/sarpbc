@@ -118,6 +118,8 @@ On the six of those events whose games were checked one by one, a player's ratin
 
 Only 3v3 games are rated, since the baselines say nothing about 1v1 or 2v2; other formats show no rating. The inputs add up linearly, so the rating of several games is the average of their ratings weighted by play time, which is how the match page rates a series; a game rates a player only when every replay of it holds their stats. A line without rated play has no rating (`null`). The stats tables show it as the first column when a row has one, and the tournament tables sort by it.
 
+The API returns the rating unrounded and the play time of a game as stored; the pages round to two decimals when they display it. The sums behind a rating are exact: Postgres adds integers and `numeric` values, never floats, so the same rows give the same rating whatever the order they are read in. The five Ballchasing figures the rating reads are stored generated columns of `match_game_player`, each the `numeric` value of its path in `ballchasing_stats`, with `has_ballchasing_stats` beside them, so the stats queries never read the whole object. Play time is stored as a `real`, 7 significant digits, at import.
+
 Each row keeps the whole Ballchasing `stats` object of the player (`ballchasing_stats`), so a new version of the rating needs no new request. Rows imported before it lack it. Running an event's import again requests the detail of every stored replay with a row lacking it and fills it with the play time, matching rows by platform account, else by name; the report still lists them as already imported.
 
 ## Replay files

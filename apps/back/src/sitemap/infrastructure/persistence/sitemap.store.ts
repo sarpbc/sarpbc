@@ -1,4 +1,5 @@
 import { EntityManager } from "@mikro-orm/postgresql";
+import { z } from "zod";
 import { OVERALL_STATS_MIN_GAMES, STAFF_CONTRACT_ROLES } from "@sarpbc/types";
 import { Post } from "../../../forum/infrastructure/forum-persistence";
 import { WEEKLY_DIGEST_NEWS_TYPE } from "../../../news/domain/news-type";
@@ -15,7 +16,21 @@ import {
   Tournament,
   TournamentParticipant,
 } from "../../../tournament/infrastructure/competition-persistence";
-import type { SitemapQueries } from "../../application/ports";
+import type { MatchSitemapRow, SitemapQueries } from "../../application/ports";
+
+const matchRows = z.array(
+  z.object({
+    end_at: z.coerce.date().nullable(),
+    event_slug: z.string(),
+    name: z.string(),
+    participants: z.array(z.object({ id: z.string(), teamId: z.string().nullable() })),
+    played_at: z.coerce.date().nullable(),
+    public_id: z.coerce.number(),
+    stage_slug: z.string(),
+    status: z.string().nullable(),
+    updated_at: z.coerce.date(),
+  }),
+);
 
 // WARNING: imports and syncs rewrite updatedAt on every row, so a finished match or stage is dated by its end.
 const contentLastmod = (updatedAt: Date, endAt: Date | null) =>
@@ -74,39 +89,53 @@ export class SitemapStore implements SitemapQueries {
   }
 
   async matches() {
-    const rows = await this.em.find(
-      Match,
-      {},
-      {
-        fields: [
-          "publicId",
-          "name",
-          "status",
-          "updatedAt",
-          "beginAt",
-          "endAt",
-          "participants.team.name",
-          "participants.team.aliases",
-          "participants.players.name",
-          "tournament.slug",
-          "tournament.beginAt",
-          "tournament.event.slug",
-        ],
-        populate: ["participants.team", "participants.players", "tournament.event"],
-      },
+    const [rows, teams, lineups] = await Promise.all([
+      this.em.getConnection().execute(
+        `select m.public_id, m.name, m.status, m.updated_at, m.end_at,
+          coalesce(m.begin_at, t.begin_at) as played_at, t.slug as stage_slug,
+          e.slug as event_slug, coalesce(sides.participants, '[]'::json) as participants
+        from match m
+        join tournament t on t.id = m.tournament_id
+        join tournament_event e on e.id = t.event_id
+        left join (
+          select mp.match_id,
+            json_agg(json_build_object('id', tp.id, 'teamId', tp.team_id) order by mp.id)
+              as participants
+          from match_participants mp
+          join tournament_participant tp on tp.id = mp.tournament_participant_id
+          group by mp.match_id
+        ) sides on sides.match_id = m.id
+        order by m.public_id`,
+      ),
+      this.em.find(Team, {}, { fields: ["name", "aliases"] }),
+      this.em.find(
+        TournamentParticipant,
+        { team: null },
+        { fields: ["players.name"], populate: ["players"] },
+      ),
+    ]);
+
+    const teamsById = new Map(teams.map((team) => [team.id, team]));
+
+    const playersByLineup = new Map(
+      lineups.map(({ id, players }) => [id, players.getItems().map(({ name }) => ({ name }))]),
     );
 
-    return rows.map((row) => ({
-      lastmod: contentLastmod(row.updatedAt, row.endAt),
+    return matchRows.parse(rows).map((row) => ({
+      lastmod: contentLastmod(row.updated_at, row.end_at),
       name: row.name,
-      participants: row.participants.getItems().map(({ team, players }) => ({
-        players: players.getItems().map(({ name }) => ({ name })),
-        team: team ? { name: teamNameAt(team, row.beginAt ?? row.tournament.beginAt) } : null,
-      })),
-      publicId: row.publicId,
+      participants: row.participants.map(({ id, teamId }) => {
+        const team = teamId === null ? undefined : teamsById.get(teamId);
+
+        return {
+          players: team ? [] : (playersByLineup.get(id) ?? []),
+          team: team ? { name: teamNameAt(team, row.played_at) } : null,
+        };
+      }),
+      publicId: row.public_id,
       status: row.status,
-      tournament: { event: { slug: row.tournament.event.slug }, slug: row.tournament.slug },
-    }));
+      tournament: { event: { slug: row.event_slug }, slug: row.stage_slug },
+    })) satisfies MatchSitemapRow[];
   }
 
   async playerSlugs() {

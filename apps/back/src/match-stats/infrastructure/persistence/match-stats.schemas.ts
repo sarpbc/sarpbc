@@ -48,6 +48,14 @@ export const MatchGameReplaySchema = defineEntity({
   uniques: [{ properties: ["ballchasingId"] }, { properties: ["game", "position"] }],
 });
 
+// WARNING: numeric keeps the figure Ballchasing sent and adds up exactly; a float column would make a rating depend on the order its games are read in.
+const ballchasingStat = (path: string) =>
+  p
+    .decimal("number")
+    .columnType("numeric")
+    .nullable()
+    .generated(`((ballchasing_stats #>> '{${path}}')::numeric) stored`);
+
 export const MatchGamePlayerSchema = defineEntity({
   class: MatchGamePlayer,
   indexes: [{ properties: ["replay"] }, { properties: ["player"] }],
@@ -56,11 +64,19 @@ export const MatchGamePlayerSchema = defineEntity({
     assists: p.integer(),
     averageBoost: p.float().nullable(),
     averageSpeed: p.float().nullable(),
+    ballchasingDemolitionsTaken: ballchasingStat("demo,taken"),
+    ballchasingGoalsConcededAsLastDefender: ballchasingStat(
+      "positioning,goals_against_while_last_defender",
+    ),
+    ballchasingSecondsBehindBall: ballchasingStat("positioning,time_behind_ball"),
+    ballchasingSecondsOffensiveThird: ballchasingStat("positioning,time_offensive_third"),
+    ballchasingSmallPadsStolen: ballchasingStat("boost,count_stolen_small"),
     ballchasingStats: p.json().$type<BallchasingPlayerStats>().nullable(),
     bigPads: p.integer().nullable(),
     demolitions: p.integer(),
     demolitionsTaken: p.integer().nullable(),
     goals: p.integer(),
+    hasBallchasingStats: p.boolean().generated("(ballchasing_stats is not null) stored"),
     heatmap: p.json().$type<number[]>().nullable(),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
     kickoffFirstTouches: p.integer().nullable(),
