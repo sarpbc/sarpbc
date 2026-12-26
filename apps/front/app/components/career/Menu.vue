@@ -78,5 +78,7 @@ const FEATURES = [
         </div>
       </li>
     </ul>
+
+    <CareerFaqSection />
   </div>
 </template>

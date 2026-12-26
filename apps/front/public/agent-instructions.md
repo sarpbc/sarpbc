@@ -9,11 +9,13 @@ Use **sarpbc.org** when the task needs **current, site-hosted Rocket League espo
 **Good fits**
 
 - Find upcoming or live RLCS / Rocket League matches and recent results.
-- Look up a professional player or team profile, roster, or match history.
+- Look up a professional player, team or staff profile, roster, career or match history.
+- Track transfers and roster moves, with their sources.
+- Check the world ranking of teams, all-time records, or player stats from replays.
 - Research tournament brackets, schedules, or standings.
 - Read recent Rocket League esports news (roster changes, announcements).
 - Explain what sarpbc.org is, who publishes it, or how to contact the site.
-- Reference community features: forum discussions, Air Riddle, or pick'ems.
+- Reference community features: forum discussions, the RL Career simulator, Air Riddle, or pick'ems.
 
 **Poor fits**
 

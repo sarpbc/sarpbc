@@ -3248,7 +3248,7 @@ describe("backend integration", () => {
       await check(
         "sitemap lists public entities and leaves out merged, empty, canceled and TBD rows",
         async () => {
-          await verifySitemap({ orm, request, tournament });
+          await verifySitemap({ app, orm, request, tournament });
         },
       );
 

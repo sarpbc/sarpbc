@@ -73,6 +73,16 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return await this.client.get(key);
   }
 
+  async hashGet(key: string, fields: readonly string[]) {
+    return fields.length === 0 ? [] : await this.client.hmget(key, ...fields);
+  }
+
+  async hashSet(key: string, entries: ReadonlyMap<string, string>) {
+    if (entries.size > 0) {
+      await this.client.hset(key, entries);
+    }
+  }
+
   async delete(key: string) {
     return await this.client.del(key);
   }

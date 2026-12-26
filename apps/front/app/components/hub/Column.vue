@@ -1,7 +1,12 @@
 <script setup lang="ts">
 type HubColumnVariant = "rail" | "main";
 
-const { variant = "main", class: className = null } = defineProps<{
+const {
+  as = "div",
+  variant = "main",
+  class: className = null,
+} = defineProps<{
+  as?: string;
   variant?: HubColumnVariant;
   class?: string | null;
 }>();
@@ -26,7 +31,7 @@ const variantClass = computed(() => {
 </script>
 
 <template>
-  <div :class="['flex w-full min-w-0 flex-col', variantClass, className]">
+  <component :is="as" :class="['flex w-full min-w-0 flex-col', variantClass, className]">
     <slot />
-  </div>
+  </component>
 </template>

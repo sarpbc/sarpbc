@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { forumPostPath, forumPostSlug, playerStatsPath } from "@sarpbc/utils";
 import { z } from "zod";
-import type { Orm, Request } from "./support.mts";
+import { byText } from "./support.mts";
+import type { Application, Orm, Request } from "./support.mts";
 
 export interface SitemapContext {
+  app: Application;
   orm: Orm;
   request: Request;
   tournament: { id: string; slug: string; event: { slug: string } };
@@ -20,8 +22,105 @@ const rankedPlayers = z.object({
 
 const sitemapEntries = z.array(z.object({ lastmod: z.string().nullable(), path: z.string() }));
 
-export const verifySitemap = async ({ orm, request, tournament }: SitemapContext) => {
+interface PageChangesContext extends Pick<SitemapContext, "app" | "orm" | "tournament"> {
+  coachingId: string;
+  finishedId: string;
+  matchIds: string[];
+  mergedPlayerSlugs: string[];
+  noTeamsId: string;
+  sideSlugs: string[];
+  stageId: string;
+  teamSlug: string;
+  winnerId: string;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+const byNumber = (a: number, b: number) => a - b;
+
+const verifyPageChanges = async ({
+  app,
+  coachingId,
+  finishedId,
+  matchIds,
+  mergedPlayerSlugs,
+  noTeamsId,
+  orm,
+  sideSlugs,
+  stageId,
+  teamSlug,
+  tournament,
+  winnerId,
+}: PageChangesContext) => {
+  const { SitemapStore } =
+    await import("../../src/sitemap/infrastructure/persistence/sitemap.store.ts");
+
+  const { RedisService } = await import("../../src/infrastructure/redis/redis.service.ts");
+
+  const store = new SitemapStore(orm.em.fork());
+  const beforeWrites = new Date(Date.now() - HOUR_MS);
+  const afterWrites = new Date(Date.now() + HOUR_MS);
+  const touchedMatches = await store.touchedMatches(beforeWrites);
+  const touchedIds = new Set(touchedMatches.map(({ id }) => id));
+
+  assert.deepEqual(
+    matchIds.filter((id) => !touchedIds.has(id)),
+    [],
+    "every match written within the hour is touched",
+  );
+
+  const touchedFinished = touchedMatches.find(({ id }) => id === finishedId);
+  assert.equal(touchedFinished?.status, "finished");
+  assert.equal(touchedFinished?.winnerId, winnerId);
+  assert.deepEqual(touchedFinished?.scores.toSorted(byNumber), [1, 4]);
+  assert.deepEqual(touchedFinished?.teamSlugs.toSorted(byText), sideSlugs.toSorted(byText));
+  assert.equal(touchedFinished?.tournament.event.slug, tournament.event.slug);
+  assert.deepEqual(touchedMatches.find(({ id }) => id === noTeamsId)?.teamSlugs, []);
+
+  assert.deepEqual(
+    await store.touchedMatches(afterWrites),
+    [],
+    "a match written before the window is left out",
+  );
+
+  const touchedStages = await store.touchedStages(beforeWrites);
+  const touchedStage = touchedStages.find(({ id }) => id === stageId);
+  assert.equal(touchedStage?.eventSlug, tournament.event.slug);
+  assert.equal(touchedStage?.slug, tournament.slug);
+  assert.equal(touchedStage?.hasMatches, true);
+  assert.equal(touchedStage?.beginAt?.toISOString(), "2026-01-10T12:00:00.000Z");
+  assert.deepEqual(await store.touchedStages(afterWrites), []);
+
+  const contractRows = await store.contracts();
+  const coachingRow = contractRows.find(({ id }) => id === coachingId);
+  assert.equal(coachingRow?.playerSlug, "sitemap-coach");
+  assert.equal(coachingRow?.teamSlug, teamSlug);
+  assert.equal(coachingRow?.role, "coach");
+  assert.equal(coachingRow?.endDate, null);
+  assert.equal(coachingRow?.startDate.toISOString().slice(0, 10), "2000-01-01");
+  const mergedSlugs = new Set(mergedPlayerSlugs);
+
+  assert.ok(
+    contractRows.every(({ playerSlug }) => !mergedSlugs.has(playerSlug)),
+    "a merged player's contracts moved to the kept player",
+  );
+
+  const redis = app.get(RedisService);
+  const key = `integration:${randomUUID()}`;
+  assert.deepEqual(await redis.hashGet(key, ["first", "never-written"]), [null, null]);
+  await redis.hashSet(key, new Map([["first", "old"]]));
+  await redis.hashSet(key, new Map([["first", "new"]]));
+  assert.deepEqual(await redis.hashGet(key, ["first"]), ["new"]);
+  assert.deepEqual(await redis.hashGet(key, []), []);
+  await redis.hashSet(key, new Map());
+  await redis.delete(key);
+};
+
+export const verifySitemap = async ({ app, orm, request, tournament }: SitemapContext) => {
   const { Match } = await import("../../src/tournament/infrastructure/persistence/match.entity.ts");
+
+  const { MatchResult } =
+    await import("../../src/tournament/infrastructure/persistence/match-result.entity.ts");
 
   const { Tournament } =
     await import("../../src/tournament/infrastructure/persistence/tournament.entity.ts");
@@ -74,6 +173,17 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
   const finished = addMatch("Sitemap Finished", "finished", participants.slice(0, 2));
   const finishedEndAt = new Date("2021-03-14T20:00:00.000Z");
   finished.endAt = finishedEndAt;
+  const [, winner] = participants;
+  finished.winner = winner;
+
+  const finishedResults = [1, 4].map((score, side) => {
+    const result = new MatchResult();
+    Object.assign(result, { match: finished, participant: participants[side], score });
+
+    return result;
+  });
+
+  em.persist(finishedResults);
   const emptyPlayer = new Player();
   Object.assign(emptyPlayer, { name: "Sitemap Empty Player", slug: "sitemap-empty-player" });
   em.persist(emptyPlayer);
@@ -197,7 +307,23 @@ export const verifySitemap = async ({ orm, request, tournament }: SitemapContext
 
   await request("GET", "/sitemap/bogus", undefined, undefined, 404);
 
+  await verifyPageChanges({
+    app,
+    coachingId: coaching.id,
+    finishedId: finished.id,
+    matchIds: [listed, noTeams, oneTeam, tbd, canceled, finished].map(({ id }) => id),
+    mergedPlayerSlugs: mergedPlayers.map(({ slug }) => slug),
+    noTeamsId: noTeams.id,
+    orm,
+    sideSlugs: participants.slice(0, 2).flatMap(({ team }) => (team ? [team.slug] : [])),
+    stageId: stage.id,
+    teamSlug,
+    tournament,
+    winnerId: winner.id,
+  });
+
   em.remove([
+    ...finishedResults,
     listed,
     noTeams,
     oneTeam,

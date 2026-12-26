@@ -4,7 +4,7 @@
       "career": {
         "seo": {
           "title": "RL Career : Simulateur de Carrière Rocket League",
-          "description": "Simulateur de carrière Rocket League gratuit : choisissez votre région et votre style, faites les bons choix, qualifiez-vous pour les Majors et les Worlds."
+          "description": "Un mode carrière gratuit pour Rocket League, créé par des fans et joué en texte : choisissez région et style, qualifiez-vous pour les Majors et les Worlds."
         },
         "menu": {
           "tagline": "Construisez une carrière pro sur Rocket League, de votre premier split jusqu'à la retraite.",
@@ -29,6 +29,25 @@
               "title": "Classement mondial",
               "description": "Grimpez dans un classement de 16 équipes et de leurs joueurs."
             }
+          }
+        },
+        "faq": {
+          "title": "Questions fréquentes",
+          "careerMode": {
+            "question": "Y a-t-il un mode carrière dans Rocket League ?",
+            "answer": "Non, Rocket League n'a pas de mode carrière officiel. RL Career est un simulateur gratuit créé par des fans sur sarpbc.org : vous jouez une carrière pro en texte, de votre premier split jusqu'à la retraite. Il n'est ni développé ni approuvé par Psyonix ou Epic Games."
+          },
+          "free": {
+            "question": "RL Career est-il gratuit, et faut-il un compte ?",
+            "answer": "RL Career est gratuit. Il se joue dans votre navigateur, sans compte et sans téléchargement. Votre carrière est enregistrée sur votre appareil : vous la reprenez depuis le même navigateur."
+          },
+          "course": {
+            "question": "Comment se déroule une carrière ?",
+            "answer": "Vous choisissez une région, un pays, un style de jeu et un parcours, puis vous enchaînez les saisons. Chaque saison compte deux splits, avec chacun trois tournois régionaux et un Major, puis le championnat du monde. Entre les tournois, vos choix font varier votre niveau, votre forme et votre moral. À chaque intersaison, vous prolongez avec votre équipe, signez ailleurs ou prenez votre retraite."
+          },
+          "languages": {
+            "question": "Dans quelles langues RL Career est-il disponible ?",
+            "answer": "RL Career est disponible en français, anglais, portugais du Brésil, espagnol et allemand."
           }
         },
         "onboarding": {

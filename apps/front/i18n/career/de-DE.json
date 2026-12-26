@@ -4,7 +4,7 @@
       "career": {
         "seo": {
           "title": "RL Career: textbasierter Rocket-League-Karrieresimulator",
-          "description": "Kostenloser Rocket-League-Karrieresimulator: Wähle Region und Spielstil, triff Entscheidungen, qualifiziere dich für Majors und Worlds und erklimme die Weltrangliste."
+          "description": "Kostenloser Karrieremodus für Rocket League von Fans, in Textform: Wähle Region und Spielstil, qualifiziere dich für Majors und Worlds, erklimme die Weltrangliste."
         },
         "menu": {
           "tagline": "Baue eine Profikarriere in Rocket League auf, vom ersten Split bis zum Karriereende.",
@@ -29,6 +29,25 @@
               "title": "Weltrangliste",
               "description": "Steig in einer Rangliste aus 16 Teams und ihren Spielern auf."
             }
+          }
+        },
+        "faq": {
+          "title": "Häufige Fragen",
+          "careerMode": {
+            "question": "Gibt es in Rocket League einen Karrieremodus?",
+            "answer": "Nein, Rocket League hat keinen offiziellen Karrieremodus. RL Career ist ein kostenloser, von Fans entwickelter Simulator auf sarpbc.org: Du spielst eine Profikarriere in Textform, vom ersten Split bis zum Karriereende. Er wird weder von Psyonix noch von Epic Games entwickelt oder unterstützt."
+          },
+          "free": {
+            "question": "Ist RL Career kostenlos, und brauche ich ein Konto?",
+            "answer": "RL Career ist kostenlos. Es läuft im Browser, ohne Konto und ohne Download. Deine Karriere wird auf deinem Gerät gespeichert, du setzt sie also im selben Browser fort."
+          },
+          "course": {
+            "question": "Wie läuft eine Karriere ab?",
+            "answer": "Du wählst eine Region, ein Land, einen Spielstil und einen Weg und spielst dann Saison für Saison. Jede Saison hat zwei Splits mit je drei Regionals und einem Major, danach folgt die Weltmeisterschaft. Zwischen den Turnieren verändern deine Entscheidungen Rating, Form und Moral. In jeder Offseason verlängerst du bei deinem Team, wechselst das Team oder beendest deine Karriere."
+          },
+          "languages": {
+            "question": "In welchen Sprachen gibt es RL Career?",
+            "answer": "RL Career gibt es auf Deutsch, Englisch, Französisch, brasilianischem Portugiesisch und Spanisch."
           }
         },
         "onboarding": {

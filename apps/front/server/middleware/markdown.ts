@@ -97,6 +97,7 @@ const sendMarkdown = async (event: H3Event, htmlPath: string, search: string) =>
         exclude: [
           "header",
           "footer",
+          "aside",
           "form",
           "script",
           "style",
