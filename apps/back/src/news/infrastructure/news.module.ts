@@ -17,14 +17,15 @@ import { R2Service } from "../../storage/infrastructure/r2.service";
 import { StorageModule } from "../../storage/infrastructure/storage.module";
 import { MikroNewsStore } from "./persistence/news.store";
 import { transactionalNews } from "./composition";
-import { IndexNowService } from "./indexnow.service";
+import { IndexNowModule } from "../../infrastructure/indexnow/indexnow.module";
+import { IndexNowService } from "../../infrastructure/indexnow/indexnow.service";
+import { NewsIndexNow } from "./news-indexnow";
 
 @Module({
   controllers: [NewsController, NewsNoteController],
   exports: [NewsService, NewsNoteService],
-  imports: [ReplyModule, StorageModule],
+  imports: [ReplyModule, StorageModule, IndexNowModule],
   providers: [
-    IndexNowService,
     NewsTweetBackfill,
     {
       inject: [EntityManager],
@@ -38,10 +39,16 @@ import { IndexNowService } from "./indexnow.service";
       useFactory: (
         em: EntityManager,
         replies: ReplyService,
-        indexing: IndexNowService,
+        indexNow: IndexNowService,
         tweets: TweetEmbedService,
       ) =>
-        new NewsService(new MikroNewsStore(em), transactionalNews(em), replies, indexing, tweets),
+        new NewsService(
+          new MikroNewsStore(em),
+          transactionalNews(em),
+          replies,
+          new NewsIndexNow(indexNow),
+          tweets,
+        ),
     },
     {
       inject: [EntityManager, R2Service],

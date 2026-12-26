@@ -64,7 +64,10 @@ const tournamentEntries = (stages: StageSitemapRow[]) => {
   ] satisfies SitemapEntry[];
 };
 
-const isListedMatch = ({ status, participants }: MatchSitemapRow) =>
+export const isListedMatch = ({
+  status,
+  participants,
+}: Pick<MatchSitemapRow, "status" | "participants">) =>
   status !== "canceled" &&
   participants.filter((participant) => isKnownTeamName(participantName(participant))).length === 2;
 
