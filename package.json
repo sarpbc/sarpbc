@@ -28,13 +28,13 @@
     "typecheck": "pnpm typecheck:scripts && turbo run typecheck"
   },
   "devDependencies": {
-    "@interfere/landmines": "0.4.0",
-    "@oxlint/plugins": "1.98.0",
+    "@interfere/landmines": "0.5.0",
+    "@oxlint/plugins": "1.99.0",
     "@types/node": "catalog:",
     "lefthook": "^2.3.3",
     "only-allow": "^1.2.2",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "turbo": "^2.11.17",
     "typescript": "catalog:",
