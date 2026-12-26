@@ -11,6 +11,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const HARDWARE_ENCODERS: [&str; 3] = ["h264_nvenc", "h264_amf", "h264_qsv"];
 const SOFTWARE_ENCODER: &str = "h264_mf";
 const FIT_1080P: &str = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1";
+const MONTAGE_FRAME_RATE: u32 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -86,14 +87,15 @@ pub struct MontageJob<'a> {
     pub sources: &'a [PathBuf],
 }
 
-/// Fits every clip in 1920x1080 and plays them one after the other.
+/// Fits every clip in 1920x1080 at 60 frames per second and plays them one after the other.
 pub fn montage_graph(sources: usize) -> String {
     let mut graph = String::new();
     let mut joined = String::new();
 
     for index in 0..sources {
+        // WARNING: clips of different frame rates join into a variable one, which the Media Foundation encoder refuses.
         graph.push_str(&format!(
-            "[{index}:v]{FIT_1080P}[v{index}];[{index}:a]aresample=48000[a{index}];"
+            "[{index}:v]{FIT_1080P},fps={MONTAGE_FRAME_RATE}[v{index}];[{index}:a]aresample=48000[a{index}];"
         ));
         joined.push_str(&format!("[v{index}][a{index}]"));
     }
