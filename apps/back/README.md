@@ -59,7 +59,7 @@ docker compose -f docker-compose.local.yml exec -T postgresdb psql -U sarpbc -d 
 
 ## Tests
 
-Vitest runs unit, HTTP smoke, and PostgreSQL/Redis integration tests as separate projects. SWC preserves the NestJS decorator metadata used by the HTTP tests.
+Vitest runs unit, HTTP smoke, and PostgreSQL/Redis integration tests as separate projects. Vitest reads the decorator options of `tsconfig.json`, so the HTTP tests run with the NestJS decorator metadata.
 
 ```bash
 pnpm --filter back test
