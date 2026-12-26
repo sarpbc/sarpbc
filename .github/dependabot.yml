@@ -12,8 +12,7 @@ updates:
       template: "chore/{name}"
     ignore:
       # TypeScript 7 drops the JS API that vue-tsc, apps/back/scripts/check-architecture.mts and
-      # check-http-contract.mts use, and the deprecated options in apps/back/tsconfig.json
-      # (moduleResolution node, ignoreDeprecations).
+      # check-http-contract.mts use.
       - dependency-name: typescript
         versions: [">=7"]
     groups:
