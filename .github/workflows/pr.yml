@@ -27,6 +27,8 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       admin: ${{ steps.filter.outputs.admin }}
+      catalog: ${{ steps.filter.outputs.catalog }}
+      clipper: ${{ steps.filter.outputs.clipper }}
       replay-worker: ${{ steps.filter.outputs.replay-worker }}
     steps:
       - name: Checkout
@@ -78,6 +80,26 @@ jobs:
               - '.github/workflows/**'
             admin:
               - 'apps/admin/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - '.nvmrc'
+              - '.npmrc'
+              - '.github/workflows/**'
+            catalog:
+              - 'apps/catalog/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - '.nvmrc'
+              - '.npmrc'
+              - '.github/workflows/**'
+            clipper:
+              - 'apps/clipper/**'
               - 'packages/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -339,6 +361,75 @@ jobs:
           CI: true
           NODE_OPTIONS: --max-old-space-size=8192
 
+  catalog:
+    name: Catalog typecheck and build
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.catalog == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm --filter catalog run typecheck
+
+      - name: Build
+        run: pnpm --filter catalog run build
+
+  clipper:
+    name: Clipper typecheck, build and tests
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.clipper == 'true') }}
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm --filter clipper run typecheck
+
+      # The Rust crate embeds this build.
+      - name: Build
+        run: pnpm --filter clipper run build
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: apps/clipper/src-tauri
+
+      - name: Rust format
+        working-directory: apps/clipper/src-tauri
+        run: cargo fmt --check
+
+      - name: Rust tests
+        run: pnpm --filter clipper run test
+
   replay-worker:
     name: Replay worker checks
     needs: changes
@@ -364,7 +455,7 @@ jobs:
 
   ci:
     name: CI
-    needs: [changes, quality, backend, back-image, frontend, admin, replay-worker]
+    needs: [changes, quality, backend, back-image, frontend, admin, catalog, clipper, replay-worker]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -394,6 +485,8 @@ jobs:
           check back-image "${{ needs.back-image.result }}"
           check frontend "${{ needs.frontend.result }}"
           check admin "${{ needs.admin.result }}"
+          check catalog "${{ needs.catalog.result }}"
+          check clipper "${{ needs.clipper.result }}"
           check replay-worker "${{ needs.replay-worker.result }}"
 
           if [ "$EVENT_NAME" = "push" ]; then
