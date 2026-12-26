@@ -4,7 +4,7 @@
       "career": {
         "seo": {
           "title": "RL Career: simulador de carrera de Rocket League en texto",
-          "description": "Simulador de carrera de Rocket League gratis: elige región y estilo, toma decisiones que cambian tu forma, clasifícate para los Majors y el Mundial."
+          "description": "Un modo carrera gratuito para Rocket League, creado por fans y jugado en texto: elige región y estilo, clasifícate para los Majors y el Mundial."
         },
         "menu": {
           "tagline": "Construye una carrera profesional en Rocket League, desde tu primer split hasta tu retirada.",
@@ -29,6 +29,25 @@
               "title": "Ranking mundial",
               "description": "Escala en un ranking de 16 equipos y sus jugadores."
             }
+          }
+        },
+        "faq": {
+          "title": "Preguntas frecuentes",
+          "careerMode": {
+            "question": "¿Hay un modo carrera en Rocket League?",
+            "answer": "No, Rocket League no tiene un modo carrera oficial. RL Career es un simulador gratuito creado por fans en sarpbc.org: juegas una carrera profesional en texto, desde tu primer split hasta tu retirada. No está desarrollado ni respaldado por Psyonix ni por Epic Games."
+          },
+          "free": {
+            "question": "¿RL Career es gratis? ¿Necesito una cuenta?",
+            "answer": "RL Career es gratis. Se juega en el navegador, sin cuenta y sin descargar nada. Tu carrera se guarda en tu dispositivo, así que la continúas desde el mismo navegador."
+          },
+          "course": {
+            "question": "¿Cómo se desarrolla una carrera?",
+            "answer": "Eliges una región, un país, un estilo de juego y una trayectoria, y juegas temporada tras temporada. Cada temporada tiene dos splits, cada uno con tres regionales y un Major, y después el Mundial. Entre torneos, tus decisiones cambian tu rating, tu forma y tu moral. En cada pretemporada renuevas con tu equipo, fichas por otro o te retiras."
+          },
+          "languages": {
+            "question": "¿En qué idiomas está disponible RL Career?",
+            "answer": "RL Career está disponible en español, inglés, francés, portugués de Brasil y alemán."
           }
         },
         "onboarding": {
