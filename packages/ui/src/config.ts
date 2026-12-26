@@ -1,5 +1,4 @@
 import type { NuxtI18nOptions } from "@nuxtjs/i18n";
-// WARNING: nuxt.config loads this file through jiti, which resolves @sarpbc/utils to its unbuilt dist in the Docker build. Import types only.
 import type { UiLocale } from "@sarpbc/utils/locale";
 
 export const DEFAULT_API_BASE = "https://api.sarpbc.org";
