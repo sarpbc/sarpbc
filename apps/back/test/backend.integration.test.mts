@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import nodePath from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { mapSequentially } from "../src/common/application/sequentially.ts";
+import { mikroOrmEntities } from "../src/mikro-orm.entities.ts";
 import type { TournamentQueries } from "../src/tournament/application/ports.ts";
 import { TOURNAMENT_QUERIES } from "../src/tournament/infrastructure/competition-queries.tokens.ts";
 import { verifyCompetitionImport } from "./scenarios/competition-import.mts";
@@ -345,7 +346,7 @@ describe("backend integration", () => {
       const { FastifyAdapter } = await import("@nestjs/platform-fastify");
       const { MikroORM } = await import("@mikro-orm/postgresql");
       const { SchedulerRegistry } = await import("@nestjs/schedule");
-      const { RequestContext, TransactionContext } = await import("@mikro-orm/core");
+      const { EntitySchema, RequestContext, TransactionContext } = await import("@mikro-orm/core");
       const { AppModule } = await import("../src/app.module.ts");
       const { configureApp } = await import("../src/configure-app.ts");
 
@@ -467,6 +468,16 @@ describe("backend integration", () => {
           assert.deepEqual(await migrator.up(), []);
         },
       );
+      await check("the production bundle keeps the entity names of the sources", async () => {
+        const bundle = z
+          .object({ default: z.object({ entities: z.array(z.instanceof(EntitySchema)) }) })
+          .parse(await import(nodePath.resolve(root, "dist/mikro-orm.config.js")));
+
+        assert.deepEqual(
+          bundle.default.entities.map((entity) => entity.meta.className),
+          mikroOrmEntities.map((entity) => entity.meta.className),
+        );
+      });
       await app.init();
       await app.getHttpAdapter().getInstance().ready();
 

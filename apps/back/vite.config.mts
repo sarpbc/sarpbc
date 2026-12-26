@@ -16,8 +16,14 @@ const migrationEntries = Object.fromEntries(
 export default defineConfig({
   build: {
     rolldownOptions: {
-      input: { main: "src/main.ts", migrate: "src/migrate.ts", ...migrationEntries },
-      output: { entryFileNames: "[name].js" },
+      input: {
+        main: "src/main.ts",
+        migrate: "src/migrate.ts",
+        "mikro-orm.config": "src/mikro-orm.config.ts",
+        ...migrationEntries,
+      },
+      // WARNING: MikroORM derives entity and table names from class names; without keepNames the bundler renames colliding classes (Tournament$1).
+      output: { entryFileNames: "[name].js", keepNames: true },
     },
     sourcemap: true,
     ssr: true,
