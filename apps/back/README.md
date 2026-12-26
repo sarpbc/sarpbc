@@ -26,6 +26,10 @@ The HTTP server trusts loopback and private-network proxies, then keys the defau
 
 Bring your own third-party keys (PandaScore, Google and Twitch OAuth, Cloudflare Images). See root [README.md](../../README.md).
 
+## Build
+
+`pnpm --filter back build` type-checks the sources, then bundles them with Vite. `dist/` holds ES modules: `main.js`, `migrate.js`, one file per migration and the chunks they share. The `@sarpbc/*` sources are part of the bundle. Packages listed in `dependencies` are loaded from `node_modules` at runtime; every other import is bundled. Production runs with `--enable-source-maps`, so stack traces point to the TypeScript sources. `pnpm dev:back` rebuilds on every change and restarts the API.
+
 ## Database migrations
 
 MikroORM TypeScript migrations live in `src/infrastructure/database/migrations/`. The CLI and Docker entrypoint use the same migrations. Docker applies their compiled JavaScript files before starting the API.
