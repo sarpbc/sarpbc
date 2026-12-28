@@ -282,11 +282,6 @@ export class ManualTournamentService {
 
     return await this.detail(id);
   }
-  /**
-   * The stage winner is the participant trophies are read from.
-   * On a PandaScore stage a change needs a source and the sync keeps it; clearing hands it back.
-   * On a manual stage the winner is marked so a later PandaScore link does not replace it.
-   */
   async setWinner(id: string, participantId: string | null, sourceUrl?: string | null) {
     await this.transaction.run(async ({ tournaments }) => {
       const tournament = await requireTournament(tournaments, id);

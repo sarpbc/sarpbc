@@ -3,7 +3,6 @@ import { isNonEmptyString } from "./text";
 
 const MAX_SLUG_LENGTH = 120;
 
-/** A player URL slug: lowercase letters, digits and single hyphens, within the shared slug cap. */
 export const PLAYER_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 export const isPlayerSlug = (slug: string) =>
