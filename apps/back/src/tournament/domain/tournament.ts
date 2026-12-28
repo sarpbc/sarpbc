@@ -15,7 +15,8 @@ export type TournamentStaffField =
   | "event"
   | "format"
   | "participants"
-  | "hasBracket";
+  | "hasBracket"
+  | "winner";
 
 export class Tournament {
   id = v4();

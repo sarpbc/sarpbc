@@ -63,6 +63,11 @@ const fakeManualTournaments = (tournament: Tournament) => {
 
       return tournament;
     },
+    setWinner: async (...args: Parameters<ManualTournaments["setWinner"]>) => {
+      record("setWinner", ...args);
+
+      return tournament;
+    },
     update: async (...args: Parameters<ManualTournaments["update"]>) => {
       record("update", ...args);
 
@@ -74,6 +79,7 @@ const fakeManualTournaments = (tournament: Tournament) => {
 const services = () => ({
   manualTournamentService: {
     create: vi.fn<WriteToolServices["manualTournamentService"]["create"]>(),
+    setWinner: vi.fn<WriteToolServices["manualTournamentService"]["setWinner"]>(),
     update: vi.fn<WriteToolServices["manualTournamentService"]["update"]>(),
   },
   newsService: {
@@ -593,5 +599,72 @@ describe("bracket tools", () => {
     expect(body).toMatchObject({
       matches: [{ previousMatches: [{ previousMatchId: "semi-1", slot: 0, type: "winner" }] }],
     });
+  });
+});
+
+describe("set_tournament_winner", () => {
+  const sourceUrl = "https://www.rocketleague.com/en/news/rlcs-official-rules";
+  const participantId = "59f3dff8-81cc-4aed-b3af-10df7ae21d69";
+
+  it("sets the winner and can clear it", async () => {
+    const { known, manualTournamentService, registered } = setupCreateMatch();
+    const winner = known.tournament?.participants[0] ?? null;
+
+    if (known.tournament && winner) {
+      known.tournament.winner = winner;
+    }
+
+    const tool = registered("set_tournament_winner");
+
+    const run = async (args: {
+      participantId: string | null;
+      sourceUrl?: string;
+      tournamentId: string;
+    }) => await tool.run({ email: "staff@test.com", id: "u1", role: "admin" }, args);
+
+    const set = jsonOf(await run({ participantId, sourceUrl, tournamentId: "cup" }));
+
+    expect(manualTournamentService.calls).toContainEqual({
+      args: ["cup", participantId, sourceUrl],
+      method: "setWinner",
+    });
+    expect(set).toMatchObject({
+      id: "cup",
+      name: "Coupe",
+      source: "manual",
+      url: "https://sarpbc.test/tournaments/cdf/coupe",
+      winnerId: "p-kc",
+    });
+
+    if (known.tournament) {
+      known.tournament.winner = null;
+    }
+
+    const cleared = jsonOf(await run({ participantId: null, tournamentId: "cup" }));
+
+    expect(manualTournamentService.calls).toContainEqual({
+      args: ["cup", null, undefined],
+      method: "setWinner",
+    });
+    expect(cleared).toMatchObject({ winnerId: null });
+  });
+
+  it("rejects a non-uuid participant and a journalist", async () => {
+    const { manualTournamentService, registered } = setupCreateMatch("manual", "journalist");
+    const tool = registered("set_tournament_winner");
+    const schema = z.object(tool.inputSchema);
+
+    expect(schema.safeParse({ participantId: "vitality", tournamentId: "cup" }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ participantId: null, tournamentId: "cup" }).success).toBe(true);
+
+    const refused = await tool.run(
+      { email: "staff@test.com", id: "u1", role: "journalist" },
+      { participantId, tournamentId: "cup" },
+    );
+
+    expect(refused.isError).toBe(true);
+    expect(manualTournamentService.calls).toStrictEqual([]);
   });
 });

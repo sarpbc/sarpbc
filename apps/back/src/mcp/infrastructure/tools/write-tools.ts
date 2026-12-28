@@ -70,7 +70,7 @@ export interface WriteToolServices {
     | "updateMatch"
     | "setForfeit"
   >;
-  manualTournamentService: Pick<ManualTournamentService, "create" | "update">;
+  manualTournamentService: Pick<ManualTournamentService, "create" | "update" | "setWinner">;
   pandascoreTournamentSync: Pick<
     SyncPandascoreTournamentUseCase,
     "execute" | "executeByPandascoreId"
@@ -535,6 +535,43 @@ export const writeTools = ({
       }),
     },
     name: "update_tournament",
+    permission: "tournaments.manage",
+    write: true,
+  }),
+
+  defineTool({
+    description:
+      "Set or clear the winner of a tournament stage. Pass the tournament participant UUID from get_tournament, or null to clear the winner. The participant must belong to the stage. Team and player trophies are read from this winner. On a manual stage the winner is kept if the stage is later linked to PandaScore. On a PandaScore stage, changing the winner needs a sourceUrl (or a source already recorded on the stage) and later syncs keep it; null hands the winner back to the sync. start.gg stages are not returned by get_tournament.",
+    handler: async ({ tournamentId, participantId, sourceUrl }) => {
+      const tournament = await manualTournamentService.setWinner(
+        tournamentId,
+        participantId,
+        sourceUrl,
+      );
+
+      return {
+        entityId: tournament.id,
+        result: {
+          id: tournament.id,
+          name: tournament.name,
+          source: tournament.source,
+          staffFields: tournament.staffFields,
+          url: tournamentUrl(tournament),
+          winnerId: tournament.winner?.id ?? null,
+        },
+      };
+    },
+    input: {
+      participantId: z
+        .uuid()
+        .nullable()
+        .describe("Tournament participant UUID of the winner, or null to clear it."),
+      sourceUrl: dataSourceUrlField(
+        "Public page the winner was taken from: the organiser's announcement, the official rules or a VOD. Required when changing the winner of a PandaScore stage. Never Liquipedia, a mirror of it or BLAST.tv.",
+      ).optional(),
+      tournamentId: z.string().min(1).describe("Tournament stage UUID."),
+    },
+    name: "set_tournament_winner",
     permission: "tournaments.manage",
     write: true,
   }),

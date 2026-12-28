@@ -424,7 +424,10 @@ const importExpectedRoster = async (
       tournamentId: tournament.id,
     });
 
-    if (roster.team.pandascoreId === command.winnerPandascoreTeamId) {
+    if (
+      !isStaffField(tournament, "winner") &&
+      roster.team.pandascoreId === command.winnerPandascoreTeamId
+    ) {
       tournament.winner = {
         createdAt: existingParticipant?.createdAt ?? new Date(),
         id: participantId,

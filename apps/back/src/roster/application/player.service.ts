@@ -1,4 +1,4 @@
-import { toSlug } from "@sarpbc/utils";
+import { isPlayerSlug, toSlug } from "@sarpbc/utils";
 import { mapSequentially } from "../../common/application/sequentially";
 import { ConflictError } from "../../common/domain/errors/conflict-error";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
@@ -76,6 +76,25 @@ const replaceProfilePhoto = async (photos: PhotoWriter, player: Player, url: str
 
 const birthdayOf = (value: string) => (value === "" ? null : new Date(value));
 
+const PLAYER_SLUG_MESSAGE =
+  "A player slug is lowercase letters, digits and single hyphens, at most 120 characters.";
+
+const requireAvailableSlug = async (
+  players: Pick<PlayerQueries, "findBySlug">,
+  playerId: string,
+  slug: string,
+) => {
+  if (!isPlayerSlug(slug)) {
+    throw new InvalidInputError(PLAYER_SLUG_MESSAGE);
+  }
+
+  const taken = await players.findBySlug(slug);
+
+  if (taken !== null && taken.id !== playerId) {
+    throw new ConflictError(`A player with slug "${slug}" already exists`);
+  }
+};
+
 export class PlayerService {
   constructor(
     private readonly players: PlayerQueries,
@@ -134,10 +153,19 @@ export class PlayerService {
     });
   }
 
+  async assertSlugAvailable(playerId: string, slug: string) {
+    await requireAvailableSlug(this.players, playerId, slug);
+  }
+
   async update(id: string, dto: UpdatePlayerInput) {
     return await this.transaction.run(async ({ players, photos, teams }) => {
       const player = await requireUnmerged(players, id);
       const birthday = dto.birthday === undefined ? undefined : birthdayOf(dto.birthday);
+      const slug = dto.slug === undefined ? undefined : dto.slug.trim();
+
+      if (slug !== undefined && slug !== player.slug) {
+        await requireAvailableSlug(players, player.id, slug);
+      }
 
       if (player.pandascoreId !== null) {
         recordCorrection<PlayerStaffField>(
@@ -159,7 +187,7 @@ export class PlayerService {
         lastName: dto.lastName,
         name: dto.name,
         nationality: dto.nationality,
-        slug: dto.slug,
+        slug,
         status: dto.status,
       });
 

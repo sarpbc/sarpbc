@@ -123,7 +123,9 @@ export {
   eventSlug,
   forumPostSlug,
   isKnownTeamName,
+  isPlayerSlug,
   matchSlug,
+  PLAYER_SLUG_PATTERN,
   stageSlug,
   toSlug,
 } from "./entity-slug";

@@ -11,6 +11,7 @@ import type { PlayerStatus, RosterChange, RosterProposalStatus, StreamInput } fr
 import {
   MAX_LINEUP_PLAYERS,
   MAX_STREAMS,
+  PLAYER_SLUG_PATTERN,
   ROSTER_PROPOSAL_PERMISSIONS,
   STREAM_CHANNEL_MAX_LENGTH,
   TEAM_ALIAS_NAME_MAX_LENGTH,
@@ -162,6 +163,19 @@ const countrySchema = z
 
 const playerStatusSchema = z.enum(PLAYER_STATUSES).describe("Career status.");
 
+const playerSlugSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(
+    PLAYER_SLUG_PATTERN,
+    "Use a lowercase slug of letters, digits and single hyphens, at most 120 characters.",
+  )
+  .describe(
+    "URL slug, unique among players (for example tms). Once approved it replaces the current slug.",
+  );
+
 const LOGO_LIMITS = `at most ${MAX_TEAM_LOGO_BYTES / (1024 * 1024)} MB, at least ${MIN_TEAM_LOGO_PIXELS}x${MIN_TEAM_LOGO_PIXELS} pixels`;
 
 export interface RosterToolServices {
@@ -309,20 +323,29 @@ export const rosterTools = ({ rosterProposalService }: RosterToolServices) => {
 
     defineTool({
       description:
-        "Propose updating a player's name, country, or status. Use add_player_to_team and remove_player_from_team to change teams or roles.",
-      handler: async ({ playerId, name, country, status, sourceUrl }, user) => {
-        requireUpdateFields({ country, name, status });
+        "Propose updating a player's name, country, status, or URL slug. A slug is lowercase letters, digits and single hyphens and must not already belong to another player. Use add_player_to_team and remove_player_from_team to change teams or roles.",
+      handler: async ({ playerId, name, country, status, slug, sourceUrl }, user) => {
+        requireUpdateFields({ country, name, slug, status });
 
-        return await propose(
-          { kind: "update_player", name, nationality: country, playerId, status },
-          sourceUrl,
-          user.id,
-        );
+        const change: Extract<RosterChange, { kind: "update_player" }> = {
+          kind: "update_player",
+          name,
+          nationality: country,
+          playerId,
+          status,
+        };
+
+        if (slug !== undefined) {
+          change.slug = slug;
+        }
+
+        return await propose(change, sourceUrl, user.id);
       },
       input: {
         country: countrySchema.optional(),
         name: z.string().min(1).max(255).optional().describe("In-game name."),
         playerId: playerUuidField,
+        slug: playerSlugSchema.optional(),
         sourceUrl: sourceUrlSchema,
         status: playerStatusSchema.optional(),
       },

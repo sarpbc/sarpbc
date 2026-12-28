@@ -102,6 +102,34 @@ describe("PlayerService profile photos", () => {
     Object.assign(player, { pandascoreId: null, sourceUrl: null, staffFields: [] });
   });
 
+  it("rejects a slug that is malformed or already taken", async () => {
+    player.slug = "zen";
+
+    await expect(service.update(player.id, { slug: "Zen" })).rejects.toBeInstanceOf(
+      InvalidInputError,
+    );
+    expect(player.slug).toBe("zen");
+
+    const other = Object.assign(new Player(), { id: "other", slug: "vatira" });
+
+    scope.players.findBySlug = async (slug) => (slug === "vatira" ? other : null);
+
+    await expect(service.update(player.id, { slug: "vatira" })).rejects.toBeInstanceOf(
+      ConflictError,
+    );
+    expect(player.slug).toBe("zen");
+  });
+
+  it("keeps the current slug and saves a free one", async () => {
+    player.slug = "zen";
+
+    await service.update(player.id, { slug: "zen" });
+    expect(player.slug).toBe("zen");
+
+    await service.update(player.id, { slug: " first-killer " });
+    expect(player.slug).toBe("first-killer");
+  });
+
   it("rejects an unknown team on create and update like the contract writes do", async () => {
     await expect(service.create({ name: "Zen", teamId: "missing" })).rejects.toBeInstanceOf(
       UnprocessableError,

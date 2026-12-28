@@ -272,6 +272,7 @@
         "effectiveDate": "Effective date",
         "status": "Status",
         "name": "Name",
+        "slug": "URL slug",
         "nationality": "Country",
         "location": "Country",
         "imageUrl": "Logo",

@@ -54,6 +54,28 @@ describe("tournament source", () => {
     }).toThrow("source=pandascore");
   });
 
+  it("keeps a manual winner when the stage is claimed for PandaScore", () => {
+    const staffFields: TournamentStaffField[] = [];
+
+    const tournament = {
+      endAt: null,
+      hasBracket: false,
+      id: "t1",
+      pandascoreId: null,
+      source: "manual" as const,
+      staffFields,
+      winner: { id: "vitality" },
+    };
+
+    claimForPandascore(tournament, 42, new Date("2025-03-02T00:00:00Z"));
+
+    expect(tournament).toMatchObject({
+      pandascoreId: 42,
+      source: "pandascore",
+      staffFields: ["winner"],
+    });
+  });
+
   it("refuses to claim a synced or start.gg tournament", () => {
     const base = { endAt: null, hasBracket: false, id: "t1", pandascoreId: null, staffFields: [] };
     expect(() => {

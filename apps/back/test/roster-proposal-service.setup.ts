@@ -122,6 +122,7 @@ export const setupRosterProposalService = () => {
   const mergedPlayers = new Map<string, Player>();
 
   const players = {
+    assertSlugAvailable: async () => {},
     create: async () => Object.assign(new Player(), { id: "new-player" }),
     findById: async (id: string) =>
       mergedPlayers.get(id) ?? (id === "zen" || id === "zen-dup" ? zen : null),
@@ -134,8 +135,10 @@ export const setupRosterProposalService = () => {
     update: async () => zen,
   };
 
+  vi.spyOn(players, "assertSlugAvailable");
   vi.spyOn(players, "create");
   vi.spyOn(players, "joinTeam");
+  vi.spyOn(players, "update");
 
   const teams = {
     create: async ({ name }: { name: string }) => {
