@@ -29,6 +29,7 @@ export const claimForPandascore = (
     pandascoreId: number | null;
     endAt: Date | null;
     hasBracket: boolean;
+    winner?: { id: string } | null;
   } & StaffCorrected<TournamentStaffField>,
   pandascoreId: number,
   providerEndAt: Date | null,
@@ -48,6 +49,10 @@ export const claimForPandascore = (
 
   if (tournament.hasBracket) {
     markStaffFields(tournament, ["hasBracket"]);
+  }
+
+  if (tournament.winner !== null && tournament.winner !== undefined) {
+    markStaffFields(tournament, ["winner"]);
   }
 };
 

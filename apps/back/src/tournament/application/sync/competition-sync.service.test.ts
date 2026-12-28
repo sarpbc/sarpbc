@@ -562,6 +562,43 @@ describe("Competition synchronization", () => {
     });
   });
 
+  it("records the PandaScore winner and keeps one staff already set", async () => {
+    const recorded = await importedStage(
+      service.upsertTournament({
+        expectedRoster: [
+          { players: [], team: { name: "Winner", pandascoreId: 8, slug: "winner" } },
+        ],
+        name: "Playoffs",
+        pandascoreId: 42,
+        winnerPandascoreTeamId: 8,
+      }),
+    );
+
+    expect(recorded.winner?.id).toBe(store.savedParticipants.at(-1)?.id);
+
+    const winner = Object.assign(new TournamentParticipant(), { id: "vitality" });
+    store.seedStage(store.seedEvent({ id: "kept", slug: "kept" }), {
+      id: "playoffs",
+      name: "Playoffs",
+      pandascoreId: 7,
+      slug: "playoffs",
+      source: "pandascore",
+      staffFields: ["winner"],
+      winner,
+    });
+
+    const kept = await importedStage(
+      service.upsertTournament({
+        expectedRoster: [{ players: [], team: { name: "Other", pandascoreId: 9, slug: "other" } }],
+        name: "Playoffs",
+        pandascoreId: 7,
+        winnerPandascoreTeamId: 9,
+      }),
+    );
+
+    expect(kept.winner?.id).toBe("vitality");
+  });
+
   it("stores PandaScore final ranks as participant placements and clears missing ones", async () => {
     store.tournamentParticipants.push(
       Object.assign(new TournamentParticipant(), {

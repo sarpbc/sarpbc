@@ -133,7 +133,10 @@ export interface RosterProposalList {
   names: Record<string, string>;
 }
 
-type Players = Pick<PlayerService, "findById" | "create" | "update" | "joinTeam" | "leaveTeam">;
+type Players = Pick<
+  PlayerService,
+  "findById" | "create" | "update" | "joinTeam" | "leaveTeam" | "assertSlugAvailable"
+>;
 
 type Teams = Pick<TeamService, "findById" | "create" | "update" | "requireDeletable" | "delete">;
 
@@ -734,15 +737,21 @@ export class RosterProposalService {
         },
       },
       update_player: {
-        apply: async ({ playerId, name, nationality, status }, sourceUrl) =>
+        apply: async ({ playerId, name, nationality, slug, status }, sourceUrl) =>
           await idOf(
             this.players.update(playerId, {
               name,
               nationality,
+              slug,
               sourceUrl: nonBlank(sourceUrl),
               status,
             }),
           ),
+        check: async ({ playerId, slug }) => {
+          if (slug !== undefined) {
+            await this.players.assertSlugAvailable(playerId, slug);
+          }
+        },
       },
       update_team: {
         apply: async ({ teamId, name, location, imageUrl, active }, sourceUrl) =>

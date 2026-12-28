@@ -272,6 +272,7 @@
         "effectiveDate": "Date d'effet",
         "status": "Statut",
         "name": "Nom",
+        "slug": "Slug d’URL",
         "nationality": "Pays",
         "location": "Pays",
         "imageUrl": "Logo",

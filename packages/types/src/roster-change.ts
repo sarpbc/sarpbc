@@ -53,6 +53,7 @@ export type RosterChange =
       playerId: string;
       name?: string;
       nationality?: string;
+      slug?: string;
       status?: PlayerStatus;
     }
   | { kind: "create_team"; name: string; location?: string; imageUrl?: string }

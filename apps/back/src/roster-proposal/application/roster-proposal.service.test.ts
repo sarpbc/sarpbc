@@ -174,6 +174,25 @@ describe(RosterProposalService, () => {
     ).rejects.toThrow('was merged into "zen"');
   });
 
+  it("checks a player slug before recording it and applies the slug on approval", async () => {
+    const { id } = await service.propose(
+      { kind: "update_player", playerId: "zen", slug: "first-killer" },
+      source,
+      "journalist",
+    );
+
+    await service.approve(id, "admin");
+
+    expect(players.assertSlugAvailable).toHaveBeenCalledWith("zen", "first-killer");
+    expect(players.update).toHaveBeenCalledExactlyOnceWith("zen", {
+      name: undefined,
+      nationality: undefined,
+      slug: "first-killer",
+      sourceUrl: source,
+      status: undefined,
+    });
+  });
+
   it("applies the change with its source on approval", async () => {
     const { id } = await addZen();
 

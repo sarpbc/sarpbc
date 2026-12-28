@@ -5,6 +5,7 @@ import {
   allocateSlug,
   eventSlug,
   forumPostSlug,
+  isPlayerSlug,
   matchSlug,
   stageSlug,
   toSlug,
@@ -31,6 +32,20 @@ void describe("toSlug", () => {
     assert.ok(slug.length <= 120);
     assert.equal(slug.endsWith("-"), false);
     assert.ok(slug.split("-").every((word) => /^word\d+$/u.test(word)));
+  });
+});
+
+void describe("isPlayerSlug", () => {
+  void it("accepts a short lowercase slug and refuses anything else", () => {
+    assert.equal(isPlayerSlug("tms"), true);
+    assert.equal(isPlayerSlug("alpha54"), true);
+    assert.equal(isPlayerSlug("first-killer"), true);
+    assert.equal(isPlayerSlug(""), false);
+    assert.equal(isPlayerSlug("TMS"), false);
+    assert.equal(isPlayerSlug("hyder_r"), false);
+    assert.equal(isPlayerSlug("-tms"), false);
+    assert.equal(isPlayerSlug("tms-"), false);
+    assert.equal(isPlayerSlug("a".repeat(121)), false);
   });
 });
 

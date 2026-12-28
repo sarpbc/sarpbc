@@ -198,6 +198,11 @@ describe("roster proposals", () => {
       teamId: TEAM_ID,
     });
     await call("update_player", { country: "FR", playerId: PLAYER_ID, sourceUrl: input.sourceUrl });
+    await call("update_player", {
+      playerId: PLAYER_ID,
+      slug: "first-killer",
+      sourceUrl: input.sourceUrl,
+    });
 
     const expected3: unknown = expect.objectContaining({
       contractRole: "coach",
@@ -220,6 +225,32 @@ describe("roster proposals", () => {
       proposedById: "u1",
       sourceUrl: input.sourceUrl,
     });
+
+    const expected5: unknown = expect.objectContaining({
+      kind: "update_player",
+      slug: "first-killer",
+    });
+
+    expect(rosterProposalService.changes).toContainEqual({
+      change: expected5,
+      proposedById: "u1",
+      sourceUrl: input.sourceUrl,
+    });
+  });
+
+  it("rejects a player slug that is not a url slug", async () => {
+    const { rosterProposalService, call, tool } = setup("admin");
+    const schema = z.object(tool("update_player").inputSchema);
+    const base = { playerId: PLAYER_ID, sourceUrl: input.sourceUrl };
+
+    expect(schema.safeParse({ ...base, slug: "TMS" }).success).toBe(false);
+    expect(schema.safeParse({ ...base, slug: "hyder_r" }).success).toBe(false);
+    expect(schema.safeParse({ ...base, slug: "first-killer" }).success).toBe(true);
+
+    const rejected = await call("update_player", { ...base, slug: "TMS" });
+
+    expect(rejected.isError).toBe(true);
+    expect(rosterProposalService.changes).toStrictEqual([]);
   });
 
   it("rejects a contract that ends before it starts and an update without fields", async () => {

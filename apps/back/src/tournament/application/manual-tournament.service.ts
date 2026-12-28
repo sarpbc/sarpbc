@@ -3,7 +3,11 @@ import { InvalidInputError } from "../../common/domain/errors/invalid-input-erro
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { Tournament } from "../domain/tournament";
 import type { TournamentStaffField } from "../domain/tournament";
-import { correctionSource, recordCorrection } from "../../common/domain/staff-fields";
+import {
+  correctionSource,
+  markStaffFields,
+  recordCorrection,
+} from "../../common/domain/staff-fields";
 import { toEventRef } from "../domain/tournament-event";
 import type { TournamentParticipant } from "../domain/tournament-participant";
 import { assertLineupFitsFormat, playerGroupKey } from "../domain/tournament-format";
@@ -273,6 +277,56 @@ export class ManualTournamentService {
       const tournament = await requireTournament(tournaments, id);
       await assertParticipantRoster(tournaments, id, roster);
       await setRosters(tournaments, tournament, [roster]);
+    });
+    await this.afterCommit.settle({ tournamentIds: [id] });
+
+    return await this.detail(id);
+  }
+  /**
+   * The stage winner is the participant trophies are read from.
+   * On a PandaScore stage a change needs a source and the sync keeps it; clearing hands it back.
+   * On a manual stage the winner is marked so a later PandaScore link does not replace it.
+   */
+  async setWinner(id: string, participantId: string | null, sourceUrl?: string | null) {
+    await this.transaction.run(async ({ tournaments }) => {
+      const tournament = await requireTournament(tournaments, id);
+      const participants = await tournaments.participants(tournament.id);
+
+      const winner =
+        participantId === null
+          ? null
+          : (participants.find((participant) => participant.id === participantId) ?? null);
+
+      if (participantId !== null && winner === null) {
+        throw new InvalidInputError(
+          `Participant "${participantId}" is not in "${tournament.name}".`,
+        );
+      }
+
+      const synced = tournament.source === "pandascore";
+
+      if (synced && participantId !== null) {
+        recordCorrection<TournamentStaffField>(
+          tournament,
+          [["winner", tournament.winner?.id ?? null, participantId]],
+          sourceUrl,
+        );
+      }
+
+      if (!synced && participantId !== null && (tournament.winner?.id ?? null) !== participantId) {
+        markStaffFields(tournament, ["winner"]);
+      }
+
+      if (participantId === null) {
+        tournament.staffFields = tournament.staffFields.filter((field) => field !== "winner");
+      }
+
+      if (sourceUrl !== undefined) {
+        tournament.sourceUrl = parseDataSourceUrl(sourceUrl);
+      }
+
+      tournament.winner = winner;
+      await tournaments.save(tournament);
     });
     await this.afterCommit.settle({ tournamentIds: [id] });
 

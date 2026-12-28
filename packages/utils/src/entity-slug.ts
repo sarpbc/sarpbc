@@ -2,6 +2,12 @@ import slugify from "slugify";
 import { isNonEmptyString } from "./text";
 
 const MAX_SLUG_LENGTH = 120;
+
+/** A player URL slug: lowercase letters, digits and single hyphens, within the shared slug cap. */
+export const PLAYER_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
+export const isPlayerSlug = (slug: string) =>
+  slug.length <= MAX_SLUG_LENGTH && PLAYER_SLUG_PATTERN.test(slug);
 const YEAR_PATTERN = /\b(?:19|20)\d{2}\b/u;
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 

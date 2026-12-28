@@ -329,6 +329,53 @@ describe(ManualTournamentService, () => {
     });
   });
 
+  it("sets a manual winner, refuses an outsider and clears it", async () => {
+    tournament.source = "manual";
+    tournament.pandascoreId = null;
+
+    const vitality = Object.assign(new TournamentParticipant(), {
+      id: "59f3dff8-81cc-4aed-b3af-10df7ae21d69",
+      team: Object.assign(new Team(), { id: "vitality", name: "Renault Vitality" }),
+    });
+
+    writer.participantsByTournament.set("ewc", [vitality]);
+
+    await expect(service.setWinner("ewc", "outsider")).rejects.toBeInstanceOf(InvalidInputError);
+    expect(writer.savedTournaments).toStrictEqual([]);
+
+    const won = await service.setWinner("ewc", vitality.id, OFFICIAL_RULES);
+
+    expect(won).toMatchObject({
+      sourceUrl: OFFICIAL_RULES,
+      staffFields: ["winner"],
+      winner: { id: vitality.id },
+    });
+
+    const cleared = await service.setWinner("ewc", null);
+
+    expect(cleared).toMatchObject({ staffFields: [], winner: null });
+  });
+
+  it("keeps a PandaScore winner only when the correction has a source", async () => {
+    const vitality = Object.assign(new TournamentParticipant(), { id: "vitality" });
+    writer.participantsByTournament.set("ewc", [vitality]);
+
+    await expect(service.setWinner("ewc", vitality.id)).rejects.toThrow("needs a sourceUrl");
+    expect(writer.savedTournaments).toStrictEqual([]);
+
+    const won = await service.setWinner("ewc", vitality.id, OFFICIAL_RULES);
+
+    expect(won).toMatchObject({
+      sourceUrl: OFFICIAL_RULES,
+      staffFields: ["winner"],
+      winner: { id: "vitality" },
+    });
+
+    const cleared = await service.setWinner("ewc", null);
+
+    expect(cleared).toMatchObject({ staffFields: [], winner: null });
+  });
+
   it("enables the bracket of a manual stage", async () => {
     tournament.source = "manual";
     await expect(service.update("ewc", { hasBracket: true })).resolves.toMatchObject({

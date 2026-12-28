@@ -79,6 +79,7 @@ const TOOL_NAMES = [
   "set_source",
   "create_tournament",
   "update_tournament",
+  "set_tournament_winner",
   "sync_pandascore",
   "add_player_to_team",
   "remove_player_from_team",
