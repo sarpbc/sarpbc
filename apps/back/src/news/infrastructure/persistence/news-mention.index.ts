@@ -6,6 +6,7 @@ import { frontUrl } from "../../../infrastructure/config/env.validation";
 import { NewsMention } from "./news-mention.entity";
 
 const slugRows = z.array(z.object({ slug: z.string() }));
+const mergedSlugRows = z.array(z.object({ kept: z.string(), merged: z.string() }));
 
 const placeholders = (values: readonly string[]) => values.map(() => "?").join(", ");
 
@@ -16,9 +17,12 @@ export class MikroNewsMentionIndex {
     const refs = extractNewsMentionRefs(contents, frontUrl());
     const eventSlugs = await this.eventSlugs(refs);
 
+    const players = await this.keptSlugs("player", refs.players);
+    const teams = await this.keptSlugs("team", refs.teams);
+
     const mentions: Mention[] = [
-      ...refs.players.map((slug) => ({ kind: "player" as const, slug })),
-      ...refs.teams.map((slug) => ({ kind: "team" as const, slug })),
+      ...players.map((slug) => ({ kind: "player" as const, slug })),
+      ...teams.map((slug) => ({ kind: "team" as const, slug })),
       ...eventSlugs.map((slug) => ({ kind: "tournament" as const, slug })),
     ];
 
@@ -30,6 +34,23 @@ export class MikroNewsMentionIndex {
         mentions.map((mention) => ({ ...mention, article: articleId })),
       );
     }
+  }
+
+  private async keptSlugs(table: "player" | "team", slugs: readonly string[]) {
+    if (slugs.length === 0) {
+      return [];
+    }
+
+    const rows = mergedSlugRows.parse(
+      await this.em.execute(
+        `select "merged"."slug" as "merged", "kept"."slug" as "kept" from "${table}" "merged" join "${table}" "kept" on "kept"."id" = "merged"."merged_into_id" where "merged"."slug" in (${placeholders(slugs)})`,
+        [...slugs],
+      ),
+    );
+
+    const kept = new Map(rows.map((row) => [row.merged, row.kept]));
+
+    return [...new Set(slugs.map((slug) => kept.get(slug) ?? slug))];
   }
 
   private async eventSlugs({ eventSlugs, tournamentIds, matchIds }: NewsMentionRefs) {
