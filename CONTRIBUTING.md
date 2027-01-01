@@ -51,7 +51,7 @@ Run `pnpm test:git-names` to test the naming checks.
 
 ## CI and releases
 
-The `CI` workflow runs on pull requests to `main` and on every push to `main`. On `main`, every job must run and pass. Title and description edits do not rerun `CI`. A stacked pull request retargeted to `main` only receives an `edited` event, so its `CI` check does not appear until you push a commit or close and reopen it.
+The `CI` workflow runs on every pull request, whatever its base branch, and on every push to `main`. On `main`, every job must run and pass. Title and description edits do not rerun `CI`. A stacked pull request is checked against the branch below it. Retargeted to `main`, it keeps the checks of its last commit and only receives an `edited` event, so rebase it onto `main` and push to check it against `main`.
 
 The backend job runs `pnpm --filter back test:migrations`. On pull requests it compares migrations with the base branch. On pushes to `main` it compares them with the previous `main` commit, so a migration merged out of timestamp order turns `main` red.
 
