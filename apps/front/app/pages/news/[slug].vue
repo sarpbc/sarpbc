@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import {
   NEWS_INDEX_PATH,
-  NEWS_SEO_DESCRIPTION_MAX_LENGTH,
   contentLocale,
-  excerptFromNewsContent,
-  isNonEmptyString,
+  cutOnWord,
   newsPath,
+  newsSeoDescription,
   readingTimeMinutes,
 } from "@sarpbc/utils";
 import { newsCoverTransitionName } from "~/utils/news-cover-transition";
 import { NEWS_PROSE_CLASS } from "~/utils/news-prose-class";
 import { resolveNewsType } from "~/utils/news-type-query";
-import { fitSeoTitle } from "~/utils/seo-snippet";
+import { SEO_TITLE_MAX_LENGTH } from "~/utils/seo-snippet";
 import { buildNewsArticleJsonLd } from "~/utils/structuredData/news-article";
 
 definePageMeta({ editorial: true });
@@ -46,24 +45,18 @@ const minutes = computed(() => readingTimeMinutes(article.value?.content ?? ""))
 
 const seoTitle = computed(() => {
   const title = article.value?.seoTitle ?? article.value?.title ?? "";
+  const suffixLength = t("page.news.seoTitle", { title: "" }).length;
 
-  return fitSeoTitle(t("page.news.seoTitle", { title }), title);
+  return t("page.news.seoTitle", {
+    title: cutOnWord(title, SEO_TITLE_MAX_LENGTH - suffixLength),
+  });
 });
 
-const seoDescription = computed(() => {
-  const override = article.value?.seoDescription;
-
-  if (isNonEmptyString(override)) {
-    return override;
-  }
-
-  const excerpt = excerptFromNewsContent(
-    article.value?.content ?? "",
-    NEWS_SEO_DESCRIPTION_MAX_LENGTH,
-  );
-
-  return excerpt || t("page.news.seoDescriptionDefault");
-});
+const seoDescription = computed(
+  () =>
+    newsSeoDescription(article.value?.content ?? "", article.value?.seoDescription) ||
+    t("page.news.seoDescriptionDefault"),
+);
 
 watch(
   [seoTitle, seoDescription, () => article.value?.imageUrl],

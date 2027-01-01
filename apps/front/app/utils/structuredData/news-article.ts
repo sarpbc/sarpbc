@@ -1,10 +1,4 @@
-import {
-  excerptFromNewsContent,
-  localizedPath,
-  newsPath,
-  NEWS_SEO_DESCRIPTION_MAX_LENGTH,
-  isNonEmptyString,
-} from "@sarpbc/utils";
+import { isNonEmptyString, localizedPath, newsPath, newsSeoDescription } from "@sarpbc/utils";
 import type { ContentLocale } from "@sarpbc/utils";
 import { SITE_ORIGIN } from "@sarpbc/ui/config";
 import { SCHEMA_ORG } from "./json-ld";
@@ -35,8 +29,7 @@ export interface BuildNewsArticleJsonLdInput {
 export const buildNewsArticleJsonLd = (article: BuildNewsArticleJsonLdInput) => {
   const url = `${SITE_ORIGIN}${localizedPath(newsPath(article.slug), article.locale ?? "en")}`;
 
-  const description =
-    excerptFromNewsContent(article.content, NEWS_SEO_DESCRIPTION_MAX_LENGTH) || undefined;
+  const description = newsSeoDescription(article.content) || undefined;
 
   const authorName = article.author?.trim();
   const trimmedImage = article.imageUrl?.trim();

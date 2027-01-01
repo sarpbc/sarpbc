@@ -1,9 +1,10 @@
 import { replaceNewsEntityTagsWithLabels } from "./news-entity-tag";
 import { stripNewsMatchTags } from "./news-match-block";
 import { stripNewsTweetTags } from "./news-tweet-tag";
+import { cutOnWord, isNonEmptyString } from "./text";
 
 const NEWS_EXCERPT_MAX_LENGTH = 120;
-export const NEWS_SEO_DESCRIPTION_MAX_LENGTH = 160;
+const NEWS_SEO_DESCRIPTION_MAX_LENGTH = 155;
 
 export const newsContentToPlainText = (content: string) => {
   const withLabels = replaceNewsEntityTagsWithLabels(
@@ -25,12 +26,18 @@ export const newsContentToPlainText = (content: string) => {
     .trim();
 };
 
-export const excerptFromNewsContent = (content: string, maxLength = NEWS_EXCERPT_MAX_LENGTH) => {
+export const excerptFromNewsContent = (content: string) => {
   const plain = newsContentToPlainText(content);
 
-  if (plain.length <= maxLength) {
+  if (plain.length <= NEWS_EXCERPT_MAX_LENGTH) {
     return plain;
   }
 
-  return `${plain.slice(0, maxLength).trimEnd()}…`;
+  return `${plain.slice(0, NEWS_EXCERPT_MAX_LENGTH).trimEnd()}…`;
 };
+
+export const newsSeoDescription = (content: string, override?: string | null) =>
+  cutOnWord(
+    isNonEmptyString(override) ? override.trim() : newsContentToPlainText(content),
+    NEWS_SEO_DESCRIPTION_MAX_LENGTH,
+  );

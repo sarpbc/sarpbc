@@ -3,7 +3,7 @@
     "game": {
       "career": {
         "seo": {
-          "title": "RL Career: Text-Based Rocket League Career Simulator",
+          "title": "RL Career: Free Rocket League Career Mode in Your Browser",
           "description": "A free, fan-made career mode for Rocket League, played in text: pick your region and playstyle, qualify for Majors and Worlds, and climb the world ranking."
         },
         "menu": {
@@ -29,7 +29,8 @@
               "title": "World ranking",
               "description": "Climb a ranking of 16 teams and their players."
             }
-          }
+          },
+          "heading": "RL Career: a Rocket League career mode"
         },
         "faq": {
           "title": "Frequently Asked Questions",

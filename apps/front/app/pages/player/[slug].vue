@@ -8,7 +8,7 @@ import {
   staffPath,
   teamPath,
 } from "@sarpbc/utils";
-import { matchResultParams } from "~/utils/seo-snippet";
+import { fitSeoDescription, fitSeoTitle, matchResultParams } from "~/utils/seo-snippet";
 import { buildPerson } from "~/utils/structuredData/entity";
 
 const { t, locale } = useI18n();
@@ -126,11 +126,25 @@ const birthday = computed(() =>
 const { tab, tabItems } = usePlayerTabs(() => player.value?.slug ?? slug.value);
 
 const title = computed(() => {
-  const { name } = currentPlayer.value;
+  const { name, team } = currentPlayer.value;
 
-  return name
-    ? t("page.player.slug.seoTitleWithName", { name })
-    : t("page.player.slug.seoTitleDefault");
+  if (!name) {
+    return t("page.player.slug.seoTitleDefault");
+  }
+
+  const hasAge = birthday.value !== null;
+
+  return fitSeoTitle(
+    ...(team?.name
+      ? [
+          t(hasAge ? "page.player.slug.seoTitleTeamAge" : "page.player.slug.seoTitleTeam", {
+            name,
+            team: team.name,
+          }),
+        ]
+      : []),
+    t(hasAge ? "page.player.slug.seoTitleAge" : "page.player.slug.seoTitleWithName", { name }),
+  );
 });
 
 const description = computed(() => {
@@ -148,15 +162,19 @@ const description = computed(() => {
   const [lastMatch] = pastMatches.value;
   const lastResult = lastMatch ? matchResultParams(lastMatch) : null;
 
-  return [
+  return fitSeoDescription(
     teamLabel
       ? t("page.player.slug.seoDescriptionTeam", { name, team: teamLabel })
       : t("page.player.slug.seoDescriptionNoTeam", { name }),
-    lastResult && t("page.player.slug.seoLastResult", lastResult),
+    birthday.value
+      ? t("page.player.slug.seoAge", { years: getAgeFromBirthday(birthday.value) })
+      : null,
+    nationalityCode.value
+      ? t("page.player.slug.seoNationality", { country: countryName(nationalityCode.value) })
+      : null,
+    lastResult ? t("page.player.slug.seoLastResult", lastResult) : null,
     t("page.player.slug.seoDescriptionTail"),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 });
 
 setPageSeo({

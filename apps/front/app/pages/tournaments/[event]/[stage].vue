@@ -8,6 +8,7 @@ import {
 } from "@sarpbc/utils";
 import { tournamentCalendarPath } from "~/utils/calendar/ics";
 import { leagueSeo } from "~/utils/league-seo";
+import { fitSeoTitle } from "~/utils/seo-snippet";
 import {
   buildTournamentSportsEvent,
   getTournamentChampion,
@@ -72,18 +73,22 @@ const tournament = computed(() =>
 
 const teamCount = computed(() => tournament.value?.participants?.length ?? 0);
 
-const tabSeoKeys: Record<TournamentTab, { title: string; description: string }> = {
+const tabSeoKeys: Record<TournamentTab, { titles: string[]; description: string }> = {
   matches: {
     description: "page.tournaments.id.seoDescriptionMatches",
-    title: "page.tournaments.id.seoTitleMatches",
+    titles: ["page.tournaments.id.seoTitleMatches"],
   },
   overview: {
     description: "page.tournaments.id.seoDescription",
-    title: "page.tournaments.id.seoTitle",
+    titles: [
+      "page.tournaments.id.seoTitle",
+      "page.tournaments.id.seoTitleShort",
+      "page.tournaments.id.seoTitleBracket",
+    ],
   },
   stats: {
     description: "page.tournaments.id.seoDescriptionStats",
-    title: "page.tournaments.id.seoTitleStats",
+    titles: ["page.tournaments.id.seoTitleStats"],
   },
 };
 
@@ -106,11 +111,15 @@ const title = computed(() => {
     return t(`${key}.stageTitle`, { stageName, year });
   }
 
-  return tournament.value
-    ? t(tabSeoKeys[activeTab.value].title, {
-        tournamentName: tournamentStageLabel(tournament.value),
-      })
-    : t("page.tournaments.id.seoTitleDefault");
+  if (!tournament.value) {
+    return t("page.tournaments.id.seoTitleDefault");
+  }
+
+  const tournamentName = tournamentStageLabel(tournament.value);
+
+  return fitSeoTitle(
+    ...tabSeoKeys[activeTab.value].titles.map((key) => t(key, { tournamentName })),
+  );
 });
 
 const description = computed(() => {

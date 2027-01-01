@@ -31,8 +31,8 @@ const FEATURES = [
         />
       </span>
       <div class="flex flex-col items-center gap-2">
-        <h1 class="text-3xl font-medium tracking-tight text-highlighted md:text-4xl">
-          {{ t("page.game.career.title") }}
+        <h1 class="text-3xl font-medium tracking-tight text-highlighted text-balance md:text-4xl">
+          {{ t("page.game.career.menu.heading") }}
         </h1>
         <p class="max-w-lg text-muted text-balance">
           {{ t("page.game.career.menu.tagline") }}

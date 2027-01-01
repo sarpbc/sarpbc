@@ -645,7 +645,7 @@
       "slug": {
         "failedToLoadPlayerData": "No se pudo cargar este jugador. Revisa tu conexión e inténtalo de nuevo.",
         "playerNotFound": "Jugador no encontrado",
-        "seoTitleWithName": "{name}: equipo actual, estadísticas y palmarés en Rocket League {'|'} sarpbc.org",
+        "seoTitleWithName": "{name} (RL): estadísticas, equipos y títulos {'|'} sarpbc.org",
         "seoTitleDefault": "Perfil de jugador de Rocket League {'|'} sarpbc.org",
         "seoDescriptionDefault": "Perfil de jugador de esports de Rocket League en sarpbc.org: equipos, próximos partidos, resultados recientes e historial de torneos.",
         "currentTeam": "Equipo actual",
@@ -761,7 +761,12 @@
           "event": "Torneo",
           "empty": "No hay estadísticas de partidas de este jugador con estos filtros.",
           "error": "No se pudieron cargar las estadísticas del jugador. Revisa tu conexión e inténtalo de nuevo."
-        }
+        },
+        "seoTitleTeamAge": "{name} (RL): {team}, edad y estadísticas {'|'} sarpbc.org",
+        "seoTitleTeam": "{name} (RL): {team}, estadísticas y títulos {'|'} sarpbc.org",
+        "seoTitleAge": "{name} (RL): edad, estadísticas y títulos {'|'} sarpbc.org",
+        "seoAge": "Edad: {years} años.",
+        "seoNationality": "Nacionalidad: {country}."
       }
     },
     "staff": {
@@ -936,18 +941,20 @@
         "seoTitle": "Torneos de Rocket League: brackets y resultados {'|'} sarpbc.org"
       },
       "event": {
-        "seoTitle": "{eventName}: resultados, bracket y clasificación {'|'} sarpbc.org",
-        "seoDescription": "Sigue {eventName} en sarpbc.org: cada fase del evento de Rocket League con su bracket, fechas y resultados.",
+        "seoTitle": "{eventName}: bracket, resultados y clasificación {'|'} sarpbc.org",
+        "seoDescription": "Bracket de {eventName} en sarpbc.org: cada fase del evento de Rocket League con sus fechas, resultados y clasificación.",
         "stagesCount": "{count} fase | {count} fases",
         "notFound": "Evento no encontrado",
         "error": "No se pudo cargar este evento. Revisa tu conexión e inténtalo de nuevo.",
-        "seoDescriptionWinner": "{eventName} ({dates}), ganado por {winner}: resultados, bracket y clasificación de cada fase del evento de Rocket League en sarpbc.org.",
-        "seoDescriptionDates": "{eventName} ({dates}): resultados, bracket y clasificación de cada fase del evento de Rocket League en sarpbc.org."
+        "seoDescriptionWinner": "Bracket de {eventName} ({dates}). Campeón: {winner}. Resultados y clasificación de cada fase del evento de Rocket League en sarpbc.org.",
+        "seoDescriptionDates": "Bracket de {eventName} ({dates}): resultados y clasificación de cada fase del evento de Rocket League en sarpbc.org.",
+        "seoTitleShort": "{eventName}: bracket y resultados",
+        "seoTitleBracket": "{eventName}: bracket"
       },
       "id": {
-        "seoTitle": "{tournamentName}: resultados, bracket y clasificación {'|'} sarpbc.org",
+        "seoTitle": "{tournamentName}: bracket, resultados y clasificación {'|'} sarpbc.org",
         "seoTitleDefault": "Bracket de torneo de Rocket League {'|'} sarpbc.org",
-        "seoDescription": "Consulta el bracket, el calendario y los resultados de {tournamentName} de Rocket League en sarpbc.org.",
+        "seoDescription": "Bracket de {tournamentName}: calendario, marcadores de las series y resultados de los partidos de Rocket League, ronda a ronda, en sarpbc.org.",
         "seoDescriptionDefault": "Consulta brackets, calendarios y resultados de torneos de Rocket League en sarpbc.org.",
         "seoTitleMatches": "Partidos y resultados de {tournamentName} {'|'} sarpbc.org",
         "seoDescriptionMatches": "Todos los partidos de {tournamentName} de Rocket League en sarpbc.org: calendario, marcadores de las series y resultados, ronda por ronda.",
@@ -989,7 +996,9 @@
         "prizes": {
           "title": "Reparto de premios",
           "error": "No se pudo cargar el reparto de premios. Revisa tu conexión e inténtalo de nuevo."
-        }
+        },
+        "seoTitleShort": "{tournamentName}: bracket y resultados",
+        "seoTitleBracket": "{tournamentName}: bracket"
       },
       "stats": {
         "tab": "Estadísticas",
@@ -1100,7 +1109,7 @@
     },
     "match": {
       "detail": {
-        "seoTitle": "{teamA} vs. {teamB}: marcador y resumen — {tournament} {'|'} sarpbc.org",
+        "seoTitle": "{matchup} — {tournament} {'|'} sarpbc.org",
         "seoTitleDefault": "Partido de Rocket League {'|'} sarpbc.org",
         "seoDescriptionLive": "Partido de Rocket League en vivo: {teamA} vs. {teamB} en {tournament}. Sigue el marcador de la serie, las alineaciones y los detalles del partido en sarpbc.org.",
         "seoDescriptionUpcoming": "Próximo partido de Rocket League: {teamA} vs. {teamB} en {tournament} el {date}. Alineaciones y detalles del partido en sarpbc.org.",
@@ -1220,7 +1229,10 @@
             }
           }
         },
-        "forfeitNote": "{team} abandonó o fue descalificado."
+        "forfeitNote": "{team} abandonó o fue descalificado.",
+        "seoMatchup": "{teamA} vs. {teamB}",
+        "seoMatchupResult": "{teamA} {scoreA}-{scoreB} {teamB}",
+        "seoTitleShort": "{matchup} — {tournament}"
       }
     },
     "brand": {

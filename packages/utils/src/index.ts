@@ -5,11 +5,7 @@ export {
   getApiErrorCode,
 } from "./api-error";
 
-export {
-  NEWS_SEO_DESCRIPTION_MAX_LENGTH,
-  excerptFromNewsContent,
-  newsContentToPlainText,
-} from "./news-content";
+export { excerptFromNewsContent, newsContentToPlainText, newsSeoDescription } from "./news-content";
 
 export { readingTimeMinutes } from "./news-reading-time";
 
@@ -244,6 +240,6 @@ export {
   type NewsMentionRefs,
 } from "./news-mention";
 
-export { isNonEmptyDateInput, isNonEmptyString } from "./text";
+export { cutOnWord, isNonEmptyDateInput, isNonEmptyString } from "./text";
 
 export { NEWS_NOTE_BODY_MAX_LENGTH, NEWS_NOTE_QUOTE_MAX_LENGTH } from "./news-note";

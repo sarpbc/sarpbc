@@ -219,16 +219,41 @@ const dateTimeFormatter = computed(
     }),
 );
 
+const finalScore = computed(() => {
+  if (matchStatus.value !== "finished" || concealed.value || !match.value) {
+    return null;
+  }
+
+  const scoreA = teamA.value ? getParticipantScore(match.value, teamA.value.id) : null;
+  const scoreB = teamB.value ? getParticipantScore(match.value, teamB.value.id) : null;
+
+  return scoreA === null || scoreB === null
+    ? null
+    : { scoreA, scoreB, teamA: sideLabel(0), teamB: sideLabel(1) };
+});
+
+const seoMatchup = computed(() =>
+  finalScore.value
+    ? t("page.match.detail.seoMatchupResult", finalScore.value)
+    : t("page.match.detail.seoMatchup", { teamA: sideLabel(0), teamB: sideLabel(1) }),
+);
+
 const seoTitle = computed(() => {
   if (!match.value || !teamA.value || !teamB.value) {
     return t("page.match.detail.seoTitleDefault");
   }
 
-  return t("page.match.detail.seoTitle", {
-    teamA: sideLabel(0),
-    teamB: sideLabel(1),
-    tournament: tournamentStageLabel(match.value.tournament),
-  });
+  const matchup = seoMatchup.value;
+  const stage = tournamentStageLabel(match.value.tournament);
+
+  return fitSeoTitle(
+    t("page.match.detail.seoTitle", { matchup, tournament: stage }),
+    t("page.match.detail.seoTitleShort", { matchup, tournament: stage }),
+    t("page.match.detail.seoTitleShort", {
+      matchup,
+      tournament: match.value.tournament.event.name.trim(),
+    }),
+  );
 });
 
 const seoDescription = computed(() => {
