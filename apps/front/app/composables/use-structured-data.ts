@@ -25,18 +25,20 @@ export const useStructuredData = () => {
   const localePath = useLocalePath();
 
   const setBreadcrumbs = (items: MaybeRefOrGetter<readonly BreadcrumbItem[] | null>) => {
-    setJsonLd("ld-json-breadcrumbs", () => {
-      const trail = toValue(items);
+    const trail = computed(() => {
+      const own = toValue(items);
 
-      return trail
-        ? buildBreadcrumbList(
-            [{ name: t("general.home"), unlocalizedPath: "/" }, ...trail].map((item) => ({
-              name: item.name,
-              path: localePath(item.unlocalizedPath),
-            })),
-          )
+      return own
+        ? [{ name: t("general.home"), unlocalizedPath: "/" }, ...own].map((item) => ({
+            name: item.name,
+            path: localePath(item.unlocalizedPath),
+          }))
         : null;
     });
+
+    setJsonLd("ld-json-breadcrumbs", () => (trail.value ? buildBreadcrumbList(trail.value) : null));
+
+    return trail;
   };
 
   return { setBreadcrumbs, setJsonLd };

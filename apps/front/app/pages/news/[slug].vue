@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  NEWS_INDEX_PATH,
   NEWS_SEO_DESCRIPTION_MAX_LENGTH,
   contentLocale,
   excerptFromNewsContent,
@@ -76,13 +77,31 @@ watch(
   { immediate: true },
 );
 
-setBreadcrumbs(() =>
+const breadcrumbs = setBreadcrumbs(() =>
   article.value
     ? [
-        { name: t("general.news"), unlocalizedPath: "/news" },
+        { name: t("general.news"), unlocalizedPath: NEWS_INDEX_PATH },
         { name: article.value.title, unlocalizedPath: newsPath(article.value.slug) },
       ]
     : null,
+);
+
+const breadcrumbItems = computed(
+  () => breadcrumbs.value?.map(({ name, path }) => ({ label: name, to: path })) ?? [],
+);
+
+const {
+  data: related,
+  error: relatedError,
+  refresh: refreshRelated,
+} = useLazyAsyncData(
+  () => `news-related-${slug.value}-${locale.value}`,
+  async () => {
+    const response = await getRelatedNews(slug.value, locale.value);
+
+    return response.data;
+  },
+  { default: () => [], watch: [slug, locale] },
 );
 
 setJsonLd("ld-json-news-article", () => {
@@ -103,7 +122,10 @@ setJsonLd("ld-json-news-article", () => {
 </script>
 
 <template>
-  <HubPageBody v-if="article">
+  <HubPageBody v-if="article" caption-align="start">
+    <template #caption>
+      <SBreadcrumb :items="breadcrumbItems" />
+    </template>
     <div class="flex w-full flex-col gap-8">
       <article v-if="newsType === 'article'" class="flex w-full flex-col gap-6">
         <div class="flex w-full max-w-2xl flex-col gap-2">
@@ -180,6 +202,20 @@ setJsonLd("ld-json-news-article", () => {
       </article>
 
       <DiscussionCommentThread target-type="newsArticle" :target-id="article.id" flush-top />
+
+      <section v-if="relatedError || related.length > 0" aria-labelledby="news-related-title">
+        <HubRail>
+          <template #caption>
+            <h2 id="news-related-title">{{ t("page.news.related") }}</h2>
+          </template>
+          <HubCard v-if="relatedError" class="flex min-h-row-stack h-row-grid items-center">
+            <SErrorState :message="t('page.news.error')" @retry="refreshRelated()" />
+          </HubCard>
+          <HubCard v-else>
+            <NewsRow v-for="item in related" :key="item.id" :article="item" />
+          </HubCard>
+        </HubRail>
+      </section>
     </div>
   </HubPageBody>
 </template>

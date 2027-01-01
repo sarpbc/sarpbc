@@ -714,6 +714,68 @@ describe("backend integration", () => {
         await request("GET", notesPath, undefined, staffCookie, 404);
       });
 
+      await check("news mentions filter the feed and relate articles", async () => {
+        const zen = ':player{slug="integration-zen" label="zen"}';
+        const vitality = ':team{slug="integration-vitality" label="Vitality"}';
+
+        const publish = async (title: string, content: string) => {
+          const response = await request("POST", "/news", { content, title }, staffCookie, 201);
+          const created = response.json(articleBody);
+
+          await request("PATCH", `/news/${created.slug}/publish`, {}, staffCookie, 204);
+
+          return created;
+        };
+
+        const slugs = async (path: string) => {
+          const response = await request("GET", path);
+
+          return response
+            .json(z.object({ data: z.array(articleBody) }))
+            .data.map((entry) => entry.slug);
+        };
+
+        const departure = await publish("Mention Departure", `${zen} leaves ${vitality}.`);
+        const signing = await publish("Mention Signing", `${vitality} sign a player.`);
+        const title = await publish("Mention Title", `${zen} wins with ${vitality}.`);
+
+        const rumour = await request(
+          "POST",
+          "/news",
+          { content: `${zen} rumour.`, title: "Mention Draft" },
+          staffCookie,
+          201,
+        );
+
+        const draft = rumour.json(articleBody);
+
+        assert.deepEqual(await slugs("/news?player=integration-zen&page=0&limit=10"), [
+          title.slug,
+          departure.slug,
+        ]);
+        assert.deepEqual(await slugs("/news?team=integration-vitality&page=0&limit=10"), [
+          title.slug,
+          signing.slug,
+          departure.slug,
+        ]);
+        assert.deepEqual(await slugs("/news?tournament=integration-zen&page=0&limit=10"), []);
+        await request("GET", "/news?player=a&team=b", undefined, undefined, 400);
+        assert.deepEqual(await slugs(`/news/${departure.slug}/related`), [
+          title.slug,
+          signing.slug,
+        ]);
+
+        await request("PATCH", `/news/${title.slug}`, { content: "No names left." }, staffCookie);
+        assert.deepEqual(await slugs(`/news/${departure.slug}/related`), [signing.slug]);
+        assert.deepEqual(await slugs(`/news/${title.slug}/related`), []);
+
+        await Promise.all(
+          [departure, signing, title, draft].map(async (created) => {
+            await request("DELETE", `/news/${created.slug}`, undefined, staffCookie, 204);
+          }),
+        );
+      });
+
       let team: TeamBody;
       let otherTeam: TeamBody;
       let player: PlayerBody;

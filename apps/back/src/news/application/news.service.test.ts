@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
+import { NotFoundError } from "../../common/domain/errors/not-found-error";
 import { NewsService } from "./news.service";
 import type { NewsArticleRecord } from "./models";
 import type { NewsComments, NewsIndexing, NewsTweets } from "./ports";
@@ -87,6 +88,67 @@ describe("NewsService findPublishedShortsByWeek", () => {
       "drafted earlier",
       "monday",
     ]);
+  });
+});
+
+const mentioning = (slug: string, content: string, publishedAt: string, isDraft = false) =>
+  draftArticle({ content, id: slug, isDraft, publishedAt: new Date(publishedAt), slug });
+
+const ZEN = ':player{slug="zen" label="zen"}';
+const ATOW = ':player{slug="atow" label="Atow"}';
+const VITALITY = ':team{slug="vitality" label="Vitality"}';
+
+const mentionStore = () =>
+  new MemoryNewsStore([
+    mentioning("zen-leaves", `${ZEN} leaves ${VITALITY}.`, "2026-12-01T10:00:00Z"),
+    mentioning("zen-atow-win", `${ZEN} and ${ATOW} win.`, "2026-11-01T10:00:00Z"),
+    mentioning("vitality-roster", `${VITALITY} sign ${ZEN}.`, "2026-10-01T10:00:00Z"),
+    mentioning("atow-interview", `${ATOW} speaks.`, "2026-12-05T10:00:00Z"),
+    mentioning("zen-draft", `${ZEN} and ${VITALITY} again.`, "2026-12-06T10:00:00Z", true),
+    mentioning("worlds", "[Worlds](/tournaments/rlcs-worlds-2026) recap.", "2026-09-01T10:00:00Z"),
+  ]);
+
+describe("NewsService mentions", () => {
+  it("lists the published articles that name a player, newest first", async () => {
+    const page = await serviceOver(mentionStore()).findAllPublishedArticle(0, 10, "en-US", {
+      mention: { kind: "player", slug: "zen" },
+    });
+
+    expect(page.total).toBe(3);
+    expect(page.data.map(({ slug }) => slug)).toStrictEqual([
+      "zen-leaves",
+      "zen-atow-win",
+      "vitality-roster",
+    ]);
+  });
+
+  it("lists the articles that link to a tournament", async () => {
+    const page = await serviceOver(mentionStore()).findAllPublishedArticle(0, 10, "en-US", {
+      mention: { kind: "tournament", slug: "rlcs-worlds-2026" },
+    });
+
+    expect(page.data.map(({ slug }) => slug)).toStrictEqual(["worlds"]);
+  });
+
+  it("relates articles by shared mentions, most shared first, then newest", async () => {
+    const related = await serviceOver(mentionStore()).findRelated("zen-leaves");
+
+    expect(related.data.map(({ slug }) => slug)).toStrictEqual(["vitality-roster", "zen-atow-win"]);
+  });
+
+  it("relates nothing to an article without mentions", async () => {
+    const news = mentionStore();
+    await news.save(mentioning("plain", "No names here.", "2026-12-07T10:00:00Z"));
+
+    const related = await serviceOver(news).findRelated("plain");
+
+    expect(related.data).toStrictEqual([]);
+  });
+
+  it("refuses the related articles of a draft", async () => {
+    await expect(serviceOver(mentionStore()).findRelated("zen-draft")).rejects.toThrow(
+      NotFoundError,
+    );
   });
 });
 

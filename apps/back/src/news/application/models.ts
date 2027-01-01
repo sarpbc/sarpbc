@@ -1,4 +1,5 @@
 import type { NewsNoteLocale, NewsType } from "@sarpbc/types";
+import type { NewsMention } from "@sarpbc/utils";
 
 export interface NewsArticleRecord {
   id: string;
@@ -18,6 +19,11 @@ export interface NewsArticleRecord {
   publishedAt: Date | null;
   imageUrl: string | null;
   type: NewsType;
+}
+
+export interface NewsPublishedFilters {
+  type?: NewsType;
+  mention?: NewsMention;
 }
 
 export interface NewsAdminFilters {

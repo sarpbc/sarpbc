@@ -1,9 +1,3 @@
-<script setup lang="ts">
-const localePath = useLocalePath();
-
-await navigateTo(localePath("/"), { redirectCode: 301, replace: true });
-</script>
-
 <template>
-  <div />
+  <NewsArchive :page="1" />
 </template>

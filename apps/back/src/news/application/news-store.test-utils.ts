@@ -1,11 +1,21 @@
-import type { NewsType } from "@sarpbc/types";
-import type { NewsAdminFilters, NewsArticleRecord } from "./models";
+import { extractNewsMentionRefs } from "@sarpbc/utils";
+import type { NewsAdminFilters, NewsArticleRecord, NewsPublishedFilters } from "./models";
 import type { NewsTransaction, NewsWriteScope } from "./ports";
 
 type NewsArticleStore = NewsWriteScope["articles"];
 
 const byLatestPublication = (a: NewsArticleRecord, b: NewsArticleRecord) =>
   (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0);
+
+const mentionKeys = ({ content, contentFr }: NewsArticleRecord) => {
+  const refs = extractNewsMentionRefs([content, contentFr], "https://sarpbc.org");
+
+  return [
+    ...refs.players.map((slug) => `player:${slug}`),
+    ...refs.teams.map((slug) => `team:${slug}`),
+    ...refs.eventSlugs.map((slug) => `tournament:${slug}`),
+  ];
+};
 
 export class MemoryNewsStore implements NewsArticleStore {
   commits = 0;
@@ -48,15 +58,35 @@ export class MemoryNewsStore implements NewsArticleStore {
     return await Promise.resolve(this.articles.find((article) => article.id === id) ?? null);
   }
 
-  async listPublished(page: number, limit: number, type?: NewsType) {
+  async listPublished(page: number, limit: number, { type, mention }: NewsPublishedFilters = {}) {
     const published = this.articles
-      .filter((article) => !article.isDraft && (type === undefined || article.type === type))
+      .filter(
+        (article) =>
+          !article.isDraft &&
+          (type === undefined || article.type === type) &&
+          (mention === undefined ||
+            mentionKeys(article).includes(`${mention.kind}:${mention.slug}`)),
+      )
       .toSorted(byLatestPublication);
 
     return await Promise.resolve<[NewsArticleRecord[], number]>([
       published.slice(page * limit, (page + 1) * limit),
       published.length,
     ]);
+  }
+
+  async listRelated(articleId: string, limit: number) {
+    const own = new Set(this.articles.filter(({ id }) => id === articleId).flatMap(mentionKeys));
+
+    const shared = (article: NewsArticleRecord) =>
+      mentionKeys(article).filter((key) => own.has(key)).length;
+
+    return await Promise.resolve(
+      this.articles
+        .filter((article) => !article.isDraft && article.id !== articleId && shared(article) > 0)
+        .toSorted((a, b) => shared(b) - shared(a) || byLatestPublication(a, b))
+        .slice(0, limit),
+    );
   }
 
   async listWeek(start: Date, end: Date, limit: number) {

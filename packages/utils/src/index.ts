@@ -135,6 +135,8 @@ export {
   forumPostPath,
   localizedPath,
   matchPath,
+  NEWS_INDEX_PATH,
+  newsIndexPath,
   newsPath,
   newsWeekPath,
   playerPath,
@@ -233,6 +235,14 @@ export { DATA_SOURCE_URL_MAX_LENGTH, isAcceptedDataSourceUrl } from "./data-sour
 export { isForbiddenSourceHost, isLiquipediaSourceHost } from "./source-host";
 
 export { internalSitePath } from "./site-link";
+
+export {
+  NEWS_MENTION_KINDS,
+  extractNewsMentionRefs,
+  type NewsMention,
+  type NewsMentionKind,
+  type NewsMentionRefs,
+} from "./news-mention";
 
 export { isNonEmptyDateInput, isNonEmptyString } from "./text";
 

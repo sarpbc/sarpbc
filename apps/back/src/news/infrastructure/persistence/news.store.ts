@@ -1,11 +1,17 @@
 import type { EntityManager } from "@mikro-orm/postgresql";
-import type { NewsType } from "@sarpbc/types";
+import { z } from "zod";
 import { ConflictError } from "../../../common/domain/errors/conflict-error";
 import { isUniqueViolation } from "../../../common/infrastructure/persistence/constraint-violation";
 import { NewsArticle } from "./news-article.entity";
+import { NewsMention } from "./news-mention.entity";
+import { MikroNewsMentionIndex } from "./news-mention.index";
 import { User } from "../../../user/infrastructure/user-persistence";
 import { WEEKLY_DIGEST_NEWS_TYPE } from "../../domain/news-type";
-import type { NewsAdminFilters, NewsArticleRecord } from "../../application/models";
+import type {
+  NewsAdminFilters,
+  NewsArticleRecord,
+  NewsPublishedFilters,
+} from "../../application/models";
 import type { NewsWriteScope } from "../../application/ports";
 
 const newsSnapshot = (row: NewsArticle) => ({
@@ -28,6 +34,8 @@ const newsSnapshot = (row: NewsArticle) => ({
   updatedAt: row.updatedAt ? new Date(row.updatedAt) : null,
 });
 
+const relatedRows = z.array(z.object({ id: z.string() }));
+
 type NewsStore = NewsWriteScope["articles"];
 
 export class MikroNewsStore implements NewsStore {
@@ -42,14 +50,49 @@ export class MikroNewsStore implements NewsStore {
 
     return row && newsSnapshot(row);
   }
-  async listPublished(page: number, limit: number, type?: NewsType) {
+  async listPublished(page: number, limit: number, { type, mention }: NewsPublishedFilters = {}) {
+    const mentioning = mention
+      ? await this.em.find(NewsMention, mention, { fields: ["article"] })
+      : null;
+
+    if (mentioning?.length === 0) {
+      return [[], 0] satisfies [NewsArticleRecord[], number];
+    }
+
     const [rows, total] = await this.em.findAndCount(
       NewsArticle,
-      type ? { isDraft: false, type } : { isDraft: false },
+      {
+        isDraft: false,
+        ...(type !== undefined && { type }),
+        ...(mentioning && { id: { $in: mentioning.map((row) => row.article.id) } }),
+      },
       { limit, offset: page * limit, orderBy: { publishedAt: "DESC" }, populate: ["author"] },
     );
 
     return [rows.map(newsSnapshot), total] satisfies [NewsArticleRecord[], number];
+  }
+  async listRelated(articleId: string, limit: number) {
+    const ids = relatedRows
+      .parse(
+        await this.em.execute(
+          `select "a"."id"
+          from "news_mention" "own"
+          join "news_mention" "other" on "other"."kind" = "own"."kind" and "other"."slug" = "own"."slug" and "other"."article_id" <> "own"."article_id"
+          join "news_article" "a" on "a"."id" = "other"."article_id" and "a"."is_draft" = false
+          where "own"."article_id" = ?
+          group by "a"."id"
+          order by count(*) desc, "a"."published_at" desc
+          limit ?`,
+          [articleId, limit],
+        ),
+      )
+      .map((row) => row.id);
+
+    const rows = await this.em.find(NewsArticle, { id: { $in: ids } }, { populate: ["author"] });
+
+    return rows
+      .toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+      .map(newsSnapshot) satisfies NewsArticleRecord[];
   }
   async listWeek(start: Date, end: Date, limit: number) {
     const rows = await this.em.find(
@@ -103,6 +146,8 @@ export class MikroNewsStore implements NewsStore {
         ? new ConflictError("An article with this slug already exists. Choose a different slug.")
         : error;
     }
+
+    await new MikroNewsMentionIndex(this.em).reindex(row.id, [row.content, row.contentFr]);
   }
   async delete(model: NewsArticleRecord) {
     const row = await this.em.findOne(NewsArticle, { id: model.id });

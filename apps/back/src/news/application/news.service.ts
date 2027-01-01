@@ -15,18 +15,15 @@ import { assertNewsHasTitle, assertNewsPublishable, draftTitle } from "../domain
 import type {
   NewsAdminFilters,
   NewsArticleRecord,
+  NewsPublishedFilters,
   CreateNewsArticleInput,
   UpdateNewsArticleInput,
 } from "./models";
 import type { NewsQueries, NewsTransaction, NewsComments, NewsIndexing, NewsTweets } from "./ports";
-import type {
-  NewsArticleAdmin,
-  NewsType,
-  PaginatedNewsArticles,
-  SupportedLocale,
-} from "@sarpbc/types";
+import type { NewsArticleAdmin, PaginatedNewsArticles, SupportedLocale } from "@sarpbc/types";
 
 const NEWS_WEEK_SHORTS_LIMIT = 100;
+const NEWS_RELATED_LIMIT = 5;
 
 const optionalPlainText = (value: string | null | undefined) =>
   value === null || value === undefined ? null : sanitizePlainText(value).trim() || null;
@@ -200,23 +197,18 @@ export class NewsService {
     page: number,
     limit: number,
     locale: SupportedLocale = "en-US",
-    type?: NewsType,
+    filters: NewsPublishedFilters = {},
   ) {
-    const [articles, total] = await this.newsRepository.listPublished(page, limit, type);
+    const [articles, total] = await this.newsRepository.listPublished(page, limit, filters);
 
-    const commentCounts = await this.replyService.countByTargetIds(
-      "newsArticle",
-      articles.map((article) => article.id),
-    );
+    return { data: await this.listItems(articles, locale), limit, page, total };
+  }
 
-    return {
-      data: articles.map((article) =>
-        mapListArticle(article, locale, commentCounts.get(article.id) ?? 0),
-      ),
-      limit,
-      page,
-      total,
-    };
+  async findRelated(slug: string, locale: SupportedLocale = "en-US") {
+    const article = await this.requirePublishedBySlug(slug);
+    const related = await this.newsRepository.listRelated(article.id, NEWS_RELATED_LIMIT);
+
+    return { data: await this.listItems(related, locale) };
   }
 
   async findPublishedShortsByWeek(week: string, locale: SupportedLocale = "en-US") {
@@ -252,13 +244,7 @@ export class NewsService {
   }
 
   async findOneBySlug(slug: string, locale: SupportedLocale = "en-US") {
-    const article = await this.requireBySlug(slug);
-
-    if (article.isDraft) {
-      throw new NotFoundError(`News article with slug "${slug}" not found`);
-    }
-
-    return mapArticle(article, locale);
+    return mapArticle(await this.requirePublishedBySlug(slug), locale);
   }
 
   async findOneAdminBySlug(slug: string) {
@@ -395,6 +381,27 @@ export class NewsService {
     if (wasPublished) {
       await this.indexing.submitNewsSlugs([slug]);
     }
+  }
+
+  private async listItems(articles: NewsArticleRecord[], locale: SupportedLocale) {
+    const commentCounts = await this.replyService.countByTargetIds(
+      "newsArticle",
+      articles.map((article) => article.id),
+    );
+
+    return articles.map((article) =>
+      mapListArticle(article, locale, commentCounts.get(article.id) ?? 0),
+    );
+  }
+
+  private async requirePublishedBySlug(slug: string) {
+    const article = await this.requireBySlug(slug);
+
+    if (article.isDraft) {
+      throw new NotFoundError(`News article with slug "${slug}" not found`);
+    }
+
+    return article;
   }
 
   private async requireBySlug(slug: string, articles: NewsQueries = this.newsRepository) {

@@ -442,7 +442,8 @@
         "playersTotal": "{count} Spieler | {count} Spieler",
         "teamsTotal": "{count} Team | {count} Teams",
         "nextEvent": "Als Nächstes: {name}",
-        "transfersTotal": "{count} Transfer | {count} Transfers"
+        "transfersTotal": "{count} Transfer | {count} Transfers",
+        "newsTotal": "{count} Meldung | {count} Meldungen"
       }
     },
     "home": {
@@ -562,6 +563,14 @@
         "range": "{start} – {end}",
         "seoTitle": "Rocket League Esports-News, {range} {'|'} sarpbc.org",
         "seoDescription": "Rocket League Esports-News vom {range} auf sarpbc.org: Kurzmeldungen zu RLCS-Teams, Spielertransfers und Turnierankündigungen."
+      },
+      "related": "Mehr zum Thema",
+      "index": {
+        "title": "Rocket League News",
+        "seoTitle": "Rocket League Esports-News {'|'} sarpbc.org",
+        "seoTitlePage": "Rocket League Esports-News, Seite {page} {'|'} sarpbc.org",
+        "seoDescription": "Alle Rocket League Esports-News auf sarpbc.org, die neuesten zuerst: RLCS-Kaderwechsel, Spielertransfers, Turnierankündigungen und Ergebnisse.",
+        "notFound": "News-Seite nicht gefunden"
       }
     },
     "players": {
