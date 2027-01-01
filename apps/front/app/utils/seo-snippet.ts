@@ -2,28 +2,25 @@ import type { MatchListItem } from "@sarpbc/types";
 import { participantName, tournamentStageLabel } from "@sarpbc/utils";
 import { getMatchParticipantScore } from "~/utils/match-score";
 
-const SEO_TITLE_MAX_LENGTH = 60;
+export const SEO_TITLE_MAX_LENGTH = 60;
 
-/** Fits a title into what search results show: the suffixed title, else the bare title, else its lead before ` | `, else the bare title cut on a word. */
-export const fitSeoTitle = (suffixed: string, bare: string) => {
-  if (suffixed.length <= SEO_TITLE_MAX_LENGTH) {
-    return suffixed;
+export const fitSeoTitle = (...titles: string[]) =>
+  titles.find((title) => title.length <= SEO_TITLE_MAX_LENGTH) ?? titles.at(-1) ?? "";
+
+const SEO_DESCRIPTION_MAX_LENGTH = 155;
+
+export const fitSeoDescription = (...sentences: (string | null)[]) => {
+  let description = "";
+
+  for (const sentence of sentences) {
+    const next = description ? `${description} ${sentence}` : sentence;
+
+    if (next !== null && (description === "" || next.length <= SEO_DESCRIPTION_MAX_LENGTH)) {
+      description = next;
+    }
   }
 
-  if (bare.length <= SEO_TITLE_MAX_LENGTH) {
-    return bare;
-  }
-
-  const [lead = ""] = bare.split(" | ");
-
-  if (lead.length > 0 && lead.length <= SEO_TITLE_MAX_LENGTH) {
-    return lead;
-  }
-
-  const cut = bare.slice(0, SEO_TITLE_MAX_LENGTH);
-  const lastSpace = cut.lastIndexOf(" ");
-
-  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:|–—-]+$/u, "")}…`;
+  return description;
 };
 
 /** Message params for a finished match's score line, or null when a side or score is missing. */

@@ -3,7 +3,7 @@
     "game": {
       "career": {
         "seo": {
-          "title": "RL Career: simulador de carrera de Rocket League en texto",
+          "title": "RL Career: modo carrera de Rocket League gratis",
           "description": "Un modo carrera gratuito para Rocket League, creado por fans y jugado en texto: elige región y estilo, clasifícate para los Majors y el Mundial."
         },
         "menu": {
@@ -29,7 +29,8 @@
               "title": "Ranking mundial",
               "description": "Escala en un ranking de 16 equipos y sus jugadores."
             }
-          }
+          },
+          "heading": "RL Career: un modo carrera de Rocket League"
         },
         "faq": {
           "title": "Preguntas frecuentes",

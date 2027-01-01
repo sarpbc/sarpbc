@@ -7,6 +7,7 @@ import {
 } from "@sarpbc/utils";
 import type { TournamentDetail, TournamentEventDetail } from "@sarpbc/types";
 import { leagueSeo } from "~/utils/league-seo";
+import { fitSeoTitle } from "~/utils/seo-snippet";
 import {
   buildEventSportsEvent,
   getTournamentChampion,
@@ -151,7 +152,11 @@ const eventSeo = (current: TournamentEventDetail) => {
       }
     : {
         description: eventDescription(current),
-        title: t("page.tournaments.event.seoTitle", { eventName: current.name }),
+        title: fitSeoTitle(
+          t("page.tournaments.event.seoTitle", { eventName: current.name }),
+          t("page.tournaments.event.seoTitleShort", { eventName: current.name }),
+          t("page.tournaments.event.seoTitleBracket", { eventName: current.name }),
+        ),
       };
 };
 

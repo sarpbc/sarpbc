@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { excerptFromNewsContent, newsContentToPlainText } from "./news-content";
+import { excerptFromNewsContent, newsContentToPlainText, newsSeoDescription } from "./news-content";
 
 void describe("news content", () => {
   void it("strips markdown to plain text", () => {
@@ -45,5 +45,20 @@ void describe("news content", () => {
 
   void it("truncates long excerpts with ellipsis", () => {
     assert.equal(excerptFromNewsContent("a".repeat(150)), `${"a".repeat(120)}…`);
+  });
+
+  void it("keeps a short meta description whole", () => {
+    assert.equal(newsSeoDescription("**Zen** leaves Vitality."), "Zen leaves Vitality.");
+  });
+
+  void it("cuts a long meta description on a whole word, without an ellipsis", () => {
+    const description = newsSeoDescription(`${"word ".repeat(30)}tail, ${"word ".repeat(10)}`);
+
+    assert.equal(description, `${"word ".repeat(30)}tail`);
+    assert.ok(description.length <= 155);
+  });
+
+  void it("prefers the meta description override and keeps its punctuation", () => {
+    assert.equal(newsSeoDescription("Body", " Zen | Vitality "), "Zen | Vitality");
   });
 });
