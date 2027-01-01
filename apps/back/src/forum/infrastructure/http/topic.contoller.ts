@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from "@nestjs/common";
+import { Controller, Get, Param, ParseUUIDPipe } from "@nestjs/common";
 import { TopicService } from "../../application/topic.service";
 import { topicResponse } from "./forum-response";
 
@@ -14,7 +14,7 @@ export class TopicController {
   }
 
   @Get(":id")
-  async findById(@Param("id") id: string) {
+  async findById(@Param("id", ParseUUIDPipe) id: string) {
     const topic = await this.topicService.findById(id);
 
     return { topic: topic && topicResponse(topic) };

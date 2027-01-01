@@ -12,10 +12,10 @@ const SEO_DESCRIPTION_MAX_LENGTH = 155;
 export const fitSeoDescription = (...sentences: (string | null)[]) => {
   let description = "";
 
-  for (const sentence of sentences) {
+  for (const sentence of sentences.filter((candidate) => candidate !== null)) {
     const next = description ? `${description} ${sentence}` : sentence;
 
-    if (next !== null && (description === "" || next.length <= SEO_DESCRIPTION_MAX_LENGTH)) {
+    if (description === "" || next.length <= SEO_DESCRIPTION_MAX_LENGTH) {
       description = next;
     }
   }

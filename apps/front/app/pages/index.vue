@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_PAGE_SIZE } from "@sarpbc/utils";
 import { buildOrganization } from "~/utils/structuredData/organization";
 import { buildWebSite } from "~/utils/structuredData/web-site";
 import { buildNewsFeed, feedEntryKey, groupNewsFeedByMonth } from "~/utils/news-feed";
@@ -41,7 +42,11 @@ const {
 
 const newsItems = computed(() => newsPage.value?.data ?? []);
 const feed = computed(() => buildNewsFeed(newsItems.value));
-const hasMoreNews = computed(() => (newsPage.value?.total ?? 0) > newsItems.value.length);
+
+const hasMoreNews = computed(
+  () => newsLimit.value < MAX_PAGE_SIZE && (newsPage.value?.total ?? 0) > newsItems.value.length,
+);
+
 const months = computed(() => groupNewsFeedByMonth(feed.value));
 const firstMonth = computed(() => months.value[0] ?? null);
 const laterMonths = computed(() => months.value.slice(1));
@@ -57,7 +62,7 @@ const loadMoreNews = () => {
     return;
   }
 
-  newsLimit.value += HOMEPAGE_NEWS_LIMIT;
+  newsLimit.value = Math.min(newsLimit.value + HOMEPAGE_NEWS_LIMIT, MAX_PAGE_SIZE);
 };
 
 const { data: activePickemTournament } = await useLazyAsyncData(
