@@ -98,14 +98,18 @@ const keepOpen = (event: Event) => {
     position: fixed;
     z-index: 50;
     inset: 0;
-    background: color-mix(in oklab, var(--sb-bg-elevated) 75%, transparent);
+    background: var(--sb-scrim);
     animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
+  }
+
+  .sb-modal__overlay[data-state="closed"] {
+    animation: sb-fade-out var(--sb-duration-fast) var(--sb-ease-out);
   }
 
   .sb-modal {
     position: fixed;
     z-index: 50;
-    border-radius: var(--sb-radius-overlay);
+    border-radius: var(--sb-radius-dialog);
     inset: 1rem 1rem auto;
     display: flex;
     flex-direction: column;
@@ -113,9 +117,22 @@ const keepOpen = (event: Event) => {
     margin-inline: auto;
     background: var(--sb-bg);
     box-shadow:
-      inset 0 0 0 1px var(--sb-border),
+      inset 0 0 0 var(--sb-outline-width) var(--sb-border),
       0 10px 30px rgb(0 0 0 / 0.2);
-    animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
+    animation: sb-modal-in var(--sb-duration-base) var(--sb-ease-out);
+  }
+
+  .sb-modal[data-state="closed"] {
+    animation: sb-fade-out var(--sb-duration-fast) var(--sb-ease-out);
+  }
+
+  .sb-modal:has(> .sb-modal__header) {
+    gap: 1.25rem;
+    padding-block: 1.25rem;
+  }
+
+  .sb-modal__header > .sb-button {
+    margin-inline-end: -0.375rem;
   }
 
   @media (width >= 40rem) {
@@ -151,10 +168,9 @@ const keepOpen = (event: Event) => {
   .sb-modal__header {
     display: flex;
     gap: 0.75rem;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--sb-border);
+    padding-inline: 1.25rem;
   }
 
   .sb-modal__heading {
@@ -168,14 +184,15 @@ const keepOpen = (event: Event) => {
   .sb-modal__title {
     margin: 0;
     color: var(--sb-text-highlighted);
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 500;
+    letter-spacing: -0.01em;
     line-height: 1.75rem;
     text-box: trim-both cap alphabetic;
   }
 
   .sb-modal__description {
-    margin: 0.25rem 0 0;
+    margin: 0.5rem 0 0;
     color: var(--sb-text-muted);
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -187,7 +204,7 @@ const keepOpen = (event: Event) => {
   }
 
   .sb-modal__body-content {
-    padding: 1rem;
+    padding-inline: 1.25rem;
   }
 
   .sb-modal__footer {
@@ -195,19 +212,33 @@ const keepOpen = (event: Event) => {
     gap: 0.375rem;
     align-items: center;
     justify-content: flex-end;
-    padding: 0.75rem 1rem;
-    border-top: 1px solid var(--sb-border);
+    padding-inline: 1.25rem;
   }
 
   @media (width >= 40rem) {
+    .sb-modal:has(> .sb-modal__header) {
+      padding-block: 1.5rem;
+    }
+
     .sb-modal__header,
+    .sb-modal__body-content,
     .sb-modal__footer {
       padding-inline: 1.5rem;
     }
+  }
 
-    .sb-modal__body-content {
-      padding: 1.5rem;
+  @media (prefers-reduced-motion: reduce) {
+    .sb-modal,
+    .sb-modal__overlay {
+      animation: none;
     }
+  }
+}
+
+@keyframes sb-modal-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
   }
 }
 </style>

@@ -45,6 +45,10 @@ const contractRows = z.array(
   }),
 );
 
+const teamLeagueRows = z
+  .array(z.object({ league_slug: z.string(), team_id: z.string() }))
+  .transform((rows) => rows.map((row) => ({ leagueSlug: row.league_slug, teamId: row.team_id })));
+
 export class RankingQueries implements RankingSources {
   constructor(private readonly em: EntityManager) {}
 
@@ -137,6 +141,26 @@ export class RankingQueries implements RankingSources {
       startDate: row.start_date,
       teamId: row.team_id,
     }));
+  }
+
+  async latestLeagues(teamIds: string[], leagueSlugs: string[]) {
+    if (teamIds.length === 0) {
+      return [];
+    }
+
+    return teamLeagueRows.parse(
+      await this.em.execute(
+        `select distinct on ("tp"."team_id") "tp"."team_id", "l"."slug" as "league_slug"
+        from "tournament_participant" "tp"
+        join "tournament" "t" on "t"."id" = "tp"."tournament_id"
+        join "league" "l" on "l"."id" = "t"."league_id"
+        where "t"."source" in (${placeholders(SOURCES)})
+          and "l"."slug" in (${placeholders(leagueSlugs)})
+          and "tp"."team_id" in (${placeholders(teamIds)})
+        order by "tp"."team_id", coalesce("t"."begin_at", "t"."end_at") desc nulls last, "t"."id"`,
+        [...SOURCES, ...leagueSlugs, ...teamIds],
+      ),
+    );
   }
 
   async teams(ids: string[]) {

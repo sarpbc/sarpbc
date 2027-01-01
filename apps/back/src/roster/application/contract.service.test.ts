@@ -179,7 +179,6 @@ describe("ContractService staff contracts", () => {
       findMovements: async () => [],
       findMovementsOnDay: async () => [],
       findOutlines: async () => [],
-      findPastContractsByPlayer: async () => [],
     };
 
     const service = new ContractService(queries, unusedTeamQueries, {

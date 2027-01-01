@@ -100,7 +100,7 @@ const onClick = (event: MouseEvent) => {
 
 <style scoped>
 /*
- * Three roles, one optional danger tone, two dense sizes. Each variant only
+ * Three roles, one optional danger tone, three sizes. Each variant only
  * declares its fill, ink and ring; the shared rules apply hover, press and focus.
  */
 @layer components {
@@ -123,7 +123,7 @@ const onClick = (event: MouseEvent) => {
     height: 1.75rem;
     padding: 0 0.625rem;
     border: 0;
-    border-radius: var(--sb-radius-control);
+    border-radius: var(--sb-radius-pill);
     background: var(--fill);
     box-shadow: var(--ring);
     color: var(--ink);
@@ -170,6 +170,11 @@ const onClick = (event: MouseEvent) => {
     padding: 0 0.5rem;
   }
 
+  .sb-button[data-size="lg"] {
+    height: 2.25rem;
+    padding: 0 0.875rem;
+  }
+
   /* An icon carries its own optical margin, so its side needs less padding. */
   .sb-button[data-leading] {
     padding-inline-start: 0.375rem;
@@ -187,6 +192,10 @@ const onClick = (event: MouseEvent) => {
 
   .sb-button[data-square][data-size="sm"] {
     width: 1.5rem;
+  }
+
+  .sb-button[data-square][data-size="lg"] {
+    width: 2.25rem;
   }
 
   .sb-button[data-block] {
@@ -221,9 +230,9 @@ const onClick = (event: MouseEvent) => {
   }
 
   .sb-button[data-variant="secondary"] {
-    --fill: var(--sb-bg);
-    --fill-hover: var(--sb-bg-elevated);
-    --ring: inset 0 0 0 1px var(--sb-border);
+    --fill: var(--sb-control-bg);
+    --fill-hover: var(--sb-control-bg-hover);
+    --ring: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
   }
 
   .sb-button[data-variant="secondary"][data-danger] {
@@ -240,7 +249,7 @@ const onClick = (event: MouseEvent) => {
   .sb-button[data-variant="tertiary"][data-selected] {
     --fill: var(--sb-bg-elevated);
     --ink: var(--sb-text-highlighted);
-    --ring: inset 0 0 0 1px var(--sb-border);
+    --ring: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
   }
 
   .sb-button[data-variant="tertiary"][data-danger] {

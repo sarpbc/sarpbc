@@ -16,4 +16,11 @@ export const selectActiveRosterPlayers = <T extends { role?: ContractRole | null
 ) => players.filter(isActiveRosterPlayer).slice(0, limit);
 
 export const selectTeamStaff = <T extends { role?: ContractRole | null }>(players: T[]) =>
-  players.filter((player) => isStaffContractRole(player.role));
+  players
+    .flatMap((player) =>
+      isStaffContractRole(player.role)
+        ? [{ player, rank: STAFF_CONTRACT_ROLES.indexOf(player.role) }]
+        : [],
+    )
+    .toSorted((a, b) => a.rank - b.rank)
+    .map(({ player }) => player);

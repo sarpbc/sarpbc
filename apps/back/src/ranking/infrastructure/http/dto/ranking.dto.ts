@@ -1,7 +1,12 @@
+import { RANKING_REGIONS } from "@sarpbc/types";
 import { z } from "zod";
 
 const share = z.int().min(0).max(100);
 const months = z.int().min(0).max(60);
+
+export const RankingQueryDto = z.strictObject({ region: z.enum(RANKING_REGIONS).optional() });
+
+export type RankingQuery = z.infer<typeof RankingQueryDto>;
 
 export const RankingSettingsDto = z.strictObject({
   expiryMonths: months,

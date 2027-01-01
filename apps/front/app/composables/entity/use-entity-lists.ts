@@ -8,7 +8,7 @@ import {
   isNonEmptyString,
   tournamentStagePath,
 } from "@sarpbc/utils";
-import type { EntityEventListItem, EntityKind } from "~/types/entity";
+import type { EntityEventListItem, EntityKind, EntityTrophyListItem } from "~/types/entity";
 import type { Tournament } from "~/types/tournament";
 import { getTournamentStatus } from "~/utils/tournament-status";
 import type { TournamentStatus } from "~/utils/tournament-status";
@@ -171,6 +171,15 @@ export const useEntityTournaments = (kind: EntityKind, entityId: MaybeRef<string
   return { error, pending, refresh, ...sectionRefs(data) };
 };
 
+export const trophyListItem = (tournament: Tournament) =>
+  ({
+    displayName: tournament.event.name,
+    endAt: tournament.endAt ?? null,
+    formatLabel: nonDefaultFormatLabel(tournament.format),
+    id: tournament.id,
+    path: tournamentStagePath(tournament.event.slug, tournament.slug),
+  }) satisfies EntityTrophyListItem;
+
 export const useEntityTrophies = (kind: EntityKind, entityId: MaybeRef<string | undefined>) => {
   const { data, pending, error, refresh } = useEntityData<Tournament[]>(
     `${kind}-trophies`,
@@ -179,15 +188,7 @@ export const useEntityTrophies = (kind: EntityKind, entityId: MaybeRef<string | 
     () => [],
   );
 
-  const trophies = computed(() =>
-    data.value.map((tournament) => ({
-      displayName: tournament.event.name,
-      endAt: tournament.endAt ?? null,
-      formatLabel: nonDefaultFormatLabel(tournament.format),
-      id: tournament.id,
-      path: tournamentStagePath(tournament.event.slug, tournament.slug),
-    })),
-  );
+  const trophies = computed(() => data.value.map(trophyListItem));
 
-  return { error, pending, refresh, trophies };
+  return { error, pending, refresh, tournaments: data, trophies };
 };

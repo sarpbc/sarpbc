@@ -26,7 +26,6 @@ const { measureOverflow, overflowEnd, overflowStart } = useTabOverflow(
     <ul
       ref="list"
       class="sb-tabs"
-      data-variant="primary"
       :data-overflow-start="overflowStart || undefined"
       :data-overflow-end="overflowEnd || undefined"
       @scroll.passive="measureOverflow"

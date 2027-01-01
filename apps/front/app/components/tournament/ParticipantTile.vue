@@ -65,11 +65,7 @@ const tileClass =
         </p>
 
         <ul v-if="entry.players.length > 0" class="grid grid-cols-3">
-          <li
-            v-for="player in entry.players"
-            :key="player.id"
-            class="min-w-0 border-t border-r border-default nth-[3n]:border-r-0 last:border-r-0"
-          >
+          <li v-for="player in entry.players" :key="player.id" class="min-w-0">
             <SLink
               :to="$localePath(playerPath(player.slug))"
               class="flex h-full min-w-0 flex-col gap-2 p-2 text-muted transition-none hover:bg-elevated hover:text-highlighted"
@@ -81,7 +77,7 @@ const tileClass =
             </SLink>
           </li>
         </ul>
-        <p v-else class="border-t border-default p-3 text-sm text-muted">
+        <p v-else class="p-3 text-sm text-muted">
           {{ t("page.tournaments.id.participants.rosterEmpty") }}
         </p>
       </div>

@@ -21,7 +21,7 @@ usePageOptionAgentTool({
 </script>
 
 <template>
-  <div class="flex h-row w-full items-center justify-center px-2">
+  <div class="flex h-row w-full items-center">
     <STabLinks :items="items" :ariaLabel="ariaLabel" />
   </div>
 </template>

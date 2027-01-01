@@ -43,9 +43,5 @@ defineExpose({
     @update:model-value="updateSearch"
     @focus="handleFocus"
     @blur="handleBlur"
-  >
-    <template v-if="shortcut" #trailing>
-      <SKbd :value="shortcut" size="sm" />
-    </template>
-  </SInput>
+  />
 </template>

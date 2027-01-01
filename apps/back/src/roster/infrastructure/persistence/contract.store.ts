@@ -46,10 +46,6 @@ export class MikroContractStore implements ContractQueries, ContractWriter {
     return await this.list({ player: { id } });
   }
 
-  async findPastContractsByPlayer(id: string) {
-    return await this.list({ endDate: { $ne: null }, player: { id } }, true);
-  }
-
   async findByTeam(id: string) {
     return await this.list({ team: { id } });
   }

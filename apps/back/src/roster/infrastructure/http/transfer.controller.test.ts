@@ -7,6 +7,7 @@ import { TransferService } from "../../application/transfer.service";
 import { TeamService } from "../../application/team.service";
 import { PlayerService } from "../../application/player.service";
 import { unconstructed } from "../../../../test/doubles";
+import { CachedTransfersRead } from "../cache/cached-transfers.read";
 
 describe(TransferController, () => {
   const kc = Object.assign(new Team(), {
@@ -54,10 +55,15 @@ describe(TransferController, () => {
 
   const findAndCount = vi.spyOn(transfers, "findAndCount");
 
+  const uncached: Pick<CachedTransfersRead, "page"> = {
+    page: async (_query, search) => await search(),
+  };
+
   const controller = new TransferController(
     Object.assign(unconstructed(TransferService), transfers),
     Object.assign(unconstructed(TeamService), teamQueries),
     Object.assign(unconstructed(PlayerService), playerQueries),
+    Object.assign(unconstructed(CachedTransfersRead), uncached),
   );
 
   const page = { limit: 5, offset: 0 };

@@ -1754,26 +1754,28 @@ describe("backend integration", () => {
             await RequestContext.create(
               em,
               async () =>
-                await new MikroRosterTransaction(em).run(async (scope) => {
-                  const model = await scope.players.findById(player.id);
-                  assert.ok(model, "the player exists");
-                  model.imageUrl = "https://example.test/rolled-back.jpg";
-                  await scope.players.save(model);
-                  photo.player = model;
-                  photo.url = "https://example.test/rollback-archive.jpg";
-                  await scope.photos.save(photo);
-                  const tx = TransactionContext.getEntityManager();
-                  assert.ok(tx, "the adapter provides a real transaction context");
-                  await tx.flush();
-                  assert.equal(await tx.count(rosterRows.PlayerPhoto, { id: photo.id }), 1);
+                await new MikroRosterTransaction(em, { publish: async () => {} }).run(
+                  async (scope) => {
+                    const model = await scope.players.findById(player.id);
+                    assert.ok(model, "the player exists");
+                    model.imageUrl = "https://example.test/rolled-back.jpg";
+                    await scope.players.save(model);
+                    photo.player = model;
+                    photo.url = "https://example.test/rollback-archive.jpg";
+                    await scope.photos.save(photo);
+                    const tx = TransactionContext.getEntityManager();
+                    assert.ok(tx, "the adapter provides a real transaction context");
+                    await tx.flush();
+                    assert.equal(await tx.count(rosterRows.PlayerPhoto, { id: photo.id }), 1);
 
-                  const findOneOrFailResult = await tx.findOneOrFail(rosterRows.Player, {
-                    id: player.id,
-                  });
+                    const findOneOrFailResult = await tx.findOneOrFail(rosterRows.Player, {
+                      id: player.id,
+                    });
 
-                  assert.equal(findOneOrFailResult.imageUrl, model.imageUrl);
-                  throw failure;
-                }),
+                    assert.equal(findOneOrFailResult.imageUrl, model.imageUrl);
+                    throw failure;
+                  },
+                ),
             ),
           (error) => error === failure,
         );

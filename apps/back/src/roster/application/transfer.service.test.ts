@@ -50,7 +50,6 @@ describe(TransferService, () => {
           player: { id: player.id },
           team: { id: team.id },
         })),
-      findPastContractsByPlayer: async () => [],
     };
 
     const service = new TransferService(contracts);

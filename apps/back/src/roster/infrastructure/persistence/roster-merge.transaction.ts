@@ -13,6 +13,7 @@ import type {
 } from "../../application/ports";
 import { writeScope } from "./roster.transaction";
 import { MikroTeamAliasStore } from "./team-alias.store";
+import type { RosterChangedPublisher } from "../roster-changed.publisher";
 
 export interface RosterMergeParticipants extends TeamParticipationMerge {
   movers: readonly RosterReferenceMover[];
@@ -87,10 +88,11 @@ export class MikroRosterMergeTransaction implements RosterMergeTransaction {
   constructor(
     private readonly em: EntityManager,
     private readonly participantsFor: (tx: EntityManager) => RosterMergeParticipants,
+    private readonly changed: Pick<RosterChangedPublisher, "publish">,
   ) {}
   async run<T>(work: (scope: RosterMergeWriteScope) => Promise<T>) {
-    return await this.em.transactional(async (tx) => {
-      const result = await work({
+    const result = await this.em.transactional(async (tx) => {
+      const written = await work({
         ...writeScope(tx),
         aliases: new MikroTeamAliasStore(tx),
         references: rosterReferences(tx, this.participantsFor(tx)),
@@ -98,7 +100,11 @@ export class MikroRosterMergeTransaction implements RosterMergeTransaction {
 
       await tx.flush();
 
-      return result;
+      return written;
     });
+
+    await this.changed.publish();
+
+    return result;
   }
 }

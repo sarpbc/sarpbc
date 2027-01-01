@@ -4,11 +4,9 @@
 
   --ink-50: var(--sb-ink-50);
   --ink-100: var(--sb-ink-100);
-  --ink-200: var(--sb-ink-200);
   --ink-400: var(--sb-ink-400);
   --ink-500: var(--sb-ink-500);
   --ink-600: var(--sb-ink-600);
-  --ink-800: var(--sb-ink-800);
   --ink-850: var(--sb-ink-850);
   --ink-900: var(--sb-ink-900);
   --ink-950: var(--sb-ink-950);
@@ -16,8 +14,6 @@
   --background-page: light-dark(white, var(--ink-950));
   --background-muted: light-dark(var(--ink-50), var(--ink-900));
   --background-elevated: light-dark(var(--ink-100), var(--ink-850));
-  --border: light-dark(var(--ink-200), var(--ink-800));
-  --separator: light-dark(var(--ink-100), var(--ink-900));
   --text: light-dark(var(--ink-950), var(--ink-50));
   --text-muted: light-dark(var(--ink-500), var(--ink-400));
   --text-dimmed: light-dark(var(--ink-400), var(--ink-600));
@@ -85,7 +81,7 @@
   h1,
   h2 {
     margin: 0;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.01em;
   }
 
@@ -110,7 +106,6 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  border-right: 1px solid var(--border);
 }
 
 .sidebar__head {
@@ -122,7 +117,7 @@
 
 .brand {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .brand:hover {
@@ -203,22 +198,23 @@
 .sidebar__nav a {
   display: block;
   padding: var(--space-xs) var(--space-s);
-  color: var(--text);
+  border-radius: var(--sb-radius-surface);
+  color: var(--text-muted);
 }
 
 .sidebar__nav a:hover {
-  background: var(--background-muted);
+  color: var(--text);
   text-decoration: none;
 }
 
 .sidebar__nav a[aria-current="page"] {
   background: var(--background-elevated);
+  color: var(--text);
   font-weight: 500;
 }
 
 .sidebar__foot {
   padding: var(--space-l);
-  border-top: 1px solid var(--border);
 }
 
 .sidebar__foot [role="radio"] {
@@ -235,8 +231,11 @@
 .playground {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
+  gap: var(--space-s);
   margin-top: var(--space-xl);
-  border: 1px solid var(--border);
+  padding: var(--space-s);
+  border-radius: var(--sb-radius-overlay);
+  background: var(--background-muted);
 }
 
 .playground__stage {
@@ -245,6 +244,7 @@
   justify-content: center;
   min-height: 200px;
   padding: var(--space-xl);
+  border-radius: var(--sb-radius-surface);
   background: var(--sb-bg);
   color: var(--sb-text);
 }
@@ -254,8 +254,8 @@
   flex-direction: column;
   gap: var(--space-m);
   padding: var(--space-l);
-  border-left: 1px solid var(--border);
-  background: var(--background-muted);
+  border-radius: var(--sb-radius-surface);
+  background: var(--sb-bg);
 }
 
 .playground__controls > .sb-button {
@@ -264,8 +264,7 @@
 
 .playground__call {
   grid-column: 1 / -1;
-  padding: var(--space-m) var(--space-l);
-  border-top: 1px solid var(--border);
+  padding: var(--space-xs) var(--space-s);
   overflow-wrap: anywhere;
 }
 
@@ -314,7 +313,8 @@
 
 .events {
   margin-top: var(--space-l);
-  border: 1px solid var(--border);
+  border-radius: var(--sb-radius-overlay);
+  background: var(--background-muted);
 }
 
 .events__header {
@@ -322,7 +322,6 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--space-s) var(--space-l);
-  border-bottom: 1px solid var(--border);
 }
 
 .events__header h2 {
@@ -346,7 +345,6 @@
   display: flex;
   gap: var(--space-m);
   padding: var(--space-xs) var(--space-l);
-  border-bottom: 1px solid var(--separator);
 }
 
 .events__name {
@@ -362,11 +360,6 @@
 @media (max-width: 760px) {
   .playground {
     grid-template-columns: 1fr;
-  }
-
-  .playground__controls {
-    border-top: 1px solid var(--border);
-    border-left: 0;
   }
 }
 

@@ -59,10 +59,9 @@ describe(PlayerController, () => {
 
   const contractQueries: Pick<
     ContractService,
-    "getContractsByPlayer" | "getOldTeamsByPlayer" | "getStaffContractsByPlayer"
+    "getContractsByPlayer" | "getStaffContractsByPlayer"
   > = {
     getContractsByPlayer: async () => [],
-    getOldTeamsByPlayer: async () => [],
     getStaffContractsByPlayer: async () => staffContracts,
   };
 
@@ -85,7 +84,6 @@ describe(PlayerController, () => {
   });
 
   const getContractsByPlayer = vi.spyOn(contractQueries, "getContractsByPlayer");
-  const getOldTeamsByPlayer = vi.spyOn(contractQueries, "getOldTeamsByPlayer");
   const getStaffContractsByPlayer = vi.spyOn(contractQueries, "getStaffContractsByPlayer");
   const getMatchesByPlayer = vi.spyOn(matchQueries, "getMatchesByPlayer");
   const getTournamentsWonByPlayer = vi.spyOn(tournaments, "getTournamentsWonByPlayer");
@@ -137,7 +135,6 @@ describe(PlayerController, () => {
   describe("with a merged player id", () => {
     beforeEach(async () => {
       await controller.getContracts("merged");
-      await controller.getOldTeams("merged");
       await controller.getTrophies("merged");
       await controller.getAwards("merged");
       await controller.getEarnings("merged");
@@ -149,10 +146,6 @@ describe(PlayerController, () => {
 
     it("reads the contracts of the resolved player", () => {
       expect(getContractsByPlayer).toHaveBeenCalledExactlyOnceWith("kept");
-    });
-
-    it("reads the former teams of the resolved player", () => {
-      expect(getOldTeamsByPlayer).toHaveBeenCalledExactlyOnceWith("kept");
     });
 
     it("reads the trophies of the resolved player", () => {

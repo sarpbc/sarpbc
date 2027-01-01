@@ -2,15 +2,21 @@
 interface Props {
   playerName: string;
   img?: string | null;
-  size: "list" | "sm" | "row" | "lg" | "xl";
+  size: "avatar" | "list" | "sm" | "row" | "lg";
   priority?: boolean;
 }
 
 const SIZES = {
+  avatar: {
+    box: "size-16 shrink-0",
+    height: 64,
+    radius: "rounded-surface",
+    sizes: "64px",
+    width: 64,
+  },
   lg: {
     box: "aspect-3/2 w-full min-w-0",
     height: 128,
-    icon: "size-10",
     radius: "rounded-surface-inset",
     sizes: "(max-width: 639px) 30vw, 192px",
     width: 192,
@@ -18,7 +24,6 @@ const SIZES = {
   list: {
     box: "size-7 shrink-0",
     height: 28,
-    icon: "size-4",
     radius: "rounded-control",
     sizes: "28px",
     width: 28,
@@ -26,7 +31,6 @@ const SIZES = {
   row: {
     box: "h-full w-16 shrink-0 lg:w-28",
     height: 72,
-    icon: "size-6",
     radius: "rounded-control",
     sizes: "(max-width: 1023px) 64px, 112px",
     width: 112,
@@ -34,18 +38,9 @@ const SIZES = {
   sm: {
     box: "h-12 w-16 shrink-0",
     height: 48,
-    icon: "size-6",
     radius: "rounded-control",
     sizes: "64px",
     width: 64,
-  },
-  xl: {
-    box: "h-36 w-48 shrink-0 sm:h-auto sm:min-h-0 sm:w-56 md:w-64 sm:self-stretch",
-    height: 192,
-    icon: "size-12",
-    radius: "rounded-surface",
-    sizes: "(max-width: 640px) 192px, (max-width: 768px) 224px, 256px",
-    width: 256,
   },
 };
 
@@ -76,12 +71,17 @@ watch(
       :class="[spec.radius, 'h-full w-full object-cover']"
       @error="failed = true"
     />
-    <div v-else :class="[spec.box, spec.radius, 'flex items-center justify-center bg-muted']">
-      <Icon
-        name="i-fluent-person-24-regular"
+    <div v-else :class="[spec.box, spec.radius, 'overflow-hidden bg-muted']">
+      <svg
+        viewBox="0 0 24 24"
+        preserveAspectRatio="xMidYMax meet"
         aria-hidden="true"
-        :class="[spec.icon, 'text-muted']"
-      />
+        fill="var(--ui-bg-accented)"
+        class="size-full"
+      >
+        <circle cx="12" cy="9.5" r="4.5" />
+        <path d="M3 24c0-5 4-8.5 9-8.5s9 3.5 9 8.5Z" />
+      </svg>
     </div>
   </div>
 </template>

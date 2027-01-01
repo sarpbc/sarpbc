@@ -295,7 +295,7 @@ export type {
   YoungestChampionRecord,
 } from "./records";
 
-export { RANKING_PLACES, RANKING_SIZE } from "./ranking";
+export { RANKING_PLACES, RANKING_REGIONS, RANKING_SIZE } from "./ranking";
 
 export type {
   Ranking,
@@ -305,6 +305,7 @@ export type {
   RankingEvent,
   RankingPlace,
   RankingPlayer,
+  RankingRegion,
   RankingResult,
   RankingSettings,
   RankingTeam,

@@ -37,7 +37,6 @@ import {
   Table,
   TabLinks,
   Tabs,
-  TAB_VARIANTS,
   Textarea,
   Toaster,
   Tooltip,
@@ -925,13 +924,9 @@ export const PLAYGROUNDS: ReadonlyMap<string, Playground> = new Map<string, Play
     "Tabs",
     {
       category: "Navigation",
-      controls: [
-        required(text("ariaLabel", "Team")),
-        choice("variant", TAB_VARIANTS, "primary"),
-        demo(number("tabs", 3, { max: 5, min: 2 })),
-      ],
+      controls: [required(text("ariaLabel", "Team")), demo(number("tabs", 3, { max: 5, min: 2 }))],
       description:
-        "Switches between views of the same page, such as a team's info, matches and earnings. The panels below are the page's own content. Subtle switches views inside one section, such as upcoming and past matches.",
+        "Switches between views of the same page, such as a team's info, matches and earnings. The panels below are the page's own content. Plain labels, the current one on a neutral background.",
       models: { modelValue: "info" },
       render: (bindings, sample) =>
         h(Tabs, {

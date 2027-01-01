@@ -16,6 +16,12 @@
       "analyst": "Analyst",
       "manager": "Manager"
     },
+    "contractRoleInline": {
+      "coach": "Coach",
+      "assistant_coach": "Co-Coach",
+      "analyst": "Analyst",
+      "manager": "Manager"
+    },
     "cancel": "Abbrechen",
     "retry": "Erneut versuchen",
     "filterByLetter": "Nach Buchstabe filtern",
@@ -322,12 +328,6 @@
       "online/offline": "Online & LAN"
     },
     "transfer": {
-      "type": {
-        "arrival": "Zugang",
-        "departure": "Abgang",
-        "benched": "Auf der Bank",
-        "loan": "Leihe"
-      },
       "latest": {
         "title": "Neueste Transfers",
         "error": "Transfers konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
@@ -648,14 +648,22 @@
         "seoTitleWithName": "{name} (RL): Stats, Teams & Titel {'|'} sarpbc.org",
         "seoTitleDefault": "Rocket League Spielerprofil {'|'} sarpbc.org",
         "seoDescriptionDefault": "Profil eines Rocket League Esports-Spielers auf sarpbc.org: Teams, kommende Matches, aktuelle Ergebnisse und Turnierhistorie.",
-        "currentTeam": "Aktuelles Team",
-        "role": "Rolle",
-        "age": "Alter",
         "xYears": "{years} Jahre",
         "freeAgent": "Free Agent",
-        "contractTo": "bis",
-        "contractDateUnknown": "Unbekannt",
-        "formerTeams": "Frühere Teams",
+        "retired": "Ehemaliger Spieler",
+        "teams": {
+          "empty": "Kein Team in unseren Daten.",
+          "error": "Die Teams konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+          "wins": "Mit {team} gewonnene Titel",
+          "present": "heute",
+          "summary": {
+            "worlds": "Worlds",
+            "major": "Major | Majors",
+            "lan": "LAN | LANs",
+            "other": "weiterer | weitere",
+            "titles": "Titel"
+          }
+        },
         "trophies": {
           "title": "Trophäen",
           "empty": "Noch keine Turniersiege.",
@@ -698,6 +706,7 @@
         "tabsLabel": "Spielerbereiche",
         "tabs": {
           "info": "Info",
+          "teams": "Teams",
           "matches": "Matches",
           "stats": "Statistiken",
           "events": "Events",
@@ -728,7 +737,9 @@
             "answerWithTeam": "{name} ist ein {nationality} Rocket League Esports-Spieler und spielt aktuell für {team}.",
             "answerWithTeamGeneric": "{name} ist ein Rocket League Esports-Spieler und spielt aktuell für {team}.",
             "answerFreeAgent": "{name} ist ein {nationality} Rocket League Esports-Spieler und aktuell als Free Agent gelistet.",
-            "answerFreeAgentGeneric": "{name} ist ein Rocket League Esports-Spieler und aktuell als Free Agent gelistet."
+            "answerFreeAgentGeneric": "{name} ist ein Rocket League Esports-Spieler und aktuell als Free Agent gelistet.",
+            "answerStaff": "{name} ist ein ehemaliger {nationality} Rocket League Esports-Spieler und arbeitet heute als {role} für {team}.",
+            "answerStaffGeneric": "{name} ist ein ehemaliger Rocket League Esports-Spieler und arbeitet heute als {role} für {team}."
           },
           "age": {
             "question": "Wie alt ist {name}?",
@@ -745,9 +756,7 @@
             "answer": "{name} hat in der Karriere {amount} an Turnierpreisgeld gewonnen."
           }
         },
-        "kicker": "Spieler",
-        "staffCareer": "Staff-Karriere",
-        "viewStaffProfile": "Staff-Profil ansehen",
+        "viewStaffProfile": "{role}-Profil ansehen",
         "controls": "Steuerung und Einstellungen",
         "seoDescriptionTail": "Statistiken, Titel und kommende Matches auf sarpbc.org.",
         "seoDescriptionTeam": "{name} spielt Rocket League für {team}.",
@@ -771,20 +780,34 @@
     },
     "staff": {
       "slug": {
-        "kicker": "Staff",
         "staffNotFound": "Staff-Mitglied nicht gefunden",
         "failedToLoadStaffData": "Dieses Staff-Mitglied konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
         "seoTitleWithName": "{name}: aktuelles Team, Rolle & Rocket League Staff-Karriere {'|'} sarpbc.org",
         "seoDescriptionWithName": "Verfolge die Staff-Karriere von {name} im Rocket League Esports auf sarpbc.org: Teams, Rollen wie Coach oder Analyst und betreute Events.",
-        "currentTeam": "Aktuelles Team",
         "noCurrentTeam": "Kein aktuelles Team",
-        "role": "Rolle",
-        "playerCareer": "Spielerkarriere",
         "viewPlayerProfile": "Spielerprofil ansehen",
-        "timeline": {
-          "title": "Staff-Karriere",
-          "current": "Aktuell",
-          "present": "heute"
+        "tabsLabel": "Bereiche des Staff-Mitglieds",
+        "faq": {
+          "who": {
+            "answerWithTeam": "{name} ist ein {nationality} Rocket League Esports-{role} und arbeitet aktuell für {team}.",
+            "answerWithTeamGeneric": "{name} ist ein Rocket League Esports-{role} und arbeitet aktuell für {team}.",
+            "answerNoTeam": "{name} ist ein {nationality} Rocket League Esports-{role} und aktuell ohne Team.",
+            "answerNoTeamGeneric": "{name} ist ein Rocket League Esports-{role} und aktuell ohne Team."
+          },
+          "teams": {
+            "question": "Für welche Teams hat {name} gearbeitet?",
+            "answer": "{name} hat für {teams} gearbeitet."
+          },
+          "trophies": {
+            "question": "Welche Turniere hat {name} als {role} gewonnen?",
+            "answerWithWins": "{name} hat als {role} {count} Turniertitel gewonnen: {titles}. | {name} hat als {role} {count} Turniertitel gewonnen: {titles}.",
+            "answerWithRecentWins": "{name} hat als {role} {count} Turniertitel gewonnen. Die neuesten: {titles}.",
+            "answerNone": "{name} hat laut unseren Daten noch keinen Turniertitel als {role} gewonnen."
+          },
+          "playing": {
+            "question": "War {name} Profispieler?",
+            "answer": "Ja. Als Spieler trat {name} für {teams} an."
+          }
         },
         "events": {
           "sectionTitle": "Events",
@@ -1458,8 +1481,7 @@
     "onThisDay": {
       "title": "An diesem Tag",
       "seoTitle": "An diesem Tag im Rocket League Esports {'|'} sarpbc.org",
-      "description": "Was an diesem Tag in früheren Jahren im Rocket League Esports passiert ist: Titel, Finals, Spielergeburtstage, Transfers und Fakten der sarpbc.org Redaktion.",
-      "note": "Titel, Finals, Geburtstage und Transfers stammen aus den Daten von sarpbc.org für diesen Tag in früheren Jahren. Die übrigen Einträge schreibt die sarpbc.org Redaktion, mit Quelle, wenn es eine gibt."
+      "description": "Was an diesem Tag in früheren Jahren im Rocket League Esports passiert ist: Titel, Finals, Spielergeburtstage, Transfers und Fakten der sarpbc.org Redaktion."
     },
     "records": {
       "title": "Rekorde",
@@ -1487,6 +1509,18 @@
     },
     "ranking": {
       "title": "Weltrangliste",
+      "regionTitle": "Rangliste {region}",
+      "regionsLabel": "Regionen der Rangliste",
+      "regions": {
+        "world": "Welt",
+        "eu": "EU",
+        "na": "NA",
+        "sam": "SAM",
+        "mena": "MENA",
+        "oce": "OCE",
+        "apac": "APAC",
+        "ssa": "SSA"
+      },
       "seoTitle": "Rocket League Weltrangliste {'|'} sarpbc.org",
       "description": "Weltrangliste der Rocket-League-Teams nach Ergebnissen: Punkte aus Majors, Weltmeisterschaft und regionalen Events der letzten Monate, die bei Roster-Wechseln den Spielern folgen.",
       "points": "{points} Pkt.",

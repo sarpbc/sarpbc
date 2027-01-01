@@ -37,7 +37,6 @@ export const unusedContractQueries: ContractQueries = {
   findMovements: unused,
   findMovementsOnDay: unused,
   findOutlines: unused,
-  findPastContractsByPlayer: unused,
 };
 
 export const unusedPhotoQueries: PhotoQueries = { findByPlayer: unused };

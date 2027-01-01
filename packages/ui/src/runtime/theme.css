@@ -391,7 +391,7 @@
 }
 
 :where(input:not([type="hidden"]), textarea, select, [contenteditable="true"]) {
-  outline: 1px solid var(--ui-border);
+  outline: var(--sb-outline-width) solid var(--ui-border);
   outline-offset: -1px;
 }
 

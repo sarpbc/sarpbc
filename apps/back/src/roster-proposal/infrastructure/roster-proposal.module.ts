@@ -5,6 +5,7 @@ import { ContractService } from "../../roster/application/contract.service";
 import { PlayerService } from "../../roster/application/player.service";
 import { RosterMergeService } from "../../roster/application/roster-merge.service";
 import { RosterModule } from "../../roster/infrastructure/roster.module";
+import { RosterChangedPublisher } from "../../roster/infrastructure/roster-changed.publisher";
 import { TeamLogoService } from "../../roster/application/team-logo.service";
 import { TeamService } from "../../roster/application/team.service";
 import { TeamAliasService } from "../../roster/application/team-alias.service";
@@ -62,12 +63,16 @@ const SERVICES = [
   ],
   providers: [
     {
-      inject: [EntityManager, ...SERVICES],
+      inject: [EntityManager, RosterChangedPublisher, ...SERVICES],
       provide: RosterProposalService,
-      useFactory: (em: EntityManager, ...services: InjectedServices) =>
+      useFactory: (
+        em: EntityManager,
+        rosterChanged: RosterChangedPublisher,
+        ...services: InjectedServices
+      ) =>
         new RosterProposalService(
           rosterProposalStore(em),
-          new MikroRosterProposalTransaction(em),
+          new MikroRosterProposalTransaction(em, rosterChanged),
           ...services,
         ),
     },

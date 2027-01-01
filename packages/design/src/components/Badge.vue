@@ -18,7 +18,7 @@ const { color = "neutral", label = null } = defineProps<{
 <style scoped>
 @layer components {
   .sb-badge {
-    border-radius: var(--sb-radius-control);
+    border-radius: var(--sb-radius-pill);
     --tone: var(--sb-text);
 
     display: inline-flex;
@@ -26,7 +26,8 @@ const { color = "neutral", label = null } = defineProps<{
     align-items: center;
     padding: 0.25rem 0.375rem;
     background: color-mix(in oklab, var(--tone) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 25%, transparent);
+    box-shadow: inset 0 0 0 var(--sb-outline-width)
+      color-mix(in oklab, var(--tone) 25%, transparent);
     color: var(--tone);
     font-size: 10px;
     font-weight: 500;
@@ -35,7 +36,7 @@ const { color = "neutral", label = null } = defineProps<{
 
   .sb-badge[data-color="neutral"] {
     background: var(--sb-bg-elevated);
-    box-shadow: inset 0 0 0 1px var(--sb-border);
+    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
   }
 
   .sb-badge[data-color="info"] {

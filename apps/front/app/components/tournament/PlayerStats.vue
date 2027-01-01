@@ -260,7 +260,6 @@ const columns = computed<TableColumn<TournamentPlayerStats>[]>(() => [
         class="w-48"
       />
       <STabs
-        variant="subtle"
         v-if="hasStats && !leaderboard"
         :model-value="view"
         :items="viewOptions"

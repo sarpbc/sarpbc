@@ -134,8 +134,8 @@ export const verifyRanking = async ({
     await signed(id, heirs.id);
   });
 
-  const ranked = async () => {
-    const response = await request("GET", "/ranking");
+  const ranked = async (query = "") => {
+    const response = await request("GET", `/ranking${query}`);
     const { entries } = response.json(ranking);
 
     return entries.find((entry) => entry.team.name === heirs.name);
@@ -199,6 +199,28 @@ export const verifyRanking = async ({
   assert.equal(entry?.points, 700, "the result follows the trio to its new team");
   assert.deepEqual(entry.results, [{ place: 1, points: 700, teamName: winners.name }]);
   assert.equal(entry.players.length, 3);
+
+  const { tournament: regional } = await created(
+    z.object({ tournament: stageRef }),
+    "/tournaments",
+    { name: "Ranking Regional", teamIds: [heirs.id] },
+  );
+
+  const leagueId = crypto.randomUUID();
+  await sql(
+    `insert into "league" ("id", "name", "slug", "created_at", "updated_at") values (?, 'Ranking RLCS NA', 'rl-na-rlcs', now(), now())`,
+    [leagueId],
+  );
+  await sql(`update "tournament" set "league_id" = ?, "begin_at" = ? where "id" = ?`, [
+    leagueId,
+    daysAgo(3),
+    regional.id,
+  ]);
+
+  const regionalEntry = await ranked("?region=na");
+  assert.equal(regionalEntry?.rank, 1, "a region ranks the teams last seen in its league");
+  assert.equal(await ranked("?region=eu"), undefined, "another region leaves the team out");
+  await request("GET", "/ranking?region=moon", undefined, undefined, 400);
 
   await request(
     "PATCH",

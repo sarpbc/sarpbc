@@ -1,19 +1,22 @@
 <script lang="ts" setup>
+import { teamPath } from "@sarpbc/utils";
 import { filterMatchesTodayOrTomorrow } from "~/utils/calendar-day";
 import { resolveMatchRailTitleKind } from "~/utils/match-rail-title";
 
-const { t } = useI18n();
+const SOURCE = "lateral_bar" as const;
+const MAX_RANKED_TEAMS = 5;
+const MAX_LIVE_MATCHES = 5;
+const MAX_RESULTS = 8;
+
+const { t, n } = useI18n();
 const { data } = await useUpcomingMatches();
+const { data: topTeams } = await useRanking({ lazy: true, limit: MAX_RANKED_TEAMS });
 
 const { data: results } = await useLazyAsyncData(
   `matches-results`,
   () => getSidebarMatchesResults(),
   { getCachedData: getSharedCachedData },
 );
-
-const SOURCE = "lateral_bar" as const;
-const MAX_LIVE_MATCHES = 5;
-const MAX_RESULTS = 8;
 
 const liveMatches = computed(() => data.value?.live ?? []);
 const visibleLiveMatches = computed(() => liveMatches.value.slice(0, MAX_LIVE_MATCHES));
@@ -95,6 +98,33 @@ const upcomingTitle = computed(() => {
             <MatchResultRow :match="match" stacked />
           </MatchDiscoveryLink>
         </div>
+      </HubCard>
+    </HubRail>
+    <HubRail
+      v-if="topTeams.length > 0"
+      :caption="hasSchedule || hasResults ? 'section' : 'lead'"
+      :title="$t('page.ranking.title')"
+      :to="$localePath('/ranking')"
+    >
+      <HubCard>
+        <ol>
+          <li v-for="entry in topTeams" :key="entry.team.slug">
+            <HubListItem
+              size="compact"
+              :to="$localePath(teamPath(entry.team.slug))"
+              class="gap-2 text-sm"
+            >
+              <span class="w-4 shrink-0 text-center text-xs text-muted tabular-nums">
+                {{ entry.rank }}
+              </span>
+              <TeamImg :team-name="entry.team.name" :logo="entry.team" size="xs" />
+              <span class="min-w-0 flex-1 truncate" translate="no">{{ entry.team.name }}</span>
+              <span class="shrink-0 text-muted tabular-nums">
+                {{ t("page.ranking.points", { points: n(entry.points) }) }}
+              </span>
+            </HubListItem>
+          </li>
+        </ol>
       </HubCard>
     </HubRail>
   </div>

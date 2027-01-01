@@ -8,34 +8,36 @@ const { side } = defineProps<{
 
 const { t } = useI18n();
 
-const caption = computed(() =>
-  side && side.role !== "active" && !isStaffContractRole(side.role)
+const caption = computed(() => {
+  if (!side) {
+    return t("components.transfer.noTeam");
+  }
+
+  return side.role !== "active" && !isStaffContractRole(side.role)
     ? t(`common.contractRole.${side.role}`)
-    : null,
-);
+    : null;
+});
 </script>
 
 <template>
-  <span class="flex w-14 shrink-0 flex-col items-center gap-0.5">
+  <span class="relative flex w-14 shrink-0 flex-col items-center">
     <SLink
       v-if="side"
       :to="$localePath(teamPath(side.team.slug))"
       :title="side.team.name"
-      class="flex"
+      class="relative flex"
     >
       <TeamImg :team-name="side.team.name" :logo="side.team" size="list" />
       <span class="sr-only">{{ side.team.name }}</span>
     </SLink>
-    <span
-      v-else
-      class="flex size-7 items-center justify-center rounded-control border border-dashed border-accented"
-      :title="t('components.transfer.noTeam')"
-    >
-      <Icon name="i-fluent-shield-24-regular" class="size-4 text-dimmed" aria-hidden="true" />
-      <span class="sr-only">{{ t("components.transfer.noTeam") }}</span>
+    <span v-else class="flex size-7 items-center justify-center">
+      <Icon name="i-fluent-shield-24-regular" class="size-4/5 text-dimmed" aria-hidden="true" />
     </span>
-    <!-- design-token: 12px would truncate the role in the w-14 transfer column -->
-    <span v-if="caption" class="max-w-full truncate text-[10px] leading-3 text-muted">
+    <!-- design-token: 12px would cover the logo it overlaps in the w-14 transfer column -->
+    <span
+      v-if="caption"
+      class="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-default/70 px-1 text-[10px] leading-3 whitespace-nowrap text-muted backdrop-blur-xs group-hover:bg-elevated/70"
+    >
       {{ caption }}
     </span>
   </span>

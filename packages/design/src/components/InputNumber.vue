@@ -69,14 +69,14 @@ const formatOptions = computed(() => ({ useGrouping: grouping }));
     align-items: center;
     height: 1.75rem;
     border-radius: var(--sb-radius-control);
-    background: var(--sb-bg);
-    box-shadow: inset 0 0 0 1px var(--sb-border);
+    background: var(--sb-control-bg);
+    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
     transition: box-shadow var(--sb-duration-fast);
   }
 
   @media (hover: hover) {
     .sb-input-number:hover:not(:focus-within, [data-disabled]) {
-      box-shadow: inset 0 0 0 1px var(--sb-border-accented);
+      box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border-accented);
     }
   }
 

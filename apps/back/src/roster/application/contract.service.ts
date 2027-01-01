@@ -65,10 +65,6 @@ export class ContractService {
     return contracts.filter((contract) => isStaffContractRole(contract.role));
   }
 
-  async getOldTeamsByPlayer(playerId: string) {
-    return await this.contracts.findPastContractsByPlayer(playerId);
-  }
-
   async getFormerPlayersByTeam(teamId: string) {
     return await this.contracts.findFormerPlayersByTeam(teamId);
   }

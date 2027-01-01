@@ -4,9 +4,13 @@ import { Team } from "./team.entity";
 import { RosterSyncWriter } from "./roster-sync.writer";
 import type { ImportedPlayer } from "../../application/imports";
 import type { CurrentRosterWriter } from "../../application/ports";
+import type { RosterChangedPublisher } from "../roster-changed.publisher";
 
 export class MikroCurrentRosterWriter implements CurrentRosterWriter {
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly changed: Pick<RosterChangedPublisher, "publish">,
+  ) {}
 
   async hasTeams() {
     return (await this.em.fork().count(Team, {})) > 0;
@@ -45,5 +49,7 @@ export class MikroCurrentRosterWriter implements CurrentRosterWriter {
 
       await tx.flush();
     });
+
+    await this.changed.publish();
   }
 }

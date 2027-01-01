@@ -82,7 +82,7 @@ const captionAlignClass = computed(() => {
         <h2 v-if="to">
           <NuxtLink
             :to
-            class="flex items-center gap-2 decoration-dashed decoration-1 underline-offset-3 hover:underline"
+            class="flex items-center gap-2 decoration-1 underline-offset-3 hover:underline"
           >
             <slot name="title">{{ title }}</slot>
           </NuxtLink>

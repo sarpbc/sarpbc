@@ -1,6 +1,6 @@
 /*
  * The public site's theme (apps/front), loaded after tokens.css: soft corners,
- * status colors read from the role hues, and lists that separate rows with
+ * pill buttons, tabs and badges, filled controls without an outline, status colors read from the role hues, and lists that separate rows with
  * space instead of rules. The staff app keeps the default sharp theme.
  */
 :root,
@@ -8,6 +8,11 @@
   --sb-radius-control: 0.5rem;
   --sb-radius-surface: 0.625rem;
   --sb-radius-overlay: 0.75rem;
+  --sb-radius-pill: 9999px;
+  --sb-radius-dialog: 1.25rem;
+  --sb-control-bg: var(--sb-bg-elevated);
+  --sb-control-bg-hover: var(--sb-bg-accented);
+  --sb-outline-width: 0px;
   --sb-separator: transparent;
   --sb-success: var(--sb-green-solid);
   --sb-warning: var(--sb-amber-solid);

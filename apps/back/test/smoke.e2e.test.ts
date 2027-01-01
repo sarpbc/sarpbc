@@ -24,6 +24,7 @@ import { MatchService } from "../src/tournament/application/match/match.service"
 import { MatchLineupService } from "../src/tournament/application/match/match-lineup.service";
 import { TransferController } from "../src/roster/infrastructure/http/transfer.controller";
 import { TransferService } from "../src/roster/application/transfer.service";
+import { CachedTransfersRead } from "../src/roster/infrastructure/cache/cached-transfers.read";
 import { TeamService } from "../src/roster/application/team.service";
 import { PlayerService } from "../src/roster/application/player.service";
 import { AllExceptionsFilter } from "../src/common/infrastructure/http/filters/all-exceptions.filter";
@@ -188,6 +189,10 @@ describe("API smoke (e2e)", () => {
 
   vi.spyOn(transferService, "findAndCount");
 
+  const uncachedTransfers: Pick<CachedTransfersRead, "page"> = {
+    page: async (_query, search) => await search(),
+  };
+
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       controllers: [NewsController, MatchController, TransferController],
@@ -221,6 +226,7 @@ describe("API smoke (e2e)", () => {
         },
         { provide: GAME_STATS_STORE, useValue: matchGames },
         { provide: TransferService, useValue: transferService },
+        { provide: CachedTransfersRead, useValue: uncachedTransfers },
         { provide: TeamService, useValue: { findBySlug: vi.fn<TeamService["findBySlug"]>() } },
         { provide: PlayerService, useValue: { findBySlug: vi.fn<PlayerService["findBySlug"]>() } },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
