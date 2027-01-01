@@ -51,6 +51,7 @@ export const i18nOptions = <Code extends UiLocale>(codes: readonly Code[]) => ({
 });
 
 export const newsMdcComponentMap = (matchesComponent: string) => ({
+  a: "SarpProseLink",
   matches: matchesComponent,
   player: "SarpPlayerTag",
   team: "SarpTeamTag",
