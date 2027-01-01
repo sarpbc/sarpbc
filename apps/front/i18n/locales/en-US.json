@@ -571,7 +571,8 @@
         "seoTitlePage": "Rocket League Esports News, Page {page} {'|'} sarpbc.org",
         "seoDescription": "Every Rocket League esports story on sarpbc.org, newest first: RLCS roster moves, player transfers, tournament announcements and results.",
         "notFound": "News page not found"
-      }
+      },
+      "latest": "Latest news"
     },
     "players": {
       "index": {
