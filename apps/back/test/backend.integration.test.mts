@@ -769,6 +769,39 @@ describe("backend integration", () => {
         assert.deepEqual(await slugs(`/news/${departure.slug}/related`), [signing.slug]);
         assert.deepEqual(await slugs(`/news/${title.slug}/related`), []);
 
+        const keptTeam = randomUUID();
+        const mergedTeam = randomUUID();
+        const em = orm.em.fork();
+
+        em.create(
+          rosterRows.Team,
+          { id: keptTeam, name: "Mention Kept", slug: "integration-kept" },
+          { partial: true },
+        );
+        await em.flush();
+        em.create(
+          rosterRows.Team,
+          {
+            id: mergedTeam,
+            mergedInto: keptTeam,
+            name: "Mention Merged",
+            slug: "integration-merged",
+          },
+          { partial: true },
+        );
+        await em.flush();
+
+        const merged = await publish(
+          "Mention Merged Team",
+          ':team{slug="integration-merged" label="Merged"} change name.',
+        );
+
+        assert.deepEqual(await slugs("/news?team=integration-kept&page=0&limit=10"), [merged.slug]);
+        assert.deepEqual(await slugs("/news?team=integration-merged&page=0&limit=10"), []);
+        await request("DELETE", `/news/${merged.slug}`, undefined, staffCookie, 204);
+        await orm.em.fork().nativeDelete(rosterRows.Team, { id: mergedTeam });
+        await orm.em.fork().nativeDelete(rosterRows.Team, { id: keptTeam });
+
         await Promise.all(
           [departure, signing, title, draft].map(async (created) => {
             await request("DELETE", `/news/${created.slug}`, undefined, staffCookie, 204);
