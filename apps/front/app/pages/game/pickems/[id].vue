@@ -34,10 +34,17 @@ const {
   pending: tournamentPending,
   error: tournamentError,
   refresh: refreshTournament,
-} = await useLazyAsyncData(
+} = await useAsyncData(
   () => `pickem-tournament-${tournamentId.value}`,
   () => getTournamentById(tournamentId.value),
 );
+
+if (!tournament.value) {
+  throwEntityLoadError(tournamentError.value, {
+    failed: t("page.game.pickems.detail.error"),
+    notFound: t("page.tournaments.id.notFound"),
+  });
+}
 
 const {
   data: picks,

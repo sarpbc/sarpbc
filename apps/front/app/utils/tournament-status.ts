@@ -49,6 +49,8 @@ export const tournamentStatusLabelKey = (status: TournamentStatus) => {
   }
 };
 
+const withPlainSpaces = (text: string) => text.replaceAll(/\p{Zs}/gu, " ");
+
 export const formatTournamentShortDateRange = (
   beginAt: Date | string | null | undefined,
   endAt: Date | string | null | undefined,
@@ -64,6 +66,7 @@ export const formatTournamentShortDateRange = (
   const formatter = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
+    timeZone: "UTC",
     year: withYear ? "numeric" : undefined,
   });
 
@@ -73,7 +76,7 @@ export const formatTournamentShortDateRange = (
     return formatter.format(begin);
   }
 
-  return formatter.formatRange(begin, end);
+  return withPlainSpaces(formatter.formatRange(begin, end));
 };
 
 export const formatTournamentDateRange = (
@@ -85,7 +88,7 @@ export const formatTournamentDateRange = (
     return null;
   }
 
-  const formatter = mediumDateFormatter(locale);
+  const formatter = mediumCalendarDayFormatter(locale);
 
   if (isNonEmptyDateInput(beginAt) && isNonEmptyDateInput(endAt)) {
     const begin = new Date(beginAt);

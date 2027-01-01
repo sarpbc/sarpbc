@@ -467,7 +467,12 @@ const scoreboardLabel = computed(() => {
             <MatchKickoff v-if="matchStatus === 'upcoming'" :match="match" class="min-w-0" />
             <div v-else class="flex min-w-0 flex-col items-center gap-1">
               <p v-if="match.beginAt" class="text-center text-sm text-muted tabular-nums">
-                {{ dateTimeFormatter.format(new Date(match.beginAt)) }}
+                <NuxtTime
+                  :datetime="match.beginAt"
+                  :locale
+                  date-style="medium"
+                  time-style="short"
+                />
               </p>
               <SpoilerRevealButton
                 v-if="concealed"

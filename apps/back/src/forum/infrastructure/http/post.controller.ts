@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Post,
   UseGuards,
 } from "@nestjs/common";
@@ -57,7 +58,7 @@ export class PostController {
   }
 
   @Get("topic/:topicId")
-  async findByTopic(@Param("topicId") topicId: string) {
+  async findByTopic(@Param("topicId", ParseUUIDPipe) topicId: string) {
     const posts = await this.postService.findByTopicId(topicId);
 
     return { posts: posts.map(postWithSlugResponse) };
@@ -89,7 +90,7 @@ export class PostController {
   @StaffOnly("forum.moderate")
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param("id") id: string) {
+  async remove(@Param("id", ParseUUIDPipe) id: string) {
     await this.postService.delete(id);
   }
 }
