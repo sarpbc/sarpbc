@@ -134,6 +134,7 @@ export const loadPostHogClient = async function loadPostHogClient(config: PostHo
       persistence: "sessionStorage",
       persistence_name: "visit",
       person_profiles: "identified_only",
+      reuseAnonymousId: true,
       session_recording: {
         captureCanvas: { recordCanvas: false },
         inlineStylesheet: true,
