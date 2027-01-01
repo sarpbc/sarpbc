@@ -6,20 +6,17 @@ const { count: unreadCount } = useUnreadNotificationCount();
 </script>
 
 <template>
-  <span
+  <SButton
     v-if="user === undefined"
+    :label="t('components.header.signin')"
     aria-hidden="true"
-    class="invisible text-lg md:text-sm font-medium md:font-normal"
-  >
-    {{ t("components.header.signin") }}
-  </span>
-  <SLink
+    class="invisible"
+  />
+  <SButton
     v-else-if="user === null"
     :to="$localePath('/login')"
-    class="text-lg md:text-sm font-medium md:font-normal"
-  >
-    {{ t("components.header.signin") }}
-  </SLink>
+    :label="t('components.header.signin')"
+  />
   <SLink
     v-else
     :to="$localePath('/profile')"

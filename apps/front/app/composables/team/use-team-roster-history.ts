@@ -56,7 +56,7 @@ const groupRows = (contracts: readonly TeamContract[], now: number) => {
     .map((row) => ({ ...row, stints: row.stints.toSorted((a, b) => a.startMs - b.startMs) }))
     .toSorted(
       (a, b) =>
-        (a.stints[0]?.startMs ?? 0) - (b.stints[0]?.startMs ?? 0) ||
+        (b.stints.at(-1)?.startMs ?? 0) - (a.stints.at(-1)?.startMs ?? 0) ||
         a.name.localeCompare(b.name, "en"),
     );
 };

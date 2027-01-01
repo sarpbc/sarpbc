@@ -6,6 +6,7 @@ import { proposalRef } from "../../domain/proposal-ref";
 import { RosterProposal } from "../../domain/roster-proposal";
 import type { RosterProposalStore, RosterProposalTransaction } from "../../application/ports";
 import { Player, Team } from "../../../roster/infrastructure/roster-persistence";
+import type { RosterChangedPublisher } from "../../../roster/infrastructure/roster-changed.publisher";
 import { User } from "../../../user/infrastructure/user-persistence";
 import { participantName } from "@sarpbc/utils";
 import {
@@ -163,14 +164,21 @@ export const rosterProposalStore = (em: EntityManager, inTransaction = false) =>
   }) satisfies RosterProposalStore;
 
 export class MikroRosterProposalTransaction implements RosterProposalTransaction {
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly rosterChanged: Pick<RosterChangedPublisher, "publish">,
+  ) {}
   async run<T>(work: (proposals: RosterProposalStore) => Promise<T>) {
     // WARNING: roster services called inside the work join this transaction through the ORM context.
-    return await this.em.transactional(async (tx) => {
-      const result = await work(rosterProposalStore(tx, true));
+    const result = await this.em.transactional(async (tx) => {
+      const written = await work(rosterProposalStore(tx, true));
       await tx.flush();
 
-      return result;
+      return written;
     });
+
+    await this.rosterChanged.publish();
+
+    return result;
   }
 }

@@ -690,14 +690,6 @@
   {
     "controller": "\"player\"",
     "verb": "GET",
-    "path": "\":id/old-teams\"",
-    "status": null,
-    "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"player\"",
-    "verb": "GET",
     "path": "\":id/photo\"",
     "status": null,
     "guards": [],

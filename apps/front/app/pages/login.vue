@@ -126,6 +126,7 @@ const signIn = async (event: Event) => {
               <SButton
                 :label="$t(method.label)"
                 variant="secondary"
+                size="lg"
                 block
                 @click="chooseMethod(method.id)"
               />
@@ -185,6 +186,7 @@ const signIn = async (event: Event) => {
                 type="submit"
                 :loading="pending"
                 :disabled="pending"
+                size="lg"
                 block
               />
             </form>

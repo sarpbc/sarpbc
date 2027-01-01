@@ -8,12 +8,9 @@ const top = computed(() => streamers.value.slice(0, TOP_STREAMERS));
 
 <template>
   <HubRail v-if="top.length > 0" :to="$localePath('/streamers')">
-    <template #title>
-      <MatchLiveDot />
-      {{ $t("components.streamer.title") }}
-    </template>
+    <template #title>{{ $t("components.streamer.title") }}</template>
     <HubCard>
-      <StreamerRow v-for="streamer in top" :key="streamer.login" :streamer />
+      <StreamerRow v-for="streamer in top" :key="streamer.login" :streamer compact />
     </HubCard>
   </HubRail>
 </template>

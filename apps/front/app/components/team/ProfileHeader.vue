@@ -55,7 +55,7 @@ const tabItems = computed(() => {
     </div>
   </HubCrossCard>
 
-  <TeamRosterSection v-if="!onRoster" :players="activeRoster" />
+  <TeamRosterSection :players="activeRoster" />
 
   <HubTabNav :items="tabItems" :ariaLabel="t('page.team.slug.tabsLabel')" />
 </template>

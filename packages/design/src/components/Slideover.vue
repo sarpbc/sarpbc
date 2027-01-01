@@ -73,7 +73,7 @@ const adapters = useDesignAdapters();
     position: fixed;
     z-index: 50;
     inset: 0;
-    background: color-mix(in oklab, var(--sb-bg-elevated) 75%, transparent);
+    background: var(--sb-scrim);
     animation: sb-fade-in var(--sb-duration-fast) var(--sb-ease-out);
   }
 

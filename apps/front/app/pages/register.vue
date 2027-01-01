@@ -139,6 +139,7 @@ const createAccount = async (event: Event) => {
               :key="method.id"
               :label="$t(method.label)"
               variant="secondary"
+              size="lg"
               block
               @click="chooseMethod(method.id)"
             />
@@ -182,7 +183,7 @@ const createAccount = async (event: Event) => {
                 />
               </SFormField>
 
-              <SButton :label="$t('common.next')" type="submit" block />
+              <SButton :label="$t('common.next')" type="submit" size="lg" block />
             </form>
 
             <SButton
@@ -216,7 +217,12 @@ const createAccount = async (event: Event) => {
                 {{ errorMessage }}
               </p>
 
-              <SButton :label="$t('page.authentication.toRegister')" type="submit" block />
+              <SButton
+                :label="$t('page.authentication.toRegister')"
+                type="submit"
+                size="lg"
+                block
+              />
             </form>
 
             <SButton

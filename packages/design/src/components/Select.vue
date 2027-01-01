@@ -117,8 +117,8 @@ const selectedLabel = computed(
     padding: 0 0.375rem 0 0.625rem;
     border: 0;
     border-radius: var(--sb-radius-control);
-    background: var(--sb-bg);
-    box-shadow: inset 0 0 0 1px var(--sb-border);
+    background: var(--sb-control-bg);
+    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
     color: var(--sb-text-highlighted);
     font: inherit;
     font-size: 1rem;
@@ -135,7 +135,7 @@ const selectedLabel = computed(
 
   @media (hover: hover) {
     .sb-select:hover:enabled:not(:focus-visible, [aria-invalid="true"]) {
-      box-shadow: inset 0 0 0 1px var(--sb-border-accented);
+      box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border-accented);
     }
   }
 

@@ -1,4 +1,4 @@
-import type { RankingSettings } from "@sarpbc/types";
+import type { RankingRegion, RankingSettings } from "@sarpbc/types";
 import { describe, expect, it } from "vitest";
 import { InvalidInputError } from "../../common/domain/errors/invalid-input-error";
 import { NotFoundError } from "../../common/domain/errors/not-found-error";
@@ -55,6 +55,7 @@ const sourcesOf = (overrides: Partial<RankingSources>) =>
   ({
     activeContracts: async () => [],
     events: async () => [event("kick-off", "2026-12-01T20:00:00Z")],
+    latestLeagues: async () => [],
     lineups: async () => [],
     players: async (ids) => named(ids),
     series: async () => [final("kick-off", "falcons", "vitality")],
@@ -104,6 +105,33 @@ describe(RankingService, () => {
       [1, "new-home", 700],
       [2, "vitality", 328],
     ]);
+  });
+
+  it("ranks a region among the teams whose last regional league is its own", async () => {
+    const service = new RankingService(
+      sourcesOf({
+        activeContracts: async () => [
+          ...contracts("falcons", "2026-01-01", "a", "b", "c"),
+          ...contracts("vitality", "2026-01-01", "d", "e", "f"),
+        ],
+        latestLeagues: async (teamIds) =>
+          teamIds.map((teamId) => ({
+            leagueSlug: teamId === "vitality" ? "rl-eu-rlcs" : "rl-rlcs-mena",
+            teamId,
+          })),
+      }),
+      weights,
+    );
+
+    const regional = async (region: RankingRegion) => {
+      const { entries } = await service.ranking(NOW, region);
+
+      return entries.map(({ rank, team, points }) => [rank, team.slug, points]);
+    };
+
+    await expect(regional("eu")).resolves.toStrictEqual([[1, "vitality", 490]]);
+    await expect(regional("mena")).resolves.toStrictEqual([[1, "falcons", 700]]);
+    await expect(regional("na")).resolves.toStrictEqual([]);
   });
 
   it("names the team the result was earned with and the current players", async () => {

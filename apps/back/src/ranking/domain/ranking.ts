@@ -1,9 +1,19 @@
 import { RANKING_PLACES } from "@sarpbc/types";
-import type { RankingPlace, RankingSettings } from "@sarpbc/types";
+import type { RankingPlace, RankingRegion, RankingSettings } from "@sarpbc/types";
 
 const FULL_ROSTER = 3;
 const CORE_ROSTER = 2;
 const MONTH_MS = 30.4375 * 24 * 60 * 60 * 1000;
+
+export const REGIONAL_LEAGUE_SLUGS = {
+  apac: "rl-rlcs-apac",
+  eu: "rl-eu-rlcs",
+  mena: "rl-rlcs-mena",
+  na: "rl-na-rlcs",
+  oce: "rl-rlcs-lets-play-live-oceanic-championship",
+  sam: "rl-south-america-grand-series",
+  ssa: "rlcs-ssa",
+} as const satisfies Record<RankingRegion, string>;
 
 export interface RankedSeries {
   at: Date;

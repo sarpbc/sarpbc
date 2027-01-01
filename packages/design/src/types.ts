@@ -7,7 +7,7 @@ export const BUTTON_VARIANTS = ["primary", "secondary", "tertiary"] as const;
 
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
-export const BUTTON_SIZES = ["sm", "md"] as const;
+export const BUTTON_SIZES = ["sm", "md", "lg"] as const;
 
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
@@ -17,11 +17,6 @@ export const BADGE_COLORS = ["neutral", "info", "success", "warning", "danger"] 
 export type BadgeColor = (typeof BADGE_COLORS)[number];
 
 export type KbdSize = "sm" | "md";
-
-/** primary: the page's sections, boxed. subtle: views inside one section, as plain labels. */
-export const TAB_VARIANTS = ["primary", "subtle"] as const;
-
-export type TabVariant = (typeof TAB_VARIANTS)[number];
 
 /** A tab that is a route; the app decides which one is current. */
 export interface TabLink {

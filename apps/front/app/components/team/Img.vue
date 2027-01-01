@@ -108,22 +108,19 @@ const failedSrcs = ref(new Set<string>());
           :role="alt ? 'img' : undefined"
           :aria-label="alt || undefined"
           :aria-hidden="alt ? undefined : 'true'"
-          class="size-full text-muted"
+          class="size-4/5 min-h-4 min-w-4 text-muted"
         >
           <path
-            d="M12 2.75c2.2 1.7 4.6 2.6 7.25 2.6v5.9c0 5-3.1 8.6-7.25 10.1-4.15-1.5-7.25-5.1-7.25-10.1v-5.9c2.65 0 5.05-.9 7.25-2.6Z"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linejoin="round"
+            d="M12.01 22c-.07 0-.15-.01-.22-.03C11.43 21.86 3 19.24 3 12V5.85c0-.39.29-.71.68-.75c.04 0 3.65-.38 7.93-2.99c.24-.15.54-.15.78 0c4.28 2.62 7.89 2.99 7.93 2.99c.38.04.68.36.68.75V12c0 7.24-8.42 9.86-8.78 9.97A.8.8 0 0 1 12 22z"
+            fill="currentColor"
           />
           <text
             x="12"
-            y="12.25"
+            y="11.75"
             text-anchor="middle"
             dominant-baseline="central"
-            fill="currentColor"
-            font-size="8.5"
+            class="fill-(--sb-bg)"
+            font-size="9.5"
             font-weight="600"
           >
             {{ initial }}

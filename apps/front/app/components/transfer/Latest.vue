@@ -53,7 +53,6 @@ const allTransfersPath = computed(() => ({
           :key="transfer.id"
           :transfer="transfer"
           :stacked
-          :team-context="Boolean(team)"
         />
       </HubCard>
 

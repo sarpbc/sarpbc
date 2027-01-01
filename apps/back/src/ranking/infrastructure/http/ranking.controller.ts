@@ -1,14 +1,16 @@
 import type { Ranking } from "@sarpbc/types";
-import { Controller, Get, Header } from "@nestjs/common";
-import { RankingService } from "../../application/ranking.service";
+import { Controller, Get, Header, Query } from "@nestjs/common";
+import { CachedRankingRead } from "../cache/cached-ranking.read";
+import { RankingQueryDto } from "./dto/ranking.dto";
+import type { RankingQuery } from "./dto/ranking.dto";
 
 @Controller("ranking")
 export class RankingController {
-  constructor(private readonly rankings: RankingService) {}
+  constructor(private readonly rankings: CachedRankingRead) {}
 
   @Get()
   @Header("Cache-Control", "public, max-age=300")
-  async current() {
-    return (await this.rankings.ranking()) satisfies Ranking;
+  async current(@Query({ schema: RankingQueryDto }) { region }: RankingQuery) {
+    return (await this.rankings.ranking(region ?? null)) satisfies Ranking;
   }
 }

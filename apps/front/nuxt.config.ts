@@ -293,7 +293,8 @@ export default defineNuxtConfig({
       "/login": { appLayout: "login" },
       "/privacy-policy": { appLayout: "marketing", ...contentSwr },
       "/register": { appLayout: "login" },
-      "/stats/**": { appLayout: "wide", ...dataCache },
+      "/stats/**": dataCache,
+      "/stats/players": { appLayout: "wide", ...dataCache },
       "/terms-of-service": { appLayout: "marketing", ...contentSwr },
     }),
     ...Object.fromEntries(

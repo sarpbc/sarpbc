@@ -63,7 +63,7 @@ const adapters = useDesignAdapters();
 
   .sb-pagination__step,
   .sb-pagination__page {
-    border-radius: var(--sb-radius-control);
+    border-radius: var(--sb-radius-pill);
     display: inline-flex;
     align-items: center;
     justify-content: center;

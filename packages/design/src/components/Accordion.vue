@@ -17,7 +17,7 @@ const adapters = useDesignAdapters();
 </script>
 
 <template>
-  <AccordionRoot type="multiple" class="sb-accordion" :unmount-on-hide="false">
+  <AccordionRoot type="single" collapsible class="sb-accordion" :unmount-on-hide="false">
     <AccordionItem
       v-for="(item, index) in items"
       :key="index"
@@ -46,11 +46,11 @@ const adapters = useDesignAdapters();
 @layer components {
   .sb-accordion {
     border-radius: var(--sb-radius-surface);
-    box-shadow: inset 0 0 0 1px var(--sb-border);
+    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
   }
 
   .sb-accordion__item + .sb-accordion__item {
-    border-top: 1px solid var(--sb-border);
+    border-top: var(--sb-outline-width) solid var(--sb-border);
   }
 
   .sb-accordion__header {
@@ -62,7 +62,7 @@ const adapters = useDesignAdapters();
     width: 100%;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.75rem;
+    padding: 0.75rem 0.5rem;
     border-radius: var(--sb-radius-surface);
     color: var(--sb-text-highlighted);
     font-size: 0.875rem;
@@ -107,7 +107,7 @@ const adapters = useDesignAdapters();
 
   .sb-accordion__text {
     margin: 0;
-    padding: 0 0.75rem 0.75rem;
+    padding: 0 0.5rem 0.75rem;
     color: var(--sb-text-muted);
     font-size: 0.875rem;
     line-height: 1.375rem;

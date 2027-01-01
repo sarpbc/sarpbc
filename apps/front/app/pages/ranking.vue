@@ -1,15 +1,35 @@
 <script lang="ts" setup>
+import type { TabLink } from "@sarpbc/design";
+import { RANKING_REGIONS } from "@sarpbc/types";
+
 const RULES = ["points", "rosters", "age"] as const;
 
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
 
-const {
-  data: entries,
-  pending,
-  error,
-  refresh,
-} = await useAsyncData("ranking", getRanking, { default: () => [] });
+const route = useRoute();
+const localePath = useLocalePath();
+
+const region = computed(() => parseRankingRegion(routeQueryString(route.query.region)));
+
+const { data: entries, pending, error, refresh } = await useRanking({ lazy: false, region });
+
+const tabItems = computed(() =>
+  [null, ...RANKING_REGIONS].map(
+    (value) =>
+      ({
+        active: region.value === value,
+        label: t(`page.ranking.regions.${value ?? "world"}`),
+        to: { path: localePath("/ranking"), query: value ? { region: value } : {} },
+      }) satisfies TabLink,
+  ),
+);
+
+const title = computed(() =>
+  region.value
+    ? t("page.ranking.regionTitle", { region: t(`page.ranking.regions.${region.value}`) })
+    : t("page.ranking.title"),
+);
 
 const rules = computed(() =>
   RULES.map((rule) => ({
@@ -29,8 +49,10 @@ setPageSeo({
 <template>
   <div class="w-full flex flex-col gap-4">
     <HubPageHeader>
-      <template #title>{{ t("page.ranking.title") }}</template>
+      <template #title>{{ title }}</template>
     </HubPageHeader>
+
+    <HubTabNav :items="tabItems" :ariaLabel="t('page.ranking.regionsLabel')" />
 
     <HubCard v-if="pending && entries.length === 0" aria-live="polite">
       <span class="sr-only">{{ t("common.loading") }}</span>

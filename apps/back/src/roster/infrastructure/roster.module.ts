@@ -40,6 +40,11 @@ import { HttpsTeamLogoSource } from "./logo/https-team-logo-source";
 import { R2TeamLogoStorage } from "./logo/r2-team-logo-storage";
 import { SharpTeamLogoImages } from "./logo/sharp-team-logo-images";
 import { construct } from "../../common/infrastructure/construct";
+import { RedisModule } from "../../infrastructure/redis/redis.module";
+import { RedisService } from "../../infrastructure/redis/redis.service";
+import { CachedTransfersRead } from "./cache/cached-transfers.read";
+import { RosterChangedPublisher } from "./roster-changed.publisher";
+import { TransfersCacheListener } from "./transfers-cache.listener";
 
 @Module({
   controllers: [PlayerController, TeamController, TransferController],
@@ -51,8 +56,10 @@ import { construct } from "../../common/infrastructure/construct";
     ContractService,
     RosterMergeService,
     TeamLogoService,
+    RosterChangedPublisher,
   ],
   imports: [
+    RedisModule,
     MikroOrmModule.forFeature([Player, Team, Contract, PlayerPhoto]),
     TournamentModule,
     PandascoreModule,
@@ -64,27 +71,34 @@ import { construct } from "../../common/infrastructure/construct";
     construct(MikroTeamStore, [EntityManager]),
     construct(MikroContractStore, [EntityManager]),
     construct(MikroPhotoStore, [EntityManager]),
-    construct(MikroRosterTransaction, [EntityManager]),
+    RosterChangedPublisher,
+    TransfersCacheListener,
+    construct(CachedTransfersRead, [RedisService]),
+    construct(MikroRosterTransaction, [EntityManager, RosterChangedPublisher]),
     {
-      inject: [EntityManager],
+      inject: [EntityManager, RosterChangedPublisher],
       provide: MikroRosterMergeTransaction,
-      useFactory: (em: EntityManager) =>
-        new MikroRosterMergeTransaction(em, (tx) => {
-          const competition = new TournamentRosterReferences(tx);
+      useFactory: (em: EntityManager, changed: RosterChangedPublisher) =>
+        new MikroRosterMergeTransaction(
+          em,
+          (tx) => {
+            const competition = new TournamentRosterReferences(tx);
 
-          return {
-            foldSharedStages: async (from, to) => await competition.foldSharedStages(from, to),
-            matchesBetween: async (teamId, otherTeamId) =>
-              await competition.matchesBetween(teamId, otherTeamId),
-            movers: [
-              new MatchStatsRosterReferences(tx),
-              new OnThisDayRosterReferences(tx),
-              competition,
-            ],
-          };
-        }),
+            return {
+              foldSharedStages: async (from, to) => await competition.foldSharedStages(from, to),
+              matchesBetween: async (teamId, otherTeamId) =>
+                await competition.matchesBetween(teamId, otherTeamId),
+              movers: [
+                new MatchStatsRosterReferences(tx),
+                new OnThisDayRosterReferences(tx),
+                competition,
+              ],
+            };
+          },
+          changed,
+        ),
     },
-    construct(MikroCurrentRosterWriter, [EntityManager]),
+    construct(MikroCurrentRosterWriter, [EntityManager, RosterChangedPublisher]),
     construct(SyncPandascoreTeamsUseCase, [
       MikroCurrentRosterWriter,
       PandascoreCurrentRosterSource,
@@ -100,9 +114,10 @@ import { construct } from "../../common/infrastructure/construct";
     construct(TransferService, [MikroContractStore]),
     construct(RosterMergeService, [MikroRosterMergeTransaction]),
     {
-      inject: [EntityManager],
+      inject: [EntityManager, RosterChangedPublisher],
       provide: TeamAliasService,
-      useFactory: (em: EntityManager) => new TeamAliasService(new MikroTeamAliasTransaction(em)),
+      useFactory: (em: EntityManager, changed: RosterChangedPublisher) =>
+        new TeamAliasService(new MikroTeamAliasTransaction(em, changed)),
     },
     {
       inject: [R2Service],

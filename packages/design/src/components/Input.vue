@@ -89,8 +89,8 @@ const inputAttrs = computed(() =>
     border: 0;
     border-radius: var(--sb-radius-control);
     appearance: none;
-    background: var(--sb-bg);
-    box-shadow: inset 0 0 0 1px var(--sb-border);
+    background: var(--sb-control-bg);
+    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
     color: var(--sb-text-highlighted);
     font: inherit;
     font-size: 1rem;
@@ -111,7 +111,7 @@ const inputAttrs = computed(() =>
 
   @media (hover: hover) {
     .sb-input__field:hover:enabled:not(:focus-visible, [aria-invalid="true"]) {
-      box-shadow: inset 0 0 0 1px var(--sb-border-accented);
+      box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border-accented);
     }
   }
 

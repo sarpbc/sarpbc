@@ -2,7 +2,7 @@ import type { TabLink } from "@sarpbc/design";
 import type { MaybeRefOrGetter } from "vue";
 import { playerPath, playerStatsPath } from "@sarpbc/utils";
 
-const STATS_TAB_INDEX = 2;
+const STATS_TAB_INDEX = 3;
 
 /** The profile tabs of a player, with the link to their stats page among them. */
 export const usePlayerTabs = (slug: MaybeRefOrGetter<string>, onStats = false) => {

@@ -2,6 +2,11 @@ import type { TeamLogos } from "./team";
 
 export const RANKING_SIZE = 50;
 
+/** Regions of the RLCS regional leagues. */
+export const RANKING_REGIONS = ["eu", "na", "sam", "mena", "oce", "apac", "ssa"] as const;
+
+export type RankingRegion = (typeof RANKING_REGIONS)[number];
+
 /** Winner, runner-up, then the brackets a result counts in: top 4, top 8 and top 16. */
 export const RANKING_PLACES = [1, 2, 4, 8, 16] as const;
 

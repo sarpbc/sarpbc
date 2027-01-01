@@ -126,11 +126,6 @@ export class PlayerController {
     await this.contractService.delete(id, contractId);
   }
 
-  @Get(":id/old-teams")
-  async getOldTeams(@Param("id") id: string) {
-    return { contracts: await this.contractService.getOldTeamsByPlayer(await this.playerId(id)) };
-  }
-
   @Get(":id/trophies")
   async getTrophies(@Param("id", ParseUUIDPipe) id: string) {
     const trophies = await this.tournaments.getTournamentsWonByPlayer(await this.playerId(id));

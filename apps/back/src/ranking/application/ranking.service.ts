@@ -4,6 +4,7 @@ import type {
   RankingEntry,
   RankingEvent,
   RankingPlace,
+  RankingRegion,
   RankingResult,
   RankingSettings,
 } from "@sarpbc/types";
@@ -13,6 +14,7 @@ import {
   knownRoster,
   placementShare,
   placements,
+  REGIONAL_LEAGUE_SLUGS,
   windowStart,
 } from "../domain/ranking";
 import type {
@@ -64,7 +66,7 @@ export class RankingService {
     private readonly weights: RankingWeights,
   ) {}
 
-  async ranking(now = new Date()) {
+  async ranking(now = new Date(), region: RankingRegion | null = null) {
     const settings = await this.weights.settings();
     const events = await this.windowEvents(settings, now);
     const contracts = await this.sources.activeContracts(windowStart(now, settings.expiryMonths));
@@ -83,13 +85,22 @@ export class RankingService {
         : [];
     });
 
-    const totals = [...Map.groupBy(credited, ({ creditedTo }) => creditedTo)]
+    const credits = [...Map.groupBy(credited, ({ creditedTo }) => creditedTo)]
       .flatMap(([teamId, earned]) => {
         const points = Math.round(earned.reduce((sum, result) => sum + result.points, 0));
 
         return points > 0 ? [{ earned: earned.toSorted(newestFirst), points, teamId }] : [];
       })
       .toSorted((a, b) => b.points - a.points || a.teamId.localeCompare(b.teamId));
+
+    const regionTeams =
+      region &&
+      (await this.teamsOf(
+        region,
+        credits.map(({ teamId }) => teamId),
+      ));
+
+    const totals = regionTeams ? credits.filter(({ teamId }) => regionTeams.has(teamId)) : credits;
 
     const listed = totals.filter(
       ({ points }) => totals.findIndex((other) => other.points === points) < RANKING_SIZE,
@@ -162,6 +173,16 @@ export class RankingService {
             .filter((result) => result.event.id === event.id)
             .flatMap(({ teamId }) => nameById.get(teamId) ?? []),
         }) satisfies RankingEvent,
+    );
+  }
+
+  private async teamsOf(region: RankingRegion, teamIds: string[]) {
+    const leagues = await this.sources.latestLeagues(teamIds, Object.values(REGIONAL_LEAGUE_SLUGS));
+
+    return new Set(
+      leagues.flatMap(({ teamId, leagueSlug }) =>
+        leagueSlug === REGIONAL_LEAGUE_SLUGS[region] ? [teamId] : [],
+      ),
     );
   }
 

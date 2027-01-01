@@ -30,6 +30,7 @@
   --sb-bg-muted: var(--sb-ink-50);
   --sb-bg-elevated: var(--sb-ink-100);
   --sb-bg-accented: var(--sb-ink-200);
+  --sb-scrim: rgb(0 0 0 / 0.4);
   --sb-bg-inverted: var(--sb-ink-900);
   --sb-bg-inverted-pressed: color-mix(in oklch, var(--sb-bg-inverted) 90%, var(--sb-ink-950));
 
@@ -89,11 +90,19 @@
   --sb-radius-control: 0;
   --sb-radius-surface: 0;
   --sb-radius-overlay: 0;
+  --sb-radius-pill: var(--sb-radius-control);
+  --sb-radius-dialog: var(--sb-radius-overlay);
+
+  /* Resting fill and outline of fields, secondary buttons, badges and accordions. */
+  --sb-control-bg: var(--sb-bg);
+  --sb-control-bg-hover: var(--sb-bg-elevated);
+  --sb-outline-width: 1px;
 
   /* Text of buttons and fields at every size; only height and padding scale. */
   --sb-control-text: 0.8125rem;
 
   --sb-duration-fast: 150ms;
+  --sb-duration-base: 250ms;
   --sb-ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
@@ -102,6 +111,7 @@
   --sb-bg-muted: var(--sb-ink-900);
   --sb-bg-elevated: var(--sb-ink-850);
   --sb-bg-accented: var(--sb-ink-700);
+  --sb-scrim: rgb(0 0 0 / 0.6);
   --sb-bg-inverted: #fff;
 
   --sb-text: var(--sb-ink-200);
@@ -178,6 +188,12 @@
   );
   --sb-pink-bg: color-mix(in srgb, var(--sb-pink-solid) var(--sb-tint-bg), var(--sb-bg));
   --sb-pink-border: color-mix(in srgb, var(--sb-pink-solid) var(--sb-tint-border), var(--sb-bg));
+}
+
+@keyframes sb-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes sb-fade-in {

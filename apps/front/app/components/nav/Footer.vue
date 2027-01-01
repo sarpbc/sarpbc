@@ -87,7 +87,7 @@ const sourceLink = { external: true, rel: "noopener noreferrer", target: "_blank
 </script>
 
 <template>
-  <footer class="w-full border-t border-default">
+  <footer class="w-full">
     <div class="mx-auto max-w-7xl px-4 py-16 md:px-2 md:py-20 xl:px-0">
       <div class="grid gap-12 md:grid-cols-12">
         <div class="flex flex-col gap-6 md:col-span-4">
@@ -146,9 +146,7 @@ const sourceLink = { external: true, rel: "noopener noreferrer", target: "_blank
         </nav>
       </div>
 
-      <div
-        class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-default pt-6 text-xs"
-      >
+      <div class="mt-16 flex flex-wrap items-center justify-between gap-4 pt-6 text-xs">
         <span class="text-dimmed">{{ $t("components.footer.copyright", { year }) }}</span>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">

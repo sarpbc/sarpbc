@@ -117,7 +117,7 @@
 
 .sb-tabs {
   display: inline-flex;
-  gap: 0;
+  gap: 0.5rem;
 }
 
 .sb-tabs::before,
@@ -146,10 +146,6 @@
   transition: color 0.2s;
 }
 
-.sb-tabs__trigger + .sb-tabs__trigger::before {
-  content: none;
-}
-
 .sb-tabs__trigger[data-state="inactive"]:hover {
   color: var(--sb-text-highlighted);
 }
@@ -162,12 +158,9 @@
 
 .sb-tabs__trigger[data-state="active"],
 .pill-track .sb-button[aria-pressed="true"] {
+  background: transparent;
   color: var(--sb-bg);
   anchor-name: --pill;
-}
-
-.pill-track .sb-button[aria-pressed="true"] {
-  background: transparent;
 }
 
 .radio-tiles .sb-radio {

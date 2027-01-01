@@ -30,7 +30,5 @@ setPageSeo({
     </HubPageHeader>
 
     <OnThisDayBlock standalone />
-
-    <p class="px-2 text-xs text-muted">{{ t("page.onThisDay.note") }}</p>
   </div>
 </template>

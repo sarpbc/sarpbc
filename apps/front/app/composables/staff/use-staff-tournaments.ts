@@ -2,29 +2,16 @@ import type { MaybeRef } from "vue";
 import type { PlayerContract } from "@sarpbc/types";
 import { getPlayerStaffTournaments } from "~/composables/player/api";
 import type { Tournament } from "~/types/tournament";
-import { splitTournaments } from "~/composables/entity/use-entity-lists";
+import { splitTournaments, trophyListItem } from "~/composables/entity/use-entity-lists";
+import { coversTournament, winnerTeamId } from "~/utils/contract-wins";
 
-const coversTournament = (contract: PlayerContract, tournament: Tournament) => {
-  if (!tournament.beginAt) {
-    return false;
-  }
-
-  const beginAt = new Date(tournament.beginAt).getTime();
-
-  return (
-    new Date(contract.startDate).getTime() <= beginAt &&
-    (contract.endDate === null || beginAt <= new Date(contract.endDate).getTime())
+const wonDuringTenure = (tournament: Tournament, contracts: PlayerContract[]) =>
+  contracts.some(
+    (contract) =>
+      contract.team.id === winnerTeamId(tournament) && coversTournament(contract, tournament),
   );
-};
 
-const wonDuringTenure = (tournament: Tournament, contracts: PlayerContract[]) => {
-  const winner = tournament.winner instanceof Object ? tournament.winner : undefined;
-  const winnerTeamId = winner?.team instanceof Object ? winner.team.id : undefined;
-
-  return contracts.some(
-    (contract) => contract.team.id === winnerTeamId && coversTournament(contract, tournament),
-  );
-};
+const endTime = ({ endAt }: Tournament) => (endAt ? new Date(endAt).getTime() : 0);
 
 export const useStaffTournaments = (
   staffId: MaybeRef<string>,
@@ -54,12 +41,20 @@ export const useStaffTournaments = (
     ),
   );
 
+  const won = computed(() =>
+    (data.value?.tournaments ?? [])
+      .filter((tournament) => wonDuringTenure(tournament, contractsRef.value))
+      .toSorted((a, b) => endTime(b) - endTime(a)),
+  );
+
   return {
     error,
     live: computed(() => sections.value.live),
     past: computed(() => sections.value.past),
     pending,
     refresh,
+    trophies: computed(() => won.value.map(trophyListItem)),
     upcoming: computed(() => sections.value.upcoming),
+    won,
   };
 };

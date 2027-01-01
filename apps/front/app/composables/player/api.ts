@@ -39,14 +39,6 @@ export const getAllPlayers = async ({
   return { players, total: res.count ?? players.length };
 };
 
-export const getPlayerOldTeams = async (playerId: string) => {
-  const { contracts } = await apiFetch<{ contracts?: PlayerContract[] }>(
-    `/player/${playerId}/old-teams`,
-  );
-
-  return contracts ?? [];
-};
-
 export const getPlayerContracts = async (playerId: string) => {
   const { contracts } = await apiFetch<{ contracts?: PlayerContract[] }>(
     `/player/${playerId}/contract`,

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { EntityTrophyListItem } from "~/types/entity";
 import type { Player } from "@sarpbc/types";
+import { isStaffContractRole } from "@sarpbc/utils";
 import { resolvePlayerNationalityDemonym } from "~/utils/player-nationality-demonym";
 import { buildFaqPage } from "~/utils/structuredData/faq-page";
 import { trophyHighlightNames } from "~/utils/trophy-highlights";
@@ -28,6 +29,14 @@ const faqItems = computed(() => {
   const demonym = resolvePlayerNationalityDemonym(player.nationality, te, t);
 
   const whoAnswerText = () => {
+    if (teamName && isStaffContractRole(player.role)) {
+      const params = { name, role: t(`common.contractRoleInline.${player.role}`), team: teamName };
+
+      return demonym
+        ? t("page.player.slug.faq.who.answerStaff", { ...params, nationality: demonym })
+        : t("page.player.slug.faq.who.answerStaffGeneric", params);
+    }
+
     if (teamName && demonym) {
       return t("page.player.slug.faq.who.answerWithTeam", {
         name,

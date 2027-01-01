@@ -212,12 +212,7 @@ const best = computed(
 <template>
   <div v-if="game" class="flex flex-col gap-3">
     <div v-if="games.length > 1" class="flex h-row items-center">
-      <STabs
-        variant="subtle"
-        v-model="selected"
-        :items="tabs"
-        :ariaLabel="t('page.match.detail.stats.games')"
-      />
+      <STabs v-model="selected" :items="tabs" :ariaLabel="t('page.match.detail.stats.games')" />
     </div>
 
     <HubPanel v-for="team in teams" :key="team.participantId">
@@ -321,7 +316,7 @@ const best = computed(
       </div>
       <div
         v-if="teamHeatmaps(team.participantId, team.players).length > 0"
-        class="flex flex-col gap-2 border-t border-default p-3"
+        class="flex flex-col gap-2 p-3"
       >
         <p class="text-xs text-muted">{{ t("components.heatmap.orientation") }}</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -51,13 +51,47 @@ const staffId = computed(() => person.value.id);
 
 const currentContract = computed(() => staffContracts.value.find((contract) => !contract.endDate));
 
-const hasPlayerCareer = computed(() =>
-  (staff.value?.contracts ?? []).some((contract) => !isStaffContractRole(contract.role)),
+const playerContracts = computed(() =>
+  (staff.value?.contracts ?? []).filter((contract) => !isStaffContractRole(contract.role)),
 );
+
+const playerCareer = computed(() =>
+  playerContracts.value.length > 0
+    ? {
+        label: t("page.staff.slug.viewPlayerProfile"),
+        to: localePath(playerPath(person.value.slug)),
+      }
+    : null,
+);
+
+const birthday = computed(() => (person.value.birthday ? new Date(person.value.birthday) : null));
 
 const realName = computed(() =>
   [person.value.firstName, person.value.lastName].flatMap((part) => part?.trim() || []).join(" "),
 );
+
+const {
+  live: liveMatches,
+  upcoming: upcomingMatches,
+  past: pastMatches,
+  pending: matchesPending,
+  error: matchesError,
+  refresh: refreshMatches,
+} = useEntityMatches("player", staffId);
+
+const {
+  standIns,
+  hasStandIns,
+  pending: standInsPending,
+  error: standInsError,
+  refresh: refreshStandIns,
+} = usePlayerStandIns(staffId);
+
+const showStandInsSection = computed(
+  () => standInsPending.value || Boolean(standInsError.value) || hasStandIns.value,
+);
+
+const { tab, tabItems } = useEntityTabs("player", () => localePath(staffPath(person.value.slug)));
 
 const {
   live: liveEvents,
@@ -66,6 +100,8 @@ const {
   pending: eventsPending,
   error: eventsError,
   refresh: refreshEvents,
+  trophies,
+  won,
 } = useStaffTournaments(staffId, staffContracts);
 
 const description = computed(() => {
@@ -111,98 +147,67 @@ setPageSeo({
 <template>
   <HubPageBody>
     <div class="w-full flex min-w-0 flex-col gap-8">
-      <HubCrossCard class="@container w-full min-w-0">
-        <div
-          class="grid w-full min-w-0 grid-cols-[6rem_minmax(0,1fr)] gap-x-4 self-stretch px-2 @lg:grid-cols-[15rem_minmax(0,1fr)] @lg:grid-rows-[auto_1fr] @lg:gap-x-0 @lg:px-0"
-        >
-          <div
-            class="flex aspect-square items-center justify-center self-start overflow-hidden bg-muted @lg:row-span-2"
-          >
-            <NuxtImg
-              v-if="person.imageUrl"
-              :src="person.imageUrl"
-              :alt="person.name"
-              width="480"
-              height="480"
-              sizes="96px sm:240px"
-              preload
-              class="h-full w-full object-cover"
-            />
-            <PlayerImg v-else :player-name="person.name" size="xl" />
-          </div>
-          <div class="flex min-w-0 flex-col gap-1 self-center @lg:self-start @lg:px-6 @lg:pt-6">
-            <span class="text-xs text-muted">{{ t("page.staff.slug.kicker") }}</span>
-            <h1
-              class="mt-1 text-3xl font-medium tracking-tight text-highlighted text-balance wrap-anywhere"
-            >
-              {{ person.name }}
-            </h1>
-            <div
-              v-if="person.nationality || realName"
-              class="flex min-w-0 flex-row items-center gap-2"
-            >
-              <FlagIcon :nationality="person.nationality" size="md" />
-              <span v-if="realName" class="truncate text-sm text-muted">{{ realName }}</span>
-            </div>
-          </div>
-          <dl
-            class="col-span-2 flex min-w-0 flex-col pt-4 @lg:col-span-1 @lg:self-end @lg:px-6 @lg:pt-7 @lg:pb-2"
-          >
-            <div
-              class="flex h-row min-w-0 flex-row items-center justify-between gap-3 border-t border-separator"
-            >
-              <dt class="text-sm text-muted shrink-0">{{ t("page.staff.slug.currentTeam") }}</dt>
-              <dd class="min-w-0 flex justify-end">
-                <SLink
-                  v-if="currentContract"
-                  :to="$localePath(teamPath(currentContract.team.slug))"
-                  class="inline-flex items-center gap-2 min-w-0 text-sm font-medium"
-                >
-                  <TeamImg
-                    :team-name="currentContract.team.name"
-                    :logo="currentContract.team"
-                    size="xs"
-                  />
-                  <span class="truncate">{{ currentContract.team.name }}</span>
-                </SLink>
-                <span v-else class="text-sm text-muted">
-                  {{ t("page.staff.slug.noCurrentTeam") }}
-                </span>
-              </dd>
-            </div>
-            <div
-              v-if="currentContract"
-              class="flex h-row min-w-0 flex-row items-center justify-between gap-3 border-t border-separator"
-            >
-              <dt class="text-sm text-muted shrink-0">{{ t("page.staff.slug.role") }}</dt>
-              <dd class="min-w-0 text-sm font-medium">
-                {{ t(`common.contractRole.${currentContract.role}`) }}
-              </dd>
-            </div>
-            <div
-              v-if="hasPlayerCareer"
-              class="flex h-row min-w-0 flex-row items-center justify-between gap-3 border-t border-separator"
-            >
-              <dt class="text-sm text-muted shrink-0">
-                {{ t("page.staff.slug.playerCareer") }}
-              </dt>
-              <dd class="min-w-0">
-                <SLink :to="$localePath(playerPath(person.slug))" class="text-sm font-medium">
-                  {{ t("page.staff.slug.viewPlayerProfile") }}
-                </SLink>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </HubCrossCard>
+      <PlayerProfileHeader
+        :player="person"
+        :real-name="realName"
+        :team="currentContract?.team ?? null"
+        :no-team-label="t('page.staff.slug.noCurrentTeam')"
+        :role="currentContract?.role ?? null"
+        :birthday="birthday"
+        :career="playerCareer"
+      />
 
-      <StaffTimeline :contracts="staffContracts" />
+      <HubTabNav :items="tabItems" :ariaLabel="t('page.staff.slug.tabsLabel')" />
+
+      <template v-if="tab === 'info'">
+        <NewsLatest kind="player" :slug="person.slug" />
+        <StaffFaqSection
+          :person="person"
+          :staff-contracts="staffContracts"
+          :player-contracts="playerContracts"
+          :trophies="trophies"
+        />
+      </template>
+
+      <PlayerTeams v-else-if="tab === 'teams'" :contracts="staffContracts" :wins="won" />
+
+      <template v-else-if="tab === 'matches'">
+        <EntityMatchesSection
+          kind="player"
+          :upcoming-matches="upcomingMatches"
+          :past-matches="pastMatches"
+          :live-matches="liveMatches"
+          :pending="matchesPending"
+          :has-error="Boolean(matchesError)"
+          @retry="refreshMatches()"
+        />
+
+        <PlayerStandInsSection
+          v-if="showStandInsSection"
+          :stand-ins="standIns"
+          :pending="standInsPending"
+          :has-error="Boolean(standInsError)"
+          @retry="refreshStandIns()"
+        />
+      </template>
 
       <EntityEventsSection
         kind="staff"
+        v-else-if="tab === 'events'"
         :upcoming-events="upcomingEvents"
         :past-events="pastEvents"
         :live-events="liveEvents"
+        :pending="eventsPending"
+        :has-error="Boolean(eventsError)"
+        @retry="refreshEvents()"
+      />
+
+      <EarningsSection v-else-if="tab === 'earnings'" owner="player" :owner-id="staffId" />
+
+      <EntityTrophyCabinet
+        v-else
+        kind="player"
+        :trophies="trophies"
         :pending="eventsPending"
         :has-error="Boolean(eventsError)"
         @retry="refreshEvents()"

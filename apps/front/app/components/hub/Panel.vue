@@ -14,7 +14,7 @@ const slots = defineSlots<{
 </script>
 
 <template>
-  <component :is="as" class="overflow-hidden rounded-control border border-default">
+  <component :is="as" class="overflow-hidden rounded-surface bg-muted">
     <div
       v-if="title || slots.title || slots.actions"
       class="flex h-row-dense min-w-0 items-center gap-2 bg-elevated"

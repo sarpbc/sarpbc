@@ -4,18 +4,13 @@ import { useTemplateRef } from "vue";
 
 import { useTabOverflow } from "../tab-overflow.ts";
 
-import type { SelectOption, TabVariant } from "../types.ts";
+import type { SelectOption } from "../types.ts";
 
 const model = defineModel<string>({ required: true });
 
-const {
-  ariaLabel,
-  items,
-  variant = "primary",
-} = defineProps<{
+const { ariaLabel, items } = defineProps<{
   ariaLabel: string;
   items: readonly SelectOption<string>[];
-  variant?: TabVariant;
 }>();
 
 const list = useTemplateRef<InstanceType<typeof TabsList>>("list");
@@ -34,7 +29,6 @@ const { measureOverflow, overflowEnd, overflowStart } = useTabOverflow(
     <TabsList
       ref="list"
       class="sb-tabs"
-      :data-variant="variant"
       :data-overflow-start="overflowStart || undefined"
       :data-overflow-end="overflowEnd || undefined"
       :aria-label="ariaLabel"

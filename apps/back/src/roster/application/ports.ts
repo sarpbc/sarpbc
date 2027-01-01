@@ -47,7 +47,6 @@ export interface TeamQueries {
 
 export interface ContractQueries {
   findByPlayer: (playerId: string) => Promise<Contract[]>;
-  findPastContractsByPlayer: (playerId: string) => Promise<Contract[]>;
   findByTeam: (teamId: string) => Promise<Contract[]>;
   findFormerPlayersByTeam: (teamId: string) => Promise<Contract[]>;
   findMovements: (filter: ContractMovementFilter) => Promise<Contract[]>;

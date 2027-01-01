@@ -121,7 +121,7 @@ const participantRowClass = (participantId: string | null) => {
     :class="[
       'flex flex-col interactive-surface',
       bracket
-        ? 'w-full p-0 bg-muted/70 border border-default'
+        ? 'w-full p-0 bg-muted/70 border border-transparent'
         : compact
           ? 'w-64 min-h-16 p-2 bg-muted/70 border border-transparent hover:border-separator'
           : 'w-full min-w-0 p-2 sm:p-3 bg-muted/70 border border-separator',
