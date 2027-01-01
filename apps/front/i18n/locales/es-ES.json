@@ -571,7 +571,8 @@
         "seoTitlePage": "Noticias de Rocket League, página {page} {'|'} sarpbc.org",
         "seoDescription": "Todas las noticias de los esports de Rocket League en sarpbc.org, de la más reciente a la más antigua: cambios de plantilla de la RLCS, fichajes, anuncios de torneos y resultados.",
         "notFound": "Página de noticias no encontrada"
-      }
+      },
+      "latest": "Últimas noticias"
     },
     "players": {
       "index": {

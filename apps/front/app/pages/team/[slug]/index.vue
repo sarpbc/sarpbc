@@ -128,6 +128,7 @@ setBreadcrumbs(() =>
         <TeamStaffSection v-if="staff.length > 0" :staff="staff" />
         <TeamNameHistory v-if="team.aliases.length > 0" :aliases="team.aliases" />
         <TransferLatest :team="team.slug" />
+        <NewsLatest kind="team" :slug="team.slug" />
         <TeamFaqSection
           :team="team"
           :players="activeRoster"

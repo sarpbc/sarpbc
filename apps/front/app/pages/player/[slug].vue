@@ -295,6 +295,7 @@ setBreadcrumbs(() => [
 
       <template v-if="tab === 'info'">
         <PlayerFormerTeams v-if="oldTeams && oldTeams.length > 0" :contracts="oldTeams" />
+        <NewsLatest kind="player" :slug="currentPlayer.slug" />
         <PlayerControlsSection :slug="currentPlayer.slug" />
         <PlayerFaqSection :player="currentPlayer" :trophies="trophies" />
       </template>

@@ -275,6 +275,8 @@ setJsonLd(
             </HubCard>
           </HubRail>
         </section>
+
+        <NewsLatest kind="tournament" :slug="event.slug" />
       </template>
     </template>
   </HubPageBody>

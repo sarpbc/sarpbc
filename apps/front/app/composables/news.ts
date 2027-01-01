@@ -1,3 +1,4 @@
+import type { NewsMentionKind } from "@sarpbc/utils";
 import type {
   NewsArticle,
   NewsArticleListItem,
@@ -7,6 +8,12 @@ import type {
 
 export const getNewsArticles = async (limit: number, locale: string, page = 0) =>
   await apiFetch<PaginatedNewsArticles>(`/news`, { query: { limit, locale, page } });
+
+export const getNewsMentioning = async (
+  mention: Partial<Record<NewsMentionKind, string>>,
+  limit: number,
+  locale: string,
+) => await apiFetch<PaginatedNewsArticles>(`/news`, { query: { ...mention, limit, locale } });
 
 export const getRelatedNews = async (slug: string, locale: string) =>
   await apiFetch<{ data: NewsArticleListItem[] }>(`/news/${encodeURIComponent(slug)}/related`, {

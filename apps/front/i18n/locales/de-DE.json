@@ -571,7 +571,8 @@
         "seoTitlePage": "Rocket League Esports-News, Seite {page} {'|'} sarpbc.org",
         "seoDescription": "Alle Rocket League Esports-News auf sarpbc.org, die neuesten zuerst: RLCS-Kaderwechsel, Spielertransfers, Turnierankündigungen und Ergebnisse.",
         "notFound": "News-Seite nicht gefunden"
-      }
+      },
+      "latest": "Neueste News"
     },
     "players": {
       "index": {
