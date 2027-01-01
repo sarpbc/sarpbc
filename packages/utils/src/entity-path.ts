@@ -42,6 +42,6 @@ const [DEFAULT_UI_LOCALE, ...PREFIXED_UI_LOCALES] = UI_LOCALES;
 const LOCALE_PREFIX = new RegExp(`^/(?:${PREFIXED_UI_LOCALES.join("|")})(?=/|$)`, "u");
 
 export const localizedPath = (path: string, locale: UiLocale) =>
-  locale === DEFAULT_UI_LOCALE ? path : `/${locale}${path}`;
+  locale === DEFAULT_UI_LOCALE ? path : `/${locale}${path === "/" ? "" : path}`;
 
 export const unlocalizedPath = (path: string) => path.replace(LOCALE_PREFIX, "") || "/";

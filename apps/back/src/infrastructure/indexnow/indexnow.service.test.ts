@@ -73,8 +73,8 @@ describe(IndexNowService, () => {
         keyLocation: `https://sarpbc.org/${TEST_KEY}.txt`,
         urlList: [
           "https://sarpbc.org/",
-          "https://sarpbc.org/fr/",
-          "https://sarpbc.org/de/",
+          "https://sarpbc.org/fr",
+          "https://sarpbc.org/de",
           "https://sarpbc.org/team/vitality",
           "https://sarpbc.org/fr/team/vitality",
           "https://sarpbc.org/de/team/vitality",

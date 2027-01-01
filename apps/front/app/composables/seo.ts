@@ -54,12 +54,8 @@ export const useSarpbcSeo = () => {
     route.meta.editorial !== true || contentLocale(code) === uiLocale(code);
 
   // WARNING: an editorial page in a locale without its own version shows the English body, so English is its canonical.
-  const getCanonicalUrl = () => {
-    const path = hasOwnVersion(locale.value) ? route.path : unlocalizedPath(route.path);
-    const isLocaleHome = unlocalizedPath(path) === "/" && !path.endsWith("/");
-
-    return `${SITE_ORIGIN}${isLocaleHome ? `${path}/` : path}`;
-  };
+  const getCanonicalUrl = () =>
+    `${SITE_ORIGIN}${hasOwnVersion(locale.value) ? route.path : unlocalizedPath(route.path)}`;
 
   const setPageSeo = (opts?: {
     title?: MaybeRefOrGetter<string | undefined>;

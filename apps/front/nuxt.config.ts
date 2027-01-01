@@ -60,12 +60,28 @@ const renameChunksPerBuild = () => ({
 const KICK_OFF_PATH = "/tournaments/rlcs-club-championship-kick-off-2027";
 const KICK_OFF_PAGES = ["", "/playoffs", "/playoffs/matches", "/playoffs/stats"];
 
+const SEASON_EVENT_SLUGS = [
+  "rlcs-eu-season-8-2019",
+  "rlcs-eu-season-9-2020",
+  "rlcs-na-season-8-2019",
+  "rlcs-na-season-9-2020",
+  "rlcs-sa-season-9-2020",
+];
+
 const MOVED_PAGES = {
   "/player/zen-aidan-hui": "/player/zen",
   "/stats": "/stats/players",
   "/stats/players/zen-aidan-hui": "/stats/players/zen",
   ...Object.fromEntries(
     KICK_OFF_PAGES.map((page) => [`${KICK_OFF_PATH}-2${page}`, `${KICK_OFF_PATH}${page}`]),
+  ),
+  ...Object.fromEntries(
+    SEASON_EVENT_SLUGS.flatMap((slug) =>
+      ["", "/**"].map((page) => [
+        `/tournaments/${slug.replace("season", "season-season")}${page}`,
+        `/tournaments/${slug}${page}`,
+      ]),
+    ),
   ),
 };
 
@@ -312,7 +328,14 @@ export default defineNuxtConfig({
     credits: false,
     sitemaps: {
       pages: {
-        exclude: ["/login", "/register", "/profile", "/forum/new", ...untranslatedEditorialPaths],
+        exclude: [
+          "/login",
+          "/register",
+          "/profile",
+          "/forum/new",
+          "/player/compare",
+          ...untranslatedEditorialPaths,
+        ],
         includeAppSources: true,
       },
       ...Object.fromEntries(

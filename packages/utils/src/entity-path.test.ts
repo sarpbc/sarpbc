@@ -33,7 +33,8 @@ void describe("entity paths", () => {
     assert.equal(localizedPath("/news/a", "en"), "/news/a");
     assert.equal(localizedPath("/news/a", "fr"), "/fr/news/a");
     assert.equal(localizedPath("/news/a", "pt"), "/pt/news/a");
-    assert.equal(localizedPath("/", "de"), "/de/");
+    assert.equal(localizedPath("/", "de"), "/de");
+    assert.equal(localizedPath("/", "en"), "/");
   });
 
   void it("strips a locale prefix only when it is a whole segment", () => {
