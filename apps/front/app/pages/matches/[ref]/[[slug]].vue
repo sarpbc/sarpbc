@@ -368,8 +368,10 @@ setJsonLd(
       beginAt: match.value.beginAt,
       endAt: match.value.endAt,
       name: `${sideLabel(0)} vs ${sideLabel(1)}`,
+      result: finalScore.value,
       stage: {
         country: tournament.country,
+        label: tournamentStageLabel(tournament),
         league: tournament.league,
         type: tournament.type,
       },

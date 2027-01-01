@@ -351,14 +351,20 @@ interface MatchSportsEventInput {
   beginAt?: Date | string | null;
   endAt?: Date | string | null;
   stage: {
+    label: string;
     type?: string | null;
     country?: string | null;
     league?: { name: string; url?: string | null } | null;
   };
   teams: { name: string; slug?: string | null }[];
+  result: { teamA: string; scoreA: number; teamB: string; scoreB: number } | null;
 }
 
-/** The SportsEvent of a series, without its score so spoiler-free pages stay safe. */
+const matchDescription = ({ name, result, stage }: MatchSportsEventInput) =>
+  result
+    ? `Final score: ${result.teamA} ${result.scoreA}-${result.scoreB} ${result.teamB}. Rocket League series played in ${stage.label}.`
+    : `${name}: Rocket League series in ${stage.label}.`;
+
 export const buildMatchSportsEvent = (match: MatchSportsEventInput) => {
   const venue = eventVenue(match.stage.type ?? null, match.stage.country, match.url);
 
@@ -376,6 +382,7 @@ export const buildMatchSportsEvent = (match: MatchSportsEventInput) => {
     "@id": match.url,
     "@type": "SportsEvent",
     competitor: competitors.length > 0 ? competitors : undefined,
+    description: matchDescription(match),
     endDate: toIsoDate(match.endAt),
     eventAttendanceMode: venue.eventAttendanceMode,
     eventStatus: EVENT_SCHEDULED,
