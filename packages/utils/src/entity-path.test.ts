@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   localizedPath,
+  newsIndexPath,
   newsPath,
   playerPath,
   stageMatchesPath,
@@ -14,6 +15,11 @@ void describe("entity paths", () => {
     assert.equal(playerPath("zen"), "/player/zen");
     assert.equal(teamPath("vitality"), "/team/vitality");
     assert.equal(newsPath("rlcs-finals"), "/news/rlcs-finals");
+  });
+
+  void it("gives every page of the news index after the first its own path", () => {
+    assert.equal(newsIndexPath(1), "/news");
+    assert.equal(newsIndexPath(2), "/news/page/2");
   });
 
   void it("appends the matches tab to the stage path", () => {

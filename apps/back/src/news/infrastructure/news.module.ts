@@ -13,6 +13,7 @@ import { FxTwitterTweetSource } from "./fxtwitter-tweet.source";
 import { TwimgImageCopier } from "./twimg-image.copier";
 import { MikroNewsTweetStore } from "./persistence/news-tweet.store";
 import { NewsTweetBackfill } from "./news-tweet.backfill";
+import { NewsMentionBackfill } from "./news-mention.backfill";
 import { R2Service } from "../../storage/infrastructure/r2.service";
 import { StorageModule } from "../../storage/infrastructure/storage.module";
 import { MikroNewsStore } from "./persistence/news.store";
@@ -27,6 +28,7 @@ import { NewsIndexNow } from "./news-indexnow";
   imports: [ReplyModule, StorageModule, IndexNowModule],
   providers: [
     NewsTweetBackfill,
+    NewsMentionBackfill,
     {
       inject: [EntityManager],
       provide: NewsNoteService,

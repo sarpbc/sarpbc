@@ -17,6 +17,11 @@ export const teamRosterPath = (slug: string) => `${teamPath(slug)}/roster`;
 
 export const newsPath = (slug: string) => `/news/${slug}`;
 
+export const NEWS_INDEX_PATH = "/news";
+
+export const newsIndexPath = (page: number) =>
+  page <= 1 ? NEWS_INDEX_PATH : `${NEWS_INDEX_PATH}/page/${page}`;
+
 export const newsWeekPath = (weekId: string) => `/news/week/${weekId}`;
 
 export const tournamentEventPath = (eventSlug: string) => `/tournaments/${eventSlug}`;

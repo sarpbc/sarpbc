@@ -65,6 +65,10 @@ export const serializeNewsEntityTag = (input: {
   return `:${input.kind}{slug="${slug}" label="${label}"}`;
 };
 
+export const extractNewsEntityTags = (content: string) =>
+  content.match(NEWS_ENTITY_TAG_GLOBAL_PATTERN)?.flatMap((raw) => parseNewsEntityTag(raw) ?? []) ??
+  [];
+
 export const newsEntityTagStart = (content: string, kind: NewsEntityTagKind) =>
   content.indexOf(`:${kind}{`);
 

@@ -442,7 +442,8 @@
         "playersTotal": "{count} jugador | {count} jugadores",
         "teamsTotal": "{count} equipo | {count} equipos",
         "nextEvent": "Próximo: {name}",
-        "transfersTotal": "{count} fichaje | {count} fichajes"
+        "transfersTotal": "{count} fichaje | {count} fichajes",
+        "newsTotal": "{count} noticia | {count} noticias"
       }
     },
     "home": {
@@ -562,6 +563,14 @@
         "range": "{start} – {end}",
         "seoTitle": "Noticias de los esports de Rocket League, {range} {'|'} sarpbc.org",
         "seoDescription": "Noticias de los esports de Rocket League del {range} en sarpbc.org: breves sobre los equipos de la RLCS, fichajes de jugadores y anuncios de torneos."
+      },
+      "related": "Noticias relacionadas",
+      "index": {
+        "title": "Noticias de Rocket League",
+        "seoTitle": "Noticias de los esports de Rocket League {'|'} sarpbc.org",
+        "seoTitlePage": "Noticias de Rocket League, página {page} {'|'} sarpbc.org",
+        "seoDescription": "Todas las noticias de los esports de Rocket League en sarpbc.org, de la más reciente a la más antigua: cambios de plantilla de la RLCS, fichajes, anuncios de torneos y resultados.",
+        "notFound": "Página de noticias no encontrada"
       }
     },
     "players": {

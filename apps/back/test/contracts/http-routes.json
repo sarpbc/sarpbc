@@ -402,6 +402,14 @@
   {
     "controller": "\"news\"",
     "verb": "GET",
+    "path": "\":slug/related\"",
+    "status": null,
+    "guards": [],
+    "permissions": []
+  },
+  {
+    "controller": "\"news\"",
+    "verb": "GET",
     "path": "\":slug\"",
     "status": null,
     "guards": [],

@@ -1,5 +1,9 @@
-import type { NewsAdminFilters, NewsArticleRecord, NewsNoteRecord } from "./models";
-import type { NewsType } from "@sarpbc/types";
+import type {
+  NewsAdminFilters,
+  NewsArticleRecord,
+  NewsNoteRecord,
+  NewsPublishedFilters,
+} from "./models";
 import type { Author } from "../../common/domain/author";
 
 export interface NewsQueries {
@@ -8,8 +12,9 @@ export interface NewsQueries {
   listPublished: (
     page: number,
     limit: number,
-    type?: NewsType,
+    filters?: NewsPublishedFilters,
   ) => Promise<[NewsArticleRecord[], number]>;
+  listRelated: (articleId: string, limit: number) => Promise<NewsArticleRecord[]>;
   listWeek: (start: Date, end: Date, limit: number) => Promise<NewsArticleRecord[]>;
   listAdmin: (
     page: number,

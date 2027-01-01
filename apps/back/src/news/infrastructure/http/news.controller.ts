@@ -23,7 +23,8 @@ import type {
   NewsListQueryInput,
   NewsLocaleQueryInput,
 } from "./dto/news-locale-query.dto";
-import { parseLocale } from "@sarpbc/utils";
+import { NEWS_MENTION_KINDS, parseLocale } from "@sarpbc/utils";
+import type { NewsMentionKind } from "@sarpbc/utils";
 import { NewsService } from "../../application/news.service";
 import { CreateNewsArticleDto } from "./dto/create-news-article.dto";
 import type { CreateNewsArticleInput } from "./dto/create-news-article.dto";
@@ -37,6 +38,13 @@ import { ReplyService } from "../../../reply/application/reply.service";
 import { ReplyContentDto } from "../../../reply/infrastructure/http/dto/create-reply.dto";
 import type { ReplyContentInput } from "../../../reply/infrastructure/http/dto/create-reply.dto";
 import { StaffOnly } from "../../../user/infrastructure/http/decorator/staff-only.decorator";
+
+const mentionFilter = (slugs: Partial<Record<NewsMentionKind, string>>) => {
+  const kind = NEWS_MENTION_KINDS.find((candidate) => slugs[candidate] !== undefined);
+  const slug = kind === undefined ? undefined : slugs[kind];
+
+  return kind === undefined || slug === undefined ? undefined : { kind, slug };
+};
 
 @Controller("news")
 export class NewsController {
@@ -58,9 +66,13 @@ export class NewsController {
 
   @Get()
   async findAll(
-    @Query({ schema: NewsListQueryDto }) { page, limit, locale, type }: NewsListQueryInput,
+    @Query({ schema: NewsListQueryDto })
+    { page, limit, locale, type, player, team, tournament }: NewsListQueryInput,
   ) {
-    return await this.newsService.findAllPublishedArticle(page, limit, parseLocale(locale), type);
+    return await this.newsService.findAllPublishedArticle(page, limit, parseLocale(locale), {
+      mention: mentionFilter({ player, team, tournament }),
+      type,
+    });
   }
 
   @Get("embed/tweet")
@@ -101,6 +113,14 @@ export class NewsController {
     @Query({ schema: NewsLocaleQueryDto }) { locale }: NewsLocaleQueryInput,
   ) {
     return await this.newsService.findOneBySlug(slug, parseLocale(locale));
+  }
+
+  @Get(":slug/related")
+  async findRelated(
+    @Param("slug") slug: string,
+    @Query({ schema: NewsLocaleQueryDto }) { locale }: NewsLocaleQueryInput,
+  ) {
+    return await this.newsService.findRelated(slug, parseLocale(locale));
   }
 
   @StaffOnly("news.manage")

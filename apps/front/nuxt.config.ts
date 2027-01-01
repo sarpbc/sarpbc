@@ -312,14 +312,7 @@ export default defineNuxtConfig({
     credits: false,
     sitemaps: {
       pages: {
-        exclude: [
-          "/login",
-          "/register",
-          "/profile",
-          "/forum/new",
-          "/news",
-          ...untranslatedEditorialPaths,
-        ],
+        exclude: ["/login", "/register", "/profile", "/forum/new", ...untranslatedEditorialPaths],
         includeAppSources: true,
       },
       ...Object.fromEntries(

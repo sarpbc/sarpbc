@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { RouteLocationRaw } from "vue-router";
+import { NEWS_INDEX_PATH } from "@sarpbc/utils";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -17,7 +18,7 @@ interface FooterColumn {
 const columns = computed<FooterColumn[]>(() => [
   {
     links: [
-      { label: t("general.news"), to: localePath("/") },
+      { label: t("general.news"), to: localePath(NEWS_INDEX_PATH) },
       { label: t("general.matches"), to: localePath("/matches") },
       { label: t("general.results"), to: localePath("/results") },
       { label: t("general.tournaments"), to: localePath("/tournaments") },
