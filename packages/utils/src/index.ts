@@ -232,6 +232,8 @@ export { DATA_SOURCE_URL_MAX_LENGTH, isAcceptedDataSourceUrl } from "./data-sour
 
 export { isForbiddenSourceHost, isLiquipediaSourceHost } from "./source-host";
 
+export { internalSitePath } from "./site-link";
+
 export { isNonEmptyDateInput, isNonEmptyString } from "./text";
 
 export { NEWS_NOTE_BODY_MAX_LENGTH, NEWS_NOTE_QUOTE_MAX_LENGTH } from "./news-note";
