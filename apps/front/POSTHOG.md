@@ -21,7 +21,7 @@ The client requests recordings for every consenting session, overriding sampling
 - Heatmaps and masked session replay, including mouse, touch and scroll interactions.
 - Existing domain events such as match discovery, Pick'ems, Airriddle and authentication outcomes.
 
-A random ID in session storage groups events within the visit. When a signed-in user is known, the client identifies them by account ID and creates a person profile with only the `username` property; the email address is never sent. Logout resets the identity and starts a new random ID and session. Anonymous visitors have no person profile. Backend events reuse the browser's tracing headers and session ID without creating person profiles.
+A random ID in session storage groups events within the visit. When a signed-in user is known, the client identifies them by account ID and creates a person profile with only the `username` property; the email address is never sent. The random ID is not merged into that profile (`reuseAnonymousId`), so each new tab does not add a distinct ID to the person and activity from before sign-in stays anonymous. Logout resets the identity and starts a new random ID and session. Anonymous visitors have no person profile. Backend events reuse the browser's tracing headers and session ID without creating person profiles.
 
 Text, inputs and element attributes are masked. URL query parameters and fragments are removed, including replay URLs and heatmap URL keys. Console logs, automatic exceptions, network bodies/headers, canvas recording and cross-origin iframe recording are disabled.
 

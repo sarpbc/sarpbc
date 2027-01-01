@@ -33,7 +33,7 @@
     "@vueuse/core": "catalog:",
     "evlog": "catalog:",
     "nuxt": "catalog:",
-    "posthog-js": "^1.467.2",
+    "posthog-js": "^1.468.1",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:",
