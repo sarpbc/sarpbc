@@ -20,6 +20,8 @@
     "dev:front": "turbo run dev --filter=front",
     "dev:admin": "turbo run dev --filter=admin",
     "build": "turbo run build",
+    "boot": "docker compose -f docker-compose.boot.yml up --build --wait",
+    "boot:down": "docker compose -f docker-compose.boot.yml down --volumes",
     "lint": "oxlint --deny-warnings scripts && turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "fmt": "oxfmt .",

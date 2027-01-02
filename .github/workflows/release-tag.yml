@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   checks: read
+  packages: write
 
 jobs:
   release-tag:
@@ -78,3 +79,18 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         shell: bash
         run: gh release create "$TAG" --title "Release $TAG" --generate-notes
+
+      - name: Promote images
+        if: steps.tag.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        shell: bash
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for app in back front admin; do
+            docker buildx imagetools create \
+              --tag "ghcr.io/sarpbc/$app:$TAG" \
+              --tag "ghcr.io/sarpbc/$app:latest" \
+              "ghcr.io/sarpbc/$app:sha-$SHA"
+          done

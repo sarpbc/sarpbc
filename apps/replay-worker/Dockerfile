@@ -20,6 +20,8 @@ RUN apt-get update \
 
 COPY --from=build /replay-worker /usr/local/bin/replay-worker
 
+LABEL org.opencontainers.image.source="https://github.com/sarpbc/sarpbc"
+
 USER worker
 
 CMD ["/usr/local/bin/replay-worker"]
