@@ -1,7 +1,6 @@
 import type { TransferType, ContractRole } from "@sarpbc/types";
 import { Contract } from "./contract";
 
-/** The contract fields a movement is derived from. */
 export interface ContractOutline {
   id: string;
   player: { id: string };
@@ -18,7 +17,6 @@ export interface Movement<C extends ContractOutline> {
   type: TransferType;
   date: Date;
   contract: C;
-  /** The contract the player left on the day a join starts; it folds that departure into the move. */
   previous: C | null;
   sourceUrl: string | null;
 }

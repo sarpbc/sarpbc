@@ -19,7 +19,6 @@ interface HttpsRequest {
   end: () => void;
 }
 
-/** The Node primitives a download needs, so a caller supplies them (`https.request`, `dns.promises.lookup`). */
 export interface PublicHttpsTransport {
   request: (url: URL, options: RequestOptions) => HttpsRequest;
   lookup: (

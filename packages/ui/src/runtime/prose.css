@@ -1,9 +1,3 @@
-/*
- * Base typography for rendered Markdown (MDC and ContentRenderer), the look
- * Nuxt UI's prose components gave it. It sits in `base` so each container's
- * own descendant utilities (`[&_p]:mb-3`, `.news-prose a`) still win.
- * Components embedded in the Markdown mark their root `not-prose` to opt out.
- */
 @layer base {
   @scope (.sb-prose) to (.not-prose) {
     :scope p {

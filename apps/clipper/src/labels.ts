@@ -6,7 +6,6 @@ import type { PlayKind } from "./clip.ts";
 
 const HASHTAGS = "#RocketLeague #RocketLeagueClips #sarpbc";
 
-/** The translated wording of a clip, shared by the library and the editor. */
 export const useClipLabels = () => {
   const { n, t } = useI18n();
 

@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use super::geometry::Vec3;
 
-/// Ball state at one replicated rigid-body update.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BallSample {
     pub time: f32,
@@ -10,7 +9,6 @@ pub struct BallSample {
     pub velocity: Vec3,
 }
 
-/// A car on the field at the time of a ball update.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CarSample {
     pub player: usize,
@@ -18,7 +16,6 @@ pub struct CarSample {
     pub location: Vec3,
 }
 
-/// One ball touch credited to a player.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Touch {
     pub time: f32,
@@ -28,18 +25,12 @@ pub struct Touch {
 }
 
 const GRAVITY_Z: f32 = -650.0;
-/// Velocity change, beyond gravity, that a car contact produces between two ball updates.
 pub const IMPULSE_THRESHOLD: f32 = 150.0;
-/// Ball-to-car centre distance within which a velocity change is credited to the car.
 pub const CONTACT_RADIUS: f32 = 300.0;
-/// Wider radius used when the replicated hit team confirms a touch the velocity missed.
 pub const CONFIRMED_RADIUS: f32 = 500.0;
-/// Contacts of the same player closer than this are one touch.
 pub const DEBOUNCE_SECONDS: f32 = 0.15;
-/// Updates further apart than this are not compared, since the ball may have bounced in between.
 const MAX_GAP_SECONDS: f32 = 0.5;
 
-/// Detects touches from ball velocity changes near a car, confirmed by the hit team.
 #[derive(Debug, Default)]
 pub struct TouchDetector {
     previous: Option<BallSample>,
@@ -48,12 +39,10 @@ pub struct TouchDetector {
 }
 
 impl TouchDetector {
-    /// Forgets the ball's previous state, after a kickoff reset or a goal.
     pub fn reset_ball(&mut self) {
         self.previous = None;
     }
 
-    /// Feeds one ball update; returns the touch it reveals, if any.
     pub fn on_ball(&mut self, sample: BallSample, cars: &[CarSample]) -> Option<Touch> {
         let previous = self.previous.replace(sample)?;
         let dt = sample.time - previous.time;
@@ -75,7 +64,6 @@ impl TouchDetector {
         self.credit(sample.time, car, sample.location)
     }
 
-    /// Records a touch the game reported for `team` (hit team change or first kickoff touch).
     pub fn on_confirmed(
         &mut self,
         time: f32,

@@ -22,7 +22,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      # Version comes from package.json "packageManager" (do not pin here).
       - uses: pnpm/action-setup@v6.1.1
 
       - name: Setup Node.js

@@ -248,7 +248,6 @@ const findExistingEvent = async (
   );
 };
 
-// WARNING: backfilled events must claim their serie on first sync or they duplicate under a `-2` slug.
 const resolveEvent = async (
   events: EventWriter,
   currentEventId: string | null,
@@ -391,7 +390,6 @@ const importExpectedRoster = async (
     ),
   );
 
-  // WARNING: rosters are written in provider order; team and player upserts share unique slugs and ids.
   await mapSequentially(command.expectedRoster ?? [], async (roster) => {
     const team = await scope.rosters.upsertTeam(roster.team);
     const existingParticipant = participants.find((p) => p.team?.id === team.id);

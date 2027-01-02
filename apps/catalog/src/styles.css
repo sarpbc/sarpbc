@@ -1,4 +1,3 @@
-/* Catalog chrome in the public site's look, on @sarpbc/design's ink neutrals. */
 :root {
   color-scheme: light dark;
 
@@ -30,10 +29,6 @@
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
-/*
- * Element defaults sit in a layer below the library's `components` layer: unlayered rules beat
- * every layer, so a bare `a` or `h2` rule here would restyle SLink or a modal title.
- */
 @layer base, components;
 
 @layer base {
@@ -43,7 +38,6 @@
     box-sizing: border-box;
   }
 
-  /* The apps' discreet scrollbar (packages/ui theme.css). The color inherits; the width does not. */
   html {
     scrollbar-color: light-dark(var(--sb-ink-300), var(--sb-ink-700)) transparent;
   }
@@ -151,7 +145,6 @@
   pointer-events: none;
 }
 
-/* The list scrolls without a scrollbar; shadows show there is more above or below. */
 .sidebar__list {
   position: relative;
   display: flex;

@@ -22,10 +22,6 @@ export class TournamentEvent {
 export const isEventSynced = (event: TournamentEvent, stages: readonly { source: DataSource }[]) =>
   event.pandascoreSerieId !== null || stages.some((stage) => stage.source === "pandascore");
 
-/**
- * A manual tournament created without an event gets an event of its own, named after it. Only that
- * event follows the tournament's name, slug and league; a shared or separately named event does not.
- */
 export const ownsEvent = (
   event: TournamentEvent,
   stageIds: readonly string[],
@@ -104,7 +100,6 @@ export const eventDisplayName = (input: {
 
 const utcDay = (date: Date | null) => (date ? isoDay(date) : "");
 
-/** Same-day stages start at staggered times (Group B before Group A), so order by day, then name. */
 export const compareStages = (
   a: { beginAt: Date | null; name: string },
   b: { beginAt: Date | null; name: string },

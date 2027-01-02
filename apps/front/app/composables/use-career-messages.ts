@@ -12,9 +12,6 @@ const CAREER_MESSAGES = {
 const isCareerLocale = (code: string): code is keyof typeof CAREER_MESSAGES =>
   Object.hasOwn(CAREER_MESSAGES, code);
 
-/**
- * Loads the RL Career translations, which stay out of the site-wide locale messages.
- */
 export const useCareerMessages = async () => {
   const i18n = useI18n();
 
@@ -27,7 +24,6 @@ export const useCareerMessages = async () => {
     i18n.mergeLocaleMessage(code, messages);
   };
 
-  // WARNING: a locale watcher runs after the switch, so the page renders raw keys until the new locale's file arrives; this hook holds the switch until then.
   const removeHook = useNuxtApp().hook("i18n:beforeLocaleSwitch", async ({ newLocale }) => {
     await load(newLocale);
   });

@@ -33,7 +33,6 @@ const emit = defineEmits<{ select: [value: string] }>();
   .sb-action-list {
     display: flex;
     flex-direction: column;
-    /* A border, not an inset shadow: a hovered row's background would paint over the shadow. */
     overflow: hidden;
     border: 1px solid var(--sb-border);
     border-radius: var(--sb-radius-control);

@@ -51,7 +51,6 @@ export interface TouchedMatchRow extends MatchSlugSource {
   status: string | null;
   beginAt: Date | null;
   winnerId: string | null;
-  /** Series score of each side, in side order. */
   scores: number[];
   teamSlugs: string[];
 }
@@ -66,23 +65,17 @@ export interface ContractPageRow {
 }
 
 export interface PageChangeQueries {
-  /** Stages written since `since`, or holding a match written since then. */
   touchedStages: (since: Date) => Promise<TouchedStageRow[]>;
-  /** WARNING: a sync rewrites every match it reads, so a touched match may hold no change. */
   touchedMatches: (since: Date) => Promise<TouchedMatchRow[]>;
-  /** Every contract between a player and a team that were not merged away. */
   contracts: () => Promise<ContractPageRow[]>;
 }
 
-/** What each subject looked like when its pages were last announced. */
 export interface AnnouncedSignatures {
-  /** The stored signature of each subject, in order; null for one never announced. */
   read: (subjects: readonly string[]) => Promise<(string | null)[]>;
   write: (signatures: ReadonlyMap<string, string>) => Promise<void>;
 }
 
 export interface PageSubmission {
-  /** Resolves to whether search engines accepted the notification. */
   submit: (paths: readonly string[]) => Promise<boolean>;
 }
 
@@ -92,7 +85,6 @@ export interface SitemapQueries {
   stages: () => Promise<StageSitemapRow[]>;
   matches: () => Promise<MatchSitemapRow[]>;
   playerSlugs: () => Promise<string[]>;
-  /** Players with enough games for their stats page to be indexed. */
   playerStatsSlugs: () => Promise<string[]>;
   staffSlugs: () => Promise<string[]>;
   teams: () => Promise<TeamSitemapRow[]>;

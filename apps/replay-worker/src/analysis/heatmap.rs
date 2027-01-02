@@ -6,8 +6,6 @@ const SIDE_WALL_X: f64 = 4096.0;
 const COLUMN_WIDTH: f64 = 2.0 * SIDE_WALL_X / HEATMAP_COLUMNS as f64;
 const ROW_HEIGHT: f64 = 2.0 * GOAL_LINE_Y as f64 / HEATMAP_ROWS as f64;
 
-/// Live seconds per field cell, seen from the player's own goal: row 0 is the opponent end,
-/// column 0 the player's left.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Heatmap {
     seconds: Vec<f64>,
@@ -39,7 +37,6 @@ impl Heatmap {
         }
     }
 
-    /// Tenths of a second per cell, row-major.
     pub fn tenths(&self) -> Vec<u32> {
         self.seconds
             .iter()

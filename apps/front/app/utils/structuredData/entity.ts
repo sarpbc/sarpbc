@@ -8,7 +8,6 @@ const ROCKET_LEAGUE_SPORT = "Rocket League";
 
 interface LinkedEntity {
   name: string;
-  /** Localized site path. */
   path: string;
 }
 
@@ -61,7 +60,6 @@ const optional = (value: string | null | undefined) => {
 const member = (type: MemberLd["@type"], entity: LinkedEntity) =>
   ({ "@type": type, name: entity.name, url: siteUrl(entity.path) }) satisfies MemberLd;
 
-/** Breadcrumb trail from the home page to the current page, each item a localized site path. */
 export const buildBreadcrumbList = (items: readonly LinkedEntity[]) =>
   ({
     "@context": SCHEMA_ORG,
@@ -85,7 +83,6 @@ export interface BuildPersonInput extends LinkedEntity {
   team?: LinkedEntity;
 }
 
-/** A player or staff member, with their current team when they have one. */
 export const buildPerson = (person: BuildPersonInput) =>
   ({
     "@context": SCHEMA_ORG,
@@ -106,7 +103,6 @@ export interface BuildSportsTeamInput extends LinkedEntity {
   players: readonly LinkedEntity[];
 }
 
-/** A team with its active roster. */
 export const buildSportsTeam = (team: BuildSportsTeamInput) =>
   ({
     "@context": SCHEMA_ORG,

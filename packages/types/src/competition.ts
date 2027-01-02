@@ -14,20 +14,16 @@ export type BracketLinkType = "winner" | "loser";
 
 export const BRACKET_SLOTS = [0, 1] as const;
 
-/** Side of a match a bracket link feeds: 0 is the first (top) side, 1 the second. */
 export type BracketSlot = (typeof BRACKET_SLOTS)[number];
 
 export interface BracketLinkInput {
   previousMatchId: string;
   type: BracketLinkType;
-  /** Omitted: the first side with neither a participant nor another link. */
   slot?: BracketSlot;
 }
 
-/** Participant id on each side of a match, null for an empty side. */
 export type MatchSides = [string | null, string | null];
 
-/** Empty side fed by an undecided match: the names of the two participants that can still take it. */
 export interface PendingMatchSide {
   slot: BracketSlot;
   candidates: [string, string];
@@ -141,7 +137,6 @@ export interface TournamentDetail {
   participants: TournamentDetailParticipant[];
   matches: TournamentDetailMatch[];
   watchStreams: Stream[];
-  /** Public page the stage's format, dates, participants or results were taken from. */
   sourceUrl: string | null;
 }
 

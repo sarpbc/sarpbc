@@ -50,7 +50,6 @@ const globals = Object.fromEntries(
     .map((name) => [name, "readonly"]),
 );
 
-// WARNING: Nitro resolves workspace packages through node_modules and skips their auto-imports, so app composables crash in server routes.
 const SERVER_RESTRICTED_IMPORTS = {
   paths: [
     {

@@ -3,7 +3,6 @@ export const BRACKET_MATCH_HEIGHT = 46;
 export const BRACKET_COLUMN_GAP = 28;
 export const BRACKET_VERTICAL_GAP = 8;
 
-/** Half a match block so stacked rows share a midpoint with connectors. */
 export const BRACKET_ROW_STEP = (BRACKET_MATCH_HEIGHT + BRACKET_VERTICAL_GAP) / 2;
 
 export const bracketMatchLeft = (column: number) =>

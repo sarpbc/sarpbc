@@ -1,8 +1,3 @@
-/*
- * The public site's theme (apps/front), loaded after tokens.css: soft corners,
- * pill buttons, tabs and badges, filled controls without an outline, status colors read from the role hues, and lists that separate rows with
- * space instead of rules. The staff app keeps the default sharp theme.
- */
 :root,
 .dark {
   --sb-radius-control: 0.5rem;

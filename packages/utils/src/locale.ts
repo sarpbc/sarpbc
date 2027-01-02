@@ -1,9 +1,7 @@
-/** Interface locales of the public site, as route prefixes. The first is the default, served without a prefix. */
 export const UI_LOCALES = ["en", "fr", "pt", "es", "de"] as const;
 
 export type UiLocale = (typeof UI_LOCALES)[number];
 
-/** Locales that editorial content (news, about, legal, on-this-day facts) is written in. */
 export const CONTENT_LOCALES = ["en", "fr"] as const satisfies readonly UiLocale[];
 
 export type ContentLocale = (typeof CONTENT_LOCALES)[number];

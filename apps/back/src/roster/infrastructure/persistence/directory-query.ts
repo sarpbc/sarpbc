@@ -8,7 +8,6 @@ const namePattern = (name: string | undefined, start: string | undefined) => {
   return start !== undefined && start !== "" ? `${start}%` : null;
 };
 
-/** A name search wins over a first-letter filter; both leave out merged duplicates. */
 export const directoryQuery = ({ name, start, limit, offset }: Partial<DirectorySearchProps>) => {
   const pattern = namePattern(name, start);
 

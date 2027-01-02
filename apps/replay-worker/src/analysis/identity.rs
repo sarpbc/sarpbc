@@ -1,7 +1,6 @@
 use boxcars::{HeaderProp, RemoteId};
 use serde::Serialize;
 
-/// Online platform of a player, as reported to the API.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Platform {

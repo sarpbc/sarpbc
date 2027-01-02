@@ -16,7 +16,6 @@ export const AUTH_BASE_PATH = "/auth";
 export const MCP_SCOPE = "sarpbc:mcp";
 export const MCP_SCOPES_SUPPORTED = [MCP_SCOPE, "offline_access"];
 
-/** The OAuth issuer and the MCP resource it signs access tokens for. */
 export const mcpOAuthUrls = (apiUrl: string) => {
   const origin = apiUrl.replace(/\/$/u, "");
 

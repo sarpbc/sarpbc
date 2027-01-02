@@ -45,7 +45,6 @@ const groupList = z.object({
 
 const replayStatus = z.object({ status: z.string() });
 
-// WARNING: Ballchasing omits zero counts inside a stats object, but a missing stats object must not become zeros.
 const count = z.number().int().nonnegative().default(0);
 
 const stat = z.union([z.string(), z.number(), z.boolean(), z.null()]);
@@ -93,7 +92,6 @@ const playedAt = (raw: string | undefined, hasTimezone: boolean | undefined) => 
     return null;
   }
 
-  // WARNING: without a timezone Ballchasing gives the uploader wall clock; reading it as UTC keeps the order.
   const value = hasTimezone === true ? raw : `${raw.replace(/(?:Z|[+-]\d\d:\d\d)$/u, "")}Z`;
   const date = new Date(value);
 
@@ -156,7 +154,6 @@ export class BallchasingClient implements BallchasingSource {
     const replays = new Map<string, ReplaySummary>();
     const visited = new Set<string>();
 
-    // WARNING: one group at a time; every call spends the endpoint rate-limit slot.
     const crawl: (queue: readonly string[]) => Promise<void> = async (queue) => {
       const [group, ...rest] = queue;
 
@@ -236,7 +233,6 @@ export class BallchasingClient implements BallchasingSource {
         return page.data.list;
       }
 
-      // WARNING: the API key travels with every request, so never follow a link off the API host.
       if (!next.startsWith(`${BALLCHASING_API_URL}/`)) {
         throw new IntegrationError("Ballchasing returned an unexpected response. Try again later.");
       }
@@ -261,7 +257,6 @@ export class BallchasingClient implements BallchasingSource {
     }
 
     if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
-      // WARNING: Ballchasing has answered 429 with `retry-after: 0`, so 0 cannot mean retry now.
       const retryAfter = Number(response.headers.get("retry-after"));
       await this.clock.sleep(
         Number.isFinite(retryAfter) && retryAfter > 0

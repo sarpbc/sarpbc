@@ -73,7 +73,6 @@ fn parse_shortcut(shortcut: &str) -> anyhow::Result<Shortcut> {
         .map_err(|error| anyhow::anyhow!("{shortcut} is not a usable shortcut: {error}"))
 }
 
-/// Moves the clip shortcut to another key; the previous one stays when the new one is taken.
 pub fn rebind_clip_shortcut(app: &AppHandle, previous: &str, next: &str) -> anyhow::Result<()> {
     if previous == next {
         return Ok(());
@@ -258,7 +257,6 @@ fn set_up(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tray_quit,
     });
 
-    // WARNING: started with Windows, the application stays in the tray; its window only opens on request.
     if !std::env::args().any(|argument| argument == HIDDEN_FLAG) {
         show_main_window(&handle);
     }
@@ -292,7 +290,6 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("the application starts");
 
-    // WARNING: closing the window must not quit: the recorder lives in the tray, and only its Quit item passes an exit code.
     app.run(|_app, event| {
         if let RunEvent::ExitRequested {
             api, code: None, ..

@@ -1,5 +1,3 @@
-//! Replay file downloads from Ballchasing and presigned storage transfers.
-
 use std::time::Duration;
 
 use reqwest::{StatusCode, header};
@@ -9,16 +7,12 @@ use tokio::time::{Instant, sleep, sleep_until};
 use crate::job::{FetchError, ReplaySource};
 
 const API_URL: &str = "https://ballchasing.com/api";
-/// Minimum spacing between two Ballchasing downloads.
 pub const DOWNLOAD_SPACING: Duration = Duration::from_secs(2);
-/// Retries after a `429` before the job fails.
 pub const MAX_RATE_LIMIT_RETRIES: u32 = 8;
 const FIRST_BACKOFF: Duration = Duration::from_secs(15);
 const MAX_BACKOFF: Duration = Duration::from_secs(600);
 
-/// Delay before retry number `attempt` (from 0) after a `429`.
 pub fn retry_delay(attempt: u32, retry_after: Option<&str>) -> Duration {
-    // WARNING: Ballchasing answers 429 with `retry-after: 0`, so 0 cannot mean retry now.
     if let Some(seconds) = retry_after
         .and_then(|value| value.trim().parse::<u64>().ok())
         .filter(|seconds| *seconds > 0)
@@ -30,7 +24,6 @@ pub fn retry_delay(attempt: u32, retry_after: Option<&str>) -> Duration {
         .min(MAX_BACKOFF)
 }
 
-/// Transfers replay files over HTTP.
 pub struct HttpReplaySource {
     client: reqwest::Client,
     api_key: String,

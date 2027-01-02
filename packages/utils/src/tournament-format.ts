@@ -20,7 +20,6 @@ interface PicturedParticipant {
   players?: readonly { imageUrl: string | null }[];
 }
 
-/** A duo without a team has no single picture, so only a lone player stands in for the logo. */
 export const participantLogo = (participant: PicturedParticipant) => {
   if (participant.team !== null) {
     return participant.team;

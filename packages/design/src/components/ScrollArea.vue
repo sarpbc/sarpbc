@@ -36,7 +36,6 @@ const { orientation = "vertical" } = defineProps<{ orientation?: ScrollOrientati
 </template>
 
 <style>
-/* Not scoped: Reka renders the viewport as a fragment, which drops the scope attribute. */
 @layer components {
   .sb-scroll-area {
     position: relative;
@@ -86,7 +85,6 @@ const { orientation = "vertical" } = defineProps<{ orientation?: ScrollOrientati
   }
 }
 
-/* WARNING: unlayered and important to beat Reka's inline `min-width: fit-content`, which would shrink narrow content below the viewport. */
 .sb-scroll-area:not([data-orientation="vertical"]) > .sb-scroll-area__viewport > * {
   width: max-content;
   min-width: 100% !important;

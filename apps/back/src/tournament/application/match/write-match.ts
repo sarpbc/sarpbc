@@ -345,7 +345,6 @@ export const upsertSyncedMatchInTransaction = async (
   } else if (reported && reportedForfeiter && twoSided) {
     match.declareForfeit(reportedForfeiter);
   } else if (keptForfeiter && twoSided && !keptPlayed) {
-    // WARNING: the provider often reports a walkover as 0-0 or canceled; a staff forfeit outlives that until it shows the forfeiter playing.
     match.declareForfeit(keptForfeiter);
   }
 

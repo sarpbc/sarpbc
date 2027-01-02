@@ -14,7 +14,6 @@ import type { ContractPageRow, TouchedMatchRow, TouchedStageRow } from "./ports"
 
 const TRANSFERS_PATH = "/transfers";
 
-/** The pages to announce when the public content `signature` summarizes changes. */
 export interface PageChange {
   subject: string;
   signature: string;
@@ -41,7 +40,6 @@ export const stageChange = (stage: TouchedStageRow) => {
   } satisfies PageChange;
 };
 
-/** A live score is left out: a series is announced when it is scheduled, starts and ends. */
 export const matchChange = (match: TouchedMatchRow) => {
   const path = matchPath(match.publicId, matchPublicSlug(match));
   const { slug, event } = match.tournament;
@@ -59,7 +57,6 @@ export const matchChange = (match: TouchedMatchRow) => {
   } satisfies PageChange;
 };
 
-/** A dated contract changes its pages again on the day it starts and on the day it ends. */
 export const contractChange = (contract: ContractPageRow, now: Date) => {
   const { playerSlug, teamSlug, role, startDate, endDate } = contract;
 

@@ -67,8 +67,8 @@ On `main`, the `Boot production images` job pushes the images it started to `ghc
 
 | You want to…                      | Go to…                                                                                                                    |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Change public UI, pages, or copy  | `apps/front` — read [apps/front/README.md](apps/front/README.md) and [DESIGN.md](apps/front/DESIGN.md)                    |
-| Change API, data, or auth         | `apps/back` — read [apps/back/README.md](apps/back/README.md) and [ARCHITECTURE.md](apps/back/ARCHITECTURE.md)            |
+| Change public UI, pages, or copy  | `apps/front`                                                                                                              |
+| Change API, data, or auth         | `apps/back`                                                                                                               |
 | Add or change user-facing strings | every file in the locale folder (`en-US`, `fr-FR`, `pt-BR`, `es-ES`, `de-DE` on the front; `pnpm check:i18n` enforces it) |
 | Staff admin console               | `apps/admin`                                                                                                              |
 | Shared types or utilities         | `packages/types`, `packages/utils` (framework-independent — no Vue/Nuxt imports, `pnpm check:packages`)                   |

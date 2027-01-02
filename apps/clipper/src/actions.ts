@@ -5,7 +5,6 @@ import { copyFile, deleteClip } from "./api.ts";
 
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** Clip actions shared by the library and the editor, reporting a failure in a toast. */
 export const useClipActions = () => {
   const { t } = useI18n();
   const toast = useToast();

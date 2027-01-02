@@ -37,7 +37,6 @@ const isFileTooLarge = (cause: unknown) =>
   (("code" in cause && cause.code === "FST_REQ_FILE_TOO_LARGE") ||
     ("statusCode" in cause && cause.statusCode === 413));
 
-/** Reads a form-data request into `request.storedFiles` (by field) and string fields into `request.body`. */
 export const MultipartInterceptor = (options: MultipartOptions) => {
   const validators = [
     new MaxFileSizeValidator({ maxSize: options.maxFileSize }),

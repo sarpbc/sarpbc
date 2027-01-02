@@ -6,9 +6,6 @@ import {
   getMatchOgResvgFontOptions,
 } from "../../../utils/match-og";
 
-/**
- * GET /og/match/:id.svg → 301 to .png (legacy crawler URLs).
- */
 export default defineEventHandler(async (event) => {
   const path = getRequestURL(event).pathname;
   const segment = path.split("/").pop() ?? "";

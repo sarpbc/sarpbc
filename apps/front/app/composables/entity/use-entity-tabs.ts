@@ -8,12 +8,9 @@ const PROFILE_TABS = {
   team: ["info", "matches", "events", "trophies", "earnings"],
 } as const satisfies Record<EntityKind, readonly string[]>;
 
-export type EntityProfileTab = (typeof PROFILE_TABS)[EntityKind][number];
-
 const parseProfileTab = (kind: EntityKind, value: LocationQuery[string] | number | undefined) =>
   PROFILE_TABS[kind].find((tab) => tab === value) ?? "info";
 
-/** Links to the profile tabs of `profilePath`; none is current when `onProfile` is false. */
 export const useEntityTabs = (
   kind: EntityKind,
   profilePath: MaybeRefOrGetter<string>,

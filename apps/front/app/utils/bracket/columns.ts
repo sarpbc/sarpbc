@@ -34,10 +34,6 @@ const compressColumnIndices = (columns: Map<string, number>) => {
   return compressed;
 };
 
-/**
- * Columns follow match calendar order (beginAt day buckets), then are pushed right
- * so a match never appears before any of its feeder matches.
- */
 export const computeChronologicalColumns = (matches: TournamentDetailMatch[]) => {
   const matchIds = new Set(matches.map((match) => match.id));
   const columns = new Map<string, number>();
@@ -140,7 +136,6 @@ export const computeChronologicalColumns = (matches: TournamentDetailMatch[]) =>
   return compressColumnIndices(columns);
 };
 
-/** Columns follow the bracket graph only: a match sits one column after its latest feeder. */
 export const computeGraphColumns = (matches: TournamentDetailMatch[]) => {
   const matchIds = new Set(matches.map((match) => match.id));
   const columns = new Map(matches.map((match) => [match.id, 0]));

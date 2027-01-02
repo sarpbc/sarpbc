@@ -67,7 +67,6 @@ const fetchSegment = async (source: BallchasingSource, replayId: string, sides: 
 const rostersOf = (match: CandidateMatch) =>
   new Map(match.participants.map(({ id, players }) => [id, players] as const));
 
-/** Staff overrides: they skip the series, team and date rules of the import, not its integrity checks. */
 export class ManualGameService {
   constructor(
     private readonly source: BallchasingSource | null,

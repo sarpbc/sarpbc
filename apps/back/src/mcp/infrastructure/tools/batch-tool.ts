@@ -8,7 +8,6 @@ export const MAX_BATCH_STEPS = 200;
 
 const STEP_ID = /^[A-Za-z][\w-]{0,63}$/u;
 
-// WARNING: a reference is a whole JSON string token, never an object key, so text containing "$" is kept.
 const REF_TOKEN = /"\$[A-Za-z][\w-]{0,63}\.[\w-]+(?:\.[\w-]+)*"(?!:)/gu;
 
 const REF = /^"\$(?<step>[A-Za-z][\w-]{0,63})\.(?<path>[\w.-]+)"$/u;

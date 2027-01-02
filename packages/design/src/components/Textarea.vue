@@ -78,7 +78,6 @@ watch(model, fitContent);
 </template>
 
 <style scoped>
-/* Same surface as Input: a hairline field that rings in primary on focus and in error when invalid. */
 @layer components {
   .sb-textarea {
     position: relative;
@@ -90,7 +89,6 @@ watch(model, fitContent);
     --focus-tone: var(--sb-primary);
 
     width: 100%;
-    /* 28px tall, aligned with a md button. */
     padding: 0.25rem 0.625rem;
     border: 0;
     border-radius: var(--sb-radius-control);

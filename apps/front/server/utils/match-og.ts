@@ -100,7 +100,6 @@ const resolveMatchOgFontFiles = () => {
 export const getMatchOgResvgFontOptions = () => ({
   defaultFontFamily: MATCH_OG_FONT_FAMILY,
   fontFiles: resolveMatchOgFontFiles(),
-  // WARNING: Alpine runtime images have no system fonts, and Resvg drops <text> when none resolve.
   loadSystemFonts: false,
 });
 

@@ -130,7 +130,6 @@ const onlineVenue = (url: string) => ({
   location: virtualLocation(url),
 });
 
-// WARNING: Google rejects a VirtualLocation without eventAttendanceMode and a Place without an address, so emit mode and location together.
 const eventVenue = (type: string | null, country: string | null | undefined, url: string) => {
   const place = countryPlace(country);
 
@@ -318,7 +317,6 @@ export const buildTournamentSportsEvent = (tournament: TournamentDetail) => {
   } satisfies SportsEventLd;
 };
 
-/** The SportsEvent of a multi-stage event. */
 export const buildEventSportsEvent = (event: TournamentEventDetail) => {
   const url = `${SITE_ORIGIN}${tournamentEventPath(event.slug)}`;
   const status = getTournamentStatus(event);

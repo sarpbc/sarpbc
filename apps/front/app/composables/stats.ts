@@ -31,7 +31,6 @@ export const statsFilterQuery = (filter: StatsFilter) => ({
   venue: filter.venue ?? undefined,
 });
 
-/** The search string that opens a player's stats with a leaderboard's filter, empty on its defaults. */
 export const playerStatsSearch = (filter: StatsFilter, defaultPeriod: StatsPeriod) => {
   const { format, venue, opponent, since, until } = filter;
 
@@ -57,7 +56,6 @@ export const statsFilterKey = ({
   opponent,
 }: StatsFilter) => JSON.stringify([period, since, until, format, venue, team, opponent]);
 
-/** The overall leaderboard, with only the latest team each player played for under the filter. */
 export const getPlayerStatsLeaderboard = async (filter: StatsFilter, minGames: number) => {
   const stats = await apiFetch<TournamentPlayerStatsResponse>("/stats/players", {
     query: { ...statsFilterQuery(filter), minGames },
@@ -96,7 +94,6 @@ export interface StatsControl {
   choose: (value: string) => Promise<void>;
 }
 
-/** A control kept in the filter menu: `active` names its choice outside the menu, `null` on the default. */
 export interface StatsMenuControl extends StatsControl {
   active: string | null;
 }
@@ -121,7 +118,6 @@ const exposeStatsControl = (control: () => StatsControl) => {
   });
 };
 
-/** The stats filter held in the page's query: `defaultPeriod` and every game by default. */
 export const useStatsFilter = (defaultPeriod: StatsPeriod) => {
   const route = useRoute();
   const { t } = useI18n();
@@ -222,7 +218,6 @@ export const useStatsFilter = (defaultPeriod: StatsPeriod) => {
   return { controls, filter, hasCustomDates, update };
 };
 
-/** The fewest games a leaderboard row needs, held in the `minGames` query. */
 export const useStatsMinGames = () => {
   const route = useRoute();
   const { t } = useI18n();
@@ -256,7 +251,6 @@ export const useStatsMinGames = () => {
   return { control, minGames };
 };
 
-/** The name of the team a filter points to, `null` without a team and while it loads. */
 export const useStatsTeamName = (slug: MaybeRefOrGetter<string | null>) => {
   const { data: team, status } = useLazyAsyncData(
     () => `stats-team-${toValue(slug)}`,

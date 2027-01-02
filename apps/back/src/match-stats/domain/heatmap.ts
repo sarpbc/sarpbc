@@ -4,7 +4,6 @@ import type { StatsSelection } from "./stats-period";
 
 export const HEATMAP_CELLS = HEATMAP_COLUMNS * HEATMAP_ROWS;
 
-/** Tenths of a second of live play per cell. */
 export interface HeatmapPart {
   cells: number[];
 }

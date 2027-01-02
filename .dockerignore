@@ -2,7 +2,6 @@
 .github
 .vscode
 .claude*
-docs
 tools
 **/node_modules
 **/.pnpm-store

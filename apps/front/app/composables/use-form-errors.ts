@@ -1,9 +1,5 @@
 import type { z } from "zod";
 
-/**
- * Field errors for a form validated by a zod object schema. They stay hidden
- * until the first submit, then follow the user's input; read them by field name.
- */
 export const useFormErrors = <S extends z.ZodObject>(schema: S, state: Partial<z.input<S>>) => {
   const submitted = ref(false);
 

@@ -5,10 +5,6 @@ interface Prefetched<T> {
   promise: Promise<T>;
 }
 
-/**
- * A page's data request that can start ahead of navigation. `load` consumes a fresh prefetch once,
- * so the page opens on data already in flight while later refreshes always hit the API.
- */
 export const defineRouteData = function defineRouteData<Args extends unknown[], T>(
   keyOf: (...args: Args) => string,
   fetch: (...args: Args) => Promise<T>,
@@ -74,22 +70,18 @@ export const defineRouteData = function defineRouteData<Args extends unknown[], 
   };
 };
 
-/** The news article page data, per content locale. */
 export const newsArticleData = defineRouteData(
   (slug: string, locale: string) => `news-${slug}-${locale}`,
   getNewsArticle,
 );
 
-/** The match page data. */
 export const matchDetailData = defineRouteData((ref: string) => `match-${ref}`, getMatchById);
 
-/** The event or stage page data, keyed by its path segments. */
 export const tournamentPathData = defineRouteData(
   (segments: readonly string[]) => `tournament-path-${segments.join("/")}`,
   resolveTournamentPath,
 );
 
-/** The stage Matches tab data. */
 export const tournamentMatchesData = defineRouteData(
   (tournamentId: string) => `tournament-matches-${tournamentId}`,
   getTournamentMatches,

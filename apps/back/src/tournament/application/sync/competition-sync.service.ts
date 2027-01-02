@@ -21,12 +21,6 @@ export class CompetitionSyncService {
     private readonly afterCommit: CompetitionAfterCommit,
     private readonly diagnostics: CompetitionDiagnostics,
   ) {}
-  /**
-   * An explicit import: a tournament or serie staff deleted is refused until they lift its
-   * exclusion. With `linkTournamentId`, that manual stage becomes the PandaScore one, absorbing the
-   * stage the sync already imported for it. A tournament that may be a manual stage is left for
-   * staff to confirm.
-   */
   async upsertTournament(
     command: UpsertTournamentCommand,
     matches: UpsertMatchCommand[] = [],

@@ -16,7 +16,6 @@ export const IMAGE_FILE_EXTENSIONS = {
   "image/webp": "webp",
 } as const satisfies Record<ImageContentType, string>;
 
-/** Browsers send these for JPEG files; the upload endpoints accept them and store `image/jpeg`. */
 export const IMAGE_CONTENT_TYPE_ALIASES = ["image/jpg", "image/pjpeg"] as const;
 
 export const IMAGE_UPLOAD_TARGETS = ["news", "tournament"] as const;

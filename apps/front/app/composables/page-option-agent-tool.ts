@@ -9,7 +9,6 @@ const pageOptionTool = defineAgentTool({
 });
 
 interface PageOptionAgentTool<T extends SelectValue> {
-  /** The visible name of the control, which tells its options apart from other controls on the page. */
   control: MaybeRefOrGetter<string>;
   options: MaybeRefOrGetter<readonly SelectOption<T>[]>;
   current: MaybeRefOrGetter<T | null | undefined>;

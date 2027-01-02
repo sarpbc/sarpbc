@@ -1,7 +1,3 @@
-/**
- * One click listener for a list of plain `<a href>` rows, so long lists get
- * client-side navigation without hydrating a NuxtLink per row.
- */
 export const useLinkDelegation = (onLinkClick?: (link: HTMLAnchorElement) => void) => {
   const router = useRouter();
 

@@ -2,7 +2,6 @@ import { defineComponent, h, inject } from "vue";
 
 import type { Component, InjectionKey } from "vue";
 
-/** Every string the library itself renders; apps translate them. */
 export const DESIGN_MESSAGES = {
   breadcrumb: "Breadcrumb",
   close: "Close",
@@ -16,12 +15,6 @@ export const DESIGN_MESSAGES = {
 
 export type DesignMessage = keyof typeof DESIGN_MESSAGES;
 
-/**
- * The library renders no icon set, knows no router and ships no translations.
- * Each app provides the components that do (Nuxt's <Icon> and <NuxtLink>) and
- * its i18n; the catalog provides stand-ins. Icon components receive `name`;
- * link components receive `to`.
- */
 export interface DesignAdapters {
   icon: Component;
   link: Component;
@@ -34,7 +27,6 @@ const PlainIcon = defineComponent({
   setup: (props) => () => h("span", { "aria-hidden": "true", "data-icon": props.name }),
 });
 
-/** A plain anchor, for apps or demos without a router. */
 export const AnchorLink = defineComponent({
   name: "SAnchorLink",
   props: { to: { required: true, type: String } },

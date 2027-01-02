@@ -6,7 +6,6 @@ interface QueuedToast extends ToastMessage {
   id: number;
 }
 
-// WARNING: add toasts only in the browser (they come from user actions), never during SSR.
 const queue = ref<QueuedToast[]>([]);
 let nextId = 0;
 

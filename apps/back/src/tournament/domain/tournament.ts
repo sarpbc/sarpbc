@@ -25,7 +25,6 @@ export class Tournament {
   format: TournamentFormat = "3v3";
   name = "";
   description: string | null = null;
-  /** Stage slug, unique within its event and frozen once allocated. */
   slug = "";
   event!: TournamentEventRef;
   tier: string | null = null;

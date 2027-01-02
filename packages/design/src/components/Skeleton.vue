@@ -3,7 +3,6 @@
 </template>
 
 <style scoped>
-/* Callers size it. */
 @layer components {
   .sb-skeleton {
     border-radius: var(--sb-radius-control);

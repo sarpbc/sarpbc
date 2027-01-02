@@ -191,7 +191,6 @@ export class MikroOrmReplayAnalysisStore implements ReplayAnalysisStore {
     const leaseId = randomUUID();
     const leaseExpiresAt = new Date(now.getTime() + leaseMs);
 
-    // WARNING: skip locked rows so concurrent workers never lease the same job.
     const row = claimRows
       .parse(
         await connection.execute(

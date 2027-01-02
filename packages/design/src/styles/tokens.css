@@ -1,14 +1,4 @@
-/*
- * sarpbc.org tokens, taken from what production renders today through Nuxt UI
- * (apps/front app.config + main.css). Names describe a role, never a value.
- * Dark mode follows the `.dark` class the apps' color mode sets on <html>.
- */
 :root {
-  /*
-   * One hue, two chromas. Light steps (50-400) mostly draw light-mode surfaces
-   * and borders, where any tint reads strongly against white; dark steps keep
-   * their own chroma. Only lightness moves between steps.
-   */
   --sb-ink-hue: 256;
   --sb-ink-chroma-light: 0.004;
   --sb-ink-chroma-dark: 0.004;
@@ -44,7 +34,6 @@
   --sb-border: var(--sb-ink-200);
   --sb-border-accented: var(--sb-ink-300);
   --sb-border-inverted: var(--sb-ink-900);
-  /* Line between list rows; quieter than a control edge. */
   --sb-separator: var(--sb-ink-100);
 
   --sb-primary: oklch(62.3% 0.214 259.815);
@@ -53,11 +42,6 @@
   --sb-warning: oklch(79.5% 0.184 86.047);
   --sb-error: oklch(63.7% 0.237 25.331);
 
-  /*
-   * Hues by role (Tailwind hues): `solid` fills, `text`
-   * reads on the page background, `contrast` reads on `solid`. Light mode
-   * darkens and caps the chroma so fills do not glare against white.
-   */
   --sb-red-solid: oklch(57.7% 0.19 27.325);
   --sb-red-text: oklch(50.5% 0.17 27.518);
   --sb-red-contrast: #fff;
@@ -86,19 +70,16 @@
   --sb-tint-bg: 7%;
   --sb-tint-border: 28%;
 
-  /* Sharp by default: controls (buttons, fields, kbd), surfaces (cards, hovered rows) and overlays (menus, popovers, modals). */
   --sb-radius-control: 0;
   --sb-radius-surface: 0;
   --sb-radius-overlay: 0;
   --sb-radius-pill: var(--sb-radius-control);
   --sb-radius-dialog: var(--sb-radius-overlay);
 
-  /* Resting fill and outline of fields, secondary buttons, badges and accordions. */
   --sb-control-bg: var(--sb-bg);
   --sb-control-bg-hover: var(--sb-bg-elevated);
   --sb-outline-width: 1px;
 
-  /* Text of buttons and fields at every size; only height and padding scale. */
   --sb-control-text: 0.8125rem;
 
   --sb-duration-fast: 150ms;
@@ -161,7 +142,6 @@
   --sb-tint-border: 40%;
 }
 
-/* Tints follow the page background, so they are set wherever the theme changes. */
 :root,
 .dark {
   --sb-red-bg: color-mix(in srgb, var(--sb-red-solid) var(--sb-tint-bg), var(--sb-bg));

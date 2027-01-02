@@ -20,7 +20,6 @@ export interface Tournament {
   source?: DataSource;
   name: string;
   description?: string;
-  /** Stage slug, unique within its event. */
   slug: string;
   event: TournamentEventRef;
   format?: TournamentFormat;
@@ -28,7 +27,6 @@ export interface Tournament {
   beginAt?: Date;
   endAt?: Date;
   winnerId?: string;
-  /** Populated relation or FK id from API serialization */
   winner?: TournamentParticipant | { id: string; team?: Team; players?: Player[] } | string | null;
   prizepool?: string;
   imageUrl?: string;

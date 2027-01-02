@@ -9,7 +9,6 @@ export class SitemapController {
 
   @Get(":kind")
   async entries(@Param("kind") requested: string) {
-    // WARNING: only the matched constant goes on, so the request value never reaches the response.
     const kind = SITEMAP_KINDS.find((candidate) => candidate === requested);
 
     if (kind === undefined) {

@@ -2,21 +2,17 @@ use super::geometry::{GOAL_LINE_Y, Vec3, own_y};
 use super::heatmap::Heatmap;
 
 pub const SUPERSONIC_SPEED: f32 = 2200.0;
-/// Car height above which it is off the ground (in the air or on a wall); it rests near 17.
 pub const OFF_GROUND_Z: f32 = 100.0;
 const THIRD_Y: f32 = GOAL_LINE_Y / 3.0;
 
-/// One car during one live frame.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CarFrame {
     pub team: u8,
     pub location: Vec3,
     pub velocity: Vec3,
-    /// Boost in percent, when the replay replicated it.
     pub boost: Option<f32>,
 }
 
-/// Time-weighted totals of one player over live play.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Positioning {
     pub live_seconds: f64,
@@ -34,8 +30,6 @@ pub struct Positioning {
 }
 
 impl Positioning {
-    /// Adds one live frame of `dt` seconds; `last_defender` tells whether the car is its team's
-    /// deepest.
     pub fn add(&mut self, car: &CarFrame, ball: Option<Vec3>, last_defender: bool, dt: f64) {
         self.live_seconds += dt;
         self.heatmap.add(car.team, car.location, dt);
@@ -81,7 +75,6 @@ fn ratio(total: f64, seconds: f64) -> f64 {
     if seconds > 0.0 { total / seconds } else { 0.0 }
 }
 
-/// Index of each team's deepest car, or none when two cars of that team are equally deep.
 pub fn last_defenders(cars: &[CarFrame]) -> Vec<bool> {
     let mut flags = vec![false; cars.len()];
     for team in [0, 1] {

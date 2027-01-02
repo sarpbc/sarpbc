@@ -4,11 +4,6 @@ const SHARED_DATA_MAX_AGE_MS = 60_000;
 
 const fetchedAt = new Map<string, number>();
 
-/**
- * Whether `getCachedData` may reuse data several components share, such as the side rails: mounting
- * it again within a minute reuses what is loaded, while hydration reads the payload and refreshes
- * still fetch.
- */
 export const canReuseSharedData = (
   key: string,
   nuxtApp: NuxtApp,
@@ -34,10 +29,6 @@ export const canReuseSharedData = (
   return false;
 };
 
-/**
- * `getCachedData` for the side rails: reuses shared data as `canReuseSharedData` allows, and
- * fetches in the browser when the server rendered without it (`null`).
- */
 export const getSharedCachedData = <T>(
   key: string,
   nuxtApp: NuxtApp,

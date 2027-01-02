@@ -1,8 +1,5 @@
 import { INTERNAL_API_HEADER, isNonEmptyString, resolveApiBase } from "@sarpbc/utils";
 
-/**
- * Calls the NestJS API from a Nitro route. Nitro routes have no Nuxt app context, so they cannot use `apiFetch`.
- */
 export const serverApiFetch = async <T>(url: string) => {
   const config = useRuntimeConfig();
   const token = config.apiInternalToken.trim();

@@ -103,7 +103,6 @@ const selectedLabel = computed(
 </template>
 
 <style>
-/* Not scoped: the list renders through a portal, which drops the scope attribute. */
 @layer components {
   .sb-select {
     --focus-tone: var(--sb-primary);
@@ -173,7 +172,6 @@ const selectedLabel = computed(
     color: var(--sb-text-dimmed);
   }
 
-  /* Shared by Select and Combobox lists. */
   .sb-listbox {
     border-radius: var(--sb-radius-overlay);
     z-index: 50;

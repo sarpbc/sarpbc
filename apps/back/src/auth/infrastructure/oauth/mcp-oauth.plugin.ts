@@ -25,10 +25,6 @@ interface McpOAuthOptions {
   defaultScope: string;
 }
 
-/**
- * Fills the gaps between MCP clients and Better Auth: private-use redirect schemes, and the
- * `resource` and `scope` parameters that many clients leave out.
- */
 export const mcpOAuth = (options: McpOAuthOptions) => {
   const resourceOf = (resource: string | undefined) =>
     resource === undefined || resource === "" || resource.replace(/\/$/u, "") === options.resource
@@ -46,7 +42,6 @@ export const mcpOAuth = (options: McpOAuthOptions) => {
               ? toRequestedRedirectUris(client.data.redirect_uris)
               : null;
 
-            // WARNING: an after hook that returns anything but the response replaces it.
             return client.success && redirectUris !== null
               ? await ctx.json({ ...client.data, redirect_uris: redirectUris })
               : ctx.context.returned;

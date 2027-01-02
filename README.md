@@ -1,133 +1,49 @@
 # sarpbc.org
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![PR Checks](https://github.com/sarpbc/sarpbc/actions/workflows/pr.yml/badge.svg)](https://github.com/sarpbc/sarpbc/actions/workflows/pr.yml)
+Open-source Rocket League esports platform: news, competitive data, forums and community games. Live at [sarpbc.org](https://sarpbc.org).
 
-Open-source Rocket League news and data platform for fans who want a clear, healthy place to follow the competitive scene.
+The project is independent and free for fans. It is not affiliated with Psyonix LLC or Epic Games, Inc., and it promotes no betting.
 
-**Live site:** [sarpbc.org](https://sarpbc.org)
+## Layout
 
-## Contributing
+| Path                     | Purpose                                                    |
+| ------------------------ | ---------------------------------------------------------- |
+| `apps/front`             | Public Nuxt 4 website (port 4000)                          |
+| `apps/back`              | NestJS API with MikroORM, PostgreSQL and Redis (port 4001) |
+| `apps/admin`             | Nuxt 4 staff application (port 4002)                       |
+| `apps/catalog`           | Component catalog for `@sarpbc/design` (port 4100)         |
+| `apps/clipper`           | Windows desktop app that clips plays (Tauri)               |
+| `apps/replay-worker`     | Rust worker that analyses replay files for the API         |
+| `packages/*`             | Shared types, utilities, composables and components        |
+| `tools/stream-score-ocr` | Reads series scores from a stream for staff to confirm     |
 
-We welcome pull requests. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, PR checks, and monorepo routing.
+## Run locally
 
-**New here?** Pick a [good first issue](https://github.com/sarpbc/sarpbc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
-
-Run the checks listed in [CONTRIBUTING.md](CONTRIBUTING.md#pull-requests) before opening a PR.
-
-## Quick start
-
-- `apps/front`: Nuxt 4 frontend (port **4000**)
-- `apps/back`: NestJS backend with MikroORM, PostgreSQL, and Redis (port **4001**)
-- `apps/admin`: Nuxt 4 staff console SPA (port **4002**)
-- `apps/catalog`: Vite + Vue playground for the `@sarpbc/design` components (port **4100**)
-
-### Prerequisites
-
-- Node.js, as pinned in [`.nvmrc`](.nvmrc)
-- pnpm, as pinned by `packageManager` in [`package.json`](package.json)
-- Docker and Docker Compose for local databases
-
-### Install
-
-From the repository root:
+Requires the Node.js version in `.nvmrc`, pnpm and Docker.
 
 ```bash
 pnpm install
-```
-
-Copy environment files and adjust values:
-
-```bash
 cp apps/front/.env.example apps/front/.env
 cp apps/admin/.env.example apps/admin/.env
 cp apps/back/.env.example apps/back/.env
-```
-
-Use your own third-party keys (PandaScore, Google and Twitch OAuth, Cloudflare Images). PandaScore data is subject to **their** terms; bring your own API token. Never commit real secrets; local `.env` files are gitignored. Production secrets belong in the deployment environment only.
-
-### Build
-
-```bash
-pnpm build
-```
-
-Single app:
-
-```bash
-pnpm --filter front build
-pnpm --filter admin build
-pnpm --filter back build
-```
-
-### Run locally
-
-Start Postgres and Redis:
-
-```bash
 docker compose -f docker-compose.local.yml up -d
-```
-
-Apply migrations, then run apps:
-
-```bash
 pnpm --filter back run mikro:migrate
 pnpm dev
 ```
 
-Or run one app at a time:
+## Checks
 
 ```bash
-pnpm dev:front
-pnpm dev:admin
-pnpm dev:back
-```
-
-Local URLs:
-
-- Frontend: http://localhost:4000
-- API: http://localhost:4001
-- Admin: http://localhost:4002
-
-App-specific notes: [apps/front/README.md](apps/front/README.md), [apps/back/README.md](apps/back/README.md).
-
-## Vision
-
-**sarpbc.org** exists to make Rocket League esports easier to understand and safer to enjoy.
-
-- **Clarity:** schedules, matches, teams, and context in one place so fans can follow the scene without needing insider fluency.
-- **Healthy community:** no betting or gambling promotion, no shady practices, and no racism, homophobia, misogyny, or related harassment. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and the site Terms of Service.
-- **Independent:** sarpbc.org is a community project. It is **not** affiliated with, endorsed by, or sponsored by Psyonix LLC, Epic Games, Inc., or Rocket League.
-- **Free for fans:** the site is free to use. We are not here to extract money from the community. The goal is a bigger, healthier Rocket League esports scene, and the hope that Rocket League can grow toward the same scale as titles like League of Legends and Counter-Strike.
-
-## Why open source
-
-The code should be reusable by the community: fork it, self-host it, fix bugs, and build on it. It is under **Apache-2.0** (free reuse with attribution). The **sarpbc.org** name, logos, and production domains are not licensed for claiming as your own. See [docs/TRADEMARK.md](docs/TRADEMARK.md).
-
-## Useful commands
-
-```bash
-pnpm dev          # front + back + admin in parallel
-pnpm dev:front
-pnpm dev:admin
-pnpm dev:back
-pnpm fmt
-pnpm fmt:check
 pnpm lint
-pnpm lint:fix
+pnpm fmt:check
+pnpm typecheck
+pnpm --filter back test
 ```
 
-## Links
+## Contributing
 
-- [Contributing](CONTRIBUTING.md)
-- [Releases](https://github.com/sarpbc/sarpbc/releases)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
-- [Security](SECURITY.md)
-- [Trademark policy](docs/TRADEMARK.md)
-- [MCP server (staff AI tools)](docs/MCP.md)
-- [License](LICENSE) · [NOTICE](NOTICE)
-- [GitHub contributors](https://github.com/sarpbc/sarpbc/graphs/contributors)
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## Design (public frontend)
+## License
 
-UI decisions for the Nuxt site (hub vs marketing, row grid, components): [`apps/front/DESIGN.md`](apps/front/DESIGN.md). The root [design index](DESIGN.md) identifies the applicable guide for each application.
+[Apache-2.0](LICENSE). See [NOTICE](NOTICE) for third-party services. The sarpbc.org name and logos are covered by [docs/TRADEMARK.md](docs/TRADEMARK.md).

@@ -120,11 +120,6 @@ interface Band {
   height: number;
 }
 
-/**
- * Places every match at the middle of the matches whose winners it receives, and spaces the other
- * matches of a column evenly within their zone: the upper band on top, the lower band under it,
- * and the matches both feed across the whole height.
- */
 export const placeRows = (matches: BracketLayoutMatch[], connectors: BracketConnector[]) => {
   const order = treeOrder(matches, connectors);
   const feeders = winnerFeeders(connectors);

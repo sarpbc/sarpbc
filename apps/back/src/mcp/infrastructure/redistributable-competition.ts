@@ -43,7 +43,6 @@ export interface RedistributableCompetitionServices {
   tournamentPlayerStatsService: Pick<TournamentPlayerStatsService, "forStages">;
 }
 
-// WARNING: an event whose stages all come from start.gg is hidden, but one without stages stays visible for staff to reuse.
 const isHiddenEvent = ({ stages }: EventListing) =>
   stages.length > 0 && !stages.some((stage) => isRedistributable(stage.source));
 
@@ -58,7 +57,6 @@ export const tournamentNotFound = (id: string) =>
     `Tournament "${id}" was not found. Use get_tournaments to list available events.`,
   );
 
-/** The only way read tools reach competition data: every query already excludes start.gg. */
 export const redistributableCompetition = (services: RedistributableCompetitionServices) => {
   const {
     tournaments: tournamentQueries,

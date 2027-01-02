@@ -26,7 +26,6 @@ export interface BracketLinkSpec {
   slot: BracketSlot;
 }
 
-/** Reads the sides of a match written in side order, null standing for an empty side. */
 export const toMatchSides = (participantIds: readonly (string | null)[]) => {
   if (participantIds.length > BRACKET_SLOTS.length) {
     throw new InvalidInputError(`A match has at most ${BRACKET_SLOTS.length} sides.`);
@@ -41,7 +40,6 @@ export const toMatchSides = (participantIds: readonly (string | null)[]) => {
   return [participantIds[0] ?? null, participantIds[1] ?? null] satisfies MatchSides;
 };
 
-/** Gives each link its side: its own slot, else the first side with neither a participant nor another link. */
 export const assignBracketSlots = (sides: MatchSides, links: readonly BracketLinkInput[]) => {
   const taken = new Set(links.flatMap((link) => (link.slot === undefined ? [] : [link.slot])));
 
@@ -65,7 +63,6 @@ export const assignBracketSlots = (sides: MatchSides, links: readonly BracketLin
   });
 };
 
-/** Places the participants, stored in side order, on the two sides of a match: with the first side empty, a lone participant holds the second. */
 export const placeSides = <P>(participants: readonly P[], firstSideEmpty: boolean) => {
   const [first = null, second = null] = participants;
 

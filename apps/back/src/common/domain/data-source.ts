@@ -19,10 +19,6 @@ export const parseDataSourceUrl = (value: string | null) => {
   return url;
 };
 
-/**
- * start.gg terms allow display with credit. Its players and teams are public; its tournaments
- * and matches stay out of the MCP, open-data exports and other redistribution paths.
- */
 export const isRedistributable = (source: DataSource) => {
   switch (source) {
     case "pandascore":

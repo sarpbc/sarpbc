@@ -159,7 +159,6 @@ onMounted(() => {
       </HubCard>
 
       <template v-else>
-        <!-- Boxed comments overlap the caption hairline rather than stacking a second rule. -->
         <div v-if="comments.length" class="flex flex-col gap-4" :class="{ '-mt-px': flushTop }">
           <DiscussionCommentItem
             v-for="comment in comments"

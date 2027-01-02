@@ -5,11 +5,6 @@ import { isListedMatch } from "./sitemap.service";
 
 const LOOKBACK_MS = 60 * 60 * 1000;
 
-/**
- * Tells search engines which listed pages changed. A page is announced when what it shows differs
- * from what was last announced, so a failed notification is sent again by the next run and a write
- * that changes nothing sends nothing.
- */
 export class PageAnnouncerService {
   constructor(
     private readonly queries: PageChangeQueries,

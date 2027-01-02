@@ -5,7 +5,6 @@ export interface Game {
   to: string;
 }
 
-/** The site's mini-games, in the order the hub and the games page list them. */
 export const GAMES: readonly Game[] = [
   {
     description: "components.game.sidebarPromo.airriddle",

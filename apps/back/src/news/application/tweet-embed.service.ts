@@ -8,7 +8,6 @@ export interface TweetSource {
 }
 
 export interface TweetImageCopier {
-  /** Copies an X image to sarpbc.org storage under `name` and returns its public URL. */
   copy: (url: string, name: string) => Promise<string>;
 }
 

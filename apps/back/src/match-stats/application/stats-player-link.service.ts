@@ -20,7 +20,6 @@ export class StatsPlayerLinkService {
     return { players, rosters } satisfies StatsPlayerAccounts;
   }
 
-  /** Without a scope, links the account everywhere; with one, only its rows in that match or game. */
   async link(tournamentId: string, link: PlayerLink, scope?: MatchScope) {
     await requireTournament(this.candidates, tournamentId);
 

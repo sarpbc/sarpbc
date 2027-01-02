@@ -3,7 +3,6 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const PING_TIMEOUT_MS = 1000;
 
-/** Checks a dependency within a second; `ping` resolves to a failure message, or null when it is up. */
 export const pingCheck = async (
   indicators: HealthIndicatorService,
   key: string,

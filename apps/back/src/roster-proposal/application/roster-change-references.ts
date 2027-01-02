@@ -76,7 +76,6 @@ const references: ReferenceTable = {
 
 const referencesFor = <K extends Kind>(kind: K, change: ChangeMap[K]) => references[kind](change);
 
-/** Every entity a change names, by the kind of entity. */
 export const referencesOf = (change: RosterChange) => referencesFor(change.kind, change);
 
 type IdMapper = (id: string) => string;

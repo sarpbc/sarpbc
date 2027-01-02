@@ -5,10 +5,6 @@ export type NewsFeedEntry =
   | { kind: "article"; article: NewsArticleListItem }
   | { kind: "shortWeek"; week: string; latest: NewsArticleListItem };
 
-/**
- * Folds every short of an ISO week into one entry headed by its newest short.
- * Expects newest-first input, so a past week's entry never changes once the week ends.
- */
 export const buildNewsFeed = (items: readonly NewsArticleListItem[]) => {
   const seenWeeks = new Set<string>();
   const entries: NewsFeedEntry[] = [];
@@ -61,12 +57,10 @@ export const newsFeedEntryDate = (entry: NewsFeedEntry) => {
 };
 
 export interface NewsFeedMonth {
-  /** First day of the month, local time. */
   month: Date;
   entries: NewsFeedEntry[];
 }
 
-/** Splits a newest-first feed into consecutive calendar months. */
 export const groupNewsFeedByMonth = (entries: readonly NewsFeedEntry[]) => {
   const months: NewsFeedMonth[] = [];
 

@@ -6,7 +6,6 @@ const OPEN_ERA_START_TIME = Date.parse(OPEN_ERA_START);
 const timeOf = (date: Date | string | null) =>
   date === null || date === "" ? null : new Date(date).getTime();
 
-/** An undated item belongs to no era. */
 export const isInEra = (date: Date | string | null, era: StatsEra) => {
   const time = timeOf(date);
 
@@ -31,7 +30,6 @@ export const isInEra = (date: Date | string | null, era: StatsEra) => {
   }
 };
 
-/** Whether a period that runs from `start` to `end`, or is still running, overlaps the era. */
 export const overlapsEra = (start: Date, end: Date | null, era: StatsEra) => {
   switch (era) {
     case "open": {

@@ -22,7 +22,6 @@ export default defineConfig({
         "mikro-orm.config": "src/mikro-orm.config.ts",
         ...migrationEntries,
       },
-      // WARNING: MikroORM derives entity and table names from class names; without keepNames the bundler renames colliding classes (Tournament$1).
       output: { entryFileNames: "[name].js", keepNames: true },
     },
     sourcemap: true,

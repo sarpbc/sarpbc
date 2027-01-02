@@ -56,14 +56,12 @@ const planFor = async (reads: PlanReads, { kind, id }: CompetitionDeletionTarget
   }
 };
 
-/** Removes stages with every row recorded for them, inside the caller's competition transaction. */
 export const removeStages = async (
   { deletions, comments }: Pick<CompetitionWriteScope, "deletions" | "comments">,
   stageIds: readonly string[],
 ) => {
   const matchIds = await deletions.matchIds(stageIds);
 
-  // WARNING: a comment loses its match link once the match is gone, so comments go first.
   await mapSequentially(matchIds, async (matchId) => {
     await comments.deleteForMatch(matchId);
   });
@@ -97,10 +95,6 @@ const removePlan = async (
   return stageIds;
 };
 
-/**
- * Deletes a stage or an event with everything recorded for it in one competition transaction.
- * Players, teams, contracts, leagues and platform links are shared and stay.
- */
 export class CompetitionDeletionService {
   constructor(
     private readonly reads: CompetitionDeletionQueries,
@@ -110,7 +104,6 @@ export class CompetitionDeletionService {
   async preview(target: CompetitionDeletionTarget) {
     return await this.previewOf(await planFor(this.reads, target));
   }
-  /** The counts a proposal shows; start.gg stages and events are refused. */
   async requireProposable(target: CompetitionDeletionTarget) {
     const plan = await planFor(this.reads, target);
     assertDeletionProposable(plan);
@@ -118,7 +111,6 @@ export class CompetitionDeletionService {
 
     return summary;
   }
-  /** A PandaScore stage or serie deleted here is excluded from the sync until staff lift it. */
   async delete(target: CompetitionDeletionTarget, excludedById: string | null) {
     const { stageIds, deletion } = await this.transaction.run(async (scope) => {
       const plan = await planFor(scope.deletions, target);

@@ -56,7 +56,6 @@ export const claimForPandascore = (
   }
 };
 
-/** The site's name, sides and bracket links stay; PandaScore then fills times, status and scores. */
 export const claimMatchForPandascore = (
   match: { source: DataSource; pandascoreId: number | null } & StaffCorrected<MatchStaffField>,
   pandascoreId: number,

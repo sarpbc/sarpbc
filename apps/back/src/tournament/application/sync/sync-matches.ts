@@ -6,7 +6,6 @@ import type { UpsertMatchCommand } from "../feed";
 import { upsertSyncedMatchInTransaction } from "../match/write-match";
 import type { CompetitionWriteScope } from "../ports";
 
-/** A participant's team follows a PandaScore id itself or through one of its former names. */
 export const participantOfPandascoreTeam = (
   participants: readonly TournamentParticipant[],
   pandascoreTeamId: number | null,
@@ -89,11 +88,6 @@ const reconcile = async (
   return { claims, created: unknown.length - pairs.size };
 };
 
-/**
- * Writes the PandaScore matches of a stage. A match unknown by its PandaScore id claims the manual
- * match of the stage with the same two teams in the same round, or the one `preclaimed` names;
- * the others are created. Manual matches left unpaired stay as they are.
- */
 export const applyMatches = async (
   scope: CompetitionWriteScope,
   tournament: Tournament,
@@ -102,7 +96,6 @@ export const applyMatches = async (
 ) => {
   const participants = await scope.tournaments.participants(tournament.id);
 
-  // WARNING: bracket links only resolve to matches already written, so earlier matches go first.
   const resolved = commands
     .toSorted((a, b) => (a.beginAt?.getTime() ?? 0) - (b.beginAt?.getTime() ?? 0))
     .flatMap((command) =>

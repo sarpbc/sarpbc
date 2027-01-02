@@ -27,14 +27,12 @@ export interface ToolWrite<Result = object> {
 
 interface ReadToolSpec<Fields extends Record<string, z.ZodType>> extends ToolSpec<Fields> {
   write?: false;
-  /** Without a permission, any valid token may read. With several, any one of them is enough. */
   permission?: StaffPermission | readonly StaffPermission[];
   handler: (input: ToolInput<Fields>, user: McpUser) => Promise<ToolData>;
 }
 
 interface WriteToolSpec<Fields extends Record<string, z.ZodType>> extends ToolSpec<Fields> {
   write: true;
-  /** With several, any one of them opens the tool; the handler checks the one its change needs. */
   permission: StaffPermission | readonly StaffPermission[];
   handler: (input: ToolInput<Fields>, user: McpUser) => Promise<ToolWrite>;
 }
@@ -57,14 +55,9 @@ const asError = (cause: unknown) => (cause instanceof Error ? cause : new Error(
 
 const failed = (error: string) => ({ error, ok: false }) satisfies ToolOutcome;
 
-// WARNING: compact JSON; indentation costs the model about a third more tokens for nothing.
 export const outcomeResult = (outcome: ToolOutcome) =>
   outcome.ok ? textToolResult(JSON.stringify(outcome.data)) : toolErrorResult(outcome.error);
 
-/**
- * The one way to declare an MCP tool: it owns the permission gate, the logging and the
- * "Requires …" description suffix, so a tool states its name and permission once.
- */
 export const defineTool = <Fields extends Record<string, z.ZodType>>(
   spec: ReadToolSpec<Fields> | WriteToolSpec<Fields>,
 ) => {

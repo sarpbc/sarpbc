@@ -18,7 +18,6 @@ const soloPlayer = computed(() =>
 
 const teamHref = computed(() => (entry.team ? localePath(teamPath(entry.team.slug)) : null));
 
-// WARNING: a hover card removes its links from the tab order, so a tile with no team page opens its roster on click.
 const overlay = computed(() => (teamHref.value ? HoverCard : Popover));
 
 const tileClass =

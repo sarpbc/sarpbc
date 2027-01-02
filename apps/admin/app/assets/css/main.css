@@ -4,7 +4,6 @@
 @source "../../";
 @source inline("isolate");
 
-/* The staff console is denser than the public hubs: 44px rows. */
 @theme {
   --container-news: 848px;
   --spacing-row: 2.75rem;
@@ -12,7 +11,6 @@
   --spacing-resize-handle: 2px;
 }
 
-/* WARNING: admin pages scroll inside their layout, never the document; a reserved gutter only leaves an empty strip. */
 html {
   scrollbar-gutter: auto;
 }

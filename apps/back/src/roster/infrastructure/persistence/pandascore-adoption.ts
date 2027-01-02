@@ -3,7 +3,6 @@ import { Player } from "./player.entity";
 import { Team } from "./team.entity";
 import { TeamAlias } from "./team-alias.entity";
 
-// WARNING: adopt only rows stored before the PandaScore id was recorded, never start.gg rows, or their start.gg credit is lost.
 const adoptable = (slug: string) => ({
   mergedInto: null,
   pandascoreId: null,
@@ -11,10 +10,6 @@ const adoptable = (slug: string) => ({
   source: { $ne: "startgg" as const },
 });
 
-/**
- * PandaScore renames player slugs and has given one player's slug a different person's
- * name (`zen-aidan-hui` is Alexis "zen" Bernier), so the PandaScore id is the identity.
- */
 export const findPandascorePlayer = async (
   em: Pick<EntityManager, "findOne">,
   pandascoreId: number,
@@ -54,7 +49,6 @@ export const findAliasedPandascoreTeam = async (
 
 const keptTeamId = (team: Team) => team.mergedInto?.id ?? team.id;
 
-/** A merged team resolves to the team it was merged into; an id on a team wins over an alias. */
 export const pandascoreTeamIds = async (
   em: Pick<EntityManager, "find">,
   pandascoreIds: readonly number[],

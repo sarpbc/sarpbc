@@ -3,13 +3,6 @@ import type { VNode } from "vue";
 
 export type ControlValue = string | number | boolean | null;
 
-/**
- * A control's initial value is the component's own default, so a prop is left
- * out of the preview and of the call whenever its control sits at the initial
- * value; a `required` prop is always passed. `toggle` passes `value` while on
- * (an icon name, a sample image). A `demo` control shapes the sample (its
- * data, its wrapper) and is not a prop of the component.
- */
 export type Control = (
   | { initial: boolean; kind: "boolean"; name: string }
   | { initial: boolean; kind: "toggle"; name: string; value: string }
@@ -20,40 +13,32 @@ export type Control = (
 
 export type ControlValues = Readonly<Record<string, ControlValue>>;
 
-/** One cell coordinate of the variants grid: the control values it overrides. */
 export interface VariantState {
   label: string;
   values: ControlValues;
 }
 
-/** A control name spreads over that control's values. */
 export type VariantAxis = string | readonly VariantState[];
 
 export type ModelValue = ControlValue | readonly SelectValue[] | TableSort;
 
-/** What a component emits; the panel only formats it for the log. */
 export type Emitted = Event | ModelValue | object | undefined;
 
 type Listener = (...payload: readonly Emitted[]) => void;
 
 export type Bindings = Readonly<Record<string, ModelValue | Listener>>;
 
-/** Sidebar groups, in display order, after Nuxt UI's component categories. */
 export const CATEGORIES = ["Element", "Form", "Data", "Navigation", "Overlay", "Feedback"] as const;
 
 type Category = (typeof CATEGORIES)[number];
 
 export interface Playground {
   category: Category;
-  /** Shown instead of the component call, for APIs used through a composable; it gets the demo values too. */
   call?: (props: ControlValues) => string;
   controls: readonly Control[];
   description: string;
-  /** Emits the panel logs, besides the v-model updates. */
   events?: readonly string[];
-  /** v-model props the panel owns, by name (`modelValue`, `open`, `page`…). */
   models?: Readonly<Record<string, ModelValue>>;
-  /** `sample` holds the demo controls that are set. */
   render: (bindings: Bindings, sample: ControlValues) => VNode;
   variants?: { columns?: VariantAxis; rows: VariantAxis };
 }
@@ -104,7 +89,6 @@ export const OVERLAY_SIDES = ["top", "right", "bottom", "left"] as const;
 
 export const OVERLAY_ALIGNS = ["start", "center", "end"] as const;
 
-/** The value a control passes to the component, or null when the prop is left out. */
 export const propValue = (control: Control, value: ControlValue) => {
   if (control.required === true || control.demo === true) {
     return value === "" ? null : value;

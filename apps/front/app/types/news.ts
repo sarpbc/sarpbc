@@ -7,7 +7,6 @@ export interface NewsArticleListItem {
   publishedAt: string;
   imageUrl: string | null;
   type: NewsType;
-  /** Plain-text teaser from list endpoints; omitted on full article payloads. */
   excerpt?: string;
   commentCount?: number;
 }

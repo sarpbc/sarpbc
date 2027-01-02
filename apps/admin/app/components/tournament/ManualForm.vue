@@ -95,7 +95,6 @@ const filteredTeams = computed(() => {
   return query ? teams.filter((team) => team.name.toLowerCase().includes(query)) : teams;
 });
 
-// WARNING: emit once: modelValue stays stale until the parent re-renders, so a second emit would drop the name.
 const onNameInput = (value: string) => {
   emit("update:modelValue", {
     ...modelValue,

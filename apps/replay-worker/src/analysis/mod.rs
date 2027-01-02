@@ -1,5 +1,3 @@
-//! Per-player statistics computed from a `.replay` file's network frames.
-
 mod boost;
 mod geometry;
 mod heatmap;
@@ -17,10 +15,8 @@ pub use identity::Platform;
 use identity::{header_platform, header_platform_id, prop, prop_f32, prop_i32, prop_str};
 use tracker::{PlayerTotals, Tracker};
 
-/// Version of the statistic definitions; bump it whenever a number would change.
 pub const PARSER_VERSION: u32 = 2;
 
-/// The statistics of one replay.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReplayAnalysis {
@@ -33,14 +29,12 @@ pub struct ReplayAnalysis {
     pub kickoffs: u32,
 }
 
-/// The statistics of one player in one replay.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerAnalysis {
     pub name: String,
     pub platform: Platform,
     pub platform_id: Option<String>,
-    /// 0 for blue, 1 for orange, in the replay's orientation.
     pub team: u8,
     #[serde(skip)]
     pub live_seconds: f64,
@@ -62,12 +56,9 @@ pub struct PlayerAnalysis {
     #[serde(skip)]
     pub demolitions: u32,
     pub demolitions_taken: u32,
-    /// Live tenths of a second per cell of a 24 × 30 grid, row-major, seen from the player's own
-    /// goal: row 0 is the opponent end, column 0 the player's left.
     pub heatmap: Vec<u32>,
 }
 
-/// Why a replay could not be analysed.
 #[derive(Debug, thiserror::Error)]
 pub enum AnalysisError {
     #[error("the replay could not be parsed: {0}")]
@@ -76,7 +67,6 @@ pub enum AnalysisError {
     NoNetworkData,
 }
 
-/// Parses a replay file and computes its statistics.
 pub fn analyze(data: &[u8]) -> Result<ReplayAnalysis, AnalysisError> {
     let replay = ParserBuilder::new(data)
         .must_parse_network_data()

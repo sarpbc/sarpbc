@@ -94,7 +94,6 @@ type Unsummarized<Change> = Change extends { kind: SummarizedKind }
     ? Omit<Change, "transfer">
     : Change;
 
-/** A change as proposed: the service computes a deletion's summary and records a merge's transfer itself. */
 export type ProposedChange = Unsummarized<RosterChange>;
 
 const after = async (work: Promise<unknown>, id: string) => {
@@ -273,7 +272,6 @@ export class RosterProposalService {
 
     await this.requireReferences(change);
 
-    // WARNING: a check reads the entities a change names; one still to be created is checked on approval.
     if (pending.length === 0) {
       await check(this.handlers(), change.kind, change, sourceUrl);
     }
@@ -366,7 +364,6 @@ export class RosterProposalService {
       }
 
       proposal.change = resolved;
-      // WARNING: a merge approved since the proposal would leave the change on a redirect record.
       await this.requireReferences(proposal.change);
 
       if (deferred) {
@@ -401,7 +398,6 @@ export class RosterProposalService {
     return await this.transaction.run(async (proposals) => {
       const proposal = await this.reviewable(proposals, id, reviewerId);
 
-      // WARNING: rejecting a proposal rejects its dependents, which a bulk rejection may name again.
       if (proposal.status === "rejected") {
         return proposal;
       }

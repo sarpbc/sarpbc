@@ -75,7 +75,6 @@ const stageRows = z.array(
   }),
 );
 
-// WARNING: imports and syncs rewrite updatedAt on every row, so a finished match or stage is dated by its end.
 const contentLastmod = (updatedAt: Date, endAt: Date | null) =>
   new Date(endAt && endAt < updatedAt ? endAt : updatedAt);
 
@@ -161,7 +160,6 @@ export class SitemapStore implements SitemapQueries, PageChangeQueries {
     })) satisfies MatchSitemapRow[];
   }
 
-  // WARNING: keep the sides filtered before they are grouped: grouping every side of every match takes half a second.
   async touchedMatches(since: Date) {
     const rows = touchedMatchRows.parse(
       await this.em.getConnection().execute(

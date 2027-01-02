@@ -9,7 +9,6 @@ type FeedMethod = "getTournamentById" | "getTournamentMatches";
 
 type Standings = Awaited<ReturnType<CompetitionFeed["getTournamentStandings"]>>;
 
-/** Provider feed over in-memory data. Seed the public collections, read the request logs after. */
 export const memoryFeed = () => {
   const tournaments: UpsertTournamentCommand[] = [];
   const tournamentsById = new Map<number, UpsertTournamentCommand | null>();

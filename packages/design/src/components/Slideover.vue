@@ -67,7 +67,6 @@ const adapters = useDesignAdapters();
 </template>
 
 <style>
-/* Not scoped: Reka renders the content through a portal, which drops the scope attribute. */
 @layer components {
   .sb-slideover__overlay {
     position: fixed;

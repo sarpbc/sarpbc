@@ -34,7 +34,6 @@ import { getPlayerAge, getSeasonsPastPeak, SPLITS_PER_SEASON } from "~/types/car
 const careerSimulatorKey = Symbol("careerSimulator");
 
 interface CareerSession {
-  // WARNING: the reducer returns a new state on every action and never mutates it, so deep reactivity would only add proxy work to each tap.
   state: ShallowRef<CareerState>;
   hydrated: Ref<boolean>;
 }
@@ -44,7 +43,6 @@ const createSession = () =>
 
 let tabSession: CareerSession | null = null;
 
-// WARNING: a locale switch remounts the page, so the career lives for the whole tab to resume the same screen.
 const careerSession = () => {
   if (import.meta.server) {
     return createSession();

@@ -30,7 +30,6 @@ export const apiFailure = <Reason extends string>(
   return { ok: false, reason: "unknown" } satisfies ApiFailure<Reason>;
 };
 
-/** Resolves `request` to `null` when the API answers 404. */
 export const nullOnNotFound = async <T>(request: Promise<T>) => {
   try {
     return await request;

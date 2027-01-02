@@ -11,12 +11,10 @@ const TARGETS = new Map([
   ["t", "/tournaments"],
 ]);
 
-/** True when a key press belongs to a text field rather than to the page. */
 export const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName));
 
-/** Go-to shortcuts: press S, then G (games), T (tournaments), N (news), M (matches) or R (results) within a second. */
 export const useGoToShortcuts = function useGoToShortcuts() {
   const localePath = useLocalePath();
   let armedAt: number | null = null;

@@ -112,7 +112,6 @@ export class PlayerAwardService {
       async ({ awards }) => await requireProposableAward(awards, tournamentId, teamId, playerId),
     );
   }
-  /** An approved proposal replaces the stage's award of the same type, so it also corrects one. */
   async createForTeam(
     tournamentId: string,
     teamId: string,
@@ -133,7 +132,6 @@ export class PlayerAwardService {
       });
     });
   }
-  /** An award source is staff metadata, so it applies to the award of any stage. */
   async setSource(awardId: string, sourceUrl: string | null) {
     return await this.transaction.run(async ({ awards }) => {
       const award = await awards.setSource(awardId, parseDataSourceUrl(sourceUrl));

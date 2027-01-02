@@ -9,7 +9,6 @@ use super::positioning::{CarFrame, Positioning, last_defenders};
 use super::possession::Possession;
 use super::touches::{BallSample, CarSample, Touch, TouchDetector};
 
-/// Height above which both the ball and the touching car make an aerial touch.
 const AERIAL_Z: f32 = 300.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,7 +61,6 @@ struct Car {
     boost: Option<f32>,
 }
 
-/// Totals of one player identity, merged over its replication infos (reconnections).
 #[derive(Debug, Clone, Default)]
 pub struct PlayerTotals {
     pub name: Option<String>,
@@ -81,9 +79,6 @@ pub struct PlayerTotals {
     pub positioning: Positioning,
 }
 
-/// Identity of a demolition. The last demolish value is re-sent periodically, even onto the
-/// victim's next car with the car ids cleared, but its impact velocities stay bit-identical,
-/// while two distinct demolitions never share all six components.
 type DemolishKey = [u32; 6];
 
 fn demolish_key(attacker: &Vector3f, victim: &Vector3f) -> DemolishKey {
@@ -93,7 +88,6 @@ fn demolish_key(attacker: &Vector3f, victim: &Vector3f) -> DemolishKey {
     .map(f32::to_bits)
 }
 
-/// Replays the network frames and accumulates live-play statistics.
 pub struct Tracker<'a> {
     objects: &'a [String],
     live_actors: HashMap<ActorId, ObjectId>,
@@ -182,7 +176,6 @@ impl<'a> Tracker<'a> {
             self.remove_actor(*actor);
         }
         for actor in &frame.new_actors {
-            // WARNING: replays re-announce every live actor periodically; only a new object is a new actor.
             if self.live_actors.insert(actor.actor_id, actor.object_id) == Some(actor.object_id) {
                 continue;
             }
@@ -320,7 +313,6 @@ impl<'a> Tracker<'a> {
                 }
             }
             ("Engine.Pawn:PlayerReplicationInfo", Attribute::ActiveActor(pri)) => {
-                // WARNING: the link is cleared when a car is demolished, sometimes before the demolish attribute.
                 if pri.active && pri.actor.0 >= 0 {
                     let pri = self.pri(pri.actor);
                     if let Some(car) = self.cars.get_mut(&actor) {
@@ -476,7 +468,6 @@ impl<'a> Tracker<'a> {
         victim_car: ActorId,
         attacker_pri: Option<usize>,
     ) {
-        // Hazards, goal explosions and re-sends with cleared ids have no player attacker.
         let Some(attacker) =
             attacker_pri.or_else(|| self.cars.get(&attacker_car).and_then(|car| car.driver))
         else {
@@ -488,7 +479,6 @@ impl<'a> Tracker<'a> {
         }
     }
 
-    /// Merges replication infos into one entry per player identity.
     pub fn into_players(self) -> Vec<PlayerTotals> {
         let mut players: Vec<PlayerTotals> = Vec::new();
         let mut pri_player: Vec<usize> = Vec::with_capacity(self.pris.len());
@@ -532,7 +522,6 @@ impl<'a> Tracker<'a> {
         for (attacker, victim) in self.demolitions {
             let attacker = pri_player[attacker];
             let victim = victim.map(|victim| pri_player[victim]);
-            // Some modes credit a car's own driver for its destruction; the game does not count it.
             if victim == Some(attacker) {
                 continue;
             }

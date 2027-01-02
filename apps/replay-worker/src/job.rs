@@ -1,5 +1,3 @@
-//! One analysis job: fetch the replay file, store it, analyse it and build the report.
-
 use std::future::Future;
 use std::time::{Duration, Instant};
 
@@ -7,7 +5,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::analysis::{self, PARSER_VERSION, ReplayAnalysis};
 
-/// A job leased to this worker by the API.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Claim {
@@ -18,17 +15,13 @@ pub struct Claim {
     pub file: ClaimFile,
 }
 
-/// Where the replay file comes from.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum ClaimFile {
-    /// Already in storage: read it from this presigned URL.
     Stored { url: String },
-    /// Not stored yet: download it from Ballchasing and upload it to this presigned URL.
     Upload { url: String },
 }
 
-/// Body of a successful job report.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobResult {
@@ -38,7 +31,6 @@ pub struct JobResult {
     pub replay: ReplayAnalysis,
 }
 
-/// Body of a failed job report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobFailure {
@@ -47,7 +39,6 @@ pub struct JobFailure {
     pub retryable: bool,
 }
 
-/// Why a file transfer failed.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum FetchError {
     #[error("Ballchasing no longer has this replay.")]
@@ -56,31 +47,24 @@ pub enum FetchError {
     Failed(String),
 }
 
-/// File transfers a job needs.
 pub trait ReplaySource {
-    /// Reads a stored replay from a presigned URL.
     fn download(&self, url: &str) -> impl Future<Output = Result<Vec<u8>, FetchError>>;
-    /// Stores a replay through a presigned URL.
     fn upload(&self, url: &str, bytes: Vec<u8>) -> impl Future<Output = Result<(), FetchError>>;
-    /// Downloads a replay file from Ballchasing.
     fn ballchasing(&self, replay_id: &str) -> impl Future<Output = Result<Vec<u8>, FetchError>>;
 }
 
-/// What a job produced.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
     Analysed(Box<JobResult>),
     Failed(JobFailure),
 }
 
-/// How long each step of a job took.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Timings {
     pub fetch: Duration,
     pub analysis: Duration,
 }
 
-/// Runs one job: obtains the file (storing it first when needed), then analyses it.
 pub async fn process(claim: &Claim, source: &impl ReplaySource) -> (Outcome, Timings) {
     let mut timings = Timings::default();
     let failed = |error: String, retryable: bool| {

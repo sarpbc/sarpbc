@@ -18,7 +18,6 @@ fn reads_the_replay_identity_and_score() {
     );
     assert_eq!((replay.blue_goals, replay.orange_goals), (1, 2));
     assert_eq!(replay.duration_seconds, 304.7);
-    // The last goal ends the match, so no kickoff follows it.
     assert_eq!(replay.kickoffs, 3);
 
     let mut roster: Vec<_> = replay

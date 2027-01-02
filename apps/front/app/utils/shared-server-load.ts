@@ -16,12 +16,6 @@ const coldBudget = async () => {
   return null;
 };
 
-/**
- * One server-side response shared by every SSR request, for data every page renders such as the
- * side rails. A stale value is served at once while a single refresh runs; with nothing cached
- * yet the page waits at most `COLD_BUDGET_MS`, then renders without it (`null`) and the browser
- * loads it after hydration.
- */
 export const createSharedServerLoad = <T>(load: () => Promise<T>) => {
   const entry: SharedEntry<T> = { freshUntil: 0 };
 

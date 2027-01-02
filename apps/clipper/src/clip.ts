@@ -2,7 +2,6 @@ import type { Clip, ClipMoment, MomentKind } from "./api.ts";
 
 const RANK: Record<MomentKind, number> = { epicSave: 3, goal: 4, manual: 1, save: 2 };
 
-/** The play a clip is about: its goal, else its best save. */
 export const headlineOf = (clip: Clip) => {
   let best: ClipMoment | null = null;
 
@@ -15,7 +14,6 @@ export const headlineOf = (clip: Clip) => {
   return best;
 };
 
-/** What a clip shows of the player it was made for: an assisted goal is their assist. */
 export type PlayKind = MomentKind | "assist";
 
 export const playKindOf = (clip: Clip): PlayKind | null => {
@@ -38,7 +36,6 @@ const DAY = 24 * HOUR;
 
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
 
-/** How long ago a moment was, in the words of a locale. */
 export const formatAgo = (locale: string, timestamp: number, now: number) => {
   const format =
     relativeFormats.get(locale) ?? new Intl.RelativeTimeFormat(locale, { numeric: "auto" });

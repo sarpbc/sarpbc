@@ -41,7 +41,6 @@ export interface PlayerStatsSummary {
 
 export interface StatsMinGames {
   count: number;
-  /** Applies to each player over every team, or to each player and team pair. */
   per: StatsGrouping;
 }
 

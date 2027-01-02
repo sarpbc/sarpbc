@@ -58,10 +58,8 @@ const scoresAgree = (segments: readonly GameSegment[], fetched: readonly ReplayS
 export const INTERRUPTED_IMPORT_ERROR =
   "The import stopped when the API restarted. Run it again; games already imported are skipped.";
 
-/** Replays can reach Ballchasing hours after a match; past this, staff sync by hand. */
 export const AUTO_SYNC_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
-/** A PandaScore re-sync republishes every decided match, so automatic runs of an event are spaced. */
 export const AUTO_SYNC_SPACING_MS = 10 * 60 * 1000;
 
 export interface EventStatsSync {
@@ -92,7 +90,6 @@ export class StatsImportService {
     return { groupId, imports } satisfies EventStatsSync;
   }
 
-  /** Setting a group imports every finished match of the event right away. */
   async setGroup(eventId: string, group: string | null) {
     const groupId = group === null ? null : parseBallchasingRef("group", group);
 
@@ -134,12 +131,10 @@ export class StatsImportService {
     return statsImport;
   }
 
-  /** Best effort, after a match is decided: imports its event when the match has no stats yet. */
   async syncMatch(matchId: string) {
     await this.startAutomatic(matchId);
   }
 
-  /** Retries the events whose recent matches still lack stats, for replays uploaded late. */
   async syncAwaiting() {
     await this.startAutomatic();
   }

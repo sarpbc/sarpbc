@@ -111,12 +111,10 @@ const PER_GAME_COLUMNS: Partial<Record<StatColumn, CountPerGame>> = {
   shots: "shotsPerGame",
 };
 
-/** The per-game column of a total, `null` for a figure that is not a count. */
 export const perGameColumn = (column: StatColumn) => PER_GAME_COLUMNS[column] ?? null;
 
 const isPerGame = (column: StatColumn): column is CountPerGame => column in PER_GAME;
 
-/** The names, formats and table columns of the player stats. */
 export const useStatColumns = () => {
   const { t, locale } = useI18n();
 

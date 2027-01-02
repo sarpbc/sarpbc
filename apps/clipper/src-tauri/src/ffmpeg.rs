@@ -16,11 +16,8 @@ const MONTAGE_FRAME_RATE: u32 = 60;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ExportFormat {
-    /// 16:9 for YouTube.
     Landscape,
-    /// 9:16 filled by the centre of the picture.
     VerticalCrop,
-    /// 9:16 with the whole picture over a blurred copy of itself.
     VerticalFit,
 }
 
@@ -32,7 +29,6 @@ impl ExportFormat {
         }
     }
 
-    // WARNING: the bundled ffmpeg is an LGPL build, which has no boxblur or eq filter.
     fn picture(self) -> String {
         match self {
             Self::Landscape => format!("[0:v]{FIT_1080P}[picture]"),
@@ -48,7 +44,6 @@ impl ExportFormat {
     }
 }
 
-/// The filter graph of an export: the picture laid out for its format.
 pub fn filter_graph(format: ExportFormat) -> String {
     format!("{};[picture]format=yuv420p[out]", format.picture())
 }
@@ -81,19 +76,16 @@ pub struct ExportJob<'a> {
 }
 
 pub struct MontageJob<'a> {
-    /// The length of the clips put together, in seconds.
     pub duration: f64,
     pub output: &'a Path,
     pub sources: &'a [PathBuf],
 }
 
-/// Fits every clip in 1920x1080 at 60 frames per second and plays them one after the other.
 pub fn montage_graph(sources: usize) -> String {
     let mut graph = String::new();
     let mut joined = String::new();
 
     for index in 0..sources {
-        // WARNING: clips of different frame rates join into a variable one, which the Media Foundation encoder refuses.
         graph.push_str(&format!(
             "[{index}:v]{FIT_1080P},fps={MONTAGE_FRAME_RATE}[v{index}];[{index}:a]aresample=48000[a{index}];"
         ));
@@ -120,7 +112,6 @@ impl Ffmpeg {
         })
     }
 
-    /// The ffmpeg shipped next to the application.
     pub fn beside_executable() -> Result<Self> {
         Self::at(
             std::env::current_exe()
@@ -158,7 +149,6 @@ impl Ffmpeg {
         Ok(())
     }
 
-    /// Copies a time range out of a recording without re-encoding, which starts it on the key frame before `job.start`, and saves the picture at `job.thumbnail_at` seconds after `job.start`.
     pub fn cut(&self, job: &CutJob) -> Result<()> {
         let mut command = self.command();
 
@@ -235,7 +225,6 @@ impl Ffmpeg {
         })
     }
 
-    /// Renders an export, reporting how much of it is done as a ratio from 0 to 1.
     pub fn export(&self, job: &ExportJob, progress: impl FnMut(f64)) -> Result<()> {
         let mut command = self.command();
 
@@ -261,7 +250,6 @@ impl Ffmpeg {
         self.render(command, job.output, job.duration, progress)
     }
 
-    /// Joins clips end to end in one 16:9 video, reporting how much of it is done as a ratio from 0 to 1.
     pub fn montage(&self, job: &MontageJob, progress: impl FnMut(f64)) -> Result<()> {
         let mut command = self.command();
 

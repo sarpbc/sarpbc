@@ -95,7 +95,6 @@ export const sanitizePostHogEvent = (event: CaptureResult) => {
     Reflect.deleteProperty(properties, key);
   }
 
-  // WARNING: only the public username may reach the person profile of a signed-in visitor.
   for (const target of [properties, event]) {
     const personProperties = personPropertiesSchema.safeParse(target.$set);
 

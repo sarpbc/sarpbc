@@ -6,7 +6,6 @@ import { recordingCache, recordingDiagnostics, recordingEvents } from "../ports.
 import { CompetitionSyncService } from "./competition-sync.service";
 import type { TournamentImport } from "./sync-applied";
 
-/** Synchronization that records what it is asked to apply. `outcomes` fail or pass its calls in order. */
 export class RecordingCompetitionSync extends CompetitionSyncService {
   applied: {
     incident: CompetitionIncident;

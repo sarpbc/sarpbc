@@ -10,7 +10,6 @@ export const formatDateForInput = (date: Date | string | null | undefined) => {
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-/** The local `YYYY-MM-DDTHH:mm:ss` value a `datetime-local` input expects. */
 export const formatDateTimeForInput = (date: Date | string | null | undefined) => {
   if (!isNonEmptyDateInput(date)) {
     return "";

@@ -23,7 +23,6 @@ export const fitSeoDescription = (...sentences: (string | null)[]) => {
   return description;
 };
 
-/** Message params for a finished match's score line, or null when a side or score is missing. */
 export const matchResultParams = (match: MatchListItem) => {
   const [first, second] = match.participants;
 

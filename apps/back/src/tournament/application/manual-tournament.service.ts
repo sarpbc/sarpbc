@@ -38,7 +38,6 @@ import { parseDataSourceUrl } from "../../common/domain/data-source";
 const optionalDate = (value: string | null | undefined) =>
   value !== null && value !== undefined && value !== "" ? new Date(value) : null;
 
-// WARNING: `new Date("YYYY-MM-DD")` is midnight UTC, which would end the stage before its last day is played.
 const optionalEndDate = (value: string | null | undefined) =>
   value === null || value === undefined
     ? null
@@ -271,7 +270,6 @@ export class ManualTournamentService {
       await assertParticipantRoster(tournaments, id, roster);
     });
   }
-  /** Any stage, PandaScore included: a roster with a source is a staff correction the sync keeps. */
   async setRoster(id: string, roster: ParticipantRosterInput & { sourceUrl: string }) {
     await this.transaction.run(async ({ tournaments }) => {
       const tournament = await requireTournament(tournaments, id);
@@ -327,7 +325,6 @@ export class ManualTournamentService {
 
     return await this.detail(id);
   }
-  /** A stage source is staff metadata, so it applies to PandaScore and start.gg stages too. */
   async setSource(id: string, sourceUrl: string | null) {
     await this.transaction.run(async ({ tournaments }) => {
       const tournament = await requireTournament(tournaments, id);

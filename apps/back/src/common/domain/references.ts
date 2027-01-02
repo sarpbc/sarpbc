@@ -4,7 +4,6 @@ export type ReferenceNouns<K extends string> = readonly ReferenceNoun<K>[];
 
 type MissingKeys<K extends string, Nouns extends ReferenceNouns<K>> = Exclude<K, Nouns[number][0]>;
 
-/** Lists the nouns in message order; omitting a key of `K` is a compile error. */
 export const referenceNouns =
   <K extends string>() =>
   <const Nouns extends ReferenceNouns<K>>(

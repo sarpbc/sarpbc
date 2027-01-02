@@ -84,7 +84,6 @@ const inputAttrs = computed(() =>
     --focus-tone: var(--sb-primary);
 
     width: 100%;
-    /* 28px tall, aligned with a md button. */
     padding: 0.25rem 0.625rem;
     border: 0;
     border-radius: var(--sb-radius-control);

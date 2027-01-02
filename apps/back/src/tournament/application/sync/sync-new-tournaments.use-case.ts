@@ -4,12 +4,6 @@ import { SyncAllTournamentsUseCase } from "./sync-all-tournaments.use-case";
 import { SyncPandascoreTournamentUseCase } from "./sync-pandascore-tournament.use-case";
 import { SyncPandascoreIncidentsUseCase } from "./sync-pandascore-incidents.use-case";
 
-export interface SyncNewTournamentsResult {
-  discovered: number;
-  detailsSynced: number;
-  detailsFailed: number;
-}
-
 export class SyncNewTournamentsUseCase {
   constructor(
     private readonly additions: SyncAllTournamentsUseCase,
@@ -20,7 +14,6 @@ export class SyncNewTournamentsUseCase {
   async execute() {
     const ids = await this.additions.execute();
 
-    // WARNING: one tournament at a time; the provider API is rate limited.
     const synced = await mapSequentially(ids, async (id) => {
       try {
         await this.details.execute(id);

@@ -3,7 +3,6 @@ import { MikroORM, RequestContext } from "@mikro-orm/core";
 import { log } from "evlog";
 import type { StatsImportScheduler } from "../application/ports";
 
-// WARNING: no job queue; an import runs in this process after the request returns.
 @Injectable()
 export class StatsImportRunner implements StatsImportScheduler {
   constructor(private readonly orm: MikroORM) {}

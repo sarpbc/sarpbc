@@ -1,10 +1,7 @@
-//! Worker settings read from the environment.
-
 use std::time::Duration;
 
 const DEFAULT_POLL_INTERVAL: Duration = Duration::from_secs(60);
 
-/// Settings of the worker.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
     pub api_url: String,
@@ -14,7 +11,6 @@ pub struct Config {
 }
 
 impl Config {
-    /// Reads the settings through `var`, naming every missing or invalid variable.
     pub fn from_env(var: impl Fn(&str) -> Option<String>) -> Result<Self, String> {
         let mut missing = Vec::new();
         let mut required = |name: &'static str| {

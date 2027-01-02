@@ -175,7 +175,6 @@ export class CompetitionMatchWriter implements MatchWriter {
       firstSideEmpty: model.firstSideEmpty,
       name: model.name,
       numberOfGames: model.numberOfGames,
-      // WARNING: jsonb reorders keys, so the ORM would see an equal value as a change and bump updatedAt.
       officialStreams: unchangedJson(row.officialStreams, model.officialStreams),
       pandascoreId: model.pandascoreId,
       source: model.source,

@@ -1,5 +1,3 @@
-//! Client of the sarpbc.org replay analysis endpoints.
-
 use std::future::Future;
 
 use reqwest::StatusCode;
@@ -7,15 +5,12 @@ use serde::Serialize;
 
 use crate::job::{Claim, JobFailure, JobResult};
 
-/// How the API received a report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Report {
     Accepted,
-    /// The lease expired or another worker holds the job.
     LeaseLost,
 }
 
-/// Why a call to the API failed.
 #[derive(Debug, thiserror::Error)]
 pub enum ApiError {
     #[error("the API could not be reached: {0}")]
@@ -24,7 +19,6 @@ pub enum ApiError {
     Status(StatusCode),
 }
 
-/// The job endpoints the worker uses.
 pub trait JobApi {
     fn claim(&self) -> impl Future<Output = Result<Option<Claim>, ApiError>>;
     fn complete(
@@ -39,7 +33,6 @@ pub trait JobApi {
     ) -> impl Future<Output = Result<Report, ApiError>>;
 }
 
-/// HTTP client of the API, authenticated with the worker token.
 pub struct HttpJobApi {
     client: reqwest::Client,
     base_url: String,

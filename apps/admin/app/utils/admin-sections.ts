@@ -3,7 +3,6 @@ import { ROSTER_PROPOSAL_PERMISSIONS, hasPermission } from "@sarpbc/utils";
 
 interface AdminSection {
   path: string;
-  // WARNING: omitting permissions grants every staff member; a list grants any one of them.
   permissions?: readonly StaffPermission[];
   icon: string;
   label: string;

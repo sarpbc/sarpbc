@@ -11,7 +11,6 @@ const tokens = (value: string) =>
 
 export const normalizeName = (value: string) => tokens(value).join("");
 
-/** Tags are glued to in-game names ("KC Vatira", "zen_rl", "BDS.M0nkey M00n"): a player name may be one word of it, or a long enough prefix or suffix. */
 export const playerNameMatches = (inGameName: string, playerName: string) => {
   const inGame = normalizeName(inGameName);
   const player = normalizeName(playerName);

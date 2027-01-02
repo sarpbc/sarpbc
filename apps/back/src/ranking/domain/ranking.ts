@@ -26,7 +26,6 @@ export interface Placement {
   place: RankingPlace;
 }
 
-/** Teams ranked by when they left the event: the later a team's last series, the better its place. Below the top sixteen a team has none. */
 export const placements = (series: readonly RankedSeries[]) => {
   const last = new Map<string, { at: number; won: boolean }>();
 
@@ -102,13 +101,11 @@ export const ageShare = (
 export const windowStart = (now: Date, expiryMonths: number) =>
   new Date(now.getTime() - expiryMonths * MONTH_MS);
 
-/** The first source that names a whole trio, or the first that names at least its core. */
 export const knownRoster = (sources: readonly (readonly string[])[]) =>
   sources.find((players) => players.length >= FULL_ROSTER) ??
   sources.find((players) => players.length >= CORE_ROSTER) ??
   null;
 
-/** A result belongs to the team that fields at least two of its players today. */
 export const creditedTeam = (
   roster: readonly string[],
   currentTeams: ReadonlyMap<string, string>,

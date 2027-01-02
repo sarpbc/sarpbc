@@ -82,7 +82,6 @@ const storedSplitPoints = (world: CareerWorldState, season: number, split: numbe
   return field?.points ?? null;
 };
 
-// WARNING: the rankings read path must not simulate; aggregate splitFields only.
 const npcSplitPointsByTeam = (
   player: PlayerCircuitInput,
   world: CareerWorldState,

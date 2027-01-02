@@ -7,7 +7,6 @@ export const getTeamFromSlug = async (slug: string) => {
   return team;
 };
 
-/** `start` filters by first letter, `search` by name. */
 export const getAllTeams = async ({
   limit,
   offset = 0,

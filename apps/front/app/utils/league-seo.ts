@@ -8,10 +8,6 @@ type LeagueSlug = keyof typeof LEAGUE_SEO_KEYS;
 
 const isLeagueSlug = (slug: string): slug is LeagueSlug => Object.hasOwn(LEAGUE_SEO_KEYS, slug);
 
-/**
- * The `page.tournaments.leagueSeo` copy and year for a league whose fans search another
- * name than the event's, or null when the generic tournament copy applies.
- */
 export const leagueSeo = (
   league: { slug: string | null } | null | undefined,
   beginAt: Date | string | null | undefined,

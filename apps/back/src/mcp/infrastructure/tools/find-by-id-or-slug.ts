@@ -6,10 +6,6 @@ export interface IdOrSlugLookup<Entity> {
   findBySlug: (slug: string) => Promise<Entity | null>;
 }
 
-/**
- * A UUID is read as an id first, then as a slug (slugs may look like UUIDs).
- * Anything else is a slug only, so a database never sees a malformed id.
- */
 export const findByIdOrSlug = async <Entity>(lookup: IdOrSlugLookup<Entity>, token: string) => {
   if (!isUuid(token)) {
     return await lookup.findBySlug(token);

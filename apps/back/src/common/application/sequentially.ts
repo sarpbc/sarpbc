@@ -1,7 +1,3 @@
-/**
- * Only where each step depends on the previous one (shared transaction state, generated slugs);
- * independent work belongs in Promise.all.
- */
 export const mapSequentially = async <Item, Result>(
   items: readonly Item[],
   task: (item: Item, index: number) => Promise<Result>,

@@ -66,7 +66,6 @@ export const MATCH_WRITE_POPULATE = [
 ] as const;
 
 const eventRefOf = (row: TournamentEventRow) => {
-  // WARNING: an unpopulated reference silently maps to an empty slug and breaks every public URL.
   if (!wrap(row).isInitialized()) {
     throw new Error(`Tournament event ${row.id} is not populated`);
   }
@@ -165,7 +164,6 @@ export const toMatch = (row: MatchRow) => {
     createdAt: row.createdAt,
     endAt: row.endAt,
     firstSideEmpty: row.firstSideEmpty,
-    // WARNING: no read populates the forfeiter relation; it is always one of the participants.
     forfeitedBy: participants.find((p) => p.id === row.forfeitedBy?.id) ?? null,
     id: row.id,
     name: row.name,

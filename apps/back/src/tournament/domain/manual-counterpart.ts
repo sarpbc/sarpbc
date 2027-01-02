@@ -1,16 +1,12 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SEARCH_LOOKBACK_MS = 31 * DAY_MS;
 
-/** A link needs at least this confidence. */
 export const SAFE_CONFIDENCE = 0.85;
 
-/** With rosters on both sides, a link also needs this share of common teams. */
 export const SAFE_PARTICIPANT_SHARE = 0.75;
 
-/** A link also needs the runner-up this far below. */
 export const SAFE_MARGIN = 0.15;
 
-/** Below this confidence, a candidate is not worth a staff review. */
 export const PROPOSAL_CONFIDENCE = 0.6;
 
 const NAME_WEIGHT_WITH_TEAMS = 0.4;
@@ -33,7 +29,6 @@ const REGIONS = new Set([
   "ssa",
 ]);
 
-/** A manual stage that may be the PandaScore one; names include the event's. */
 export interface ManualCandidate {
   id: string;
   eventName: string;
@@ -42,27 +37,22 @@ export interface ManualCandidate {
   leagueName: string | null;
   beginAt: Date | null;
   endAt: Date | null;
-  /** The local teams of its participants. */
   teamIds: readonly string[];
 }
 
 export interface ProviderStage {
   eventName: string;
   stageName: string;
-  /** The local league following the PandaScore league, when it was imported. */
   leagueId: string | null;
   leagueName: string | null;
   beginAt: Date | null;
   endAt: Date | null;
-  /** The local teams PandaScore lists, through their PandaScore ids and those of their aliases. */
   teamIds: readonly string[];
 }
 
 export interface ScoredCandidate {
   id: string;
-  /** Between 0 and 1. */
   confidence: number;
-  /** Common teams over the larger roster, or null when a side has no roster. */
   teamShare: number | null;
   sameName: boolean;
 }
@@ -162,7 +152,6 @@ const teamShare = (candidate: ManualCandidate, stage: ProviderStage) => {
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
-/** Null when the candidate cannot be this stage: another league, other dates or a conflicting name. */
 export const scoreCandidate = (candidate: ManualCandidate, stage: ProviderStage) => {
   const league = leagueScore(candidate, stage);
   const ours = tokensOf(candidate.eventName, candidate.stageName);
@@ -198,10 +187,6 @@ const isSafe = (best: ScoredCandidate, runnerUp: ScoredCandidate | undefined) =>
   best.confidence - (runnerUp?.confidence ?? 0) >= SAFE_MARGIN &&
   (best.teamShare === null ? best.sameName : best.teamShare >= SAFE_PARTICIPANT_SHARE);
 
-/**
- * Links a PandaScore stage to one manual stage only when it is clearly the one: confident, ahead
- * of every other candidate, and backed by the rosters or, without rosters, by the same name.
- */
 export const findManualCounterpart = ((stage, candidates) => {
   const scored = candidates
     .flatMap((candidate) => scoreCandidate(candidate, stage) ?? [])

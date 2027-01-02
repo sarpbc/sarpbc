@@ -1,7 +1,5 @@
 use std::collections::HashMap;
 
-/// Possession time: the last player to touch the ball holds it until another player touches it
-/// or play stops.
 #[derive(Debug, Default)]
 pub struct Possession {
     holder: Option<usize>,
@@ -17,7 +15,6 @@ impl Possession {
         self.holder = None;
     }
 
-    /// Adds live play time to the current holder.
     pub fn tick(&mut self, dt: f64) {
         if let Some(holder) = self.holder {
             *self.seconds.entry(holder).or_default() += dt;

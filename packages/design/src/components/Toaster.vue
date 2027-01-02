@@ -47,7 +47,6 @@ const ICONS = {
 </template>
 
 <style>
-/* Not scoped: Reka teleports each toast into the viewport, which drops the scope attribute. */
 @layer components {
   .sb-toaster {
     position: fixed;

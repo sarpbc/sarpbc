@@ -125,7 +125,6 @@ export class RecordBookService {
     } satisfies RecordBook;
   }
 
-  /** Titles per nationality code: a title counts once for each country among its winning roster. */
   async countryTitles() {
     const allTitles = await this.sources.eventTitles();
     const titles = allTitles.filter(isCounted(null));

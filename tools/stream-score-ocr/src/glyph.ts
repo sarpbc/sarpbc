@@ -6,11 +6,6 @@ export interface GlyphSettings {
   size: Size;
 }
 
-export interface TextRead {
-  text: string;
-  confidence: number;
-}
-
 const SHIFTS = [-1, 0, 1] as const;
 
 interface Mask {

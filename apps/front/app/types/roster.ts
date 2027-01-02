@@ -4,7 +4,6 @@ export interface RosterStint {
   contractId: string;
   role: ContractRole;
   startMs: number;
-  /** Null while the contract runs. */
   endMs: number | null;
 }
 

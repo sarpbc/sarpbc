@@ -23,11 +23,6 @@ export interface SeriesScript {
   games: GameScript[];
 }
 
-export interface TimedScene {
-  t: number;
-  scene: Scene;
-}
-
 export interface FinalScore {
   blue: number;
   orange: number;

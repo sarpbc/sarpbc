@@ -41,7 +41,6 @@ const twimgUrl = (input: string, base?: string) => {
     return null;
   }
 
-  // WARNING: a literal host prefix keeps every request on pbs.twimg.com, whatever path the input carries.
   return `https://pbs.twimg.com/${url.pathname.slice(1)}${url.search}`;
 };
 

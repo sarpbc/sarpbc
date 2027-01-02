@@ -281,7 +281,6 @@ const toggleOnTouch = (event: PointerEvent) => {
 </template>
 
 <style>
-/* Not scoped: Reka renders the content through a portal, which drops the scope attribute. */
 @layer components {
   .sb-hover-card {
     z-index: 50;

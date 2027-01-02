@@ -156,7 +156,6 @@ function nearestTypeBindings(
   return nearest;
 }
 
-/** Resolve the nearest visible alias with this name, respecting lexical shadowing. */
 export function visibleTypeAlias(
   name: string,
   use: ESTree.Node,

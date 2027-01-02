@@ -10,7 +10,6 @@ export class PandascoreExclusionService {
   async list() {
     return await this.reads.list();
   }
-  /** The next sync or an explicit import may bring the tournament or serie back. */
   async lift(ref: PandascoreExclusionRef) {
     const removed = await this.transaction.run(
       async ({ exclusions }) => await exclusions.remove(ref),

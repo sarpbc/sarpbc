@@ -1,10 +1,6 @@
 import { icons } from "@iconify-json/flag";
 import { isNonEmptyString } from "@sarpbc/utils";
 
-/**
- * GET /flags/:code.svg — nationality flags as long-cached images, so pages stop
- * inlining multi-KB flag SVGs into their HTML.
- */
 export default defineEventHandler((event) => {
   const code = getRouterParam(event, "file")
     ?.match(/^(?<code>[a-z-]+)\.svg$/iu)

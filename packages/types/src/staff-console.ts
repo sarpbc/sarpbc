@@ -7,7 +7,6 @@ export interface TrackedStreamer {
   createdAt: string;
 }
 
-/** An MCP client the staff member authorized through OAuth. */
 export interface McpConnection {
   clientId: string;
   name: string | null;

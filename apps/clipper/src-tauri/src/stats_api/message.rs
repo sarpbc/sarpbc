@@ -81,21 +81,17 @@ pub struct GameState {
     pub match_guid: String,
     pub overtime: bool,
     pub players: Vec<PlayerRef>,
-    /// The game's number for the queue the match came from: 10 is ranked 1v1, 6 a private match.
     pub playlist: Option<u32>,
     pub replay: bool,
     pub score: [u32; 2],
-    /// The car the camera follows, which is the local player outside replays and spectating.
     pub target: Option<PlayerRef>,
     pub team_names: [String; 2],
 }
 
-/// The kind of queue a match came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Queue {
     Casual,
-    /// Extra modes and playlists the application does not know.
     Other,
     Private,
     Ranked,
@@ -185,13 +181,11 @@ fn team_field<T: Default>(teams: &mut Vec<Team>, field: impl Fn(Team) -> T) -> [
 
 fn decode<T: DeserializeOwned>(data: &Value) -> Option<T> {
     match data {
-        // WARNING: on the TCP socket `Data` is a JSON document inside a string, while the docs show an object.
         Value::String(text) => serde_json::from_str(text).ok(),
         data => T::deserialize(data).ok(),
     }
 }
 
-/// Turns one Stats API message into the event the recorder acts on, if it is one of those.
 pub fn parse(envelope: Envelope) -> Option<GameEvent> {
     match envelope.event.as_str() {
         "UpdateState" => {

@@ -7,7 +7,6 @@ import { rosterProposalStore } from "./persistence/roster-proposal.store";
 
 const statusRows = z.array(z.object({ status: z.enum(ROSTER_PROPOSAL_STATUSES) }));
 
-/** Runs inside the caller's transaction: the sync proposes a link without an author. */
 export const pandascoreLinkProposals = (em: EntityManager) =>
   ({
     propose: async (change) => {

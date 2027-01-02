@@ -53,7 +53,6 @@ export const useSarpbcSeo = () => {
   const hasOwnVersion = (code: string) =>
     route.meta.editorial !== true || contentLocale(code) === uiLocale(code);
 
-  // WARNING: an editorial page in a locale without its own version shows the English body, so English is its canonical.
   const getCanonicalUrl = () =>
     `${SITE_ORIGIN}${hasOwnVersion(locale.value) ? route.path : unlocalizedPath(route.path)}`;
 
@@ -124,7 +123,6 @@ export const useSarpbcSeo = () => {
       seoMeta.ogImageType = imageType;
     }
 
-    // WARNING: a query string only selects a tab, page or filter of the canonical path, so its URL stays out of the index while its links are still followed.
     const robots = () =>
       !noIndex && (Object.keys(route.query).length > 0 || toValue(opts?.indexable) === false)
         ? "noindex, follow"

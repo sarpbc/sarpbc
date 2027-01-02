@@ -4,27 +4,23 @@
 
 @source "../../";
 @source inline("isolate");
-/* Workspace packages resolve through node_modules, which Tailwind's auto-detection skips. */
 @source "../../../../../packages/ui/src/runtime";
 
-/* Hub grid module — row heights on the 4px scale. See apps/front/DESIGN.md */
-/* `static`: scoped SFC styles read these via var() and Tailwind would otherwise tree-shake them. */
 @theme static {
   --font-display: "Funnel Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-row: 0.9375rem;
-  --spacing-row: 3.25rem; /* 52px — news / match / toolbar row */
-  /* Exact 2/3 of row so 3 forum rails = 2 news rows. */
+  --spacing-row: 3.25rem;
   --spacing-row-compact: calc(var(--spacing-row) * 2 / 3);
   --spacing-row-compact-double: calc(var(--spacing-row-compact) * 2);
-  --spacing-row-header: 3.5rem; /* 56px — page title band */
-  --spacing-row-dense: 2.5rem; /* 40px — HubPanel band and dense table row */
+  --spacing-row-header: 3.5rem;
+  --spacing-row-dense: 2.5rem;
   --spacing-row-double: calc(var(--spacing-row) * 2);
   --spacing-row-triple: calc(var(--spacing-row) * 3);
-  --spacing-row-stack: calc(var(--spacing-row) * 6); /* 264px — directory empty/error body */
+  --spacing-row-stack: calc(var(--spacing-row) * 6);
   --spacing-card-s: calc(var(--spacing-row) * 4);
   --spacing-card-m: var(--spacing-row-stack);
   --spacing-card-l: calc(var(--spacing-row) * 8);
-  --spacing-rail-caption: 4.5rem; /* 72px — lead rail only (header 56 + gap-4 16); section rails use h-row */
+  --spacing-rail-caption: 4.5rem;
   --duration-emphasis: 2s;
   --z-view-transition: 9999;
 }
@@ -72,14 +68,12 @@
   }
 }
 
-/* Lists draw their top edge with `frame`; forced colors keep it visible. */
 @media (forced-colors: active) {
   .frame::after {
     border-color: CanvasText;
   }
 }
 
-/* List top edge drawn over the content box: rows keep exact row heights and a hovered row never covers the line. Lists stay open at the bottom. */
 @utility frame {
   position: relative;
 
@@ -96,12 +90,10 @@
   border-radius: calc(var(--radius-surface) - --spacing(1));
 }
 
-/* Inset so the line adds no height and stays above the row's hover fill. */
 @utility row-separator {
   box-shadow: inset 0 1px 0 var(--ui-separator);
 }
 
-/* One hover and press fill for every clickable row, tile and ghost control, matching tertiary buttons. */
 @utility interactive-surface {
   border-radius: var(--radius-surface);
   transition-property: none;
@@ -117,7 +109,6 @@
   }
 }
 
-/* Pair with contain-intrinsic-block-size. Paint containment clips the outset forced-colors focus outline, so it stays off there. */
 @utility skip-offscreen {
   content-visibility: auto;
 
@@ -126,7 +117,6 @@
   }
 }
 
-/* One selected state for toggles (aria-pressed) and in-page navigation (aria-current). Keyboard focus keeps its own outline. */
 @utility selectable {
   border-radius: var(--radius-surface);
 
@@ -141,17 +131,14 @@
   }
 }
 
-/* Snap used height to n × row-double. Chromium-only; named min-h-card-* is the fallback. */
 @utility h-row-snap {
   height: calc-size(auto, round(up, size, var(--spacing-row-double)));
 }
 
-/* Snap a full-border block under a lead caption to whole rows so content growth never pushes later blocks off the rail grid. Chromium-only; falls back to content height. */
 @utility h-row-grid {
   height: calc-size(auto, round(up, size, var(--spacing-row)));
 }
 
-/* Hub panels keep their titles above them. A title is one row tall, so rows stay on the row grid across columns. */
 .hub-soft .rail-caption {
   height: var(--spacing-row);
 }
@@ -160,7 +147,6 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* WARNING: Reka pads the body while a modal locks scrolling; the stable gutter already reserves that space. */
 body {
   padding-right: 0 !important;
 }

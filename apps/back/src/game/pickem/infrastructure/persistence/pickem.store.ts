@@ -35,7 +35,6 @@ interface TournamentPickFilter {
   scored?: boolean;
 }
 
-// WARNING: serialize picks and scoring of one match, so a pick is never read as unscored while it is being scored.
 const lockMatchPicks = async (tx: EntityManager, matchId: string) => {
   await tx.execute("select pg_advisory_xact_lock(hashtextextended(?, 0))", [
     `pickem:match:${matchId}`,

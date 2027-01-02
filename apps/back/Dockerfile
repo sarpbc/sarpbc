@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1.7
 
-# Monorepo context: always build from repository root (--file apps/back/Dockerfile).
 ARG NODE_VERSION=26.15.1
 
 FROM node:${NODE_VERSION}-bookworm-slim AS base
@@ -20,12 +19,6 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
 COPY packages ./packages
 COPY apps/back ./apps/back
 
-# Install after package sources are present so workspace package
-# node_modules (e.g. packages/utils → @sarpbc/types) are linked for the bundler.
-# `--filter ./apps/back...` alone links packages into apps/back/node_modules only;
-# the bundler then fails resolving imports from the utils sources.
-# Without packages/types, `pnpm run` finds it has no modules directory and reinstalls
-# with a narrower scope, which removes slugify (a utils-only dependency) from the virtual store.
 RUN --mount=type=cache,target=/pnpm/store,id=pnpm-store-back \
     pnpm install --frozen-lockfile --store-dir=/pnpm/store \
       --filter ./apps/back... \
@@ -46,7 +39,6 @@ RUN --mount=type=cache,target=/pnpm/store,id=pnpm-store-back \
 FROM base AS runtime
 
 ENV NODE_ENV=production
-# Dependencies are installed at build time; otherwise pnpm run tries to reinstall them at every start.
 ENV pnpm_config_verify_deps_before_run=false
 
 ARG APP_RELEASE=unknown

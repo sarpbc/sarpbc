@@ -82,6 +82,4 @@ export type LeagueDto = z.infer<typeof leagueSchema>;
 
 export type SerieDto = z.infer<typeof serieSchema>;
 
-export type ExpectedRosterDto = z.infer<typeof rosterSchema>;
-
 export type TournamentDto = z.infer<typeof tournamentSchema>;

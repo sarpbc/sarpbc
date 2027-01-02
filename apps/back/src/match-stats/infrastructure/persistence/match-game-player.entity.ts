@@ -19,7 +19,6 @@ export class MatchGamePlayer {
   demolitions!: number;
   secondsPlayed: number | null = null;
   ballchasingStats: BallchasingPlayerStats | null = null;
-  /** Generated from `ballchasingStats`, so the stats queries never read the whole object. */
   hasBallchasingStats!: Opt<boolean>;
   ballchasingGoalsConcededAsLastDefender: number | null = null;
   ballchasingSecondsBehindBall: number | null = null;

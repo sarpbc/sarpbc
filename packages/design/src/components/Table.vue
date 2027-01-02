@@ -30,7 +30,6 @@ const {
   canCheck?: ((row: T) => boolean) | null;
   caption?: string | null;
   columns: TableColumn<T>[];
-  // WARNING: pass data by reference: TanStack recomputes rows whenever its identity changes.
   data: T[];
   fit?: boolean;
   loading?: boolean;
@@ -463,7 +462,6 @@ const table = useTable<TableFeatureSet, T>({
   }
 }
 
-/* WARNING: unlayered so it beats the global scrollbar theme of @sarpbc/ui. */
 .sb-table {
   scrollbar-color: auto;
 }
