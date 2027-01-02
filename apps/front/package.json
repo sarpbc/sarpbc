@@ -13,10 +13,10 @@
     "typecheck": "nuxt typecheck && tsc -p scripts/tsconfig.json"
   },
   "dependencies": {
-    "@iconify-json/flag": "^1.2.18",
+    "@iconify-json/flag": "^1.2.19",
     "@internationalized/date": "^3.12.4",
     "@mdream/js": "^2.3.0",
-    "@nuxt/content": "^3.17.0",
+    "@nuxt/content": "^3.17.1",
     "@nuxt/fonts": "catalog:",
     "@nuxt/icon": "catalog:",
     "@nuxt/image": "^2.2.1",

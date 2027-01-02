@@ -80,4 +80,33 @@ export { default as Tooltip } from "./components/Tooltip.vue";
 
 export { useToast } from "./toast.ts";
 
-export * from "./types.ts";
+export { BADGE_COLORS, BUTTON_SIZES, BUTTON_VARIANTS, LINK_VARIANTS } from "./types.ts";
+
+export type {
+  ActionItem,
+  AvatarSize,
+  BadgeColor,
+  BreadcrumbItem,
+  ButtonSize,
+  ButtonVariant,
+  CommandGroup,
+  CommandItem,
+  KbdSize,
+  LinkVariant,
+  MenuItem,
+  ModalSize,
+  NavigationItem,
+  OverlayAlign,
+  OverlaySide,
+  RadioStatus,
+  ScrollOrientation,
+  SelectGroup,
+  SelectOption,
+  SelectValue,
+  TabLink,
+  TableColumn,
+  TableRow,
+  TableSort,
+  ToastColor,
+  ToastMessage,
+} from "./types.ts";

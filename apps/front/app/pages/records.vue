@@ -20,8 +20,9 @@ const localePath = useLocalePath();
 const route = useRoute();
 const { setPageSeo } = useSarpbcSeo();
 
-const isVenue = (value: string): value is RecordVenue =>
-  RECORD_VENUES.some((venue) => venue === value);
+const recordVenues: readonly string[] = RECORD_VENUES;
+
+const isVenue = (value: string): value is RecordVenue => recordVenues.includes(value);
 
 const venue = computed(() => {
   const value = routeQueryString(route.query.venue);

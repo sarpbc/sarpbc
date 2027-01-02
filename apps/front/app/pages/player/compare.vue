@@ -36,7 +36,9 @@ const slugB = routeQueryString(route.query.b);
 
 const ALL_ERAS = "all";
 
-const isEra = (value: string): value is StatsEra => STATS_ERAS.some((era) => era === value);
+const statsEras: readonly string[] = STATS_ERAS;
+
+const isEra = (value: string): value is StatsEra => statsEras.includes(value);
 
 const eraQuery = routeQueryString(route.query.era);
 const era = isEra(eraQuery) ? eraQuery : null;

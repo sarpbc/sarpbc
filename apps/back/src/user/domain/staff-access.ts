@@ -7,8 +7,10 @@ const ROLE_PERMISSIONS = {
   moderator: ["forum.moderate"],
 } as const satisfies Readonly<Record<StaffRole, readonly StaffPermission[]>>;
 
+const staffRoles: readonly (string | null | undefined)[] = STAFF_ROLES;
+
 export const isStaffRole = (value: string | null | undefined): value is StaffRole =>
-  STAFF_ROLES.some((role) => role === value);
+  staffRoles.includes(value);
 
 export const permissionsForRole = (role: StaffRole | null | undefined) => {
   const permissions: readonly StaffPermission[] = isStaffRole(role) ? ROLE_PERMISSIONS[role] : [];

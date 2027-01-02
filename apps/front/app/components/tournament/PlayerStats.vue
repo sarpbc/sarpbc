@@ -75,8 +75,11 @@ const ALL_TEAMS = "all";
 const team = ref(ALL_TEAMS);
 const sort = ref<TableSort>({ desc: true, id: "rating" });
 
-const isColumn = (id: string): id is StatColumn =>
-  shownColumns.value.some((column) => column === id);
+const isColumn = (id: string): id is StatColumn => {
+  const columns: readonly string[] = shownColumns.value;
+
+  return columns.includes(id);
+};
 
 const setView = (value: string) => {
   if (value !== "totals" && value !== "perGame") {

@@ -23,12 +23,12 @@ export const IMAGE_UPLOAD_TARGETS = ["news", "tournament"] as const;
 
 export type ImageUploadTarget = (typeof IMAGE_UPLOAD_TARGETS)[number];
 
+const imageContentTypeAliases: readonly string[] = IMAGE_CONTENT_TYPE_ALIASES;
+
 export const canonicalImageContentType = (contentType: string) => {
   const normalized = contentType.toLowerCase().split(";")[0]?.trim() ?? "";
 
-  return IMAGE_CONTENT_TYPE_ALIASES.some((alias) => alias === normalized)
-    ? "image/jpeg"
-    : normalized;
+  return imageContentTypeAliases.includes(normalized) ? "image/jpeg" : normalized;
 };
 
 const jsonOrNull = (text: string) => {
