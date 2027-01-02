@@ -17,6 +17,8 @@ import type {
 
 const ALL = "all";
 
+const DEFAULT_PERIOD = "last-3-months" satisfies StatsPeriod;
+
 const CUSTOM_DATES = "custom";
 
 const LEADERBOARD_MIN_GAMES = [1, 5, OVERALL_STATS_MIN_GAMES, 25, 50, 100, 200] as const;
@@ -31,13 +33,11 @@ export const statsFilterQuery = (filter: StatsFilter) => ({
   venue: filter.venue ?? undefined,
 });
 
-export const playerStatsSearch = (filter: StatsFilter, defaultPeriod: StatsPeriod) => {
+export const playerStatsSearch = (filter: StatsFilter) => {
   const { format, venue, opponent, since, until } = filter;
 
-  const filtered = [format, venue, opponent, since, until].some((value) => value !== null);
-
   const period =
-    filter.period === ALL || (filter.period === defaultPeriod && !filtered) ? null : filter.period;
+    since !== null || until !== null || filter.period === DEFAULT_PERIOD ? null : filter.period;
 
   const params = Object.entries({ format, opponent, period, since, until, venue }).flatMap(
     ([name, value]) => (value === null ? [] : [[name, String(value)]]),
@@ -67,7 +67,7 @@ export const getPlayerStatsLeaderboard = async (filter: StatsFilter, minGames: n
   } satisfies TournamentPlayerStatsResponse;
 };
 
-const parseStatsPeriod = (value: string, defaultPeriod: StatsPeriod, currentYear: number) => {
+const parseStatsPeriod = (value: string, currentYear: number) => {
   const rolling = STATS_ROLLING_PERIODS.find((period) => period === value);
 
   if (rolling) {
@@ -77,7 +77,7 @@ const parseStatsPeriod = (value: string, defaultPeriod: StatsPeriod, currentYear
   const year = /^\d{4}$/u.test(value) ? Number(value) : Number.NaN;
 
   return (
-    year >= STATS_FIRST_YEAR && year <= currentYear ? year : defaultPeriod
+    year >= STATS_FIRST_YEAR && year <= currentYear ? year : DEFAULT_PERIOD
   ) satisfies StatsPeriod;
 };
 
@@ -118,7 +118,7 @@ const exposeStatsControl = (control: () => StatsControl) => {
   });
 };
 
-export const useStatsFilter = (defaultPeriod: StatsPeriod) => {
+export const useStatsFilter = () => {
   const route = useRoute();
   const { t } = useI18n();
   const update = useReplaceStatsQuery();
@@ -136,7 +136,7 @@ export const useStatsFilter = (defaultPeriod: StatsPeriod) => {
       opponent: routeQueryString(route.query.opponent) || null,
       period:
         since === null && until === null
-          ? parseStatsPeriod(routeQueryString(route.query.period), defaultPeriod, currentYear)
+          ? parseStatsPeriod(routeQueryString(route.query.period), currentYear)
           : ALL,
       since,
       team: routeQueryString(route.query.team) || null,
@@ -156,7 +156,7 @@ export const useStatsFilter = (defaultPeriod: StatsPeriod) => {
             until: isoDay(new Date()),
           }
         : {
-            period: value === String(defaultPeriod) ? undefined : value,
+            period: value === DEFAULT_PERIOD ? undefined : value,
             since: undefined,
             until: undefined,
           },

@@ -44,9 +44,10 @@ const ALL: StatsFilter = {
 const BY_PLAYER: StatsMinGames = { count: 10, per: "player" };
 const BY_TEAM: StatsMinGames = { count: 10, per: "team" };
 
-const NOON = Date.UTC(2026, 0, 1, 12);
+const NOON = new Date(Date.UTC(2026, 0, 1, 12));
 
-const ALL_KEY = 'player-stats:overall:["all",null,null,null,null,null,null,"player",10]';
+const ALL_KEY =
+  'player-stats:overall:v1:["2026-01-01","all",null,null,null,null,null,null,"player",10]';
 
 const countingStats = (results: (() => Promise<TournamentPlayerStatsResponse>)[] = []) => {
   const requests: [StatsFilter, StatsMinGames][] = [];
@@ -65,75 +66,59 @@ const countingStats = (results: (() => Promise<TournamentPlayerStatsResponse>)[]
   return source;
 };
 
+const setup = (results: (() => Promise<TournamentPlayerStatsResponse>)[] = []) => {
+  const source = countingStats(results);
+  const redis = memoryRedis();
+  const content = { version: "v1" };
+  const clock = { now: NOON };
+
+  const read = new CachedOverallPlayerStatsRead(
+    source,
+    redis,
+    async () => content.version,
+    () => clock.now,
+  );
+
+  return { clock, content, read, redis, source };
+};
+
 describe(CachedOverallPlayerStatsRead, () => {
   it("computes the leaderboard once for concurrent requests and serves it from Redis after", async () => {
-    const source = countingStats();
-    const redis = memoryRedis();
-    const read = new CachedOverallPlayerStatsRead(source, redis, () => NOON);
+    const { read, redis, source } = setup();
 
     await Promise.all(Array.from({ length: 50 }, async () => await read.overall(ALL, BY_PLAYER)));
     await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
 
     expect(source.calls).toBe(1);
     expect(redis.writes).toStrictEqual([
-      { key: ALL_KEY, ttl: 600, value: JSON.stringify({ computedAt: NOON, stats }) },
+      { key: ALL_KEY, ttl: 86_400, value: JSON.stringify(stats) },
     ]);
   });
 
-  it("serves a leaderboard past its freshness once more while it recomputes it", async () => {
+  it("recomputes the leaderboard once the content changes", async () => {
     const newer = { ...stats, games: 13 };
-    const source = countingStats([async () => stats, async () => newer]);
-    const clock = { now: NOON };
-    const read = new CachedOverallPlayerStatsRead(source, memoryRedis(), () => clock.now);
+    const { content, read, source } = setup([async () => stats, async () => newer]);
 
     await read.overall(ALL, BY_PLAYER);
-    clock.now += 59_000;
-    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
-    expect(source.calls).toBe(1);
+    content.version = "v2";
 
-    clock.now += 1000;
-    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
-    await expect.poll(() => source.calls).toBe(2);
-    await expect.poll(async () => await read.overall(ALL, BY_PLAYER)).toStrictEqual(newer);
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(newer);
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(newer);
     expect(source.calls).toBe(2);
   });
 
-  it("recomputes a stale leaderboard once however many requests find it stale", async () => {
-    const recomputed = Promise.withResolvers<TournamentPlayerStatsResponse>();
-    const source = countingStats([async () => stats, async () => await recomputed.promise]);
-    const clock = { now: NOON };
-    const read = new CachedOverallPlayerStatsRead(source, memoryRedis(), () => clock.now);
+  it("recomputes the leaderboard on a new day, when a rolling period has moved", async () => {
+    const { clock, read, source } = setup();
 
-    await read.overall(ALL, BY_PLAYER);
-    clock.now += 120_000;
-    await read.overall(ALL, BY_PLAYER);
-    await read.overall(ALL, BY_PLAYER);
-    recomputed.resolve(stats);
+    await read.overall({ ...ALL, period: "last-3-months" }, BY_PLAYER);
+    clock.now = new Date(Date.UTC(2026, 0, 2));
+    await read.overall({ ...ALL, period: "last-3-months" }, BY_PLAYER);
 
-    await expect.poll(() => source.calls).toBe(2);
-  });
-
-  it("keeps serving the kept leaderboard when recomputing it fails", async () => {
-    const source = countingStats([
-      async () => stats,
-      async () => await Promise.reject(new Error("db down")),
-    ]);
-
-    const clock = { now: NOON };
-    const read = new CachedOverallPlayerStatsRead(source, memoryRedis(), () => clock.now);
-
-    await read.overall(ALL, BY_PLAYER);
-    clock.now += 120_000;
-
-    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
-    await expect.poll(() => source.calls).toBe(2);
-    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
+    expect(source.calls).toBe(2);
   });
 
   it("caches each filter, grouping and minimum under its own key", async () => {
-    const source = countingStats();
-    const redis = memoryRedis();
-    const read = new CachedOverallPlayerStatsRead(source, redis);
+    const { read, redis, source } = setup();
 
     const filters: StatsFilter[] = [
       { ...ALL, period: 2024 },
@@ -162,13 +147,10 @@ describe(CachedOverallPlayerStatsRead, () => {
   });
 
   it("falls back to the database when Redis fails", async () => {
-    const source = countingStats();
-    const redis = memoryRedis();
+    const { read, redis, source } = setup();
 
     redis.failReads(new Error("down"));
     redis.failWrites(new Error("down"));
-
-    const read = new CachedOverallPlayerStatsRead(source, redis);
 
     await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
     await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
@@ -176,20 +158,16 @@ describe(CachedOverallPlayerStatsRead, () => {
   });
 
   it("recomputes when the cached value no longer matches the response shape", async () => {
-    const source = countingStats();
-    const redis = memoryRedis();
+    const { read, redis, source } = setup();
 
     redis.entries.set(ALL_KEY, JSON.stringify({ players: "stale" }));
 
-    await expect(
-      new CachedOverallPlayerStatsRead(source, redis).overall(ALL, BY_PLAYER),
-    ).resolves.toStrictEqual(stats);
+    await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);
     expect(source.calls).toBe(1);
   });
 
   it("lets the next request retry after a failed computation", async () => {
-    const source = countingStats([async () => await Promise.reject(new Error("db down"))]);
-    const read = new CachedOverallPlayerStatsRead(source, memoryRedis());
+    const { read } = setup([async () => await Promise.reject(new Error("db down"))]);
 
     await expect(read.overall(ALL, BY_PLAYER)).rejects.toThrow("db down");
     await expect(read.overall(ALL, BY_PLAYER)).resolves.toStrictEqual(stats);

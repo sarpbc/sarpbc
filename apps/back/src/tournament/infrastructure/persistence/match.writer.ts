@@ -29,6 +29,9 @@ const stageMatchRows = z.array(
   }),
 );
 
+const linkKey = (previousMatchId: string, type: BracketLinkRow["type"]) =>
+  `${previousMatchId}:${type}`;
+
 export class CompetitionMatchWriter implements MatchWriter {
   private readonly staged = new Map<string, MatchRow>();
   constructor(
@@ -194,53 +197,64 @@ export class CompetitionMatchWriter implements MatchWriter {
     row.participants.set(
       model.participants.map((p) => this.em.getReference(TournamentParticipantRow, p.id)),
     );
-    const existingResults = new Map(row.results.getItems().map((result) => [result.id, result]));
-    const existingLinks = new Map(row.previousMatches.getItems().map((link) => [link.id, link]));
 
-    const resultIds = new Set(model.results.map((r) => r.id));
-    const linkIds = new Set(model.previousMatches.map((l) => l.id));
+    const existingResults = new Map(
+      row.results.getItems().map((result) => [result.participant.id, result]),
+    );
 
-    if (row.results.isInitialized()) {
-      for (const result of row.results.getItems()) {
-        if (!resultIds.has(result.id)) {
-          this.em.remove(result);
-        }
-      }
-    }
+    const existingLinks = new Map(
+      row.previousMatches
+        .getItems()
+        .map((link) => [linkKey(link.previousMatch.id, link.type), link]),
+    );
 
-    if (row.previousMatches.isInitialized()) {
-      for (const link of row.previousMatches.getItems()) {
-        if (!linkIds.has(link.id)) {
-          this.em.remove(link);
-        }
-      }
-    }
+    const results = model.results.map((r) => {
+      let result = existingResults.get(r.participant.id);
+      existingResults.delete(r.participant.id);
 
-    row.results.set(
-      model.results.map((r) => {
-        const result = existingResults.get(r.id) ?? new MatchResultRow();
+      if (!result) {
+        result = new MatchResultRow();
         result.id = r.id;
         result.match = row;
         result.participant = this.em.getReference(TournamentParticipantRow, r.participant.id);
-        result.score = r.score;
-        this.em.persist(result);
+      }
 
-        return result;
-      }),
-    );
-    row.previousMatches.set(
-      model.previousMatches.map((l) => {
-        const link = existingLinks.get(l.id) ?? new BracketLinkRow();
+      result.score = r.score;
+      this.em.persist(result);
+
+      return result;
+    });
+
+    for (const result of existingResults.values()) {
+      this.em.remove(result);
+    }
+
+    row.results.add(results);
+
+    const links = model.previousMatches.map((l) => {
+      const key = linkKey(l.previousMatch.id, l.type);
+      let link = existingLinks.get(key);
+      existingLinks.delete(key);
+
+      if (!link) {
+        link = new BracketLinkRow();
         link.id = l.id;
         link.match = row;
         link.previousMatch = this.em.getReference(MatchRow, l.previousMatch.id);
         link.type = l.type;
-        link.slot = l.slot;
-        this.em.persist(link);
+      }
 
-        return link;
-      }),
-    );
+      link.slot = l.slot;
+      this.em.persist(link);
+
+      return link;
+    });
+
+    for (const link of existingLinks.values()) {
+      this.em.remove(link);
+    }
+
+    row.previousMatches.add(links);
     this.em.persist(row);
     this.staged.set(row.id, row);
   }

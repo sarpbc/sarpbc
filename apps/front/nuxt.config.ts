@@ -1,6 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import type { NuxtConfig } from "nuxt/schema";
-import { SITEMAP_KINDS } from "@sarpbc/types";
+import { CONTENT_VERSION_HEADER, SITEMAP_KINDS } from "@sarpbc/types";
 import { localizedPath } from "@sarpbc/utils/entity-path";
 import { CONTENT_LOCALES, UI_LOCALES } from "@sarpbc/utils/locale";
 import { isNonEmptyString } from "@sarpbc/utils/text";
@@ -20,8 +20,11 @@ const adminUrl = envOr(process.env.NUXT_PUBLIC_ADMIN_URL, "https://admin.sarpbc.
 
 const contentSwr = { swr: 300 } as const;
 
-const dataCache = { cache: { maxAge: 60, swr: false } } as const;
+const timedCache = { cache: { maxAge: 60, swr: false } } as const;
+const versionedCache = { cache: { maxAge: 60, swr: true, varies: [CONTENT_VERSION_HEADER] } };
+const TIMED_PAGES = ["/on-this-day", "/streamers"];
 const CACHE_MAX_BYTES = 256 * 1024 * 1024;
+const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 const CACHE_MAX_ENTRIES = 20_000;
 
@@ -33,13 +36,11 @@ const DATA_PAGES = [
   "/forum/post/**",
   "/matches/**",
   "/news/**",
-  "/on-this-day",
   "/player/**",
   "/ranking",
   "/records",
   "/results/**",
   "/staff/**",
-  "/streamers",
   "/team/**",
   "/tournaments/**",
   "/transfers",
@@ -266,14 +267,20 @@ export default defineNuxtConfig({
     },
     preset: "node-server",
     storage: {
-      cache: { driver: "lru-cache", max: CACHE_MAX_ENTRIES, maxSize: CACHE_MAX_BYTES },
+      cache: {
+        driver: "lru-cache",
+        max: CACHE_MAX_ENTRIES,
+        maxSize: CACHE_MAX_BYTES,
+        ttl: CACHE_MAX_AGE_MS,
+      },
     },
   },
 
   routeRules: {
     "/_i18n/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
-    ...localizedRouteRules(Object.fromEntries(DATA_PAGES.map((path) => [path, dataCache]))),
-    ...Object.fromEntries(PREFIXED_LOCALES.map((locale) => [`/${locale}`, dataCache])),
+    ...localizedRouteRules(Object.fromEntries(DATA_PAGES.map((path) => [path, versionedCache]))),
+    ...localizedRouteRules(Object.fromEntries(TIMED_PAGES.map((path) => [path, timedCache]))),
+    ...Object.fromEntries(PREFIXED_LOCALES.map((locale) => [`/${locale}`, versionedCache])),
     ...localizedRouteRules({
       "/about": { appLayout: "marketing", ...contentSwr },
       "/brand": { appLayout: "marketing", ...contentSwr },
@@ -285,8 +292,8 @@ export default defineNuxtConfig({
       "/login": { appLayout: "login" },
       "/privacy-policy": { appLayout: "marketing", ...contentSwr },
       "/register": { appLayout: "login" },
-      "/stats/**": dataCache,
-      "/stats/players": { appLayout: "wide", ...dataCache },
+      "/stats/**": versionedCache,
+      "/stats/players": { appLayout: "wide", ...versionedCache },
       "/terms-of-service": { appLayout: "marketing", ...contentSwr },
     }),
     ...Object.fromEntries(

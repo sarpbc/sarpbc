@@ -31,7 +31,7 @@ const loadedPlayer = player.value;
 const currentPlayer = computed(() => player.value ?? loadedPlayer);
 const playerId = computed(() => currentPlayer.value.id);
 
-const { controls, filter, hasCustomDates, update } = useStatsFilter("all");
+const { controls, filter, hasCustomDates, update } = useStatsFilter();
 
 const {
   data: stats,

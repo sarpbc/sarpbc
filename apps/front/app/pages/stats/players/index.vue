@@ -2,8 +2,7 @@
 const { t } = useI18n();
 const { setPageSeo } = useSarpbcSeo();
 
-const currentYear = new Date().getUTCFullYear();
-const { controls, filter, hasCustomDates, update } = useStatsFilter(currentYear);
+const { controls, filter, hasCustomDates, update } = useStatsFilter();
 const { control: minGamesControl, minGames } = useStatsMinGames();
 
 const {
@@ -50,7 +49,7 @@ setPageSeo({
       :empty-title="t('page.stats.empty')"
       :empty-hint="t('page.stats.emptyHint')"
       leaderboard
-      :player-search="playerStatsSearch(filter, currentYear)"
+      :player-search="playerStatsSearch(filter)"
       @retry="refresh()"
     />
   </div>

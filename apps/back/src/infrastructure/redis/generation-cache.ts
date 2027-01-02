@@ -9,6 +9,7 @@ interface GenerationCacheOptions<T> {
   name: string;
   schema: z.ZodType<T>;
   ttlSeconds: number;
+  generation?: () => Promise<string>;
 }
 
 export class GenerationCache<T> {
@@ -56,7 +57,9 @@ export class GenerationCache<T> {
 
   private async keyOf(variant: string) {
     try {
-      const generation = (await this.redis.get(this.generationKey())) ?? "initial";
+      const generation = this.options.generation
+        ? await this.options.generation()
+        : ((await this.redis.get(this.generationKey())) ?? "initial");
 
       return `${this.options.name}:${generation}:${variant}`;
     } catch (error) {

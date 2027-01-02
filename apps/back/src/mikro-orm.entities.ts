@@ -7,6 +7,7 @@ import {
 } from "./forum/infrastructure/persistence/forum.schemas";
 import { ReplySchema, ReplyReportSchema } from "./reply/infrastructure/persistence/reply.schemas";
 import { ImageSchema } from "./images/infrastructure/persistence/image.entity";
+import { ContentChangeSchema } from "./infrastructure/content-version/content-change.entity";
 import { NewsArticleSchema } from "./news/infrastructure/persistence/news-article.entity";
 import { NewsMentionSchema } from "./news/infrastructure/persistence/news-mention.entity";
 import { NewsNoteSchema } from "./news/infrastructure/persistence/news-note.entity";
@@ -123,4 +124,5 @@ export const mikroOrmEntities = [
   AirRiddleSchema,
   ImageSchema,
   TwitchStreamerSchema,
+  ContentChangeSchema,
 ];
