@@ -92,8 +92,10 @@ interface SportsEventLd extends JsonLdNode {
   additionalProperty?: PropertyValueLd[];
 }
 
+const tournamentFormats: readonly string[] = TOURNAMENT_FORMATS;
+
 const isTournamentFormat = (value: string): value is TournamentFormat =>
-  TOURNAMENT_FORMATS.some((format) => format === value);
+  tournamentFormats.includes(value);
 
 const toIsoDate = (value: Date | string | undefined | null) => {
   const date = isNonEmptyDateInput(value) ? new Date(value) : undefined;

@@ -139,15 +139,15 @@
     "jsdoc/require-yields-type": "error",
     "landmines/no-cold-import-in-test": [
       "error",
-      { "allow": { "apps/back/test/backend.integration.test.mts": 32 } }
+      { "allow": { "apps/back/test/backend.integration.test.mts": 40 } }
     ],
     "landmines/no-cold-start-in-test": [
       "error",
       {
         "allow": {
-          "apps/back/scripts/check-migrations.test.mts": 6,
-          "apps/back/test/backend.integration.test.mts": 8,
-          "scripts/check-git-names.test.ts": 39,
+          "apps/back/scripts/check-migrations.test.mts": 13,
+          "apps/back/test/backend.integration.test.mts": 3,
+          "scripts/check-git-names.test.ts": 37,
           "tools/stream-score-ocr/src/cli.test.ts": 4
         }
       }

@@ -8,7 +8,9 @@ export const CONTENT_LOCALES = ["en", "fr"] as const satisfies readonly UiLocale
 
 export type ContentLocale = (typeof CONTENT_LOCALES)[number];
 
-const isUiLocale = (code: string): code is UiLocale => UI_LOCALES.some((locale) => locale === code);
+const uiLocales: readonly string[] = UI_LOCALES;
+
+const isUiLocale = (code: string): code is UiLocale => uiLocales.includes(code);
 
 export const parseLocale = (raw?: string | null) =>
   raw?.trim().toLowerCase().startsWith("fr") === true ? "fr-FR" : "en-US";

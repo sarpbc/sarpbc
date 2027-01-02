@@ -3,9 +3,11 @@ import type { ContractRole, StaffContractRole } from "@sarpbc/types";
 
 export const ACTIVE_ROSTER_LIMIT = 3;
 
+const staffContractRoles: readonly (ContractRole | null | undefined)[] = STAFF_CONTRACT_ROLES;
+
 export const isStaffContractRole = (
   role: ContractRole | null | undefined,
-): role is StaffContractRole => STAFF_CONTRACT_ROLES.some((staffRole) => staffRole === role);
+): role is StaffContractRole => staffContractRoles.includes(role);
 
 const isActiveRosterPlayer = (player: { role?: ContractRole | null }) =>
   player.role === "active" || player.role === null || player.role === undefined;
