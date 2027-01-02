@@ -62,10 +62,10 @@ const onReplyDeleted = async () => {
         </p>
 
         <div v-if="status === 'pending'" class="flex flex-col gap-3">
-          <div v-for="n in 3" :key="n" class="flex flex-col gap-3 border border-default p-4">
-            <div class="h-4 w-1/3 animate-pulse rounded-sm bg-elevated" />
-            <div class="h-16 w-full animate-pulse rounded-sm bg-elevated" />
-            <div class="h-4 w-1/2 animate-pulse rounded-sm bg-elevated" />
+          <div v-for="n in 3" :key="n" class="flex flex-col gap-3 rounded-surface bg-muted p-4">
+            <SSkeleton class="h-4 w-1/3" />
+            <SSkeleton class="h-16 w-full" />
+            <SSkeleton class="h-4 w-1/2" />
           </div>
         </div>
 
@@ -83,8 +83,8 @@ const onReplyDeleted = async () => {
           <article
             v-for="reply in replies"
             :key="reply.id"
-            class="flex flex-col gap-3 border border-default p-4"
-            :class="{ 'border-error/50 bg-error/5': reply.reportCount > 0 }"
+            class="flex flex-col gap-3 rounded-surface p-4"
+            :class="reply.reportCount > 0 ? 'bg-red-bg' : 'bg-muted'"
           >
             <div class="flex flex-row flex-wrap items-center justify-between gap-2">
               <div class="flex flex-row flex-wrap items-center gap-2 text-sm text-muted">

@@ -8,7 +8,7 @@ const { node, selected } = defineProps<NodeViewProps>();
 <template>
   <NodeViewWrapper
     as="div"
-    class="my-3"
+    class="my-3 rounded-surface"
     :class="{ 'ring-2 ring-primary ring-offset-2 ring-offset-default': selected }"
     contenteditable="false"
     data-drag-handle

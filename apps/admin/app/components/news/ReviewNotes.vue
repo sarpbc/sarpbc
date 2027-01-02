@@ -61,11 +61,11 @@ const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has
 
 <template>
   <aside
-    class="flex min-h-0 w-full flex-col border-default bg-default sm:w-80 sm:border-l"
+    class="flex min-h-0 w-full flex-col overflow-hidden rounded-surface bg-muted sm:mr-4 sm:mb-4 sm:w-80"
     :aria-label="$t('page.news.notes.title')"
   >
-    <div class="flex items-center justify-between gap-2 border-b border-default px-4 py-2">
-      <h2 class="text-sm font-semibold text-highlighted">{{ $t("page.news.notes.title") }}</h2>
+    <div class="flex items-center justify-between gap-2 px-4 py-2">
+      <h2 class="text-sm font-medium text-highlighted">{{ $t("page.news.notes.title") }}</h2>
       <SButton
         icon="i-lucide-x"
         size="sm"
@@ -75,7 +75,7 @@ const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has
       />
     </div>
 
-    <div class="flex flex-col gap-2 border-b border-default p-4">
+    <div class="flex flex-col gap-2 px-4 pt-2 pb-4">
       <template v-if="quote">
         <blockquote class="line-clamp-3 border-s-2 border-accented ps-2 text-sm text-muted italic">
           {{ quote }}
@@ -126,7 +126,7 @@ const isDetached = (note: NewsNote) => note.resolvedAt === null && !anchored.has
           <li
             v-for="note in [...openNotes, ...(showResolved ? resolvedNotes : [])]"
             :key="note.id"
-            class="flex flex-col gap-2 border-b border-default px-4 py-3"
+            class="flex flex-col gap-2 px-4 py-3"
             :class="note.id === active ? 'bg-elevated' : ''"
           >
             <SButton

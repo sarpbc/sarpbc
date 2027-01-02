@@ -295,7 +295,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
       <div v-else class="flex flex-col gap-4">
         <template v-if="tournament">
           <div class="flex flex-col gap-1">
-            <h1 class="text-2xl font-semibold">{{ tournament.name }}</h1>
+            <h1 class="text-2xl font-medium">{{ tournament.name }}</h1>
             <p v-if="tournament.beginAt" class="text-sm text-muted">
               {{ new Date(tournament.beginAt).toLocaleDateString() }}
             </p>
@@ -332,10 +332,7 @@ const handleSetWinner = async (match: TournamentMatchListItem, participantId: st
           {{ $t("page.tournaments.matchesCount", { count: displayMatches.length }) }}
         </p>
 
-        <div
-          v-if="displayMatches.length > 0"
-          class="divide-y divide-default border-y border-default"
-        >
+        <div v-if="displayMatches.length > 0" class="rounded-surface bg-muted px-4 py-1">
           <div
             v-for="match in displayMatches"
             :key="match.id"

@@ -101,7 +101,7 @@ const preview = computed(() =>
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="flex items-center justify-between gap-3 border-b border-default px-4 py-2">
+    <div class="flex items-center justify-between gap-3 px-4 py-2">
       <STabs
         :model-value="editorLocale"
         :items="localeTabs"

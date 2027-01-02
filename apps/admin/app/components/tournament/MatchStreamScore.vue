@@ -194,10 +194,7 @@ const confirm = async () => {
             </span>
           </label>
 
-          <ol
-            v-if="proposal.games.length > 0"
-            class="divide-y divide-default border-y border-default"
-          >
+          <ol v-if="proposal.games.length > 0" class="rounded-surface bg-muted px-3 py-1">
             <li
               v-for="game in proposal.games"
               :key="game.number"

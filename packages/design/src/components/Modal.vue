@@ -115,9 +115,7 @@ const keepOpen = (event: Event) => {
     max-height: calc(100dvh - 2rem);
     margin-inline: auto;
     background: var(--sb-bg);
-    box-shadow:
-      inset 0 0 0 var(--sb-outline-width) var(--sb-border),
-      0 10px 30px rgb(0 0 0 / 0.2);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
     animation: sb-modal-in var(--sb-duration-base) var(--sb-ease-out);
   }
 

@@ -88,7 +88,7 @@ const hideReply = async (reply: Reply) => {
 
       <div v-else class="flex flex-col gap-6">
         <div class="flex flex-col gap-2">
-          <h1 class="text-2xl font-semibold tracking-tight">{{ post.title }}</h1>
+          <h1 class="text-2xl font-medium tracking-tight">{{ post.title }}</h1>
           <p class="text-sm text-muted">
             <span translate="no">{{ post.author }}</span>
             · {{ new Date(post.createdAt).toLocaleString() }}
@@ -97,14 +97,14 @@ const hideReply = async (reply: Reply) => {
         </div>
 
         <div class="flex flex-col gap-3">
-          <h2 class="text-lg font-semibold">
+          <h2 class="text-lg font-medium">
             {{ $t("page.forum.replies.title") }}
           </h2>
 
           <div
             v-for="reply in flatReplies"
             :key="reply.id"
-            class="flex flex-row items-start justify-between gap-4 border border-default p-4"
+            class="flex flex-row items-start justify-between gap-4 rounded-surface bg-muted p-4"
           >
             <div class="flex min-w-0 flex-col gap-1">
               <p class="text-sm text-muted">

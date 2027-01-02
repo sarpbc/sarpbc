@@ -66,13 +66,13 @@ const disconnect = async (connection: McpConnection) => {
 
     <DashboardContent>
       <div class="flex flex-col gap-6">
-        <section class="flex flex-col gap-3 rounded-lg border border-default p-6">
-          <h2 class="text-lg font-semibold">{{ $t("page.mcp.server.title") }}</h2>
+        <section class="flex flex-col gap-3 rounded-surface bg-muted p-4">
+          <h2 class="text-lg font-medium">{{ $t("page.mcp.server.title") }}</h2>
           <p class="text-sm text-muted">{{ $t("page.mcp.server.description") }}</p>
           <div class="flex flex-row gap-2">
             <SScrollArea
               orientation="horizontal"
-              class="min-w-0 flex-1 rounded border border-default bg-muted"
+              class="min-w-0 flex-1 rounded-control bg-elevated"
             >
               <code class="block px-3 py-2 font-mono text-sm">{{ MCP_URL }}</code>
             </SScrollArea>

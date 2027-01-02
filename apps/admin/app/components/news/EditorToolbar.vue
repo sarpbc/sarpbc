@@ -72,6 +72,7 @@ const appendToBody = () => document.body;
   gap: 0.125rem;
   align-items: center;
   padding: 0.25rem;
+  border-radius: var(--sb-radius-overlay);
   background: var(--sb-bg);
   box-shadow:
     inset 0 0 0 1px var(--sb-border),

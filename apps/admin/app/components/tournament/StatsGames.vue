@@ -154,11 +154,11 @@ const removeReplay = async ({ game, replay }: ReplayTarget) => {
       {{ t("page.tournaments.statsGames.empty") }}
     </p>
 
-    <ul v-else class="border-y border-default">
+    <ul v-else class="rounded-surface bg-default px-3 py-2">
       <li
         v-for="row in rows"
         :key="row.key"
-        :class="['flex flex-col gap-1 text-sm', row.heading && 'border-t border-default pt-2']"
+        :class="['flex flex-col gap-1 text-sm', row.heading && 'pt-2 first:pt-0']"
       >
         <h4 v-if="row.heading" class="font-medium text-highlighted">{{ row.heading }}</h4>
         <div class="flex flex-row items-center justify-between gap-2 pb-1">

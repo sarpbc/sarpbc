@@ -150,7 +150,7 @@ const save = async () => {
       <div
         v-for="row in rows"
         :key="row.key"
-        class="grid grid-cols-1 gap-2 border border-default p-3 sm:grid-cols-[minmax(0,1fr)_7rem_10rem_auto] sm:items-start"
+        class="grid grid-cols-1 gap-2 rounded-surface bg-muted p-3 sm:grid-cols-[minmax(0,1fr)_7rem_10rem_auto] sm:items-start"
       >
         <SFormField
           class="sm:col-span-3"

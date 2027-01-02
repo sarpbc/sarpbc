@@ -151,9 +151,9 @@ const save = async () => {
         <fieldset
           v-for="(side, index) in sides"
           :key="index"
-          class="flex flex-col gap-2 border border-default p-3"
+          class="flex flex-col gap-2 rounded-surface bg-muted p-3"
         >
-          <legend class="px-1 text-sm font-medium text-highlighted">
+          <legend class="float-left text-sm font-medium text-highlighted">
             {{ t("page.tournaments.bracket.side", { number: index + 1 }) }}
           </legend>
           <SFormField :label="t('page.tournaments.bracket.participant')" :error="sideError(index)">

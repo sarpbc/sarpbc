@@ -118,24 +118,18 @@ const remove = async (streamer: TrackedStreamer) => {
             {{ $t("page.streamers.count", { count: streamers.length }, streamers.length) }}
           </p>
 
-          <div
+          <SEmptyState
             v-if="streamers.length === 0"
-            class="flex flex-col items-start gap-4 rounded-lg border border-default p-6"
+            icon="i-fluent-live-24-regular"
+            :title="$t('page.streamers.empty.title')"
+            :hint="$t('page.streamers.empty.description')"
           >
-            <div class="flex flex-col gap-2">
-              <h2 class="text-lg font-semibold">
-                {{ $t("page.streamers.empty.title") }}
-              </h2>
-              <p class="text-sm text-muted">
-                {{ $t("page.streamers.empty.description") }}
-              </p>
-            </div>
             <SButton
               icon="i-fluent-add-24-regular"
               :label="$t('page.streamers.add.button')"
               @click="openAddModal"
             />
-          </div>
+          </SEmptyState>
 
           <ClientOnly>
             <STable v-if="streamers.length > 0" :data="streamers" :columns="columns" sticky>

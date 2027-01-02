@@ -132,9 +132,9 @@ const importNow = async () => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 border border-default p-4">
+  <section class="flex flex-col gap-3 rounded-surface bg-muted p-4">
     <div class="flex flex-col gap-1">
-      <h2 class="text-lg font-semibold">{{ t("page.tournaments.statsImport.title") }}</h2>
+      <h2 class="text-lg font-medium">{{ t("page.tournaments.statsImport.title") }}</h2>
       <p class="text-sm text-muted">{{ t("page.tournaments.statsImport.hint") }}</p>
     </div>
 
@@ -184,7 +184,7 @@ const importNow = async () => {
 
       <div v-if="attention.length > 0" class="flex flex-col gap-1">
         <h3 class="text-sm font-medium">{{ t("page.tournaments.statsImport.attention") }}</h3>
-        <ul class="divide-y divide-default border-y border-default">
+        <ul class="rounded-surface bg-default px-3 py-1">
           <li v-for="row in attention" :key="row.replayId" :class="ROW_CLASS">
             <div class="flex min-w-0 flex-col">
               <SLink

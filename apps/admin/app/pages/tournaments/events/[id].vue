@@ -142,7 +142,7 @@ const handleSubmit = async () => {
 
         <template v-else>
           <div>
-            <h1 class="text-2xl font-semibold tracking-tight">
+            <h1 class="text-2xl font-medium tracking-tight">
               {{ $t("page.tournaments.events.edit.title") }}
             </h1>
             <p class="mt-1 text-sm text-muted">
@@ -168,7 +168,7 @@ const handleSubmit = async () => {
 
           <section class="flex max-w-2xl flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-semibold">
+              <h2 class="text-sm font-medium">
                 {{ $t("page.tournaments.events.stages.title") }}
               </h2>
               <SButton
@@ -182,11 +182,11 @@ const handleSubmit = async () => {
             <p class="text-sm text-muted">{{ $t("page.tournaments.events.stages.hint") }}</p>
             <p
               v-if="event.stages.length === 0"
-              class="rounded-lg border border-default p-4 text-sm text-muted"
+              class="rounded-surface bg-muted p-4 text-sm text-muted"
             >
               {{ $t("page.tournaments.events.stages.empty") }}
             </p>
-            <ul v-else class="divide-y divide-default rounded-lg border border-default">
+            <ul v-else class="rounded-surface bg-muted py-1">
               <li
                 v-for="stage in event.stages"
                 :key="stage.id"

@@ -43,17 +43,17 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
     <template #content>
       <div v-if="state.status === 'pending'" class="flex w-72 flex-col" aria-busy="true">
         <div class="flex items-center gap-3 px-3 py-2">
-          <SSkeleton class="size-10 shrink-0 rounded-none" />
+          <SSkeleton class="size-10 shrink-0" />
           <SSkeleton class="h-4 w-32" />
         </div>
-        <div class="grid grid-cols-3 border-t border-default">
+        <div class="grid grid-cols-3">
           <div
             v-for="index in ACTIVE_ROSTER_LIMIT"
             :key="index"
-            class="flex min-w-0 flex-col gap-2 border-r border-default p-2 last:border-r-0"
+            class="flex min-w-0 flex-col gap-2 p-2"
           >
-            <SSkeleton class="aspect-3/2 w-full rounded-none" />
-            <SSkeleton class="mx-auto h-4 w-12 rounded-none" />
+            <SSkeleton class="aspect-3/2 w-full" />
+            <SSkeleton class="mx-auto h-4 w-12" />
           </div>
         </div>
       </div>
@@ -69,7 +69,7 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
           class="flex min-w-0 items-center gap-3 px-3 py-2 text-highlighted transition-none hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
           <div
-            class="flex size-10 shrink-0 items-center justify-center"
+            class="flex size-10 shrink-0 items-center justify-center rounded-control"
             :class="{ 'bg-muted': !logoSrc }"
           >
             <img v-if="logoSrc" :src="logoSrc" alt="" class="size-full object-contain" />
@@ -81,19 +81,15 @@ const logoSrc = computed(() => resolveThemedLogoUrl(team.value, colorMode.value)
           <Icon name="i-fluent-chevron-right-24-regular" class="size-4 shrink-0 text-muted" />
         </NuxtLink>
 
-        <ul v-if="roster.length > 0" class="grid grid-cols-3 border-t border-default">
-          <li
-            v-for="rosterPlayer in roster"
-            :key="rosterPlayer.id"
-            class="min-w-0 border-r border-default last:border-r-0"
-          >
+        <ul v-if="roster.length > 0" class="grid grid-cols-3">
+          <li v-for="rosterPlayer in roster" :key="rosterPlayer.id" class="min-w-0">
             <NuxtLink
               :to="playerHref(rosterPlayer.slug)"
               v-bind="linkAttrs"
               class="flex h-full min-w-0 flex-col gap-2 p-2 text-muted transition-none hover:bg-elevated hover:text-highlighted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             >
               <div
-                class="flex aspect-3/2 w-full items-center justify-center overflow-hidden bg-muted"
+                class="flex aspect-3/2 w-full items-center justify-center overflow-hidden rounded-control bg-muted"
               >
                 <img
                   v-if="rosterPlayer.imageUrl"

@@ -147,11 +147,7 @@ onMounted(() => {
         :class="{ '-mt-px': flushTop }"
         aria-live="polite"
       >
-        <div
-          v-for="n in 3"
-          :key="n"
-          class="h-24 border border-separator bg-elevated/40 animate-pulse"
-        />
+        <div v-for="n in 3" :key="n" class="h-24 rounded-surface bg-elevated/40 animate-pulse" />
       </div>
 
       <HubCard v-else-if="error">

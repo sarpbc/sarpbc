@@ -11,6 +11,7 @@ const {
   remove,
 } = defineProps<{
   prefix: string;
+  icon: string;
   columns: TableColumn<T>[];
   load: () => Promise<T[]>;
   create: (input: I) => Promise<{ id: string }>;
@@ -106,20 +107,18 @@ const save = async (input: I) => {
           @retry="refresh()"
         />
 
-        <div
+        <SEmptyState
           v-else-if="rows.length === 0"
-          class="flex flex-col items-start gap-4 rounded-lg border border-default p-6"
+          :icon="icon"
+          :title="t(`${prefix}.empty.title`)"
+          :hint="t(`${prefix}.empty.description`)"
         >
-          <div class="flex flex-col gap-2">
-            <h2 class="text-lg font-semibold">{{ t(`${prefix}.empty.title`) }}</h2>
-            <p class="text-sm text-muted">{{ t(`${prefix}.empty.description`) }}</p>
-          </div>
           <SButton
             icon="i-fluent-add-24-regular"
             :label="t(`${prefix}.create.button`)"
             @click="openForm(null)"
           />
-        </div>
+        </SEmptyState>
 
         <ClientOnly v-else>
           <STable :data="rows" :columns="columns" sticky>

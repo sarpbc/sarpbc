@@ -73,7 +73,7 @@ const remove = (index: number) => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 border border-default p-4">
+  <div class="flex flex-col gap-3 rounded-surface bg-muted p-4">
     <ul v-if="modelValue.length" class="space-y-1">
       <li
         v-for="(players, index) in modelValue"

@@ -24,7 +24,7 @@ const options = computed(() => [
 </script>
 
 <template>
-  <ul class="flex flex-col divide-y divide-default">
+  <ul class="flex flex-col">
     <li
       v-for="event in events"
       :key="event.id"

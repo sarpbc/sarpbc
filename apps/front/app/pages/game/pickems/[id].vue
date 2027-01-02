@@ -519,10 +519,7 @@ watch(
       </HubCard>
 
       <div v-else class="w-full flex flex-col">
-        <HubCard
-          v-if="sessionReady && !isSignedIn"
-          class="border border-primary/30 bg-elevated p-4 md:p-5"
-        >
+        <HubCard v-if="sessionReady && !isSignedIn" class="rounded-surface bg-elevated p-4 md:p-5">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm text-pretty text-muted">
               {{ t("page.game.pickems.detail.signInPrompt") }}

@@ -122,7 +122,7 @@ const apply = async (change: Promise<void>) => {
             :error-label="$t('page.ranking.loadError')"
             @retry="refresh()"
           >
-            <ol v-if="data" class="flex flex-col divide-y divide-default">
+            <ol v-if="data" class="flex flex-col">
               <li
                 v-for="entry in data.entries"
                 :key="entry.team.slug"

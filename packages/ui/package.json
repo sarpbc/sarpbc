@@ -9,7 +9,7 @@
     "./theme.css": "./src/runtime/theme.css"
   },
   "scripts": {
-    "lint": "oxlint --deny-warnings .",
+    "lint": "oxlint --deny-warnings . && node ../../scripts/lint-design-tokens.ts src",
     "lint:fix": "oxlint . --fix",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt . --check",

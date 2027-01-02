@@ -309,10 +309,6 @@
   --radius-overlay: var(--sb-radius-overlay);
 }
 
-:root {
-  --ui-radius: 0rem;
-}
-
 .dark {
   color-scheme: dark;
 }
@@ -378,20 +374,8 @@
   }
 }
 
-:where(input:not([type="hidden"]), textarea, select, [contenteditable="true"]) {
-  outline: var(--sb-outline-width) solid var(--ui-border);
-  outline-offset: -1px;
-}
-
-@media (hover: hover) {
-  :where(
-    input:enabled:not([type="hidden"]),
-    textarea:enabled,
-    select:enabled,
-    [contenteditable="true"]
-  ):hover {
-    outline-color: var(--ui-border-accented);
-  }
+:where(input, textarea, select, [contenteditable="true"]) {
+  outline: none;
 }
 
 :where(

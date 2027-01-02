@@ -65,7 +65,7 @@ const handleSubmit = async () => {
     <DashboardContent>
       <div class="flex flex-col gap-6">
         <div>
-          <h1 class="text-2xl font-semibold tracking-tight">
+          <h1 class="text-2xl font-medium tracking-tight">
             {{ $t("page.tournaments.create.title") }}
           </h1>
           <p class="mt-1 text-sm text-muted">

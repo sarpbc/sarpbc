@@ -1,6 +1,5 @@
 import "@fontsource-variable/geist";
 import "@sarpbc/design/tokens.css";
-import "@sarpbc/design/public.css";
 import "./styles.css";
 
 import { createApp } from "vue";

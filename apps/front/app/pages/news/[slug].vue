@@ -138,7 +138,7 @@ setJsonLd("ld-json-news-article", () => {
         </div>
         <HubCrossCard v-if="article.imageUrl" class="w-full">
           <div
-            class="aspect-[2/1] w-full overflow-hidden bg-elevated"
+            class="aspect-[2/1] w-full overflow-hidden rounded-surface bg-elevated"
             :style="{ viewTransitionName: newsCoverTransitionName(article.slug) }"
           >
             <NuxtImg

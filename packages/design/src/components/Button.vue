@@ -222,7 +222,6 @@ const onClick = (event: MouseEvent) => {
   .sb-button[data-variant="secondary"] {
     --fill: var(--sb-control-bg);
     --fill-hover: var(--sb-control-bg-hover);
-    --ring: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
   }
 
   .sb-button[data-variant="secondary"][data-danger] {
@@ -239,7 +238,6 @@ const onClick = (event: MouseEvent) => {
   .sb-button[data-variant="tertiary"][data-selected] {
     --fill: var(--sb-bg-elevated);
     --ink: var(--sb-text-highlighted);
-    --ring: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
   }
 
   .sb-button[data-variant="tertiary"][data-danger] {

@@ -249,10 +249,7 @@ const fieldRows = (change: Change) => {
 const changeRows = ({ change }: RosterProposal) =>
   buildRows(change.kind, change) ?? fieldRows(change);
 
-const logoBackgrounds = [
-  { class: "bg-white", key: "light" },
-  { class: "bg-neutral-950", key: "dark" },
-] as const;
+const logoBackgrounds = ["light", "dark"] as const;
 
 const columns: TableColumn<RosterProposal>[] = [
   { header: t("page.proposals.columns.kind"), id: "kind" },
@@ -441,14 +438,13 @@ const reviewSelected = async (action: ReviewAction) => {
                     <dd class="col-span-2 flex flex-row flex-wrap gap-3 py-1">
                       <figure
                         v-for="background in logoBackgrounds"
-                        :key="background.key"
+                        :key="background"
                         class="flex flex-col items-center gap-1"
                       >
+                        <!-- design-token: logos are previewed on both theme backgrounds at once -->
                         <div
-                          :class="[
-                            background.class,
-                            'flex size-24 items-center justify-center rounded-md border border-default p-2',
-                          ]"
+                          class="flex size-24 items-center justify-center rounded-surface p-2 outline -outline-offset-1 outline-default"
+                          :class="background === 'light' ? 'bg-white' : 'bg-ink-950'"
                         >
                           <img
                             :src="row.original.change.logoUrl"
@@ -457,7 +453,7 @@ const reviewSelected = async (action: ReviewAction) => {
                           />
                         </div>
                         <figcaption class="text-xs text-muted">
-                          {{ $t(`page.proposals.logoPreview.${background.key}`) }}
+                          {{ $t(`page.proposals.logoPreview.${background}`) }}
                         </figcaption>
                       </figure>
                     </dd>

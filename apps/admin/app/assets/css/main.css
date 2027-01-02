@@ -7,7 +7,6 @@
 @theme {
   --container-news: 848px;
   --spacing-row: 2.75rem;
-  --spacing-cross: 4px;
   --spacing-resize-handle: 2px;
 }
 
@@ -16,19 +15,15 @@ html {
 }
 
 .ProseMirror table {
-  @apply w-full border-collapse my-4 text-sm;
+  @apply my-4 w-full border-separate border-spacing-0 text-sm;
 }
 
 .ProseMirror th {
-  @apply border border-default bg-elevated px-3 py-2 text-left font-medium text-highlighted;
+  @apply bg-muted px-3 py-2 text-left font-medium text-highlighted first:rounded-s-surface last:rounded-e-surface;
 }
 
 .ProseMirror td {
-  @apply border border-default px-3 py-2;
-}
-
-.ProseMirror tr {
-  @apply border-b border-default;
+  @apply px-3 py-2;
 }
 
 .ProseMirror.resize-cursor {

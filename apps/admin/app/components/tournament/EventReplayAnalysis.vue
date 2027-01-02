@@ -76,7 +76,7 @@ const queue = async (reanalyse: boolean) => {
 <template>
   <section class="flex max-w-2xl flex-col gap-3">
     <div class="flex flex-col gap-1">
-      <h2 class="text-sm font-semibold">{{ t("page.tournaments.replayAnalysis.title") }}</h2>
+      <h2 class="text-sm font-medium">{{ t("page.tournaments.replayAnalysis.title") }}</h2>
       <p class="text-sm text-muted">{{ t("page.tournaments.replayAnalysis.hint") }}</p>
     </div>
 
@@ -100,9 +100,13 @@ const queue = async (reanalyse: boolean) => {
 
     <template v-else>
       <dl class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-5" aria-live="polite">
-        <div v-for="{ key, value } in counts" :key="key" class="border border-default p-2">
+        <div
+          v-for="{ key, value } in counts"
+          :key="key"
+          class="rounded-surface bg-elevated px-3 py-2"
+        >
           <dt class="text-muted">{{ t(`page.tournaments.replayAnalysis.counts.${key}`) }}</dt>
-          <dd class="text-lg font-semibold tabular-nums">{{ value }}</dd>
+          <dd class="text-lg font-medium tabular-nums">{{ value }}</dd>
         </div>
       </dl>
 
@@ -138,12 +142,12 @@ const queue = async (reanalyse: boolean) => {
       </div>
 
       <div v-if="failures.length > 0" class="flex flex-col gap-2">
-        <h3 class="text-sm font-semibold">{{ t("page.tournaments.replayAnalysis.failures") }}</h3>
+        <h3 class="text-sm font-medium">{{ t("page.tournaments.replayAnalysis.failures") }}</h3>
         <ul class="flex flex-col gap-2 text-sm">
           <li
             v-for="failure in failures"
             :key="failure.ballchasingId"
-            class="flex flex-col gap-1 border border-default p-2"
+            class="flex flex-col gap-1 rounded-surface bg-muted px-3 py-2"
           >
             <SLink :to="replayUrl(failure.ballchasingId)" target="_blank" rel="noopener noreferrer">
               {{ t("page.tournaments.replayAnalysis.game", { number: failure.gameNumber }) }}

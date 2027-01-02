@@ -262,7 +262,7 @@ const save = async () => {
       <div v-else class="flex flex-col gap-4">
         <div
           v-if="suggestedCount > 0"
-          class="flex flex-col gap-2 border border-default p-3 sm:flex-row sm:items-center sm:justify-between"
+          class="flex flex-col gap-2 rounded-surface bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <div class="flex flex-col gap-0.5 text-sm">
             <p>{{ t("page.tournaments.lineups.suggestedHint") }}</p>
@@ -290,7 +290,7 @@ const save = async () => {
           <section
             v-for="side in sides"
             :key="side.id"
-            class="flex flex-col gap-3 border border-default p-3"
+            class="flex flex-col gap-3 rounded-surface bg-muted p-3"
             :aria-label="side.name"
           >
             <div class="flex items-center justify-between gap-2">
@@ -300,7 +300,7 @@ const save = async () => {
               </span>
             </div>
 
-            <ol v-if="sideOf(side.id).length > 0" class="divide-y divide-default">
+            <ol v-if="sideOf(side.id).length > 0">
               <li
                 v-for="pick in sideOf(side.id)"
                 :key="pick.id"
@@ -362,7 +362,7 @@ const save = async () => {
             autocomplete="off"
           />
           <SScrollArea v-if="query.trim() && !searching" class="max-h-56">
-            <ul v-if="available.length > 0" class="divide-y divide-default">
+            <ul v-if="available.length > 0">
               <li
                 v-for="player in available"
                 :key="player.id"
