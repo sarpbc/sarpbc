@@ -94,7 +94,6 @@ watch(model, fitContent);
     border-radius: var(--sb-radius-control);
     appearance: none;
     background: var(--sb-control-bg);
-    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
     color: var(--sb-text-highlighted);
     font: inherit;
     font-size: 1rem;
@@ -111,12 +110,6 @@ watch(model, fitContent);
 
   .sb-textarea__field::placeholder {
     color: var(--sb-text-dimmed);
-  }
-
-  @media (hover: hover) {
-    .sb-textarea__field:hover:enabled:not(:focus-visible, [aria-invalid="true"]) {
-      box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border-accented);
-    }
   }
 
   .sb-textarea__field:focus-visible {

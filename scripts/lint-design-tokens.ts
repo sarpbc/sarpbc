@@ -2,8 +2,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const FRONT_ROOT = path.resolve(import.meta.dirname, "..");
-const SCAN_ROOT = path.join(FRONT_ROOT, "app");
+const PACKAGE_ROOT = process.cwd();
+const SCAN_ROOT = path.join(PACKAGE_ROOT, process.argv[2] ?? "app");
 const FILE_EXTENSIONS = new Set([".vue", ".ts"]);
 const SKIPPED_DIRECTORIES = new Set(["node_modules", ".nuxt", "dist"]);
 
@@ -44,7 +44,7 @@ const RULES: readonly Rule[] = [
     hint: "rounded-control, rounded-surface, rounded-overlay or rounded-full",
     id: "radius",
     pattern:
-      /^rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(?:xs|sm|md|lg|xl|2xl|3xl|4xl))?$/u,
+      /^rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|4xl))?$/u,
   },
   {
     hint: "no shadows: a bg-elevated fill marks hover, border-default marks a control",
@@ -159,7 +159,7 @@ const scanFile = (file: string, content: string) => {
 
     return [
       {
-        file: path.relative(FRONT_ROOT, file),
+        file: path.relative(PACKAGE_ROOT, file),
         line: lineAt(content, match.index),
         rule,
         token: match[0],

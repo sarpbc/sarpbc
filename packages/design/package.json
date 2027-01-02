@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.css": "./src/styles/tokens.css",
-    "./public.css": "./src/styles/public.css"
+    "./tokens.css": "./src/styles/tokens.css"
   },
   "scripts": {
     "lint": "oxlint --deny-warnings .",

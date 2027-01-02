@@ -65,7 +65,7 @@ const decide = async (accept: boolean) => {
 
 <template>
   <div class="flex h-full w-full flex-col items-center justify-center px-4">
-    <CrossCard class="w-full max-w-md p-6">
+    <div class="w-full max-w-md p-6">
       <div class="flex flex-col gap-4">
         <img
           src="/sarpbc.svg"
@@ -76,7 +76,7 @@ const decide = async (accept: boolean) => {
           class="size-10"
         />
 
-        <h1 class="text-2xl font-bold">
+        <h1 class="text-2xl font-medium">
           <span v-if="status === 'pending'">{{ $t("page.oauthConsent.loading") }}</span>
           <span v-else>{{ $t("page.oauthConsent.title", { client: clientName }) }}</span>
         </h1>
@@ -85,7 +85,7 @@ const decide = async (accept: boolean) => {
           {{ $t("page.oauthConsent.description") }}
         </p>
 
-        <ul class="flex flex-col gap-3 border-y border-default py-4 text-sm">
+        <ul class="flex flex-col gap-3 rounded-surface bg-muted p-4 text-sm">
           <li class="flex items-start gap-3">
             <Icon name="i-fluent-shield-checkmark-24-regular" class="mt-0.5 size-4 shrink-0" />
             <span>{{ $t("page.oauthConsent.permissions") }}</span>
@@ -122,6 +122,6 @@ const decide = async (accept: boolean) => {
           />
         </div>
       </div>
-    </CrossCard>
+    </div>
   </div>
 </template>

@@ -69,10 +69,7 @@ const breadcrumbItems = computed(() => [
           {{ $t("page.pickems.matchesCount", { count: displayMatches.length }) }}
         </p>
 
-        <div
-          v-if="displayMatches.length > 0"
-          class="divide-y divide-default border-y border-default"
-        >
+        <div v-if="displayMatches.length > 0" class="rounded-surface bg-muted px-4 py-1">
           <div
             v-for="match in displayMatches"
             :key="match.id"

@@ -39,22 +39,22 @@ const postedAtLabel = computed(() =>
   <span class="not-prose my-4 block w-full min-w-0">
     <span
       v-if="parsed && (status === 'pending' || status === 'idle')"
-      class="flex flex-col border border-default bg-default"
+      class="flex flex-col rounded-surface bg-muted"
       aria-busy="true"
     >
       <span class="flex items-center gap-3 px-3 py-2">
-        <SSkeleton class="size-10 shrink-0 rounded-none" />
+        <SSkeleton class="size-10 shrink-0" />
         <span class="flex min-w-0 flex-1 flex-col gap-1.5">
           <SSkeleton class="h-4 w-32" />
           <SSkeleton class="h-3 w-20" />
         </span>
       </span>
-      <span class="flex flex-col gap-2 border-t border-default p-3">
+      <span class="flex flex-col gap-2 p-3">
         <SSkeleton class="h-3 w-full" />
         <SSkeleton class="h-3 w-5/6" />
         <SSkeleton class="h-3 w-2/3" />
       </span>
-      <span class="flex h-row items-center justify-between gap-3 border-t border-default px-3">
+      <span class="flex h-row items-center justify-between gap-3 px-3">
         <SSkeleton class="h-3 w-24" />
         <SSkeleton class="h-3 w-16" />
       </span>
@@ -62,7 +62,7 @@ const postedAtLabel = computed(() =>
 
     <span
       v-else-if="data"
-      class="flex min-w-0 flex-col overflow-hidden border border-default bg-default text-default"
+      class="flex min-w-0 flex-col overflow-hidden rounded-surface bg-muted text-default"
       role="group"
       :aria-label="t('newsTag.tweetOnX', { name: data.authorName })"
     >
@@ -80,7 +80,7 @@ const postedAtLabel = computed(() =>
             width="40"
             height="40"
             loading="lazy"
-            class="size-10 shrink-0 object-cover"
+            class="size-10 shrink-0 rounded-control object-cover"
           />
           <span class="min-w-0">
             <span class="block truncate text-sm font-medium text-highlighted" translate="no">
@@ -96,14 +96,14 @@ const postedAtLabel = computed(() =>
 
       <span
         v-if="data.text"
-        class="border-t border-default p-3 text-sm leading-6 wrap-anywhere whitespace-pre-wrap text-default"
+        class="px-3 pt-1 pb-3 text-sm leading-6 wrap-anywhere whitespace-pre-wrap text-default"
         translate="no"
         >{{ data.text }}</span
       >
 
       <span
         v-if="data.media.length"
-        class="grid gap-px border-t border-default bg-border"
+        class="grid gap-px"
         :class="data.media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'"
       >
         <a
@@ -112,7 +112,7 @@ const postedAtLabel = computed(() =>
           :href="href"
           target="_blank"
           rel="noopener noreferrer"
-          class="relative flex min-w-0 items-center justify-center bg-muted"
+          class="relative flex min-w-0 items-center justify-center bg-elevated"
           :class="{ 'col-span-2': data.media.length === 3 && index === 0 }"
         >
           <img
@@ -126,7 +126,7 @@ const postedAtLabel = computed(() =>
           />
           <span
             v-if="media.type !== 'photo'"
-            class="absolute flex size-10 items-center justify-center border border-default bg-default text-highlighted"
+            class="absolute flex size-10 items-center justify-center rounded-full bg-default text-highlighted"
             :aria-label="t('newsTag.viewOnX')"
           >
             <Icon name="i-fluent-play-24-filled" class="size-5" />
@@ -134,15 +134,13 @@ const postedAtLabel = computed(() =>
         </a>
       </span>
 
-      <span
-        class="flex h-row items-center justify-between gap-3 border-t border-default pl-3 text-xs text-muted"
-      >
+      <span class="flex h-row items-center justify-between gap-3 pl-3 text-xs text-muted">
         <time :datetime="data.postedAt">{{ postedAtLabel }}</time>
         <a
           :href="href"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex h-full items-center gap-2 border-l border-default px-3 text-muted transition-none hover:bg-elevated hover:text-highlighted"
+          class="flex h-full items-center gap-2 px-3 text-muted transition-none hover:bg-elevated hover:text-highlighted"
         >
           {{ t("newsTag.viewOnX") }}
           <Icon name="i-fluent-arrow-up-right-24-regular" class="size-4 shrink-0" />
@@ -155,7 +153,7 @@ const postedAtLabel = computed(() =>
       :href="href"
       target="_blank"
       rel="noopener noreferrer"
-      class="flex min-h-row items-center gap-2 border border-default bg-default px-3 py-2 text-sm font-medium text-muted transition-none hover:bg-elevated hover:text-highlighted"
+      class="flex min-h-row items-center gap-2 rounded-surface bg-muted px-3 py-2 text-sm font-medium text-muted transition-none hover:bg-elevated hover:text-highlighted"
     >
       <Icon name="i-ri-twitter-x-fill" class="size-4 shrink-0" />
       {{ t("newsTag.tweetUnavailable") }}

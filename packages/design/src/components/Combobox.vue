@@ -141,7 +141,6 @@ const leading = computed(() => icon !== null);
     border-radius: var(--sb-radius-control);
     appearance: none;
     background: var(--sb-control-bg);
-    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
     color: var(--sb-text-highlighted);
     font: inherit;
     font-size: 1rem;
@@ -160,12 +159,6 @@ const leading = computed(() => icon !== null);
 
   .sb-combobox__input::placeholder {
     color: var(--sb-text-dimmed);
-  }
-
-  @media (hover: hover) {
-    .sb-combobox__input:hover:enabled:not(:focus-visible, [aria-invalid="true"]) {
-      box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border-accented);
-    }
   }
 
   .sb-combobox__input:focus-visible {

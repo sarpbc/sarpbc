@@ -34,13 +34,9 @@
   --sb-border: var(--sb-ink-200);
   --sb-border-accented: var(--sb-ink-300);
   --sb-border-inverted: var(--sb-ink-900);
-  --sb-separator: var(--sb-ink-100);
 
   --sb-primary: oklch(62.3% 0.214 259.815);
   --sb-info: oklch(62.3% 0.214 259.815);
-  --sb-success: oklch(72.3% 0.219 149.579);
-  --sb-warning: oklch(79.5% 0.184 86.047);
-  --sb-error: oklch(63.7% 0.237 25.331);
 
   --sb-red-solid: oklch(57.7% 0.19 27.325);
   --sb-red-text: oklch(50.5% 0.17 27.518);
@@ -70,15 +66,11 @@
   --sb-tint-bg: 7%;
   --sb-tint-border: 28%;
 
-  --sb-radius-control: 0;
-  --sb-radius-surface: 0;
-  --sb-radius-overlay: 0;
-  --sb-radius-pill: var(--sb-radius-control);
-  --sb-radius-dialog: var(--sb-radius-overlay);
-
-  --sb-control-bg: var(--sb-bg);
-  --sb-control-bg-hover: var(--sb-bg-elevated);
-  --sb-outline-width: 1px;
+  --sb-radius-control: 0.5rem;
+  --sb-radius-surface: 0.625rem;
+  --sb-radius-overlay: 0.75rem;
+  --sb-radius-pill: 9999px;
+  --sb-radius-dialog: 1.25rem;
 
   --sb-control-text: 0.8125rem;
 
@@ -105,13 +97,9 @@
   --sb-border: var(--sb-ink-800);
   --sb-border-accented: var(--sb-ink-700);
   --sb-border-inverted: #fff;
-  --sb-separator: var(--sb-ink-900);
 
   --sb-primary: oklch(70.7% 0.165 254.624);
   --sb-info: oklch(70.7% 0.165 254.624);
-  --sb-success: oklch(79.2% 0.209 151.711);
-  --sb-warning: oklch(85.2% 0.199 91.936);
-  --sb-error: oklch(70.4% 0.191 22.216);
 
   --sb-red-solid: oklch(63.7% 0.237 25.331);
   --sb-red-text: oklch(70.4% 0.191 22.216);
@@ -144,6 +132,12 @@
 
 :root,
 .dark {
+  --sb-control-bg: var(--sb-bg-elevated);
+  --sb-control-bg-hover: var(--sb-bg-accented);
+  --sb-separator: transparent;
+  --sb-success: var(--sb-green-solid);
+  --sb-warning: var(--sb-amber-solid);
+  --sb-error: var(--sb-red-solid);
   --sb-red-bg: color-mix(in srgb, var(--sb-red-solid) var(--sb-tint-bg), var(--sb-bg));
   --sb-red-border: color-mix(in srgb, var(--sb-red-solid) var(--sb-tint-border), var(--sb-bg));
   --sb-orange-bg: color-mix(in srgb, var(--sb-orange-solid) var(--sb-tint-bg), var(--sb-bg));

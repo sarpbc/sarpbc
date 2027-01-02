@@ -168,7 +168,7 @@ const uploadedImageUrl = computed({
                 alt=""
                 class="size-8 object-contain"
               />
-              <div v-else class="size-8 rounded-sm bg-elevated" />
+              <div v-else class="size-8 rounded-control bg-elevated" />
             </template>
             <template #source-cell="{ row }">
               <SBadge

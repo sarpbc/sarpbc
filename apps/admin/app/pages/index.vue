@@ -84,7 +84,7 @@ onMounted(() => {
     <DashboardContent>
       <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 py-4">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">{{ $t("page.home.title") }}</h1>
+          <h1 class="text-2xl font-medium tracking-tight">{{ $t("page.home.title") }}</h1>
           <p class="mt-1 text-sm text-muted">
             {{ $t("page.home.signedInAs") }}
             <span class="font-medium text-default" translate="no">{{ user?.userName }}</span>
@@ -105,7 +105,7 @@ onMounted(() => {
           >
             <NuxtLink
               :to="localePath('/proposals')"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default p-4 hover:bg-elevated"
+              class="flex items-center justify-between gap-3 rounded-surface bg-muted p-4 hover:bg-elevated"
             >
               <span class="min-w-0 text-sm">
                 {{
@@ -114,7 +114,7 @@ onMounted(() => {
                     : $t("page.home.queues.proposalsCount", { count: proposalCount }, proposalCount)
                 }}
               </span>
-              <span class="text-2xl font-bold tabular-nums">{{ proposalCount }}</span>
+              <span class="text-2xl font-medium tabular-nums">{{ proposalCount }}</span>
             </NuxtLink>
           </DashboardSection>
 
@@ -127,7 +127,7 @@ onMounted(() => {
           >
             <NuxtLink
               :to="localePath('/moderation')"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default p-4 hover:bg-elevated"
+              class="flex items-center justify-between gap-3 rounded-surface bg-muted p-4 hover:bg-elevated"
             >
               <span class="min-w-0 text-sm">
                 {{
@@ -136,7 +136,7 @@ onMounted(() => {
                     : $t("page.home.queues.repliesCount", { count: replyCount }, replyCount)
                 }}
               </span>
-              <span class="text-2xl font-bold tabular-nums">{{ replyCountLabel }}</span>
+              <span class="text-2xl font-medium tabular-nums">{{ replyCountLabel }}</span>
             </NuxtLink>
           </DashboardSection>
         </div>
@@ -151,7 +151,7 @@ onMounted(() => {
             :error-label="getApiErrorMessage(articles.error.value) ?? $t('page.home.loadError')"
             @retry="articles.refresh()"
           >
-            <ul class="flex flex-col divide-y divide-default rounded-lg border border-default">
+            <ul class="flex flex-col overflow-hidden rounded-surface bg-muted">
               <li v-for="article in articles.data.value" :key="article.id">
                 <NuxtLink
                   :to="localePath(`/news/${article.slug}`)"
@@ -183,7 +183,7 @@ onMounted(() => {
             :error-label="getApiErrorMessage(matches.error.value) ?? $t('page.home.loadError')"
             @retry="matches.refresh()"
           >
-            <ul class="flex flex-col divide-y divide-default rounded-lg border border-default">
+            <ul class="flex flex-col overflow-hidden rounded-surface bg-muted">
               <li v-for="match in matches.data.value" :key="match.id">
                 <NuxtLink
                   :to="localePath(`/tournaments/${match.tournament.id}`)"
@@ -203,7 +203,7 @@ onMounted(() => {
         </div>
 
         <section v-if="hasAnyTool" class="flex flex-col gap-3">
-          <h2 class="text-sm font-semibold">{{ $t("page.home.shortcuts") }}</h2>
+          <h2 class="text-sm font-medium">{{ $t("page.home.shortcuts") }}</h2>
           <div class="flex flex-wrap gap-2">
             <SButton
               v-for="link in shortcuts"

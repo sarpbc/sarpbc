@@ -8,7 +8,7 @@ const { node, selected } = defineProps<NodeViewProps>();
 <template>
   <NodeViewWrapper as="span" class="inline">
     <span
-      class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-sm font-medium text-primary"
+      class="inline-flex items-center gap-1 rounded-control bg-primary/10 px-1.5 py-0.5 text-sm font-medium text-primary"
       :class="{ 'ring-2 ring-primary': selected }"
       contenteditable="false"
       translate="no"

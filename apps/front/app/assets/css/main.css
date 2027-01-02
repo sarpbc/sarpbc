@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@sarpbc/ui/theme.css";
-@import "@sarpbc/design/public.css";
 
 @source "../../";
 @source inline("isolate");

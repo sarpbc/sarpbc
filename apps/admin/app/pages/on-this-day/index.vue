@@ -28,6 +28,7 @@ const linkLabel = (link: NonNullable<OnThisDayFact["link"]>) =>
 
 <template>
   <DashboardCrudList
+    icon="i-fluent-calendar-star-24-regular"
     prefix="page.onThisDay"
     :columns="columns"
     :load="getOnThisDayFacts"

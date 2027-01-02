@@ -56,9 +56,12 @@ const save = async (participant: (typeof teamParticipants.value)[number]) => {
 </script>
 
 <template>
-  <section v-if="teamParticipants.length > 0" class="flex flex-col gap-3 border border-default p-4">
+  <section
+    v-if="teamParticipants.length > 0"
+    class="flex flex-col gap-3 rounded-surface bg-muted p-4"
+  >
     <div class="flex flex-col gap-1">
-      <h2 class="text-lg font-semibold">{{ t("page.tournaments.rosterSources.title") }}</h2>
+      <h2 class="text-lg font-medium">{{ t("page.tournaments.rosterSources.title") }}</h2>
       <p class="text-sm text-muted">{{ t("page.tournaments.rosterSources.hint") }}</p>
     </div>
 

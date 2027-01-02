@@ -18,7 +18,7 @@ const edit = () => {
 <template>
   <NodeViewWrapper
     as="div"
-    class="my-3 flex flex-col gap-2"
+    class="my-3 rounded-surface flex flex-col gap-2"
     :class="{ 'ring-2 ring-primary ring-offset-2 ring-offset-default': selected }"
     contenteditable="false"
     data-drag-handle

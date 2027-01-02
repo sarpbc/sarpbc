@@ -76,7 +76,7 @@ const importNow = async () => {
 <template>
   <section class="flex max-w-2xl flex-col gap-3">
     <div class="flex flex-col gap-1">
-      <h2 class="text-sm font-semibold">{{ t("page.tournaments.statsSync.title") }}</h2>
+      <h2 class="text-sm font-medium">{{ t("page.tournaments.statsSync.title") }}</h2>
       <p class="text-sm text-muted">{{ t("page.tournaments.statsSync.hint") }}</p>
     </div>
 

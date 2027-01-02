@@ -136,9 +136,9 @@ defineExpose({ refreshAwards });
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 border border-default p-4">
+  <section class="flex flex-col gap-3 rounded-surface bg-muted p-4">
     <div class="flex flex-col gap-1">
-      <h2 class="text-lg font-semibold">{{ $t("page.tournaments.awards.title") }}</h2>
+      <h2 class="text-lg font-medium">{{ $t("page.tournaments.awards.title") }}</h2>
       <p class="text-sm text-muted">{{ $t("page.tournaments.awards.hint") }}</p>
     </div>
 
@@ -151,7 +151,7 @@ defineExpose({ refreshAwards });
     <div
       v-for="award in awards ?? []"
       :key="award.id"
-      class="flex flex-row items-center justify-between gap-4 border border-default p-3"
+      class="flex flex-row items-center justify-between gap-4 rounded-surface bg-default p-3"
     >
       <div class="min-w-0">
         <p class="font-medium">

@@ -134,7 +134,7 @@ const handleSubmit = async () => {
         <template v-else-if="tournament">
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl font-semibold tracking-tight">
+              <h1 class="text-2xl font-medium tracking-tight">
                 {{ $t("page.tournaments.edit.title") }}
               </h1>
               <SBadge

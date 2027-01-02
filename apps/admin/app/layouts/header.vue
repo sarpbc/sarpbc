@@ -1,7 +1,7 @@
 <template>
   <div class="flex h-dvh w-full flex-col overflow-hidden">
     <div
-      class="grid h-header w-full shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] items-center gap-2 px-2 py-2 shadow-[inset_0_-1px_0_var(--sb-border)] sm:gap-4 sm:px-4 lg:px-8"
+      class="grid h-header w-full shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] items-center gap-2 px-2 py-2 sm:gap-4 sm:px-4 lg:px-8"
     >
       <div class="flex min-w-0 items-center gap-2">
         <NavDrawer />

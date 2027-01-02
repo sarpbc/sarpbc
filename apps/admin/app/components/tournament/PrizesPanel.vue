@@ -218,9 +218,9 @@ const save = async () => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 border border-default p-4">
+  <section class="flex flex-col gap-3 rounded-surface bg-muted p-4">
     <div class="flex flex-col gap-1">
-      <h2 class="text-lg font-semibold">{{ t("page.tournaments.prizes.title") }}</h2>
+      <h2 class="text-lg font-medium">{{ t("page.tournaments.prizes.title") }}</h2>
       <p class="text-sm text-muted">{{ t("page.tournaments.prizes.hint") }}</p>
       <p class="text-sm">
         {{
@@ -275,7 +275,7 @@ const save = async () => {
       <div
         v-for="row in rows"
         :key="row.key"
-        class="grid grid-cols-1 gap-2 border border-default p-3 sm:grid-cols-[6rem_8rem_6rem_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start"
+        class="grid grid-cols-1 gap-2 rounded-surface bg-default p-3 sm:grid-cols-[6rem_8rem_6rem_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start"
       >
         <SFormField :label="t('page.tournaments.prizes.placement')">
           <SInputNumber

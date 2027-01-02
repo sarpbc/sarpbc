@@ -102,7 +102,7 @@ const savePlayer = async () => {
 
       <div v-else class="flex flex-col gap-6">
         <div>
-          <h2 class="mb-3 text-base font-semibold">
+          <h2 class="mb-3 text-base font-medium">
             {{ $t("page.players.info.title") }}
           </h2>
           <div v-if="player" class="mb-4 flex flex-row items-center gap-2">

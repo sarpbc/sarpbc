@@ -43,17 +43,17 @@ const fullName = computed(() =>
     <template #content>
       <div v-if="state.status === 'pending'" class="flex w-72 flex-col" aria-busy="true">
         <div class="flex items-center gap-3 p-3">
-          <SSkeleton class="size-16 shrink-0 rounded-none" />
+          <SSkeleton class="size-16 shrink-0" />
           <div class="flex min-w-0 flex-1 flex-col gap-1.5">
             <SSkeleton class="h-4 w-24" />
             <SSkeleton class="h-3 w-32" />
           </div>
         </div>
-        <div class="flex h-row items-center gap-2 border-t border-default px-3">
-          <SSkeleton class="size-5 shrink-0 rounded-none" />
+        <div class="flex h-row items-center gap-2 px-3">
+          <SSkeleton class="size-5 shrink-0" />
           <SSkeleton class="h-3 w-28" />
         </div>
-        <div class="flex h-row items-center border-t border-default px-3">
+        <div class="flex h-row items-center px-3">
           <SSkeleton class="h-3 w-24" />
         </div>
       </div>
@@ -64,7 +64,9 @@ const fullName = computed(() =>
 
       <div v-else-if="player" class="flex w-72 flex-col">
         <div class="flex items-center gap-3 p-3">
-          <div class="flex size-16 shrink-0 items-center justify-center overflow-hidden bg-muted">
+          <div
+            class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-surface bg-muted"
+          >
             <img
               v-if="player.imageUrl"
               :src="player.imageUrl"
@@ -87,7 +89,7 @@ const fullName = computed(() =>
           v-if="player.team"
           :to="teamHref(player.team.slug)"
           v-bind="linkAttrs"
-          class="flex h-row min-w-0 items-center gap-2 border-t border-default px-3 text-muted transition-none hover:bg-elevated hover:text-highlighted"
+          class="flex h-row min-w-0 items-center gap-2 px-3 text-muted transition-none hover:bg-elevated hover:text-highlighted"
         >
           <img
             v-if="teamLogoSrc"
@@ -98,14 +100,14 @@ const fullName = computed(() =>
           <Icon v-else name="i-fluent-shield-24-regular" class="size-5 shrink-0" />
           <span class="truncate text-sm" translate="no">{{ player.team.name }}</span>
         </NuxtLink>
-        <p v-else class="flex h-row items-center border-t border-default px-3 text-sm text-muted">
+        <p v-else class="flex h-row items-center px-3 text-sm text-muted">
           {{ t("newsTag.noTeam") }}
         </p>
 
         <NuxtLink
           :to="href"
           v-bind="linkAttrs"
-          class="flex h-row items-center justify-between gap-2 border-t border-default px-3 text-sm font-medium text-muted transition-none hover:bg-elevated hover:text-highlighted"
+          class="flex h-row items-center justify-between gap-2 px-3 text-sm font-medium text-muted transition-none hover:bg-elevated hover:text-highlighted"
         >
           {{ t("newsTag.viewProfile") }}
           <Icon name="i-fluent-chevron-right-24-regular" class="size-4 shrink-0" />

@@ -149,7 +149,7 @@ const submit = async () => {
 <template>
   <div>
     <div class="mb-1 flex flex-row items-center justify-between">
-      <h2 class="text-base font-semibold">{{ t("page.teams.aliases.title") }}</h2>
+      <h2 class="text-base font-medium">{{ t("page.teams.aliases.title") }}</h2>
       <SButton
         icon="i-fluent-add-24-regular"
         size="sm"

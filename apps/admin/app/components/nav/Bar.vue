@@ -71,7 +71,7 @@ onKeyStroke("Escape", () => {
 
   <aside
     id="admin-nav"
-    class="fixed inset-y-0 left-0 z-50 hidden h-svh w-52 flex-col border-r border-default bg-default p-2 transition-transform duration-normal ease-emphasized motion-reduce:transition-none lg:pointer-fine:flex"
+    class="fixed inset-y-0 left-0 z-50 hidden h-svh w-52 flex-col rounded-e-overlay bg-muted p-2 transition-transform duration-normal ease-emphasized motion-reduce:transition-none lg:pointer-fine:flex"
     :class="navOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full'"
     :aria-hidden="!navOpen"
     @mouseenter="onNavEnter"
@@ -90,7 +90,7 @@ onKeyStroke("Escape", () => {
         decoding="async"
         class="size-8 bg-transparent"
       />
-      <span class="text-sm font-semibold tracking-tight">{{ $t("page.nav.admin") }}</span>
+      <span class="text-sm font-medium tracking-tight">{{ $t("page.nav.admin") }}</span>
     </SLink>
 
     <SScrollArea class="min-h-0 flex-1">

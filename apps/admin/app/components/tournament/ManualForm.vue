@@ -227,7 +227,7 @@ const toggleTeam = (teamId: string, checked: boolean) => {
     </SFormField>
 
     <SFormField v-if="modelValue.format !== '1v1'" :label="$t('page.tournaments.form.teams')">
-      <div class="flex flex-col gap-3 border border-default p-4">
+      <div class="flex flex-col gap-3 rounded-surface bg-muted p-4">
         <SInput
           v-model="teamSearch"
           class="w-full"

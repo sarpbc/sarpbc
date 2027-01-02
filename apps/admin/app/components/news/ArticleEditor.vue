@@ -464,7 +464,7 @@ onBeforeUnmount(() => {
 
 .article-editor :deep(:is(h1, h2, h3, h4, h5, h6)) {
   color: var(--sb-text-highlighted);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .article-editor :deep(h1) {
@@ -503,7 +503,7 @@ onBeforeUnmount(() => {
   overflow-x: auto;
   padding: 0.75rem 1rem;
   background: var(--sb-bg-muted);
-  box-shadow: inset 0 0 0 1px var(--sb-border);
+  border-radius: var(--sb-radius-surface);
   font-size: 0.875rem;
   line-height: 1.5rem;
   white-space: pre-wrap;
@@ -512,8 +512,8 @@ onBeforeUnmount(() => {
 .article-editor :deep(code) {
   display: inline-block;
   padding: 0.125rem 0.375rem;
+  border-radius: calc(var(--sb-radius-control) / 2);
   background: var(--sb-bg-muted);
-  box-shadow: inset 0 0 0 1px var(--sb-border);
   color: var(--sb-text-highlighted);
   font-family: ui-monospace, monospace;
   font-size: 0.875rem;
@@ -524,7 +524,6 @@ onBeforeUnmount(() => {
   display: inline;
   padding: 0;
   background: none;
-  box-shadow: none;
   color: inherit;
 }
 
@@ -548,6 +547,7 @@ onBeforeUnmount(() => {
 .article-editor :deep(img) {
   display: block;
   max-width: 100%;
+  border-radius: var(--sb-radius-surface);
 }
 
 .article-editor :deep(img.ProseMirror-selectednode) {

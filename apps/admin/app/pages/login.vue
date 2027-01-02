@@ -90,7 +90,7 @@ const socialLogin = async (provider: "google" | "twitch") => {
 
 <template>
   <div class="flex h-full w-full flex-col items-center justify-center">
-    <CrossCard class="p-4">
+    <div class="p-4">
       <div class="flex w-full flex-col items-center justify-center">
         <img
           src="/sarpbc.svg"
@@ -100,10 +100,10 @@ const socialLogin = async (provider: "google" | "twitch") => {
           decoding="async"
           class="size-12 bg-transparent"
         />
-        <h1 class="mt-2 w-fit text-2xl font-bold">
+        <h1 class="mt-2 w-fit text-2xl font-medium">
           {{ $t("page.authentication.login") }}
         </h1>
-        <p class="mt-2 mb-6 w-fit text-center text-sm font-light text-muted">
+        <p class="mt-2 mb-6 w-fit text-center text-sm text-muted">
           {{ $t("page.authentication.staffOnly") }}
         </p>
 
@@ -155,6 +155,6 @@ const socialLogin = async (provider: "google" | "twitch") => {
           />
         </form>
       </div>
-    </CrossCard>
+    </div>
   </div>
 </template>

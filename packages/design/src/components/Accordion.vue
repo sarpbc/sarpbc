@@ -46,11 +46,6 @@ const adapters = useDesignAdapters();
 @layer components {
   .sb-accordion {
     border-radius: var(--sb-radius-surface);
-    box-shadow: inset 0 0 0 var(--sb-outline-width) var(--sb-border);
-  }
-
-  .sb-accordion__item + .sb-accordion__item {
-    border-top: var(--sb-outline-width) solid var(--sb-border);
   }
 
   .sb-accordion__header {

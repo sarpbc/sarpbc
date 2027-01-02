@@ -69,11 +69,7 @@ const onFileChange = async (event: Event) => {
       @change="onFileChange"
     />
     <div v-if="imageUrl" class="flex flex-col gap-2">
-      <img
-        :src="imageUrl"
-        alt=""
-        class="max-h-40 w-full rounded-sm object-contain border border-default"
-      />
+      <img :src="imageUrl" alt="" class="max-h-40 w-full rounded-surface bg-muted object-contain" />
       <div class="flex flex-wrap gap-2">
         <SButton
           variant="secondary"

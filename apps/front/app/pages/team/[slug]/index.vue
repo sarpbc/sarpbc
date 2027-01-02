@@ -107,10 +107,10 @@ setBreadcrumbs(() =>
       <span class="sr-only">{{ t("page.team.slug.loadingTeam") }}</span>
       <HubCard class="flex w-full min-w-0 flex-col">
         <div class="flex min-h-row-stack w-full items-center gap-4 p-4 animate-pulse">
-          <div class="size-16 shrink-0 bg-elevated" />
+          <div class="size-16 shrink-0 rounded-surface bg-elevated" />
           <div class="flex flex-col gap-2">
-            <div class="h-6 w-48 bg-elevated" />
-            <div class="h-4 w-24 bg-elevated" />
+            <div class="h-6 w-48 rounded-control bg-elevated" />
+            <div class="h-4 w-24 rounded-control bg-elevated" />
           </div>
         </div>
         <div class="h-row border-t border-separator" />

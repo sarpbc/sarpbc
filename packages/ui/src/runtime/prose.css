@@ -98,6 +98,10 @@
       margin-block: 0;
     }
 
+    :scope img {
+      border-radius: var(--sb-radius-surface);
+    }
+
     :scope blockquote {
       padding-inline-start: 1rem;
       border-inline-start: 4px solid var(--sb-border-accented);
@@ -117,26 +121,27 @@
       border-collapse: separate;
     }
 
-    :scope thead {
-      background: var(--sb-bg-muted);
-    }
-
     :scope :is(th, td) {
       padding: 0.75rem 1rem;
-      border-inline-end: 1px solid var(--sb-border);
-      border-bottom: 1px solid var(--sb-border);
       font-size: 0.875rem;
       line-height: 1.25rem;
       text-align: start;
     }
 
-    :scope :is(th, td):first-child {
-      border-inline-start: 1px solid var(--sb-border);
+    :scope th {
+      background: var(--sb-bg-muted);
+      color: var(--sb-text-highlighted);
+      font-weight: 500;
     }
 
-    :scope th {
-      border-top: 1px solid var(--sb-border);
-      font-weight: 600;
+    :scope th:first-child {
+      border-start-start-radius: var(--sb-radius-surface);
+      border-end-start-radius: var(--sb-radius-surface);
+    }
+
+    :scope th:last-child {
+      border-start-end-radius: var(--sb-radius-surface);
+      border-end-end-radius: var(--sb-radius-surface);
     }
 
     :scope td {
@@ -146,8 +151,8 @@
     :scope code {
       display: inline-block;
       padding: 0.125rem 0.375rem;
+      border-radius: calc(var(--sb-radius-control) / 2);
       background: var(--sb-bg-muted);
-      box-shadow: inset 0 0 0 1px var(--sb-border);
       color: var(--sb-text-highlighted);
       font-family: var(--font-mono, ui-monospace, monospace);
       font-size: 0.875rem;
@@ -158,8 +163,8 @@
       overflow-x: auto;
       margin-block: 1.25rem;
       padding: 0.75rem 1rem;
+      border-radius: var(--sb-radius-surface);
       background: var(--sb-bg-muted);
-      box-shadow: inset 0 0 0 1px var(--sb-border);
       font-family: var(--font-mono, ui-monospace, monospace);
       font-size: 0.875rem;
       line-height: 1.5rem;
@@ -170,7 +175,6 @@
       display: inline;
       padding: 0;
       background: none;
-      box-shadow: none;
       color: inherit;
     }
   }

@@ -70,7 +70,7 @@ const handleEnablePickems = async (tournamentId: string) => {
           {{ $t("page.pickems.tournamentsCount", { count: total }) }}
         </p>
 
-        <div v-if="tournaments.length > 0" class="divide-y divide-default border-y border-default">
+        <div v-if="tournaments.length > 0" class="rounded-surface bg-muted px-4 py-1">
           <div
             v-for="tournament in tournaments"
             :key="tournament.id"

@@ -119,7 +119,7 @@ const ROW_CLASS =
         {{ t("page.tournaments.statsLinks.empty") }}
       </p>
 
-      <ul v-else class="divide-y divide-default border-y border-default">
+      <ul v-else class="rounded-surface bg-default px-3 py-1">
         <li v-for="player in unlinked" :key="keyOf(player)" :class="ROW_CLASS">
           <div class="flex min-w-0 flex-col">
             <span class="truncate text-highlighted">{{ player.name }}</span>
@@ -148,7 +148,7 @@ const ROW_CLASS =
       <div v-if="linked.length > 0" class="flex flex-col gap-1">
         <h4 class="text-sm font-medium">{{ t("page.tournaments.statsLinks.linkedTitle") }}</h4>
         <p class="text-sm text-muted">{{ t("page.tournaments.statsLinks.linkedHint") }}</p>
-        <ul class="divide-y divide-default border-y border-default">
+        <ul class="rounded-surface bg-default px-3 py-1">
           <li v-for="player in linked" :key="keyOf(player)" :class="ROW_CLASS">
             <div class="flex min-w-0 flex-col">
               <span class="truncate text-highlighted">

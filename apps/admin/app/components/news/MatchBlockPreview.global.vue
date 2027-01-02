@@ -65,7 +65,7 @@ const stateLabel = useMatchStateLabel(t, (beginAt) => dateFormatter.value.format
 </script>
 
 <template>
-  <div class="not-prose my-4 flex w-full min-w-0 flex-col border border-default bg-default">
+  <div class="not-prose my-4 flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-muted">
     <div
       v-if="status === 'pending' || status === 'idle'"
       class="flex flex-col gap-2 p-3"
@@ -88,7 +88,7 @@ const stateLabel = useMatchStateLabel(t, (beginAt) => dateFormatter.value.format
     </p>
 
     <template v-else>
-      <ul class="flex flex-col divide-y divide-default">
+      <ul class="flex flex-col py-1">
         <li
           v-for="item in data"
           :key="item.id"
@@ -105,10 +105,7 @@ const stateLabel = useMatchStateLabel(t, (beginAt) => dateFormatter.value.format
           </span>
         </li>
       </ul>
-      <p
-        v-if="data.some((item) => item.startgg)"
-        class="border-t border-default px-3 py-2 text-xs text-muted"
-      >
+      <p v-if="data.some((item) => item.startgg)" class="px-3 pb-2 text-xs text-muted">
         {{ t("newsTag.matchDataBy") }} start.gg
       </p>
     </template>

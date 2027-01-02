@@ -239,7 +239,7 @@ const onDeleted = async () => {
         @retry="refresh()"
       />
       <ClientOnly v-else>
-        <div class="flex flex-wrap items-center gap-2 border-b border-default px-4 py-2">
+        <div class="flex flex-wrap items-center gap-2 px-4 py-2">
           <SInput
             v-model="searchInput"
             icon="i-lucide-search"
@@ -298,7 +298,7 @@ const onDeleted = async () => {
         </STable>
         <div
           v-if="total > limit"
-          class="flex w-full flex-row items-center justify-between border-t border-default px-4 py-2"
+          class="flex w-full flex-row items-center justify-between px-4 py-2"
         >
           <span class="text-sm text-muted">
             {{ t("page.news.articlesCount", { count: total }) }}

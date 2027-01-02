@@ -42,6 +42,7 @@ const indexOf = (item: SlashItem) => items.value.indexOf(item);
   max-height: 20rem;
   overflow-y: auto;
   padding: 0.25rem;
+  border-radius: var(--sb-radius-overlay);
   background: var(--sb-bg);
   box-shadow:
     inset 0 0 0 1px var(--sb-border),
@@ -53,7 +54,7 @@ const indexOf = (item: SlashItem) => items.value.indexOf(item);
   padding: 0.375rem 0.375rem 0.25rem;
   color: var(--sb-text-highlighted);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .slash-menu__item {
@@ -63,6 +64,7 @@ const indexOf = (item: SlashItem) => items.value.indexOf(item);
   width: 100%;
   height: 1.75rem;
   padding: 0 0.375rem;
+  border-radius: var(--sb-radius-control);
   color: var(--sb-text);
   font-size: var(--sb-control-text);
   cursor: pointer;

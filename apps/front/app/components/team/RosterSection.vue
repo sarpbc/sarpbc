@@ -34,7 +34,7 @@ const headingId = "team-roster-title";
 
     <div
       v-else
-      class="flex flex-1 flex-col items-center justify-center gap-2 bg-muted py-8 px-4 text-center"
+      class="flex flex-1 flex-col items-center justify-center gap-2 rounded-surface bg-muted py-8 px-4 text-center"
     >
       <Icon name="i-fluent-people-team-24-regular" class="text-3xl text-muted" />
       <p class="text-sm text-muted text-pretty">
