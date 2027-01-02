@@ -1,14 +1,12 @@
 <script lang="ts">
 import { ref } from "vue";
 
-// WARNING: the cards rise in once per launch; coming back from a clip or the settings, they are already there.
 let firstVisit = true;
 
 const FILTERS = ["goal", "save", "assist"] as const;
 
 type Filter = (typeof FILTERS)[number];
 
-// WARNING: kept outside the component so the choices survive a visit to a clip or the settings.
 const view = ref("matches");
 const order = ref("newest");
 const kinds = ref<readonly Filter[]>(FILTERS);

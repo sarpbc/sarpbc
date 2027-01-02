@@ -38,13 +38,11 @@ export interface TeamLeague {
 }
 
 export interface RankingSources {
-  /** Events over by `to`, and not before `from`, that played 3v3 series from redistributable sources. */
   events: (from: Date, to: Date) => Promise<WindowEvent[]>;
   series: (eventIds: string[]) => Promise<EventSeries[]>;
   lineups: (eventIds: string[]) => Promise<EventPlayer[]>;
   stageRosters: (eventIds: string[]) => Promise<EventPlayer[]>;
   activeContracts: (from: Date) => Promise<ActiveContract[]>;
-  /** For each team, the league among `leagueSlugs` it entered last. */
   latestLeagues: (teamIds: string[], leagueSlugs: string[]) => Promise<TeamLeague[]>;
   teams: (ids: string[]) => Promise<(RankingTeam & { id: string })[]>;
   players: (ids: string[]) => Promise<(RankingPlayer & { id: string })[]>;

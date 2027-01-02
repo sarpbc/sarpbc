@@ -14,14 +14,12 @@ export default defineSitemapEventHandler(async (event) => {
   const kind = getRouterParam(event, "kind");
   const entries = await serverApiFetch<SitemapEntry[]>(`/sitemap/${kind}`);
 
-  // WARNING: without its name, an i18n entry is assigned to the locale sitemap and dropped from this one.
   const named = entries.map(({ path, lastmod }) => ({
     _sitemap: kind,
     lastmod: isNonEmptyString(lastmod) ? lastmod : undefined,
     path,
   }));
 
-  // WARNING: editorial pages exist in the content locales only; the other locales show the English body and canonicalise to it.
   if (kind === EDITORIAL_KIND) {
     return named.flatMap(({ path, ...entry }) =>
       CONTENT_LOCALES.map((locale) => ({

@@ -34,7 +34,6 @@ export const getEvents = async (query: TournamentListQuery) => {
   return { events: res.events, total: res.count };
 };
 
-/** Resolves `/tournaments/{segments}`, legacy stage ids included. A 404 resolves to null. */
 export const resolveTournamentPath = async (segments: readonly string[]) =>
   await nullOnNotFound(
     apiFetch<TournamentPathResponse>(

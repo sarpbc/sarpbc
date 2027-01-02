@@ -8,7 +8,6 @@ export interface DayGroup<T> {
   items: T[];
 }
 
-/** Items without a date go last in a group keyed `UNKNOWN_DAY_KEY`. */
 export const groupByDay = <T>(
   items: T[],
   getDate: (item: T) => Date | string | null | undefined,

@@ -169,7 +169,6 @@ export class MikroRosterProposalTransaction implements RosterProposalTransaction
     private readonly rosterChanged: Pick<RosterChangedPublisher, "publish">,
   ) {}
   async run<T>(work: (proposals: RosterProposalStore) => Promise<T>) {
-    // WARNING: roster services called inside the work join this transaction through the ORM context.
     const result = await this.em.transactional(async (tx) => {
       const written = await work(rosterProposalStore(tx, true));
       await tx.flush();

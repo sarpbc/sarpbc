@@ -42,11 +42,9 @@ pub enum SessionEvent {
     StatusChanged,
 }
 
-/// What the recorder shares with the rest of the application.
 pub struct SessionContext {
     pub ffmpeg: Arc<Ffmpeg>,
     pub notify: Box<dyn Fn(SessionEvent) + Send + Sync>,
-    /// Matches whose clips are still being cut.
     pub saving: AtomicUsize,
     pub settings: RwLock<Settings>,
     pub state: RwLock<RecorderState>,
@@ -135,7 +133,6 @@ fn save_clips(mut active: ActiveMatch, context: &SessionContext) -> Result<usize
                 .map_or(0.0, |moment| (moment.at - THUMBNAIL_BEFORE_MOMENT).max(0.0)),
         })?;
 
-        // WARNING: a cut starts on the key frame before the planned start, so the clip runs longer and its moments sit later.
         let duration = context.ffmpeg.duration(&video)?;
         let lead = (duration - planned).max(0.0);
         let moments: Vec<ClipMoment> = clip
@@ -446,7 +443,6 @@ impl Session {
     }
 }
 
-/// Records every match the game reports and saves its clips, until the feed closes.
 pub fn run(feed: Receiver<Feed>, context: Arc<SessionContext>) {
     let mut session = Session {
         active: None,

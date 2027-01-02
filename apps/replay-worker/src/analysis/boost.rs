@@ -1,6 +1,5 @@
 use super::geometry::Vec3;
 
-/// Positions of the six 100-boost pads of a standard soccar field.
 pub const BIG_PADS: [Vec3; 6] = [
     Vec3::new(-3072.0, -4096.0, 73.0),
     Vec3::new(3072.0, -4096.0, 73.0),
@@ -10,17 +9,14 @@ pub const BIG_PADS: [Vec3; 6] = [
     Vec3::new(3072.0, 4096.0, 73.0),
 ];
 
-/// Distance on the ground within which a collecting car took a big pad.
 pub const BIG_PAD_RADIUS: f32 = 350.0;
 
-/// The kind of pad a car collected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pickup {
     Small,
     Big,
 }
 
-/// Classifies a pickup from the collecting car's position.
 pub fn classify(car: Vec3) -> Pickup {
     if BIG_PADS
         .iter()
@@ -32,7 +28,6 @@ pub fn classify(car: Vec3) -> Pickup {
     }
 }
 
-/// Converts the replicated boost amount (0 to 255) to percent.
 pub fn percent(amount: u8) -> f32 {
     f32::from(amount) * 100.0 / 255.0
 }

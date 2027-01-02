@@ -7,10 +7,8 @@ import type { PrizeEntryPatch, ProposedPrizeEntry } from "./prize";
 import type { StreamInput } from "./stream";
 import type { TeamAliasInput, TeamLogoVariant } from "./team";
 
-/** A participation field the kept team received from the duplicate's participation in a shared stage. */
 export type TeamMergeCarry = "placement" | "roster" | "prize";
 
-/** A stage both merged teams played: the duplicate's participation folded into the kept team's. */
 export interface TeamMergeStage {
   tournamentId: string;
   carried: TeamMergeCarry[];
@@ -18,7 +16,6 @@ export interface TeamMergeStage {
   matches: number;
 }
 
-/** What a team merge moved from the duplicate's participations in shared stages. */
 export interface TeamMergeTransfer {
   stages: TeamMergeStage[];
 }
@@ -85,7 +82,6 @@ export type RosterChange =
       kind: "merge_teams";
       keptId: string;
       duplicateId: string;
-      /** Recorded when approved. */
       transfer?: TeamMergeTransfer;
     }
   | {
@@ -130,32 +126,26 @@ export type RosterChange =
       teamId: string;
       reason: string;
       mergeIntoTeamId?: string;
-      /** Recorded when approved with `mergeIntoTeamId`. */
       transfer?: TeamMergeTransfer;
     }
   | {
       kind: "delete_tournament";
       tournamentId: string;
       reason: string;
-      /** Computed when proposed; approval deletes what exists then. */
       summary: CompetitionDeletionSummary;
     }
   | {
       kind: "delete_event";
       eventId: string;
       reason: string;
-      /** Computed when proposed; approval deletes what exists then. */
       summary: CompetitionDeletionSummary;
     }
   | {
       kind: "link_pandascore";
-      /** The manual stage the sync found closest to the PandaScore tournament. */
       tournamentId: string;
       pandascoreId: number;
       pandascoreName: string;
-      /** Between 0 and 1. */
       confidence: number;
-      /** Every manual stage close enough to be proposed, best first. */
       candidates?: { tournamentId: string; confidence: number }[];
     };
 
@@ -168,7 +158,6 @@ export interface RosterProposal {
   change: RosterChange;
   sourceUrl: string;
   status: RosterProposalStatus;
-  /** Null when the PandaScore sync proposed it. */
   proposedById: string | null;
   reviewedById: string | null;
   reviewedAt: string | null;

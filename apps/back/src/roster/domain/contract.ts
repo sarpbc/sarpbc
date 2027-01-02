@@ -27,7 +27,6 @@ export class Contract {
     this.endDate = endDate;
     this.leaveSourceUrl = sourceUrl;
   }
-  /** An open contract stands for the current team, which only roster moves change. */
   assertFitsCareer(others: Contract[], currentTeamId: string | null) {
     if (this.endDate && this.endDate < this.startDate) {
       throw new InvalidInputError(

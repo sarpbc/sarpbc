@@ -5,7 +5,6 @@ export interface League {
   slug: string | null;
   url: string | null;
   imageUrl: string | null;
-  /** Public page the league's details were taken from. */
   sourceUrl: string | null;
 }
 

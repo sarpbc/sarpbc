@@ -59,13 +59,6 @@ const requireManual = async (scope: CompetitionWriteScope, id: string, duplicate
   return manual;
 };
 
-/**
- * Folds a stage PandaScore already imported into the manual stage it duplicates, before that
- * manual stage is linked. Each duplicate match that is a manual match gives it its attachments and
- * is removed, so the manual match claims its PandaScore id; the others move into the manual stage
- * with their PandaScore ids. The emptied duplicate goes, and its event when it holds nothing else,
- * which frees its slug. No PandaScore exclusion is recorded.
- */
 export const mergeDuplicateStage = async (
   scope: CompetitionWriteScope,
   duplicate: Tournament,

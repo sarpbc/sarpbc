@@ -23,7 +23,6 @@ export const useStaffTournaments = (
   const { data, pending, error, refresh } = useAsyncData(
     () => `staff-tournaments-${idRef.value}`,
     async () => ({
-      // WARNING: fetchedAt is captured with the fetch so server and client build identical results on hydration.
       fetchedAt: Date.now(),
       tournaments: idRef.value ? await getPlayerStaffTournaments(idRef.value) : [],
     }),

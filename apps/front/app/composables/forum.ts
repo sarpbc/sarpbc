@@ -17,7 +17,6 @@ const fetchRecentForumActivities = async () => {
 
 const sharedRecentForumActivities = createSharedServerLoad(fetchRecentForumActivities);
 
-/** Rendered on every SSR page: the server shares one response across requests. */
 export const getRecentForumActivities = async () =>
   import.meta.server ? await sharedRecentForumActivities() : await fetchRecentForumActivities();
 

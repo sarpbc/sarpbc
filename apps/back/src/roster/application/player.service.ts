@@ -262,7 +262,6 @@ export class PlayerService {
       const open = await openContracts(contracts, playerId);
       const closed = open.filter((contract) => contract.team.id === input.teamId);
 
-      // WARNING: players imported from PandaScore have a current team but no contract row.
       if (closed.length === 0 && player.team?.id !== input.teamId) {
         throw new InvalidInputError(`${player.name} is not on team "${input.teamId}"`);
       }

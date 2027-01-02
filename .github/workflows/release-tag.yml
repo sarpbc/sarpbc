@@ -2,7 +2,6 @@ name: Create Release Tag
 
 on:
   workflow_run:
-    # Must match the name of pr.yml and of its aggregate job (also read as check_name=CI below).
     workflows: [CI]
     types: [completed]
     branches: [main]

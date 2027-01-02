@@ -1,7 +1,6 @@
 import { HEATMAP_COLUMNS, HEATMAP_ROWS } from "@sarpbc/types";
 import type { Heatmap, StatsFilter } from "@sarpbc/types";
 
-/** The games a player heatmap covers: one stage, one event, or the career under a filter. */
 export type PlayerHeatmapScope = { stage: string } | { event: string } | { filter: StatsFilter };
 
 export const heatmapScopeKey = (scope: PlayerHeatmapScope) => {
@@ -50,7 +49,6 @@ const PEAK_QUANTILE = 0.99;
 const MIN_OPACITY = 0.1;
 const MAX_OPACITY = 1;
 
-/** Standard deviation of the blur applied to the rendered image, in SVG user units. */
 export const HEATMAP_BLUR = 0.35;
 
 const smoothCells = (cells: readonly number[], sigma: number) => {
@@ -107,10 +105,6 @@ const smoothstep = (value: number) => {
   return clamped * clamped * (3 - 2 * clamped);
 };
 
-/**
- * Renders a heatmap as a PNG data URL lying horizontally, the player's own goal on the left.
- * Browser only.
- */
 export const heatmapImage = (cells: readonly number[]) => {
   const smoothed = smoothCells(cells, SMOOTHING);
   const visited = smoothed.filter((value) => value > 0).toSorted((a, b) => a - b);

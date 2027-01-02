@@ -65,11 +65,6 @@ const propagateLowerFromLinks = (
   return changed;
 };
 
-/**
- * Double-elimination split: matches fed by a loser, and everything their winners feed, form the
- * lower bracket with the cross-bracket finals. Round names place matches whose feeder links are
- * missing, as PandaScore often leaves lower round 1 unlinked.
- */
 export const splitDoubleEliminationMatches = (matches: TournamentDetailMatch[]) => {
   const matchIds = new Set(matches.map((match) => match.id));
   const matchById = new Map(matches.map((match) => [match.id, match]));
@@ -237,11 +232,6 @@ const placeFinalRows = (
   }
 };
 
-/**
- * Lays the lower bracket one column after the first upper round, moves each upper round to the
- * column its losers drop into, so both finals line up, and puts the matches both brackets feed
- * after them, between the two bands.
- */
 export const buildUnifiedDoubleEliminationLayout = (
   upperMatches: TournamentDetailMatch[],
   lowerMatches: TournamentDetailMatch[],

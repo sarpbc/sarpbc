@@ -76,9 +76,6 @@ const highlight = (doc: ProseMirrorNode, { notes, activeId }: ReviewNotesView = 
   return { decorations, ranges } satisfies ReviewNotesState;
 };
 
-/**
- * Plain text of the current selection, in the form review notes anchor on.
- */
 export const selectionQuote = (state: EditorState) => {
   const { from, to } = state.selection;
   const { positions, text } = indexText(state.doc);
@@ -89,15 +86,9 @@ export const selectionQuote = (state: EditorState) => {
   return start === -1 ? "" : text.slice(start, end === -1 ? text.length : end).trim();
 };
 
-/**
- * Ids of the notes whose quoted passage is still in the document.
- */
 export const anchoredNoteIds = (state: EditorState) =>
   new Set(reviewNotesKey.getState(state)?.ranges.map(({ id }) => id));
 
-/**
- * Highlights the passages review notes quote, and reports a click on one.
- */
 export const ReviewNotes = Extension.create<{ onSelect: (id: string) => void }>({
   addProseMirrorPlugins() {
     const { onSelect } = this.options;
@@ -132,9 +123,6 @@ export const ReviewNotes = Extension.create<{ onSelect: (id: string) => void }>(
   name: "reviewNotes",
 });
 
-/**
- * Replaces the highlighted notes and the active one.
- */
 export const showReviewNotes = (state: EditorState, next: ReviewNotesView) => {
   const plugin = reviewNotesKey.get(state);
 

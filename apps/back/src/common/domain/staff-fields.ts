@@ -1,7 +1,6 @@
 import { parseDataSourceUrl } from "./data-source";
 import { InvalidInputError } from "./errors/invalid-input-error";
 
-/** A provider-synced entity remembers which of its fields staff corrected; the sync keeps those. */
 export interface StaffCorrected<Field extends string> {
   staffFields: Field[];
 }
@@ -23,7 +22,6 @@ const sameValue = (current: FieldValue, next: FieldValue) =>
     ? current.getTime() === next.getTime()
     : current === next;
 
-/** The source a correction of provider data records: the one sent, else the entity's recorded one. */
 export const correctionSource = (recorded: string | null, given: string | null | undefined) => {
   const url = given === undefined ? recorded : parseDataSourceUrl(given);
 
@@ -36,7 +34,6 @@ export const correctionSource = (recorded: string | null, given: string | null |
   return url;
 };
 
-/** Marks the provider values a patch changes as staff corrections, which require a source. */
 export const recordCorrection = <Field extends string>(
   entity: StaffCorrected<Field> & { sourceUrl: string | null },
   changes: readonly (readonly [Field, FieldValue, FieldValue | undefined])[],

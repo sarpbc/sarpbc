@@ -3,7 +3,6 @@ import { allocateSlug, eventSlug, stageSlug, toSlug } from "@sarpbc/utils";
 import { v4 } from "uuid";
 import { z } from "zod";
 
-// WARNING: frozen copy of the domain rules; keep this file free of app imports.
 const GENERIC_STAGE_NAMES = new Set([
   "playoffs",
   "group stage",

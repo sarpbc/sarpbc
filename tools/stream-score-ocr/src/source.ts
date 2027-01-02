@@ -2,7 +2,6 @@ import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { isLiquipediaSourceHost } from "@sarpbc/utils/source-host";
 import { readPpmFrames } from "./frame.ts";
-import type { Frame } from "./frame.ts";
 
 const URL_INPUT = /^[a-z][a-z0-9+.-]*:\/\//iu;
 
@@ -11,11 +10,6 @@ export interface SourceSettings {
   live: boolean;
   quality: string;
   intervalSeconds: number;
-}
-
-export interface TimedFrame {
-  t: number;
-  frame: Frame;
 }
 
 export const checkInput = (input: string, live: boolean) => {

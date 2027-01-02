@@ -48,7 +48,6 @@ export const MatchGameReplaySchema = defineEntity({
   uniques: [{ properties: ["ballchasingId"] }, { properties: ["game", "position"] }],
 });
 
-// WARNING: numeric keeps the figure Ballchasing sent and adds up exactly; a float column would make a rating depend on the order its games are read in.
 const ballchasingStat = (path: string) =>
   p
     .decimal("number")

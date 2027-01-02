@@ -63,7 +63,6 @@ const PREFETCHERS = new Map<
   ["tournaments-event-stage-matches", prefetchStageMatches],
 ]);
 
-/** Prefetches article, match and tournament pages, data and code, as soon as a link is hovered, touched or focused. */
 export default defineNuxtPlugin(() => {
   const router = useRouter();
   const { locale } = useNuxtApp().$i18n;

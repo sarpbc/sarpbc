@@ -27,7 +27,6 @@ const days = (dates: (Date | null)[]) =>
 
 const timeOf = (date: Date | null) => date?.getTime() ?? Number.POSITIVE_INFINITY;
 
-/** start.gg teams may play in a redistributable match; only the match and tournament source count. */
 export const isRedistributableMatch = (match: Match) =>
   isRedistributable(match.source) && isRedistributable(match.tournament.source);
 
@@ -131,7 +130,6 @@ export const mapLeague = (league: League) => ({
   url: league.url,
 });
 
-/** start.gg stages stay out of MCP reads. */
 export const mapEvent = ({ event, stages }: EventListing) => {
   const phases = stages
     .filter((stage) => isRedistributable(stage.source))
@@ -165,7 +163,6 @@ const mapTournamentParticipant = (participant: TournamentParticipant) => ({
     : null,
 });
 
-/** start.gg tournaments stay out of MCP responses, including write confirmations. */
 export const mapListedParticipants = (
   source: DataSource,
   participants: TournamentParticipant[],
@@ -180,7 +177,6 @@ export const mapListedParticipants = (
 export const mapMatchListResponse = (match: Match) => {
   const item = mapMatchListItem(match);
   const winnerId = match.winner?.id ?? null;
-  // WARNING: list queries do not populate the winner relation; participants carry the team names.
   const winner = match.participants.find((participant) => participant.id === winnerId);
 
   return {

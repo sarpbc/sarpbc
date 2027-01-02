@@ -43,7 +43,6 @@ const loadPage = async (kind: "schedule" | "results", offset: number) => {
   }
 };
 
-/** The schedule or results page at the route's `offset`. */
 export const useMatchListPage = (kind: "schedule" | "results") => {
   const route = useRoute();
   const offset = computed(() => parseRouteOffset(route.query.offset));

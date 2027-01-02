@@ -1,6 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
-/** Keeps the active tab of a scrolling tab list in view and reports which edges hide more tabs. */
 export const useTabOverflow = (
   listElement: () => HTMLElement | null | undefined,
   activeTab: () => string | undefined,

@@ -148,7 +148,6 @@ export interface CareerEventChoiceDefinition {
   id: string;
   delta: Partial<CareerStats>;
   destiny?: Partial<CareerDestinyLeanings>;
-  /** skipRegionals is 0-indexed from regional 1. */
   skipRegionals?: number;
   skipMajor?: boolean;
 }
@@ -219,7 +218,6 @@ export interface CareerResult {
   completedAt: string;
 }
 
-/** Roster slot occupied by the user. Not an NPC id. */
 export const USER_ROSTER_ID = "user";
 export const ROSTER_SIZE = 3;
 
@@ -250,16 +248,13 @@ export interface CareerWorldState {
   players: Record<string, CareerNpcPlayer>;
   freeAgentIds: string[];
   nextGeneratedId: number;
-  /** Frozen standings for the offseason and next-season intro. Rankings go live after split 1. */
   rankSnapshot: CareerRankSnapshotEntry[] | null;
-  /** Played split fields so NPC points stay fixed after ratings drift. */
   splitFields: CareerSplitFieldResult[];
 }
 
 export interface CareerState {
   id: string;
   phase: CareerPhase;
-  /** When phase is menu, Continue resumes this phase. */
   resumePhase: CareerPhase | null;
   onboardingStep: OnboardingStep;
   playerName: string;
@@ -300,7 +295,6 @@ export const MAJOR_QUALIFICATION_POINTS = 10;
 export const WORLDS_QUALIFICATION_RANK = 16;
 export const MIN_STAT = 0;
 
-/** Hard ceiling. 100 is reachable but gated to roughly 1 career in 1000. */
 export const MAX_STAT = 100;
 
 export const getPlayerAge = (season: number) => STARTING_AGE + season - 1;

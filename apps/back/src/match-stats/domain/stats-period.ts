@@ -5,7 +5,6 @@ export interface StatsRange {
   to: Date | null;
 }
 
-/** The games a stats query counts; a null field counts every one. */
 export interface StatsSelection {
   range: StatsRange;
   format: TournamentFormat | null;

@@ -66,7 +66,6 @@ const goBack = () => {
   }
 };
 
-// WARNING: both rankings sit beside the game, or below it on mobile, so they mount after the next paint to keep the tap that reveals them responsive.
 const rankingsReady = ref(false);
 
 const mountRankingsAfterPaint = () => {

@@ -114,7 +114,6 @@ const commentDeletion = (overrides: Partial<MatchCommentDeletion> = {}) => ({
   ...overrides,
 });
 
-/** Nothing is excluded unless a test says so; adding or lifting an exclusion is declared. */
 export const exclusionWriter = (overrides: Partial<PandascoreExclusionWriter> = {}) => ({
   add: unused,
   excluded: async () => false,

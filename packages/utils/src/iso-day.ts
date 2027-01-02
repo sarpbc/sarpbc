@@ -29,7 +29,6 @@ const zoneOffsetMs = (at: number, timeZone: string) => {
   return wallClock - Math.floor(at / 1000) * 1000;
 };
 
-/** The offset is read twice because the next midnight may sit on the other side of a DST change. */
 export const endOfIsoDayIn = (value: string, timeZone: string) => {
   const day = parseIsoDay(value);
 

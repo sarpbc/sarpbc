@@ -88,7 +88,6 @@ export class R2Service implements ObjectStorage {
     return { key, publicUrl: `${publicBaseUrl}/${key}`, uploadUrl };
   }
 
-  /** A time-limited link to read a private object, such as a stored replay file. */
   async createDownloadUrl(key: string, expiresIn: number) {
     const { client, bucket } = this.connect();
 
@@ -97,7 +96,6 @@ export class R2Service implements ObjectStorage {
     });
   }
 
-  /** A time-limited link to write `key` with `contentType`, outside the image prefixes. */
   async createUploadUrl(key: string, contentType: string, expiresIn: number) {
     const { client, bucket } = this.connect();
     const command = new PutObjectCommand({ Bucket: bucket, ContentType: contentType, Key: key });

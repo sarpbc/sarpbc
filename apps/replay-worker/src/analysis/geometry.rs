@@ -1,6 +1,5 @@
 use boxcars::Vector3f;
 
-/// A point or velocity in Unreal units.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Vec3 {
     pub x: f32,
@@ -34,10 +33,8 @@ impl From<Vector3f> for Vec3 {
 
 pub const BLUE: u8 = 0;
 
-/// Distance from the centre to each goal line.
 pub const GOAL_LINE_Y: f32 = 5120.0;
 
-/// The y coordinate seen from the team's side, so that its own goal is always at `-GOAL_LINE_Y`.
 pub fn own_y(team: u8, y: f32) -> f32 {
     if team == BLUE { y } else { -y }
 }

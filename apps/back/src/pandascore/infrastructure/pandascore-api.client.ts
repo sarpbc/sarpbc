@@ -151,7 +151,6 @@ export class PandascoreApiClient {
     const url = new URL(`${this.baseUrl}${path}`);
 
     for (const [key, value] of Object.entries(options.params ?? {})) {
-      // WARNING: PandaScore rejects `key[]=` with HTTP 500; use repeated keys.
       for (const item of [value].flat()) {
         url.searchParams.append(key, item);
       }

@@ -71,7 +71,6 @@ export interface MatchFields {
 }
 
 export interface ManualMatchInput extends Omit<MatchFields, "participantIds"> {
-  /** Participant on each side in side order, null for an empty side: at most two. */
   participantIds: (string | null)[];
   previousMatches?: BracketLinkInput[];
   sourceUrl?: string | null;
@@ -84,11 +83,9 @@ export interface EmptyBracketInput {
 
 export interface SyncedMatchInput extends MatchFields {
   pandascoreId: number;
-  /** The participant the provider says won by forfeit, or null when the match was played. */
   forfeitWinnerId: string | null;
   previousMatches?: { type: "winner" | "loser"; matchPandascoreId: number }[];
   officialStreams?: OfficialMatchStream[];
-  /** The manual match of the stage this PandaScore match turns out to be, when none has its id yet. */
   claimMatchId?: string;
 }
 
@@ -110,6 +107,5 @@ export interface TournamentListOptions {
   pickems?: boolean;
   activeOnly?: boolean;
   redistributableOnly?: boolean;
-  /** Keeps the stages whose event or event league name contains this text. */
   name?: string;
 }

@@ -16,7 +16,6 @@ export class SyncAllTournamentsUseCase {
     const known = await this.reads.knownPandascoreIds();
     const excluded = await this.exclusions.excludedIds();
 
-    // WARNING: upserts run in order; each may create the league, serie or event the next one reuses.
     const upserted = await mapSequentially(commands, async (command) => {
       if (known.has(command.pandascoreId) || isExcludedFromSync(excluded, command)) {
         return null;

@@ -64,7 +64,6 @@ const alt = computed(() =>
   decorative || !teamName ? "" : t("components.entity.teamLogo", { team: teamName }),
 );
 
-// WARNING: the server cannot know the theme stored in the browser and hydration does not patch src, so let CSS pick the variant.
 const variants = computed(() => {
   const light = resolveThemedLogoUrl(logo, "light");
   const dark = resolveThemedLogoUrl(logo, "dark");

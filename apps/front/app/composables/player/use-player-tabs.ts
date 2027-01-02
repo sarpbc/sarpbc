@@ -4,7 +4,6 @@ import { playerPath, playerStatsPath } from "@sarpbc/utils";
 
 const STATS_TAB_INDEX = 3;
 
-/** The profile tabs of a player, with the link to their stats page among them. */
 export const usePlayerTabs = (slug: MaybeRefOrGetter<string>, onStats = false) => {
   const { t } = useI18n();
   const localePath = useLocalePath();

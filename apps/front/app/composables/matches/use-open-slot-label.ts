@@ -1,6 +1,5 @@
 import { shortTeamName } from "~/utils/short-team-name";
 
-/** Label of a side without a participant: its two possible teams when known, otherwise TBD. */
 export const useOpenSlotLabel = () => {
   const { t } = useI18n();
 

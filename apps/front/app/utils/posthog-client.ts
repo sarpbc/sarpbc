@@ -14,7 +14,6 @@ let loading: Promise<PostHog | null> | null = null;
 let consentGranted = false;
 let tracingHost = "";
 
-// WARNING: `undefined` means the session is not hydrated yet, so the current identity is kept.
 let currentUser: PostHogUser | null | undefined;
 
 const autocapture: AutocaptureConfig = {
@@ -34,7 +33,6 @@ const applyIdentity = () => {
   }
 
   if (client.get_property("$user_state") === "identified") {
-    // WARNING: reset() restores the default opted-out consent state.
     client.reset();
     client.opt_in_capturing({ captureEventName: false });
   }
@@ -113,12 +111,10 @@ export const loadPostHogClient = async function loadPostHogClient(config: PostHo
       autocapture: false,
       before_send: (event) => (consentGranted ? sanitizePostHogEvent(event) : null),
       capture_dead_clicks: false,
-      // WARNING: exception messages can contain form values.
       capture_exceptions: false,
       capture_heatmaps: false,
       capture_pageleave: false,
       capture_pageview: false,
-      // WARNING: web vitals observers can only start at init, which already requires consent.
       capture_performance: { network_timing: false, web_vitals: true },
       defaults: "2026-08-30",
       disable_capture_url_hashes: true,

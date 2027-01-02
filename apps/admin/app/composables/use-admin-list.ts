@@ -7,7 +7,6 @@ interface AdminListRange {
   search: string;
 }
 
-/** A paginated staff list whose rows stay on screen while the next page loads. */
 export const useAdminList = <T>(
   key: string,
   fetchPage: (range: AdminListRange) => Promise<{ items: T[]; total: number }>,

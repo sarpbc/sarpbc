@@ -8,7 +8,6 @@ const { size = "md", value = null } = defineProps<{
   value?: string | null;
 }>();
 
-// WARNING: modifier glyphs depend on the platform, known only in the browser, so render after mount.
 const isMac = ref(false);
 
 onMounted(() => {

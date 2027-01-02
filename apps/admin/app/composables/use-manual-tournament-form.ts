@@ -4,7 +4,6 @@ import type { ManualTournamentInput } from "./tournaments";
 
 export interface ManualTournamentFormState {
   name: string;
-  /** Empty when creating the tournament with a new event of its own. */
   eventId: string;
   slug: string;
   tier: string;
@@ -55,7 +54,6 @@ export const tournamentToFormState = (tournament: TournamentDetail) =>
     tier: tournament.tier ?? "",
   }) satisfies ManualTournamentFormState;
 
-/** The slug belongs to the event, so it only applies while the tournament keeps its event. */
 export const editsEventSlug = (
   state: ManualTournamentFormState,
   original: TournamentDetail | null,
@@ -98,7 +96,6 @@ const sortedKey = (values: readonly string[]) => values.toSorted().join(",");
 
 const groupsKey = (groups: string[][]) => sortedKey(groups.map(sortedKey));
 
-/** Sends only the fields that changed, so an unchanged PandaScore value never counts as a correction. */
 export const buildSyncedTournamentPayload = (
   state: ManualTournamentFormState,
   original: TournamentDetail,

@@ -18,7 +18,6 @@ export const getPlayerFromSlug = async (slug: string) => {
   return player ?? null;
 };
 
-/** `start` filters by first letter, `search` by name. */
 export const getAllPlayers = async ({
   limit,
   offset = 0,

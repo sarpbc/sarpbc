@@ -1,4 +1,3 @@
-/** A match as reconciliation sees it: its sides are participant or team ids, in any order. */
 export interface ReconcilableMatch {
   id: string;
   name: string;
@@ -8,7 +7,6 @@ export interface ReconcilableMatch {
 
 type BracketSide = "upper" | "lower" | "grand";
 
-/** The round a match name states; a part the name leaves out is null and fits any round. */
 export interface RoundKey {
   bracket: BracketSide | null;
   round: string | null;
@@ -90,11 +88,6 @@ const pairKey = (sides: readonly string[]) => {
 const distance = (a: Date | null, b: Date | null) =>
   a === null || b === null ? Number.POSITIVE_INFINITY : Math.abs(a.getTime() - b.getTime());
 
-/**
- * Pairs each incoming match with the local match of the same two sides in the same round, the
- * closest in time when the teams met more than once. A local match is used at most once, and a
- * match without both sides is never paired.
- */
 export const pairMatches = (
   incoming: readonly ReconcilableMatch[],
   local: readonly ReconcilableMatch[],

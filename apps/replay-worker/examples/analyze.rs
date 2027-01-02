@@ -1,5 +1,3 @@
-//! Prints the analysis of a replay file: `cargo run --release --example analyze -- file.replay`.
-
 use std::time::Instant;
 
 fn main() {

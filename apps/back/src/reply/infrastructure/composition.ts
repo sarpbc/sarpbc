@@ -32,7 +32,6 @@ export const transactionalReplies = (em: EntityManager) =>
       }),
   }) satisfies ReplyTransaction;
 
-/** Runs inside the caller's transaction and never opens an independent unit of work. */
 export const replyDeletion = (em: EntityManager) => {
   const scope = replyWriteScope(em);
   const service = new ReplyService(scope.replies, { run: async (work) => await work(scope) });

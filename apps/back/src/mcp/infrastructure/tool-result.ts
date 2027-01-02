@@ -16,6 +16,5 @@ export const toolErrorResult = (message: string) => {
   return result;
 };
 
-/** Only application errors carry messages written for staff; anything else may leak internals. */
 export const extractErrorMessage = (cause: unknown) =>
   cause instanceof ApplicationError ? cause.message : INTERNAL_ERROR_MESSAGE;

@@ -10,7 +10,6 @@ use super::message::{Envelope, GameEvent, parse};
 
 const RETRY_DELAY: Duration = Duration::from_secs(3);
 
-/// What reaches the recorder: the game's feed, and the player asking to keep what just happened.
 pub enum Feed {
     ClipRequested,
     Connected,
@@ -18,7 +17,6 @@ pub enum Feed {
     Event(GameEvent),
 }
 
-/// Reads the game's Stats API socket for as long as the receiver lives, reconnecting whenever the game restarts.
 pub fn listen(port: impl Fn() -> Option<u16> + Send + 'static, feed: Sender<Feed>) {
     thread::spawn(move || {
         loop {
@@ -34,7 +32,6 @@ pub fn listen(port: impl Fn() -> Option<u16> + Send + 'static, feed: Sender<Feed
                 return;
             }
 
-            // WARNING: the game sends its JSON messages back to back with no delimiter, and stalls when nobody reads them.
             let messages =
                 Deserializer::from_reader(BufReader::new(stream)).into_iter::<Envelope>();
 

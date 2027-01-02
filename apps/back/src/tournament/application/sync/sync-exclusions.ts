@@ -4,7 +4,6 @@ import type { PandascoreExclusionQueries, PandascoreExclusionWriter } from "../p
 
 type ExcludedIds = Awaited<ReturnType<PandascoreExclusionQueries["excludedIds"]>>;
 
-/** The staff exclusion that keeps this provider tournament out, by its own id or its serie's. */
 export const syncExclusion = async (
   exclusions: Pick<PandascoreExclusionWriter, "excluded">,
   command: UpsertTournamentCommand,

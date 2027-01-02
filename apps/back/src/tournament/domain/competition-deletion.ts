@@ -17,13 +17,11 @@ export interface DeletionEvent {
   stages: DeletionStage[];
 }
 
-/** The rows one deletion removes: a stage, and its event when it was the last stage, or a whole event. */
 export interface DeletionPlan {
   name: string;
   eventId: string;
   stages: DeletionStage[];
   removesEvent: boolean;
-  /** The PandaScore ids the sync must not import again, with the name staff knew them by. */
   exclusions: (PandascoreExclusionRef & { name: string })[];
 }
 
@@ -32,7 +30,6 @@ const stageExclusions = (stages: readonly DeletionStage[]) =>
     pandascoreId === null ? [] : [{ kind: "tournament" as const, name, pandascoreId }],
   );
 
-/** The event goes with its last stage; its serie stays importable so its other stages can return. */
 export const stageDeletionPlan = (event: DeletionEvent, stageId: string) => {
   const stages = event.stages.filter(({ id }) => id === stageId);
 
@@ -59,7 +56,6 @@ export const eventDeletionPlan = (event: DeletionEvent) =>
     stages: event.stages,
   }) satisfies DeletionPlan;
 
-/** start.gg tournaments are not redistributed, so the MCP cannot propose deleting them. */
 export const assertDeletionProposable = (plan: DeletionPlan) => {
   if (plan.stages.some(({ source }) => !isRedistributable(source))) {
     throw new InvalidInputError("Deleting start.gg stages or events cannot be proposed");

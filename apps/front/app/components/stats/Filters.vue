@@ -68,7 +68,6 @@ const changeDay = (field: "since" | "until", event: Event) => {
 
   const { value } = event.target;
 
-  // WARNING: typing a year commits each digit (0002, 0020…), so a day before the game came out is not a choice yet.
   if (value === "" || value >= firstDay) {
     emit("change", { [field]: value || undefined });
   }

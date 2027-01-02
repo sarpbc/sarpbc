@@ -14,7 +14,6 @@ export interface ReplaySummary {
   rocketLeagueId: string | null;
   title: string;
   playedAt: Date | null;
-  /** Ballchasing keeps the uploader's local time when the replay carries no timezone. */
   playedAtHasTimezone: boolean;
   blue: ReplayTeam;
   orange: ReplayTeam;
@@ -38,7 +37,6 @@ export interface CandidateMatch {
   finished: boolean;
   numberOfGames: number | null;
   participants: CandidateParticipant[];
-  /** Series score by participant id; empty when the match has no recorded result. */
   scores: Map<string, number>;
   storedReplayIds: string[];
 }
@@ -382,10 +380,6 @@ export const firstReplay = (assignment: ReplayAssignment) => {
   }
 };
 
-/**
- * `stored` locates replays already saved, in any match; they are reported where they are and never
- * fetched, moved or renumbered. `excluded` holds replays staff removed; they count as absent.
- */
 export const assignReplays = (
   replays: readonly ReplaySummary[],
   matches: readonly CandidateMatch[],

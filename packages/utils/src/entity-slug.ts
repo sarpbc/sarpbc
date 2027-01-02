@@ -50,7 +50,6 @@ export const eventSlug = (name: string, year: number | null) => {
 
 export const stageSlug = (name: string) => toSlug(name) || "stage";
 
-/** Tournament paths read a UUID segment as a legacy stage id, so a slug must never look like one. */
 export const allocateSlug = async (
   base: string,
   isTaken: (slug: string) => boolean | Promise<boolean>,

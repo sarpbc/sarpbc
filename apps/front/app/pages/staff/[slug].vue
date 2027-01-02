@@ -20,7 +20,6 @@ const { data: staff, error: staffError } = await useAsyncData(
       return null;
     }
 
-    // WARNING: the Nuxt context is lost after the first await, and apiFetch needs it to read the runtime config.
     const contracts = await nuxtApp.runWithContext(() => getPlayerContracts(player.id));
 
     return { contracts, player };

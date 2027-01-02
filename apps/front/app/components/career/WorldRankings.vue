@@ -6,7 +6,6 @@ import type { RankedPlayer, RankedTeam } from "~/utils/career/simulation";
 
 const canHover = useMediaQuery("(hover: hover)");
 
-// WARNING: a tap never opens a tooltip, so touch screens skip one tooltip tree per row on each rankings update.
 const RankingHint: FunctionalComponent<{ text: string }> = (props, { slots }) =>
   canHover.value ? h(Tooltip, props, slots) : slots.default?.();
 

@@ -27,11 +27,9 @@ const sharedResultsSidebar = createSharedServerLoad(
   async () => await getMatchesResults({ limit: 8 }),
 );
 
-/** Rendered on every SSR page: the server shares one response across requests. */
 export const getSidebarUpcomingMatches = async () =>
   import.meta.server ? await sharedUpcomingSidebar() : await getUpcomingMatches({ limit: 10 });
 
-/** Rendered on every SSR page: the server shares one response across requests. */
 export const getSidebarMatchesResults = async () =>
   import.meta.server ? await sharedResultsSidebar() : await getMatchesResults({ limit: 8 });
 

@@ -47,10 +47,6 @@ export interface ClientRegistration {
   redirect_uris: string[];
 }
 
-/**
- * Better Auth refuses private-use redirect schemes such as `cursor://`, which desktop MCP
- * clients register. They are stored under a stand-in URI and restored in the response.
- */
 export const toValidatedRegistration = <T extends ClientRegistration>(body: T) => {
   const native = body.redirect_uris.some((uri) => {
     const url = parse(uri);

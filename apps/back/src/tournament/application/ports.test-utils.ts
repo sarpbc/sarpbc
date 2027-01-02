@@ -24,7 +24,6 @@ const NO_PARTICIPANT_REFERENCES: ParticipantReferences = {
 
 const NO_MATCH_REFERENCES: MatchReferences = { comments: 0, nextMatches: 0, picks: 0 };
 
-/** Tournament write port over in-memory state. Seed the public collections, assert on them after. */
 export const memoryTournamentWriter = () => {
   const tournaments = new Map<string, Tournament>();
   const leagues = new Map<string, League>();
@@ -82,7 +81,6 @@ export const memoryTournamentWriter = () => {
   };
 };
 
-/** Event write port over in-memory state. */
 export const memoryEventWriter = () => {
   const events = new Map<string, TournamentEvent>();
   const stagesByEvent = new Map<string, EventStage[]>();
@@ -110,7 +108,6 @@ export const memoryEventWriter = () => {
   };
 };
 
-/** Match write port over in-memory state. */
 export const memoryMatchWriter = () => {
   const matches = new Map<string, Match>();
   const summaries = new Map<string, TournamentSummary>();
@@ -171,7 +168,6 @@ export const recordingDiagnostics = () => {
   };
 };
 
-/** Cache that rejects after `failWith(error)`. */
 export const recordingCache = () => {
   const invalidated: string[] = [];
   let failure: Error | null = null;
@@ -191,7 +187,6 @@ export const recordingCache = () => {
   };
 };
 
-/** Event bus that rejects after `failWith(error)`. */
 export const recordingEvents = () => {
   const published: MatchDecided[] = [];
   let failure: Error | null = null;
@@ -211,6 +206,5 @@ export const recordingEvents = () => {
   };
 };
 
-/** Ports left out of `scope` reject on use, so a test only exercises what it declares. */
 export const transactionOver = (scope: Partial<CompetitionWriteScope>) =>
   ({ run: async (work) => await work(unusedScope(scope)) }) satisfies CompetitionTransaction;

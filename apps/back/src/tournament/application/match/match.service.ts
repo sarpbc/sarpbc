@@ -248,7 +248,6 @@ export class MatchService {
 
     return match;
   }
-  /** A forfeit is staff data, so it applies to PandaScore matches too. */
   async setForfeit(matchId: string, forfeitedById: string | null, sourceUrl?: string | null) {
     return await this.settled(
       await this.write(

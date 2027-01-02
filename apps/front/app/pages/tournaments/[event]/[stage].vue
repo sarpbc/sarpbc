@@ -24,7 +24,6 @@ const getRouteBaseName = useRouteBaseName();
 const { setPageSeo } = useSarpbcSeo();
 const { setBreadcrumbs, setJsonLd } = useStructuredData();
 
-// WARNING: keep a string, not the segments array: switching Overview and Matches must not refetch the stage.
 const stagePath = computed(() => `${String(route.params.event)}/${String(route.params.stage)}`);
 
 const {

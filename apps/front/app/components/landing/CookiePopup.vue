@@ -3,7 +3,6 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const { visible, close, setChoice, choice } = useCookieConsent();
 
-// WARNING: SWR HTML can contain the banner despite a saved browser choice.
 onMounted(() => {
   if (choice.value) {
     close();

@@ -29,7 +29,6 @@ const drawScaled = (
   context.drawImage(video, (target.width - width) / 2, (target.height - height) / 2, width, height);
 };
 
-/** Draws one video frame laid out as the export will lay it out. */
 export const drawFrame = (
   context: CanvasRenderingContext2D,
   video: HTMLVideoElement,

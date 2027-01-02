@@ -59,7 +59,6 @@ const rosterReferences = (em: EntityManager, others: RosterMergeParticipants) =>
     foldSharedStages: async (from, to) => await others.foldSharedStages(from, to),
     matchesBetween: async (teamId, otherTeamId) => await others.matchesBetween(teamId, otherTeamId),
     movePlayer: async (from, to) => {
-      // WARNING: free the unique PandaScore id before the kept player takes it in the same flush.
       await em.nativeUpdate(PlayerRow, { id: from }, { pandascoreId: null });
       await em.nativeUpdate(PlayerRow, { mergedInto: from }, { mergedInto: to });
       await mergeOpenContracts("player", from, to);

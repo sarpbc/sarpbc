@@ -31,7 +31,6 @@ const keepsFields = <Fields extends Record<string, z.ZodType>>(
   fields: Fields,
 ): described is Fields => Object.keys(fields).every((field) => field in described);
 
-/** The input fields of a REST DTO, with MCP descriptions added, so a tool never keeps a second copy of the DTO's rules. */
 export const describeFields = <Fields extends Record<string, z.ZodType>>(
   fields: Fields,
   descriptions: { [Field in keyof Fields]?: string },
@@ -54,7 +53,6 @@ export const describeFields = <Fields extends Record<string, z.ZodType>>(
   return described;
 };
 
-/** The one source URL rule of every MCP write: http(s), no credentials, never Liquipedia or BLAST.tv. */
 export const dataSourceUrlField = (description: string) =>
   z
     .string()

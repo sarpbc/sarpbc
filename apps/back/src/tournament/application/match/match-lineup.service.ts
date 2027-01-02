@@ -17,11 +17,6 @@ export interface MatchLineups {
   lineups: MatchLineup[];
 }
 
-export interface StandInMatch {
-  participantId: string;
-  match: Match;
-}
-
 export const lineupSource = (match: Pick<Match, "source" | "tournament">) =>
   isRedistributable(match.tournament.source)
     ? match.source

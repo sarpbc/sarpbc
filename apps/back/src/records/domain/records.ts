@@ -17,7 +17,6 @@ export interface Ranked<T> {
   value: number;
 }
 
-/** Best first, ties by name; equal values share the rank of the first of them (1, 2, 2, 4). */
 export const rankTop = <T>(candidates: Candidate<T>[], order: "most" | "fewest", size: number) => {
   const sign = order === "most" ? -1 : 1;
 
@@ -69,7 +68,6 @@ export interface WinStreak {
 const chronological = (a: DecidedSeries, b: DecidedSeries) =>
   a.endAt.getTime() - b.endAt.getTime() || a.order - b.order;
 
-/** Each team's longest run of consecutive series wins; the first run reaching that length stands. */
 export const longestWinStreaks = (series: DecidedSeries[]) => {
   const current = new Map<string, WinStreak>();
   const best = new Map<string, WinStreak>();
@@ -103,7 +101,6 @@ const DAY_MS = 86_400_000;
 
 const utc = ({ year, month, day }: CalendarDay) => Date.UTC(year, month - 1, day);
 
-/** Whole years and the days since the last birthday; a February 29 birthday falls on March 1. */
 export const ageOn = (birthday: CalendarDay, on: CalendarDay) => {
   const beforeBirthday =
     on.month < birthday.month || (on.month === birthday.month && on.day < birthday.day);

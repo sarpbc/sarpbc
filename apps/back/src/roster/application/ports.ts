@@ -108,7 +108,6 @@ export interface RosterTransaction {
   run: <T>(work: (scope: RosterWriteScope) => Promise<T>) => Promise<T>;
 }
 
-/** Roster owns the merge; every feature whose tables reference a player or team implements this for its rows. */
 export interface RosterReferenceMover {
   movePlayer: (fromId: string, toId: string) => Promise<void>;
   moveTeam: (fromId: string, toId: string) => Promise<void>;
@@ -123,7 +122,6 @@ export interface TeamMatchup {
   name: string;
 }
 
-/** Competition rules of a team merge: stages both teams played fold into the kept team. */
 export interface TeamParticipationMerge {
   matchesBetween: (teamId: string, otherTeamId: string) => Promise<TeamMatchup[]>;
   foldSharedStages: (fromId: string, toId: string) => Promise<TeamMergeTransfer>;

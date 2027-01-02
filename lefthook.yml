@@ -1,8 +1,5 @@
-# https://lefthook.dev/
-
 source_dir: scripts
 
-# Script jobs also run for empty commits and pushes without file changes.
 pre-commit:
   jobs:
     - name: branch-name

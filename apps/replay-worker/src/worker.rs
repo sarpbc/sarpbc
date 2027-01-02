@@ -1,5 +1,3 @@
-//! The claim, process and report cycle.
-
 use std::fmt;
 use std::time::{Duration, Instant};
 
@@ -8,22 +6,18 @@ use tokio::time::sleep;
 use crate::api::{ApiError, JobApi, Report};
 use crate::job::{Outcome, ReplaySource, Timings, process};
 
-/// Pauses before each new attempt at reporting a job to the API.
 pub const REPORT_RETRY_DELAYS: [Duration; 3] = [
     Duration::from_secs(2),
     Duration::from_secs(10),
     Duration::from_secs(30),
 ];
 
-/// What one cycle did.
 #[derive(Debug)]
 pub enum Step {
-    /// No job was waiting.
     Idle,
     Job(JobLog),
 }
 
-/// One log line per job.
 #[derive(Debug)]
 pub struct JobLog {
     pub job_id: String,
@@ -53,7 +47,6 @@ impl fmt::Display for JobLog {
     }
 }
 
-/// Claims one job, processes it and reports the outcome.
 pub async fn run_once(api: &impl JobApi, source: &impl ReplaySource) -> Result<Step, ApiError> {
     let Some(claim) = api.claim().await? else {
         return Ok(Step::Idle);

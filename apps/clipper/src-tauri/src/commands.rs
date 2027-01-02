@@ -91,7 +91,6 @@ pub fn delete_clip(app: State<App>, id: String) -> CommandResult<()> {
         .map_err(message)
 }
 
-/// Hands over the wording of the tray and the notifications, kept for the next start without a window.
 #[tauri::command]
 pub fn localize(app: State<App>, labels: Labels) -> CommandResult<()> {
     app.tray_open
@@ -172,7 +171,6 @@ fn export(handle: &AppHandle, app: &App, request: &ExportRequest) -> anyhow::Res
     Ok(output.to_string_lossy().into_owned())
 }
 
-/// Renders a clip for a platform and returns the path of the exported file.
 #[tauri::command(async)]
 pub fn export_clip(handle: AppHandle, request: ExportRequest) -> CommandResult<String> {
     export(&handle, &handle.state::<App>(), &request).map_err(message)
@@ -212,13 +210,11 @@ fn montage(handle: &AppHandle, app: &App, request: &MontageRequest) -> anyhow::R
     Ok(output.to_string_lossy().into_owned())
 }
 
-/// Joins clips in one video and returns the path of the exported file.
 #[tauri::command(async)]
 pub fn export_montage(handle: AppHandle, request: MontageRequest) -> CommandResult<String> {
     montage(&handle, &handle.state::<App>(), &request).map_err(message)
 }
 
-/// Puts a video on the clipboard as a file, ready to paste in a chat or a folder.
 #[tauri::command]
 pub fn copy_file(path: String) -> CommandResult<()> {
     let _clipboard = Clipboard::new_attempts(10).map_err(|error| error.to_string())?;

@@ -36,7 +36,6 @@ const workspace = mkdtempSync(path.join(tmpdir(), "clipper-ffmpeg-"));
 
 writeFileSync(path.join(workspace, "ffmpeg.zip"), archive);
 
-// WARNING: Git Bash puts GNU tar first on PATH, and only the Windows bsdtar reads zip archives.
 execFileSync(
   path.join(process.env.SystemRoot ?? "C:/Windows", "System32", "tar.exe"),
   ["-xf", "ffmpeg.zip", `${ARCHIVE}/bin/ffmpeg.exe`],
@@ -47,7 +46,6 @@ execFileSync(
 
 mkdirSync(path.dirname(target), { recursive: true });
 
-// WARNING: the temporary folder may sit on another drive than the repository, where a rename fails.
 copyFileSync(path.join(workspace, ARCHIVE, "bin", "ffmpeg.exe"), target);
 
 rmSync(workspace, { force: true, recursive: true });

@@ -99,23 +99,14 @@ const onClick = (event: MouseEvent) => {
 </template>
 
 <style scoped>
-/*
- * Three roles, one optional danger tone, three sizes. Each variant only
- * declares its fill, ink and ring; the shared rules apply hover, press and focus.
- */
 @layer components {
   .sb-button {
     --tone: var(--sb-primary);
-    /* Reset so state variables never leak in from an ancestor. */
     --fill: transparent;
     --fill-hover: initial;
     --ink: var(--sb-text);
     --ring: none;
 
-    /*
-     * Sizes change the height and side padding only; the text and icons stay
-     * the same, so a sm and a md button read as one family.
-     */
     display: inline-flex;
     flex-shrink: 0;
     gap: 0.375rem;
@@ -175,7 +166,6 @@ const onClick = (event: MouseEvent) => {
     padding: 0 0.875rem;
   }
 
-  /* An icon carries its own optical margin, so its side needs less padding. */
   .sb-button[data-leading] {
     padding-inline-start: 0.375rem;
   }

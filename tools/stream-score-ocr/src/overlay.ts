@@ -63,6 +63,5 @@ export const parseOverlay = (text: string) => overlaySchema.parse(JSON.parse(tex
 
 export const loadOverlay = async (path: string) => parseOverlay(await readFile(path, "utf-8"));
 
-/** Swaps the templates in the stored file's own key order, which the schema's sorted shape would lose. */
 export const overlayWithTemplates = (text: string, templates: readonly GlyphTemplate[]) =>
   `${JSON.stringify({ ...z.record(z.string(), z.unknown()).parse(JSON.parse(text)), templates }, null, 2)}\n`;

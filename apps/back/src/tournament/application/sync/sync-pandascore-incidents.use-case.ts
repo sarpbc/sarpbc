@@ -26,7 +26,6 @@ export class SyncPandascoreIncidentsUseCase {
       return;
     }
 
-    // WARNING: incidents are applied in feed order; later ones can depend on earlier ones.
     const failures = await mapSequentially(incidents, async (incident) => {
       try {
         const backfill =

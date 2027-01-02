@@ -1,6 +1,5 @@
 import type { CareerRegion } from "~/types/career";
 
-/** Fictional teams and player gamertags — no real orgs or players. */
 export interface CareerWorldTeam {
   id: string;
   name: string;

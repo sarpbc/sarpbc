@@ -13,7 +13,6 @@ export const getTransfers = async (query: {
 
 const LATEST_ROLES = ["active", "benched", "loaned", "coach"] satisfies ContractRole[];
 
-/** The latest moves of players and head coaches, optionally around one team. */
 export const useLatestTransfers = (team: () => string | undefined, limit: number) => {
   const { data, pending, error, refresh } = useLazyAsyncData(
     () => `latest-transfers-${team() ?? "all"}-${limit}`,

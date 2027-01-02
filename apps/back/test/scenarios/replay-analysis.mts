@@ -14,7 +14,6 @@ interface ReplayAnalysisContext {
   tournamentId: string;
   playerId: string;
   eventId: string;
-  /** The only stored replay so far, with a linked blue player named "KC Veteran". */
   ballchasingId: string;
 }
 
@@ -109,7 +108,6 @@ const verifyHeatmaps = async ({
   );
 };
 
-/** The replay worker's queue: leases, completion, failure, requeue and abandoned leases. */
 export const verifyReplayAnalysis = async ({
   orm,
   request,

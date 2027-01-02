@@ -1,6 +1,5 @@
 const normalizedHost = (hostname: string) => hostname.toLowerCase().replace(/\.$/u, "");
 
-/** Matches Liquipedia mirrors too, which republish its pages under other domains. */
 export const isLiquipediaSourceHost = (hostname: string) =>
   normalizedHost(hostname).includes("liquipedia");
 

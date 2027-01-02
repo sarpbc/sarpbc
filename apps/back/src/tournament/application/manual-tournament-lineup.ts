@@ -138,7 +138,6 @@ export const assertUpdatedLineup = async (
   });
 };
 
-/** Checks one team participant's roster before it is proposed or replaced. */
 export const assertParticipantRoster = async (
   writer: TournamentWriter,
   tournamentId: string,

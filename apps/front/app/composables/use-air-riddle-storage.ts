@@ -5,7 +5,6 @@ import { AirRiddleResultEnum } from "~/enums/airriddle-result.enum";
 
 const AIR_RIDDLE_STORAGE_KEY = "sarpbc:air-riddle";
 
-/** The API's calendar day: a new player is drawn at midnight in this zone. */
 export const AIR_RIDDLE_TIMEZONE = "Europe/Berlin";
 
 export const AIR_RIDDLE_MAX_ATTEMPTS = 6;
@@ -57,7 +56,6 @@ const storedStateSchema = z
 
 type AirRiddleStoredState = z.infer<typeof storedStateSchema>;
 
-// WARNING: the date key must match the API calendar day (Europe/Berlin).
 const getAirRiddleDateKey = () =>
   new Intl.DateTimeFormat("en-CA", {
     day: "2-digit",

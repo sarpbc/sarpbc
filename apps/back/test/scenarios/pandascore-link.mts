@@ -59,10 +59,6 @@ export interface PandascoreLinkContext {
   RequestContext: RequestContextType;
 }
 
-/**
- * Reproduces the Kick-Off duplicate: the sync imported a manual double elimination stage again
- * under a `-2` event; staff link the PandaScore id to the manual stage.
- */
 export const verifyPandascoreLink = async ({
   app,
   orm,

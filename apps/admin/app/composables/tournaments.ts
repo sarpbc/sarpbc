@@ -101,7 +101,6 @@ export const setMatchLineups = async (matchId: string, lineups: MatchLineupInput
     method: "PUT",
   });
 
-/** A manual league can share its name with a synced one, so synced options say where they come from. */
 export const leagueOptions = (leagues: League[], pandascoreLabel: string) =>
   leagues.map((league) => ({
     label: league.pandascoreId === null ? league.name : `${league.name} · ${pandascoreLabel}`,

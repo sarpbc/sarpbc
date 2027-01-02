@@ -15,7 +15,6 @@ export class Player {
   firstName: string | null = null;
   lastName: string | null = null;
   imageUrl: string | null = null;
-  /** PandaScore role (e.g. "Coach"); null for standard roster players. */
   role: string | null = null;
   contractRole: ContractRole | null = null;
   status: PlayerStatus = "active";

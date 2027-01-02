@@ -89,7 +89,6 @@ const startViewTransition = (event: MouseEvent) => {
 </template>
 
 <style>
-/* Scoped to the theme switch: route view transitions keep Nuxt's default root crossfade. */
 .theme-transition::view-transition-old(root),
 .theme-transition::view-transition-new(root) {
   animation: none;

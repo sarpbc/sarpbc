@@ -19,7 +19,6 @@ export const REPLY_POPULATE = [
   "match.tournament.event",
 ] as const;
 
-/** A reply whose target was removed has no page to link to. */
 export const REPLY_HAS_TARGET: Partial<Record<keyof ReplyTargetFields, { $ne: null }>>[] =
   Object.values(REPLY_TARGETS).map(({ field }) => ({ [field]: { $ne: null } }));
 

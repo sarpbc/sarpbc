@@ -6,7 +6,6 @@ export interface MatchTiming {
   endAt: Date | null;
 }
 
-/** PandaScore leaves some stages without an end date and some matches without an end time. */
 export const inferEndAt = (matches: readonly MatchTiming[]) => {
   if (!matches.some((match) => match.status === "finished")) {
     return null;

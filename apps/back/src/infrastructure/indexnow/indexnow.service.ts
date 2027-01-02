@@ -11,15 +11,10 @@ const MAX_URLS_PER_REQUEST = 10_000;
 export class IndexNowService {
   constructor(private readonly configService: ConfigService) {}
 
-  /** Notifications are sent only in production, with a configured key. */
   get enabled() {
     return this.configService.get<boolean>("production") === true && this.key !== "";
   }
 
-  /**
-   * Notifies search engines that each path changed, in each locale. A rejected request or a network
-   * failure is logged and resolves to false: it never fails the caller.
-   */
   async submit(paths: readonly string[], locales: readonly UiLocale[]) {
     if (!this.enabled || paths.length === 0) {
       return false;

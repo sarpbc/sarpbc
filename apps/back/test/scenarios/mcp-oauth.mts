@@ -17,7 +17,6 @@ const issuedTokens = z.object({
   scope: z.string(),
 });
 
-/** Registers an MCP client and runs the authorization code flow for the signed-in user. */
 export const issueMcpToken = async (request: Request, cookie: string, clientName: string) => {
   const registration = await request(
     "POST",

@@ -2,7 +2,6 @@ import type { EventGroup, EventStatsGroups } from "./ports";
 
 export class MemoryEventGroups implements EventStatsGroups {
   readonly groups: Map<string, string>;
-  /** What `awaitingStats` answers, per match id; `"*"` lists every awaiting event. */
   readonly awaiting = new Map<string, EventGroup[]>();
   readonly awaitingCalls: { since: Date; matchId?: string }[] = [];
 

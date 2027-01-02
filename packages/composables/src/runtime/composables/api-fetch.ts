@@ -39,7 +39,6 @@ const hasNodeRequest = (event: NuxtRequestEvent): event is NuxtRequestEvent & Se
 const apiBase = function apiBase() {
   const config = useRuntimeConfig();
 
-  // WARNING: apiBaseServer is a private key; reading it in the browser logs a Nuxt warning.
   const serverBase = import.meta.server ? config.apiBaseServer : undefined;
 
   return resolveApiBase(config.public.apiBase, serverBase, import.meta.server);
@@ -58,7 +57,6 @@ export const createApiClient = () =>
       let event: ServerRequest | undefined;
 
       try {
-        // WARNING: useRequestEvent throws when the Nuxt context is lost after an await; the request then goes out without the visitor cookie.
         const requestEvent = useRequestEvent();
         event =
           requestEvent !== undefined && hasNodeRequest(requestEvent) ? requestEvent : undefined;

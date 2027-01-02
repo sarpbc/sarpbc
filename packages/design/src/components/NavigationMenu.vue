@@ -45,7 +45,6 @@ const adapters = useDesignAdapters();
     align-items: stretch;
   }
 
-  /* Colors, hover and focus come from SLink; the menu adds its layout and active state. */
   .sb-nav__link {
     border-radius: var(--sb-radius-control);
     display: flex;

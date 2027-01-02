@@ -101,7 +101,6 @@ export interface MatchDetailResponse {
   lineups: MatchLineup[];
 }
 
-/** The detail endpoint serializes the stored match, so result participants are objects there. */
 export interface MatchDetailWire extends Omit<MatchDetailResponse, "match"> {
   match: Omit<Match, "results"> & { results: { participant: { id: string }; score: number }[] };
 }

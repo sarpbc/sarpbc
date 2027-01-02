@@ -4,10 +4,6 @@ import type { NamingStrategy } from "@mikro-orm/core";
 
 const PG_IDENTIFIER_LIMIT = 63;
 
-/**
- * Stable PostgreSQL identifiers for long auto-generated index/FK names.
- * Hashes the full UnderscoreNamingStrategy name when it would exceed 63 chars.
- */
 export class SarpbcNamingStrategy extends UnderscoreNamingStrategy {
   indexName(
     tableName: string,

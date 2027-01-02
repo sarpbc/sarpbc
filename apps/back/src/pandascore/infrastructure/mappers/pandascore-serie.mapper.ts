@@ -10,7 +10,6 @@ export const toUpsertSerieCommand = (dto: SerieDto) => ({
 const MERGED = /^Merged with (?<id>[0-9]+)$/u;
 const REPLACED = /^Replaced by (?<entity>serie|tournament) (?<id>[0-9]+)$/u;
 
-/** PandaScore deletion reasons: "Merged with <id>", "Replaced by serie|tournament <id>", "Model deleted". */
 export const parseProviderDeletion = ((reason) => {
   if (reason === null || reason === "") {
     return { kind: "deleted" };

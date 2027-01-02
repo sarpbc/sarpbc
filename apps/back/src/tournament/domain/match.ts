@@ -25,7 +25,6 @@ export interface BracketLink {
   slot: BracketSlot;
 }
 
-/** Empty side a bracket link feeds from an undecided match, with the two participants that can still take it. */
 export interface PendingSide {
   slot: BracketSlot;
   candidates: [TournamentParticipant, TournamentParticipant];
@@ -50,7 +49,6 @@ export interface TournamentSummary {
   pandascoreId: number | null;
   streams: Stream[];
   eventStreams: Stream[];
-  /** online, offline or online/offline. */
   type: string | null;
   country: string | null;
 }
@@ -95,7 +93,6 @@ export class Match {
   hasEnded() {
     return isMatchFinished(this);
   }
-  /** Match lists read `endAt` as the end marker, so a finished match must carry one, at most two hours after its start. */
   stampEnd(at: Date) {
     if (this.status !== "finished" || this.endAt !== null) {
       return;
@@ -104,7 +101,6 @@ export class Match {
     const latest = this.beginAt === null ? null : this.beginAt.getTime() + MAX_MATCH_DURATION_MS;
     this.endAt = latest !== null && latest < at.getTime() ? new Date(latest) : at;
   }
-  /** The opponent wins by the series default score; an unknown series length keeps the score. */
   declareForfeit(forfeiter: TournamentParticipant) {
     if (this.participants.length !== 2) {
       throw new InvalidInputError("Only a match between two participants can be forfeited");
@@ -137,7 +133,6 @@ export class Match {
   clearForfeit() {
     this.forfeitedBy = null;
   }
-  /** Called before every save: a forfeit only stands in a finished two-sided match the other side won. */
   dropBrokenForfeit() {
     const forfeiter = this.forfeitedBy;
 

@@ -122,7 +122,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # Version comes from package.json "packageManager" (do not pin here).
       - uses: pnpm/action-setup@v6.1.1
 
       - name: Setup Node.js
@@ -354,7 +353,6 @@ jobs:
       - name: Typecheck
         run: pnpm --filter clipper run typecheck
 
-      # The Rust crate embeds this build.
       - name: Build
         run: pnpm --filter clipper run build
 

@@ -141,7 +141,6 @@ const LINEUP = "case when part.team_id is null then part.id end";
 
 const TALLY_GROUP = `p.player_id, part.team_id, ${LINEUP}`;
 
-// WARNING: the overall row of a player counts each game once whatever the team, which the rows per team cannot add up to.
 const regularPlayers = (per: StatsGrouping) => {
   switch (per) {
     case "player": {
@@ -167,7 +166,6 @@ const count = z.coerce.number().int().nonnegative();
 
 const amount = z.coerce.number().nonnegative();
 
-// WARNING: these read the columns generated from ballchasing_stats; naming the object itself makes every row carry it through the joins and sorts.
 const RATED_ROW = `p.has_ballchasing_stats and p.seconds_played > 0
   and t.format = '${RATED_FORMAT}'`;
 
@@ -178,7 +176,6 @@ const GOAL_DIFFERENCE = `case when p.side = 'blue' then r.blue_goals - r.orange_
 
 const TEAM_KEY = "coalesce(part.team_id::text, part.id)";
 
-// WARNING: a real cast straight to numeric keeps 6 digits; through float8 it keeps the stored play time.
 const exact = (seconds: string) => `${seconds}::float8::numeric`;
 
 interface EventSelection {
@@ -202,7 +199,6 @@ const eventsOfPlayer = (playerId: string): EventSelection => ({
     where sp.player_id = ?`,
 });
 
-// WARNING: the selection's parameters bind before those of the query that reads team_strength.
 const teamStrength = (events: EventSelection | null) => `team_strength as (
   select event_id, team_key, sum(goal_difference) * 300 / sum(seconds) as goal_difference_rate
   from (
@@ -220,7 +216,6 @@ const OPPONENT_STRENGTH = `join tournament_participant opp on opp.id =
   left join team_strength os on os.event_id = t.event_id
     and os.team_key = coalesce(opp.team_id::text, opp.id)`;
 
-// WARNING: every sum here is an integer or a numeric, so it is exact; a float sum changes with the order Postgres reads the rows in.
 const RATING_COLUMNS = `coalesce(sum(${exact("p.seconds_played")}) ${RATED}, 0) as rated_seconds,
   coalesce(sum(p.goals) ${RATED}, 0) as rated_goals,
   coalesce(sum(p.assists) ${RATED}, 0) as rated_assists,

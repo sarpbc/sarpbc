@@ -373,7 +373,6 @@ export class CompetitionQueries implements TournamentQueries, MatchQueries {
       limit,
     );
   }
-  // WARNING: a narrow id query first; filtering the populated join directly makes Postgres join every match.
   private async latestFinished(where: FilterQuery<Match>, limit: number) {
     const page = await this.em.find(
       Match,

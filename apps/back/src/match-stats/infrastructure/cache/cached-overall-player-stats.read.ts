@@ -13,7 +13,6 @@ const keyOf = (
 
 const FRESH_SECONDS = 60;
 
-// WARNING: a leaderboard past FRESH_SECONDS is served once more while it is recomputed, so this bounds how old a response can be.
 const KEPT_SECONDS = 600;
 
 const counts = z.object({

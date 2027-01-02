@@ -28,15 +28,12 @@ export default defineNuxtModule({
     const resolver = createResolver(import.meta.url);
 
     const { resolve } = createRequire(import.meta.url);
-    // WARNING: point at single files, not the index: importing the index would bundle every component and inline its styles on every page.
     const design = path.posix.dirname(resolve("@sarpbc/design").replaceAll("\\", "/"));
     nuxt.options.css.unshift(resolve("@sarpbc/design/tokens.css"));
     nuxt.options.css.push(resolver.resolve("./runtime/prose.css"));
-    // WARNING: overlays render at the end of <body>; isolating the app keeps its z-indexes below them.
     nuxt.options.app.rootAttrs.class = [nuxt.options.app.rootAttrs.class, "isolate"]
       .filter(Boolean)
       .join(" ");
-    // WARNING: design styles sit in the `components` layer so app utilities win; declare the layer order first in <head> or preflight overrides them.
     nuxt.options.app.head.style ??= [];
     nuxt.options.app.head.style.unshift({
       innerHTML: "@layer theme, base, components, utilities;",
@@ -74,7 +71,6 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     nuxt.options.runtimeConfig.public.publicSiteUrl ??= "";
 
-    // WARNING: registered locales are added to the app's own, so only register the ones the app declares.
     const appLocales = new Set(
       (nuxt.options.i18n?.locales ?? []).map((locale) =>
         // oxlint-disable-next-line anti-slop/no-runtime-typeof -- @nuxtjs/i18n accepts a code or an object per locale
@@ -82,7 +78,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       ),
     );
 
-    // WARNING: @nuxtjs/i18n calls this hook while it sets up, so list this module before it.
     nuxt.hook("i18n:registerModule", (register) => {
       register({
         langDir: resolver.resolve("./runtime/locales"),

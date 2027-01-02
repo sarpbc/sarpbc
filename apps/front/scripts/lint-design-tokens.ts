@@ -190,7 +190,7 @@ const main = async () => {
   }
 
   console.error(
-    "\nSee apps/front/DESIGN.md. For a justified exception, put <!-- design-token: reason --> before the element or // design-token: reason above the line.",
+    "\nFor a justified exception, put <!-- design-token: reason --> before the element or // design-token: reason above the line.",
   );
   process.exit(1);
 };

@@ -304,7 +304,6 @@ const reviewOne = async (proposal: RosterProposal, action: ReviewAction) => {
   }
 };
 
-// WARNING: rejecting a proposal also rejects the pending ones that name what it would have created.
 const refreshAfterReject = async (action: ReviewAction) => {
   if (action === "reject") {
     await refresh();
@@ -317,7 +316,6 @@ const review = async (proposal: RosterProposal, action: ReviewAction) => {
   }
 };
 
-// WARNING: review sequentially, oldest first: a proposal may depend on an earlier one (a new team, then its contract).
 const reviewSelected = async (action: ReviewAction) => {
   if (bulkAction.value !== null) {
     return;

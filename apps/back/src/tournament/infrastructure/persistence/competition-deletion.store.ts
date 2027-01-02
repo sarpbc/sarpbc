@@ -34,7 +34,6 @@ const summaryRows = z.tuple([
   }),
 ]);
 
-// WARNING: `in ()` is a syntax error, so an empty list becomes `in (null)`, which matches nothing.
 const placeholders = (ids: readonly string[]) =>
   ids.length === 0 ? "null" : ids.map(() => "?").join(", ");
 

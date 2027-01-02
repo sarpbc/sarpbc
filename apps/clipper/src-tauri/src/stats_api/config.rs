@@ -10,7 +10,6 @@ const SEND_RATE: u32 = 10;
 
 pub const DEFAULT_PORT: u16 = 49123;
 
-/// Where Rocket League keeps the Stats API settings of the Windows user.
 pub fn config_path(documents: &Path) -> PathBuf {
     documents
         .join("My Games")
@@ -28,7 +27,6 @@ fn value_of<'a>(contents: &'a str, key: &str) -> Option<&'a str> {
     })
 }
 
-/// The port the game listens on, when the Stats API is switched on.
 pub fn enabled_port(contents: &str) -> Option<u16> {
     let rate: f64 = value_of(contents, SEND_RATE_KEY)?.parse().ok()?;
 
@@ -39,7 +37,6 @@ pub fn enabled_port(contents: &str) -> Option<u16> {
     })
 }
 
-/// The settings file with the Stats API switched on, or `None` when it already is.
 pub fn with_stats_enabled(contents: &str) -> Option<String> {
     if enabled_port(contents).is_some() {
         return None;
@@ -79,7 +76,6 @@ pub fn read_enabled_port(path: &Path) -> Option<u16> {
     enabled_port(&fs::read_to_string(path).ok()?)
 }
 
-/// Switches the Stats API on. Returns whether the file changed, which the game only reads at launch.
 pub fn enable(path: &Path) -> Result<bool> {
     let contents = fs::read_to_string(path).unwrap_or_default();
 

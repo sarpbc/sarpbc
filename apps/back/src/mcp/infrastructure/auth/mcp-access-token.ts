@@ -35,7 +35,6 @@ export class McpAccessTokenVerifier {
     this.urls = mcpOAuthUrls(config.getOrThrow<string>("api_url"));
   }
 
-  /** Accepts a token only while the client keeps the user's consent, so disconnecting revokes it. */
   async check(token: string) {
     const claims = accessClaims.safeParse(await this.verify(token));
 

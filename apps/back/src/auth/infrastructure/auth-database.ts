@@ -5,7 +5,6 @@ import { loadDatabaseEnv } from "../../infrastructure/config/env.validation";
 
 const AUTH_POOL_SIZE = 5;
 
-// WARNING: Better Auth needs its own pool; MikroORM's pool parses timestamptz as strings, which breaks session expiry checks.
 @Injectable()
 export class AuthDatabase implements OnApplicationShutdown {
   readonly pool: Pool;

@@ -102,7 +102,6 @@ export class ManualCatalogService {
       return league;
     });
   }
-  /** A league source is staff metadata, so it applies to PandaScore leagues too. */
   async setLeagueSource(id: string, sourceUrl: string | null) {
     return await this.transaction.run(async ({ tournaments }) => {
       const league = await requireLeague(tournaments, id);
@@ -193,7 +192,6 @@ export class ManualCatalogService {
 
     return await this.findEvent(id);
   }
-  /** An event source is staff metadata, so it applies to PandaScore events too. */
   async setEventSource(id: string, sourceUrl: string | null) {
     const stageIds = await this.transaction.run(async ({ events }) => {
       const event = await requireEvent(events, id);

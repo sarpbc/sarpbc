@@ -12,7 +12,6 @@ export const eventToFormState = (event: ManualEvent | null) => ({
   slug: event?.slug ?? "",
 });
 
-/** Sends only what changed so an update never trips the backend's "change at least one field". */
 export const buildEventPayload = (state: EventFormState, original: ManualEvent | null) => {
   const before = eventToFormState(original);
   const payload: EventInput = {};

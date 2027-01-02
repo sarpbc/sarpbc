@@ -24,7 +24,6 @@ const keepOpen = (event: Event) => {
 
 <template>
   <PopoverRoot v-model:open="open">
-    <!-- An anchor positions the content without toggling it (e.g. a search field). -->
     <PopoverAnchor v-if="$slots.anchor" as-child>
       <slot name="anchor" />
     </PopoverAnchor>
@@ -49,7 +48,6 @@ const keepOpen = (event: Event) => {
 </template>
 
 <style>
-/* Not scoped: Reka renders the content through a portal, which drops the scope attribute. */
 @layer components {
   .sb-popover {
     z-index: 50;

@@ -72,7 +72,6 @@ const mergeSerie = async (scope: CompetitionWriteScope, serieId: number, intoId:
     return { matches: [], stageIds };
   }
 
-  // WARNING: each placement derives its slug from the stages already in the target event, so order matters.
   await mapSequentially(stages, async (stage) => {
     const tournament = await scope.tournaments.load(stage.id);
 

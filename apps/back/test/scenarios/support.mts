@@ -53,7 +53,6 @@ export type Orm = InstanceType<typeof MikroORM>;
 
 export type RequestContextType = typeof RequestContext;
 
-/** UTF-16 code unit order, the order `Array.prototype.sort` uses by default. */
 export const byText = (a: string, b: string) => {
   if (a < b) {
     return -1;
@@ -64,7 +63,6 @@ export const byText = (a: string, b: string) => {
 
 export const byJoined = (a: unknown[], b: unknown[]) => byText(a.join(","), b.join(","));
 
-/** The stage a sync imported; a link left for staff review fails the scenario. */
 export const importedStage = <T,>(
   outcome: { kind: "imported"; tournament: T } | { kind: "proposed" },
 ) => {

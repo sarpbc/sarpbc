@@ -30,7 +30,6 @@ export class McpController {
       sessionIdGenerator: undefined,
     });
 
-    // WARNING: attach before handleRequest; on the stateless JSON path the response usually ends inside it.
     reply.raw.on("close", () => {
       void transport.close();
       void server.close();

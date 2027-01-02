@@ -1,7 +1,6 @@
 import type { TournamentEvent } from "../domain/tournament-event";
 import type { EventListing } from "./ports";
 
-/** Event read port over `listings`, falling back to events saved through the write port. */
 export const memoryEventQueries = (written: { events: Map<string, TournamentEvent> }) => {
   const listings: EventListing[] = [];
 

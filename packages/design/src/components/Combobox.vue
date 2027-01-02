@@ -123,7 +123,6 @@ const leading = computed(() => icon !== null);
 </template>
 
 <style>
-/* Not scoped: the list renders through a portal; its styles live in Select.vue (.sb-listbox). */
 @layer components {
   .sb-combobox {
     --focus-tone: var(--sb-primary);

@@ -6,7 +6,6 @@ export const useAuthHydrated = () => useState<boolean>("auth-hydrated", () => fa
 
 type ApiClient = ReturnType<typeof createApiClient>;
 
-/** Throws on request failure. Pass a client created in setup when called outside the Nuxt context. */
 export const fetchProfile = async (api: ApiClient = createApiClient()) => {
   const res = await api<{ user?: User }>("/user/profile");
 

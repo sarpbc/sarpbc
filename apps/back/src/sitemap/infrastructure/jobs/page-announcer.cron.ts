@@ -6,7 +6,6 @@ import { log } from "evlog";
 import { IndexNowService } from "../../../infrastructure/indexnow/indexnow.service";
 import { PageAnnouncerService } from "../../application/page-announcer.service";
 
-// WARNING: runs two minutes after each competition sync, which starts on the five-minute marks.
 const AFTER_EACH_SYNC = "0 2-59/5 * * * *";
 
 @Injectable()

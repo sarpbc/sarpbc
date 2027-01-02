@@ -6,7 +6,6 @@ export interface CompetitionSettlement {
   decidedMatchIds?: readonly string[];
 }
 
-/** Optional work after a committed write: a failure is reported and never undoes the write. */
 export class CompetitionAfterCommit {
   constructor(
     private readonly cache: CompetitionCache,

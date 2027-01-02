@@ -1,5 +1,4 @@
 # syntax=docker/dockerfile:1
-# Build context: the repository root.
 
 FROM rust:1.96-slim-bookworm AS build
 

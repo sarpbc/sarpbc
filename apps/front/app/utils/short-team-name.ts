@@ -1,4 +1,3 @@
-/** PandaScore names carry generic words; a name made only of them is kept whole. */
 export const shortTeamName = (name: string) => {
   const short = name
     .replaceAll(/\b(?:Esports?|Gaming|Team)\b/giu, "")

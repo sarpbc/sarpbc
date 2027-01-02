@@ -31,7 +31,6 @@ const AUDIO_LAG_AFTER_PADDING_FRAMES: u64 = 960;
 
 type HandlerError = Box<dyn std::error::Error + Send + Sync>;
 
-/// How much the encoder may spend on the picture.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Quality {
@@ -243,16 +242,13 @@ fn pump_audio(client: &AudioClient, shared: &Shared) -> Result<()> {
     Ok(())
 }
 
-/// Whether the window shows the game: minimized, it reports a few pixels, which the H.264 encoder refuses.
 pub fn is_on_screen(window: &Window) -> bool {
     window
         .height()
         .is_ok_and(|height| height as u32 >= SMALLEST_RECORDED_HEIGHT)
 }
 
-/// The Rocket League window, when the game is running and has one.
 pub fn find_game_window() -> Option<Window> {
-    // WARNING: the game's anti-cheat denies access to its process, so its name cannot be read; only the window title can.
     Window::enumerate().ok()?.into_iter().find(|window| {
         window
             .title()
@@ -260,7 +256,6 @@ pub fn find_game_window() -> Option<Window> {
     })
 }
 
-/// A window recording to an MP4 file: H.264 video with the window's own audio.
 pub struct Recording {
     audio: Option<JoinHandle<()>>,
     control: CaptureControl<Handler, HandlerError>,
@@ -285,7 +280,6 @@ impl Recording {
             .unwrap_or(DEFAULT_REFRESH_RATE);
         let frame_rate = frame_rate_for(refresh_rate, highest_frame_rate);
 
-        // WARNING: Windows hands frames over on screen refreshes, so the wait between two of them ends half a refresh early to land on the intended one.
         let frame_wait = Duration::from_micros(
             1_000_000 / u64::from(frame_rate) - 500_000 / u64::from(refresh_rate),
         );
@@ -350,7 +344,6 @@ impl Recording {
         })
     }
 
-    /// Seconds since the first recorded frame, which is the timeline of the file.
     pub fn position(&self) -> Option<f64> {
         self.shared
             .first_frame

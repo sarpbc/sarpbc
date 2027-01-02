@@ -16,7 +16,6 @@ const SHORTEST_CLIP: f64 = 2.0;
 pub enum MomentKind {
     EpicSave,
     Goal,
-    /// The player asked to keep what just happened.
     Manual,
     Save,
 }
@@ -51,7 +50,6 @@ pub struct TaggedGoal {
     pub tag: GoalTag,
 }
 
-/// Everything that happened during one recording, timed in seconds from its first frame.
 #[derive(Clone, Debug, Default)]
 pub struct MatchLog {
     pub duration: f64,
@@ -72,12 +70,9 @@ pub enum Scope {
 }
 
 pub struct PlanOptions {
-    /// Seconds kept after a goal or a save.
     pub after: f64,
-    /// Seconds kept before a goal or a save.
     pub before: f64,
     pub include_replay: bool,
-    /// Unknown when the game never showed whose car the camera follows; every play is kept then.
     pub local_player: Option<PlayerRef>,
     pub scope: Scope,
 }
@@ -86,7 +81,6 @@ pub struct PlanOptions {
 #[serde(rename_all = "camelCase")]
 pub struct ClipMoment {
     pub assister: Option<String>,
-    /// Seconds from the start of the clip.
     pub at: f64,
     pub kind: MomentKind,
     pub player: String,
@@ -102,7 +96,6 @@ pub struct ClipPlan {
     pub interest: u8,
     pub moments: Vec<ClipMoment>,
     pub overtime: bool,
-    /// The score once the clip is over.
     pub score: [u32; 2],
     pub start: f64,
 }
@@ -264,7 +257,6 @@ fn clip_of(window: Window, log: &MatchLog) -> Option<ClipPlan> {
     })
 }
 
-/// Chooses what to cut out of a recording: one clip per play, with chained plays kept together.
 pub fn plan(log: &MatchLog, options: &PlanOptions) -> Vec<ClipPlan> {
     let mut windows: Vec<Window> = log
         .moments

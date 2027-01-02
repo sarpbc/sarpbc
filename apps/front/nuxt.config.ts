@@ -20,14 +20,11 @@ const adminUrl = envOr(process.env.NUXT_PUBLIC_ADMIN_URL, "https://admin.sarpbc.
 
 const contentSwr = { swr: 300 } as const;
 
-// WARNING: not `swr`, which serves an expired page at any age; a page seen days ago would show days-old data to its next visitor.
 const dataCache = { cache: { maxAge: 60, swr: false } } as const;
 const CACHE_MAX_BYTES = 256 * 1024 * 1024;
 
-// WARNING: the driver keeps 1000 entries by default, whatever their size; payloads and redirects would evict pages long before the byte limit.
 const CACHE_MAX_ENTRIES = 20_000;
 
-// WARNING: `/` stays uncached: it redirects first visits by browser language, which a cached render cannot see. The other locales' homes never redirect.
 const [, ...PREFIXED_LOCALES] = UI_LOCALES;
 
 const DATA_PAGES = [
@@ -50,7 +47,6 @@ const DATA_PAGES = [
 
 const buildId = Date.now().toString(36);
 
-// WARNING: a chunk names the stylesheets of the chunks it loads, but its hash ignores those names; without the build id, a browser holding the chunk from the last deploy loads the last deploy's CSS over the new one.
 const renameChunksPerBuild = () => ({
   augmentChunkHash: ({ dynamicImports }: { dynamicImports: string[] }) =>
     dynamicImports.length > 0 ? buildId : undefined,
@@ -94,7 +90,6 @@ const localizedRouteRules = (rules: RouteRules) =>
     ),
   );
 
-// WARNING: keep in step with the pages that set `editorial` in their page meta; they canonicalise to a content locale.
 const EDITORIAL_PAGES = [
   "/about",
   "/contact",
@@ -202,9 +197,7 @@ export default defineNuxtConfig({
   },
 
   experimental: {
-    // WARNING: `true` leaves the data out of a cached page's HTML, so each first visit renders the page twice, once more for `_payload.json`.
     payloadExtraction: "client",
-    // WARNING: the server builds its route matcher once at startup, so no code may add routes at runtime.
     staticRoutes: true,
     viewTransition: true,
     webmcp: true,
@@ -278,7 +271,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    // WARNING: the prerendered messages URL carries a hash of every locale file, so a translation change gets a new URL.
     "/_i18n/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
     ...localizedRouteRules(Object.fromEntries(DATA_PAGES.map((path) => [path, dataCache]))),
     ...Object.fromEntries(PREFIXED_LOCALES.map((locale) => [`/${locale}`, dataCache])),
@@ -358,7 +350,6 @@ export default defineNuxtConfig({
         "@internationalized/date",
         "@vueuse/core",
         "zod",
-        // WARNING: MDC's own include list starts at `@nuxtjs/mdc`, which pnpm does not expose to this app, so these CommonJS deps would ship unbundled and fail with "does not provide an export named 'default'".
         "@nuxt/content > @nuxtjs/mdc > debug",
         "@nuxt/content > @nuxtjs/mdc > unified > extend",
       ],

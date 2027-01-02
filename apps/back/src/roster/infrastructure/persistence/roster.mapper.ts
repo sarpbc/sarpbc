@@ -41,7 +41,6 @@ type PlayerColumn =
   | "sourceUrl"
   | "staffFields";
 
-/** The scalar columns a team row stores; the merge redirect is a relation the store sets itself. */
 export const teamColumns = (model: Pick<TeamRow, TeamColumn>) => ({
   active: model.active,
   darkModeImageUrl: model.darkModeImageUrl,
@@ -59,7 +58,6 @@ export const teamColumns = (model: Pick<TeamRow, TeamColumn>) => ({
   staffFields: model.staffFields,
 });
 
-/** `contractRole` is a read-only formula column and is never written. */
 export const playerColumns = (model: Pick<PlayerRow, PlayerColumn>) => ({
   birthday: model.birthday,
   firstName: model.firstName,

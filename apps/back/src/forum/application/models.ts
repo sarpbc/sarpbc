@@ -54,8 +54,3 @@ export interface CreatePostInput {
   topicId: string;
   translations?: { locale: SupportedLocale; title: string; content: string }[];
 }
-
-export interface CreatedPost {
-  publicId: number;
-  slug: string;
-}
