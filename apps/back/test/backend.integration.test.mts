@@ -2646,7 +2646,10 @@ describe("backend integration", () => {
           work: (service: InstanceType<typeof RosterMergeService>) => Promise<T>,
         ) => await RequestContext.create(orm.em.fork(), async () => await work(merges));
 
-        const newTeam = async (name: string, props: { mergedInto?: string } = {}) =>
+        const newTeam = async (
+          name: string,
+          props: { mergedInto?: string; pandascoreId?: number } = {},
+        ) =>
           await insert((em, id) =>
             em.create(rosterRows.Team, { id, name, slug: slug(name), ...props }, { partial: true }),
           );
@@ -2864,7 +2867,7 @@ describe("backend integration", () => {
         assert.deepEqual(await members(sharedEntry), [kept], "no duplicate membership");
 
         const keeper = await newTeam("Reference Keeper");
-        const dropped = await newTeam("Reference Dropped");
+        const dropped = await newTeam("Reference Dropped", { pandascoreId: 77_002 });
         const opponent = await newTeam("Reference Opponent");
         const redirectedTeam = await newTeam("Reference Redirected Team", { mergedInto: dropped });
         const first = await newPlayer("Reference Squad One", { team: dropped });
@@ -2880,6 +2883,9 @@ describe("backend integration", () => {
 
         const teamRowResult = await teamRow(dropped);
         assert.equal(teamRowResult.active, false);
+        assert.equal(teamRowResult.pandascoreId, null);
+        const keeperRow = await teamRow(keeper);
+        assert.equal(keeperRow.pandascoreId, 77_002, "the kept team takes the freed PandaScore id");
         assert.equal(await redirectOf(rosterRows.Team, dropped), keeper);
         assert.equal(
           await redirectOf(rosterRows.Team, redirectedTeam),

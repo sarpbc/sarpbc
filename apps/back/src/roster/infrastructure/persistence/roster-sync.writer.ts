@@ -6,6 +6,7 @@ import { Player } from "./player.entity";
 import { Team } from "./team.entity";
 import {
   availablePlayerSlug,
+  availableTeamSlug,
   findAliasedPandascoreTeam,
   findPandascorePlayer,
   findPandascoreTeam,
@@ -43,7 +44,7 @@ export class RosterSyncWriter {
 
     if (!existing) {
       row.id = v4();
-      row.slug = input.slug;
+      row.slug = await availableTeamSlug(this.em, input.pandascoreId, input.slug);
     }
 
     this.teams.set(key, row);

@@ -669,7 +669,7 @@
           "keyName": "contract_open_player_team_idx",
           "primary": false,
           "unique": false,
-          "where": "\"end_date\" is null"
+          "where": "end_date IS NULL"
         },
         {
           "columnNames": ["id"],
@@ -876,7 +876,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": 255,
           "precision": null,
           "scale": null,
@@ -905,6 +905,14 @@
         }
       },
       "indexes": [
+        {
+          "columnNames": ["image_id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "image_image_id_unique",
+          "primary": false,
+          "unique": true
+        },
         {
           "columnNames": ["id"],
           "composite": false,
@@ -2015,7 +2023,7 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "decimal",
-          "generated": "((ballchasing_stats #>> '{demo,taken}')::numeric) stored"
+          "generated": "((ballchasing_stats #>> '{demo,taken}'::text[]))::numeric stored"
         },
         "ballchasing_goals_conceded_as_last_defender": {
           "name": "ballchasing_goals_conceded_as_last_defender",
@@ -2033,7 +2041,7 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "decimal",
-          "generated": "((ballchasing_stats #>> '{positioning,goals_against_while_last_defender}')::numeric) stored"
+          "generated": "((ballchasing_stats #>> '{positioning,goals_against_while_last_defender}'::text[]))::numeric stored"
         },
         "ballchasing_seconds_behind_ball": {
           "name": "ballchasing_seconds_behind_ball",
@@ -2051,7 +2059,7 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "decimal",
-          "generated": "((ballchasing_stats #>> '{positioning,time_behind_ball}')::numeric) stored"
+          "generated": "((ballchasing_stats #>> '{positioning,time_behind_ball}'::text[]))::numeric stored"
         },
         "ballchasing_seconds_offensive_third": {
           "name": "ballchasing_seconds_offensive_third",
@@ -2069,7 +2077,7 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "decimal",
-          "generated": "((ballchasing_stats #>> '{positioning,time_offensive_third}')::numeric) stored"
+          "generated": "((ballchasing_stats #>> '{positioning,time_offensive_third}'::text[]))::numeric stored"
         },
         "ballchasing_small_pads_stolen": {
           "name": "ballchasing_small_pads_stolen",
@@ -2087,7 +2095,7 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "decimal",
-          "generated": "((ballchasing_stats #>> '{boost,count_stolen_small}')::numeric) stored"
+          "generated": "((ballchasing_stats #>> '{boost,count_stolen_small}'::text[]))::numeric stored"
         },
         "ballchasing_stats": {
           "name": "ballchasing_stats",
@@ -2190,7 +2198,7 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "boolean",
-          "generated": "(ballchasing_stats is not null) stored"
+          "generated": "(ballchasing_stats IS NOT NULL) stored"
         },
         "heatmap": {
           "name": "heatmap",
@@ -2773,7 +2781,8 @@
           "constraint": true,
           "keyName": "match_game_replay_game_id_position_unique",
           "primary": false,
-          "unique": true
+          "unique": true,
+          "expression": "CREATE UNIQUE INDEX match_game_replay_game_id_position_unique ON public.match_game_replay USING btree (game_id, \"position\")"
         },
         {
           "columnNames": ["id"],
@@ -3745,6 +3754,102 @@
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "updateRule": "cascade"
+        }
+      },
+      "comment": null
+    },
+    {
+      "name": "news_mention",
+      "schema": "public",
+      "columns": {
+        "article_id": {
+          "name": "article_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": ["player", "team", "tournament"],
+          "mappedType": "enum"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["kind", "slug"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "news_mention_kind_slug_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["article_id", "kind", "slug"],
+          "composite": true,
+          "constraint": true,
+          "keyName": "news_mention_pkey",
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "news_mention_kind_check",
+          "expression": "\"kind\" in ('player', 'team', 'tournament')",
+          "definition": "check (\"kind\" in ('player', 'team', 'tournament'))",
+          "columnName": "kind"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "news_mention_article_id_foreign": {
+          "columnNames": ["article_id"],
+          "constraintName": "news_mention_article_id_foreign",
+          "localTableName": "public.news_mention",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.news_article",
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
         }
       },
       "comment": null
@@ -6900,7 +7005,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": 255,
           "precision": null,
           "scale": null,
@@ -7024,10 +7129,10 @@
         {
           "columnNames": ["slug"],
           "composite": false,
-          "constraint": false,
-          "keyName": "player_slug_index",
+          "constraint": true,
+          "keyName": "player_slug_unique",
           "primary": false,
-          "unique": false
+          "unique": true
         },
         {
           "columnNames": ["team_id"],
@@ -7774,7 +7879,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -7826,6 +7931,14 @@
           "constraint": true,
           "keyName": "post_translation_pkey",
           "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": ["post_id", "locale"],
+          "composite": true,
+          "constraint": true,
+          "keyName": "post_translation_post_id_locale_unique",
+          "primary": false,
           "unique": true
         }
       ],
@@ -8936,7 +9049,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -8992,10 +9105,10 @@
         {
           "columnNames": ["reply_id", "reporter_id"],
           "composite": true,
-          "constraint": false,
-          "keyName": "reply_report_reply_id_reporter_id_index",
+          "constraint": true,
+          "keyName": "reply_report_reply_id_reporter_id_unique",
           "primary": false,
-          "unique": false
+          "unique": true
         }
       ],
       "checks": [],
@@ -9584,7 +9697,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": true,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -9601,7 +9714,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": 255,
           "precision": null,
           "scale": null,
@@ -9673,6 +9786,14 @@
           "unique": false
         },
         {
+          "columnNames": ["pandascore_id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "team_pandascore_id_unique",
+          "primary": false,
+          "unique": true
+        },
+        {
           "columnNames": ["id"],
           "composite": false,
           "constraint": true,
@@ -9683,10 +9804,10 @@
         {
           "columnNames": ["slug"],
           "composite": false,
-          "constraint": false,
-          "keyName": "team_slug_index",
+          "constraint": true,
+          "keyName": "team_slug_unique",
           "primary": false,
-          "unique": false
+          "unique": true
         }
       ],
       "checks": [],

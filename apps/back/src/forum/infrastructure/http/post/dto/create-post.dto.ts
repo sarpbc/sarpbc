@@ -15,6 +15,11 @@ export const CreatePostDto = z.strictObject({
         title: z.string().min(1).max(POST_TITLE_MAX_LENGTH),
       }),
     )
+    .refine(
+      (translations) =>
+        new Set(translations.map(({ locale }) => locale)).size === translations.length,
+      "A post has one translation per locale.",
+    )
     .optional(),
 });
 

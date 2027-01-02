@@ -89,3 +89,12 @@ export const availablePlayerSlug = async (
 
   return taken ? `${slug}-${pandascoreId}` : slug;
 };
+
+export const availableTeamSlug = async (
+  em: Pick<EntityManager, "findOne">,
+  pandascoreId: number | undefined,
+  slug: string,
+) =>
+  pandascoreId !== undefined && (await em.findOne(Team, { slug }))
+    ? `${slug}-${pandascoreId}`
+    : slug;

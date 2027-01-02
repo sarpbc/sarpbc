@@ -113,6 +113,7 @@ describe("native Nest Zod validation over Fastify", () => {
       [
         [{ ...translation, author: "staff" }],
         [{ ...translation, locale: "de-DE" }],
+        [translation, translation],
         translation,
       ].map(
         async (translations) =>

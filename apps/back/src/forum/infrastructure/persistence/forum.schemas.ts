@@ -68,4 +68,5 @@ export const PostTranslationSchema = defineEntity({
       .nullable()
       .onUpdate(() => new Date()),
   },
+  uniques: [{ properties: ["post", "locale"] }],
 });
