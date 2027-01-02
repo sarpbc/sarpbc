@@ -235,6 +235,17 @@ jobs:
       - name: Start the stack
         run: docker compose -f docker-compose.boot.yml up --wait --no-build
 
+      - name: Check that no stylesheet blocks rendering
+        run: |
+          for page in / /matches /stats/players /about; do
+            html=$(curl --fail --silent --show-error "http://localhost:4000$page")
+            blocking=$(grep -oiE '<link[^>]*stylesheet[^>]*>' <<< "$html" | grep -viE ' disabled' || true)
+            if [ -n "$blocking" ]; then
+              echo "::error::$page has render-blocking stylesheets: $blocking"
+              exit 1
+            fi
+          done
+
       - name: Container logs
         if: always()
         run: docker compose -f docker-compose.boot.yml logs --no-color

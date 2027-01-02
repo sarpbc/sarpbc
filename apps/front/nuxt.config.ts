@@ -205,6 +205,10 @@ export default defineNuxtConfig({
     writeEarlyHints: false,
   },
 
+  features: {
+    inlineStyles: true,
+  },
+
   fonts: {
     defaults: {
       weights: [400, 500, 600, 700],
