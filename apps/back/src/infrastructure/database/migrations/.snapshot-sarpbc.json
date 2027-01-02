@@ -474,7 +474,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "bracket_link_match_id_foreign": {
           "columnNames": ["match_id"],
@@ -493,6 +501,43 @@
           "updateRule": "cascade"
         }
       },
+      "comment": null
+    },
+    {
+      "name": "content_change",
+      "schema": "public",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "content_change_pkey",
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "triggers": [],
+      "foreignKeys": {},
       "comment": null
     },
     {
@@ -704,7 +749,15 @@
           "columnName": "role"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "contract_player_id_foreign": {
           "columnNames": ["player_id"],
@@ -1277,7 +1330,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },
@@ -1686,7 +1747,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_forfeited_by_id_foreign": {
           "columnNames": ["forfeited_by_id"],
@@ -1851,7 +1920,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_game_blue_participant_id_foreign": {
           "columnNames": ["blue_participant_id"],
@@ -2602,7 +2679,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_game_player_player_id_foreign": {
           "columnNames": ["player_id"],
@@ -2794,7 +2879,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_game_replay_game_id_foreign": {
           "columnNames": ["game_id"],
@@ -2925,7 +3018,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_lineup_player_match_id_foreign": {
           "columnNames": ["match_id"],
@@ -3040,7 +3141,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_participants_match_id_foreign": {
           "columnNames": ["match_id"],
@@ -3155,7 +3264,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "match_result_match_id_foreign": {
           "columnNames": ["match_id"],
@@ -3745,7 +3862,15 @@
           "columnName": "type"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "news_article_author_id_foreign": {
           "columnNames": ["author_id"],
@@ -3840,7 +3965,15 @@
           "columnName": "kind"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "news_mention_article_id_foreign": {
           "columnNames": ["article_id"],
@@ -4110,7 +4243,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },
@@ -6496,7 +6637,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "on_this_day_fact_match_id_foreign": {
           "columnNames": ["match_id"],
@@ -7151,7 +7300,15 @@
           "columnName": "status"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "player_merged_into_id_foreign": {
           "columnNames": ["merged_into_id"],
@@ -7338,7 +7495,15 @@
           "columnName": "award_type"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "player_award_participant_id_foreign": {
           "columnNames": ["participant_id"],
@@ -7459,7 +7624,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "player_photo_player_id_foreign": {
           "columnNames": ["player_id"],
@@ -7572,7 +7745,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "player_platform_link_player_id_foreign": {
           "columnNames": ["player_id"],
@@ -7779,7 +7960,15 @@
           "columnName": "post_type"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "post_author_id_foreign": {
           "columnNames": ["author_id"],
@@ -7943,7 +8132,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "post_translation_post_id_foreign": {
           "columnNames": ["post_id"],
@@ -8031,7 +8228,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },
@@ -8118,7 +8323,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "ranking_event_category_id_foreign": {
           "columnNames": ["category_id"],
@@ -8310,7 +8523,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },
@@ -8799,7 +9020,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "reply_author_id_foreign": {
           "columnNames": ["author_id"],
@@ -9811,7 +10040,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "team_merged_into_id_foreign": {
           "columnNames": ["merged_into_id"],
@@ -10018,7 +10255,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "team_alias_team_id_foreign": {
           "columnNames": ["team_id"],
@@ -10133,7 +10378,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },
@@ -10602,7 +10855,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "tournament_event_id_foreign": {
           "columnNames": ["event_id"],
@@ -10835,7 +11096,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "tournament_event_league_id_foreign": {
           "columnNames": ["league_id"],
@@ -11000,7 +11269,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "tournament_participant_team_id_foreign": {
           "columnNames": ["team_id"],
@@ -11079,7 +11356,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "tournament_participant_players_foreign_tournament_part_5cea64eb": {
           "columnNames": ["tournament_participant_id"],
@@ -11270,7 +11555,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "tournament_prize_team_id_foreign": {
           "columnNames": ["team_id"],
@@ -11349,7 +11642,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {
         "tournament_prize_players_player_id_foreign": {
           "columnNames": ["player_id"],
@@ -11464,7 +11765,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },
@@ -11628,7 +11937,15 @@
         }
       ],
       "checks": [],
-      "triggers": [],
+      "triggers": [
+        {
+          "name": "content_change",
+          "timing": "after",
+          "events": ["delete", "insert", "update"],
+          "forEach": "row",
+          "body": ""
+        }
+      ],
       "foreignKeys": {},
       "comment": null
     },

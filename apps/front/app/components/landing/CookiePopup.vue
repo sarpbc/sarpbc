@@ -1,11 +1,11 @@
 <script setup lang="ts">
 const { t } = useI18n();
 const localePath = useLocalePath();
-const { visible, close, setChoice, choice } = useCookieConsent();
+const { visible, open, close, setChoice, choice } = useCookieConsent();
 
 onMounted(() => {
-  if (choice.value) {
-    close();
+  if (!choice.value) {
+    open();
   }
 });
 

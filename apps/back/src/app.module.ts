@@ -12,6 +12,7 @@ import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
 import { RedisModule } from "./infrastructure/redis/redis.module";
 import { HealthModule } from "./infrastructure/health/health.module";
+import { ContentVersionModule } from "./infrastructure/content-version/content-version.module";
 import configuration from "./infrastructure/config/configuration";
 import { AllExceptionsFilter } from "./common/infrastructure/http/filters/all-exceptions.filter";
 import { createClientThrottleOptions } from "./infrastructure/http/client-throttle";
@@ -68,6 +69,7 @@ import mikroOrmConfig from "./mikro-orm.config";
     TournamentModule,
     RedisModule,
     HealthModule,
+    ContentVersionModule,
     PandascoreModule,
     NewsModule,
     ReplyModule,

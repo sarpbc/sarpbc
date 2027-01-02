@@ -15,7 +15,10 @@ import { BallchasingClient } from "./ballchasing/ballchasing-client";
 import { GAME_STATS_STORE } from "./game-stats.tokens";
 import { RedisModule } from "../../infrastructure/redis/redis.module";
 import { RedisService } from "../../infrastructure/redis/redis.service";
+import { ContentVersionModule } from "../../infrastructure/content-version/content-version.module";
+import { ContentVersionReader } from "../../infrastructure/content-version/content-version.reader";
 import { CachedOverallPlayerStatsRead } from "./cache/cached-overall-player-stats.read";
+import { CachedPlayerCareerStatsRead } from "./cache/cached-player-career-stats.read";
 import { InterruptedImportsSweeper } from "./interrupted-imports.sweeper";
 import { MatchHeatmapsController } from "./http/match-heatmaps.controller";
 import { PlayerCareerStatsController } from "./http/player-career-stats.controller";
@@ -73,6 +76,7 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
   ],
   imports: [
     RedisModule,
+    ContentVersionModule,
     StorageModule,
     MikroOrmModule.forFeature([
       EventBallchasingGroup,
@@ -100,7 +104,24 @@ const STATS_CANDIDATES = Symbol("StatsCandidates");
     construct(TournamentPlayerStatsService, [GAME_STATS_STORE]),
     construct(PlayerCareerStatsService, [GAME_STATS_STORE]),
     construct(HeatmapService, [GAME_STATS_STORE]),
-    construct(CachedOverallPlayerStatsRead, [TournamentPlayerStatsService, RedisService]),
+    {
+      inject: [TournamentPlayerStatsService, RedisService, ContentVersionReader],
+      provide: CachedOverallPlayerStatsRead,
+      useFactory: (
+        stats: TournamentPlayerStatsService,
+        redis: RedisService,
+        versions: ContentVersionReader,
+      ) => new CachedOverallPlayerStatsRead(stats, redis, async () => await versions.current()),
+    },
+    {
+      inject: [PlayerCareerStatsService, RedisService, ContentVersionReader],
+      provide: CachedPlayerCareerStatsRead,
+      useFactory: (
+        stats: PlayerCareerStatsService,
+        redis: RedisService,
+        versions: ContentVersionReader,
+      ) => new CachedPlayerCareerStatsRead(stats, redis, async () => await versions.current()),
+    },
     {
       inject: [EntityManager, STATS_CANDIDATES],
       provide: StatsPlayerLinkService,

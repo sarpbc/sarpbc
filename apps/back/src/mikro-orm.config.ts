@@ -40,6 +40,7 @@ export default defineConfig({
   port: env.DB_PORT,
   schemaGenerator: {
     defaultUpdateRule: "cascade",
+    ignoreTriggers: true,
   },
   user: env.DB_USER,
 });

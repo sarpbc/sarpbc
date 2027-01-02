@@ -139,7 +139,7 @@
     "jsdoc/require-yields-type": "error",
     "landmines/no-cold-import-in-test": [
       "error",
-      { "allow": { "apps/back/test/backend.integration.test.mts": 40 } }
+      { "allow": { "apps/back/test/backend.integration.test.mts": 41 } }
     ],
     "landmines/no-cold-start-in-test": [
       "error",

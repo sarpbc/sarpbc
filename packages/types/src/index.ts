@@ -6,6 +6,10 @@ export { LAST_LOGIN_METHOD_COOKIE, STAFF_PERMISSIONS, STAFF_ROLES } from "./user
 
 export type { StaffRole, StaffPermission, User, UserList, UserListItem } from "./user";
 
+export { CONTENT_VERSION_HEADER } from "./content-version";
+
+export type { ContentVersion } from "./content-version";
+
 export { PLAYER_STATUSES } from "./player";
 
 export type { Player, PlayerStatus } from "./player";

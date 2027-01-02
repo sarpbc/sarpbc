@@ -1,1698 +1,1706 @@
 [
   {
     "controller": "\".well-known\"",
-    "verb": "GET",
+    "guards": [],
     "path": "[\"oauth-authorization-server\", \"oauth-authorization-server/auth\"]",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\".well-known\"",
-    "verb": "GET",
+    "guards": [],
     "path": "[\"oauth-protected-resource\", \"oauth-protected-resource/mcp\"]",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\".well-known\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"openid-configuration/auth\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"air-riddle\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"today\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"air-riddle\"",
-    "verb": "POST",
+    "guards": [],
     "path": "\"guess\"",
+    "permissions": [],
     "status": null,
+    "verb": "POST"
+  },
+  {
+    "controller": "\"content-version\"",
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"countries\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":code\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"countries\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"events/:id/replay-analysis\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"events/:id/replay-analysis\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.ACCEPTED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"events/:id\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"stats-imports\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"events/:id\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"stats-imports\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.ACCEPTED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"events/:id\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"stats-group\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"events\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":event/player-stats\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/deletion-summary\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/streams\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"manual/:id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"manual\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"resolve/:event/:stage\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"resolve/:event\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"events\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"events\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"events\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/source\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"events\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/streams\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"forum/topics\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"forum/topics\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"forum\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"forum\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"preview\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"forum\"",
-    "verb": "POST",
+    "guards": ["AuthGuard"],
     "path": "\"replies\"",
+    "permissions": [],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "POST"
   },
   {
     "controller": "\"health\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"live\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"health\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"ready\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"images\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"images.manage\""],
     "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"images.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"images\"",
-    "verb": "POST",
-    "path": "\"upload-url\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"images.manage\""]
+    "path": "\"upload-url\"",
+    "permissions": ["\"images.manage\""],
+    "status": null,
+    "verb": "POST"
   },
   {
     "controller": "\"matches\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/heatmaps\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"matches\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":ref\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"matches\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"blocks\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"matches\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"results\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"matches\"",
-    "verb": "GET",
-    "path": "\"upcoming\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"upcoming\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"mcp/connections\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard"],
     "path": "\":clientId\"",
+    "permissions": [],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "DELETE"
   },
   {
     "controller": "\"mcp/connections\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"mcp\"",
-    "verb": "DELETE",
     "path": "\"\"",
-    "status": "405",
-    "guards": ["McpAuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"mcp\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": "405",
-    "guards": ["McpAuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"mcp\"",
-    "verb": "POST",
-    "path": "\"\"",
+    "permissions": [],
     "status": null,
+    "verb": "GET"
+  },
+  {
+    "controller": "\"mcp\"",
     "guards": ["McpAuthGuard"],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": "405",
+    "verb": "DELETE"
+  },
+  {
+    "controller": "\"mcp\"",
+    "guards": ["McpAuthGuard"],
+    "path": "\"\"",
+    "permissions": [],
+    "status": "405",
+    "verb": "GET"
+  },
+  {
+    "controller": "\"mcp\"",
+    "guards": ["McpAuthGuard"],
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "POST"
   },
   {
     "controller": "\"moderation\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"replies\"",
+    "permissions": ["\"forum.moderate\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"forum.moderate\""]
+    "verb": "GET"
   },
   {
     "controller": "\"news/admin\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"notes/:id\"",
+    "permissions": ["\"news.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"news/admin\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":slug/notes\"",
+    "permissions": ["\"news.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"news/admin\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"notes/:id\"",
+    "permissions": ["\"news.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"news/admin\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":slug/notes\"",
+    "permissions": ["\"news.manage\""],
     "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"news\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":slug\"",
+    "permissions": ["\"news.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":slug/related\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":slug\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"admin/:slug\"",
+    "permissions": ["\"news.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"admin\"",
+    "permissions": ["\"news.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
-    "path": "\"embed/tweet\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"embed/tweet\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"weeks/:week\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"news\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":slug/publish\"",
+    "permissions": ["\"news.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"news\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":slug/unpublish\"",
+    "permissions": ["\"news.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"news\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":slug\"",
+    "permissions": ["\"news.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"news\"",
-    "verb": "POST",
+    "guards": ["AuthGuard"],
     "path": "\":slug/replies\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "POST"
   },
   {
     "controller": "\"news\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": "HttpStatus.CREATED",
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"news.manage\""],
+    "status": "HttpStatus.CREATED",
+    "verb": "POST"
   },
   {
     "controller": "\"news\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"embed/tweet\"",
+    "permissions": ["\"news.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"news.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"notifications\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard"],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"notifications\"",
-    "verb": "GET",
+    "guards": ["AuthGuard"],
     "path": "\"unread-count\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"notifications\"",
-    "verb": "PATCH",
-    "path": "\"read\"",
-    "status": null,
     "guards": ["AuthGuard"],
-    "permissions": []
+    "path": "\"read\"",
+    "permissions": [],
+    "status": null,
+    "verb": "PATCH"
   },
   {
     "controller": "\"on-this-day-facts\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"on-this-day-facts\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"on-this-day-facts\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"on-this-day-facts\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": "HttpStatus.CREATED",
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": "HttpStatus.CREATED",
+    "verb": "POST"
   },
   {
     "controller": "\"on-this-day\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"pandascore-exclusions\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":kind/:pandascoreId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"pandascore-exclusions\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"pickem\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"tournament/:tournamentId/leaderboard\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"pickem\"",
-    "verb": "GET",
+    "guards": ["AuthGuard"],
     "path": "\"tournament/:tournamentId/me\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"pickem\"",
-    "verb": "GET",
+    "guards": ["AuthGuard"],
     "path": "\"tournament/:tournamentId/user/picks\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"pickem\"",
-    "verb": "POST",
+    "guards": ["AuthGuard"],
     "path": "\"match/:matchId/pick\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "POST"
   },
   {
     "controller": "\"pickem\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/validate\"",
+    "permissions": ["\"pickems.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"pickems.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"player\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/contract/:contractId\"",
+    "permissions": ["\"players.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"player\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/photo/:photoId\"",
+    "permissions": ["\"players.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"player\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"players.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/awards\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/contract\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/earnings\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/heatmap\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/matches\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/photo\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/staff-tournaments\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/stand-ins\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/stats\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/tournaments\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/trophies\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"compare\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"slug/:slug\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"player\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/contract/:contractId\"",
+    "permissions": ["\"players.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"player\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/photo/:photoId/set-profile\"",
+    "permissions": ["\"players.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"player\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"players.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"player\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/contract\"",
+    "permissions": ["\"players.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"player\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/photo\"",
+    "permissions": ["\"players.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"player\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"players.manage\""],
+    "status": null,
+    "verb": "POST"
   },
   {
     "controller": "\"posts\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"forum.moderate\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"forum.moderate\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"posts\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":ref\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"posts\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"posts\"",
-    "verb": "GET",
+    "guards": ["AuthGuard"],
     "path": "\"creation-status\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"posts\"",
-    "verb": "GET",
-    "path": "\"topic/:topicId\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"topic/:topicId\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"posts\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"ranking-weights\"",
-    "verb": "DELETE",
-    "path": "\"categories/:id\"",
-    "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
-  },
-  {
-    "controller": "\"ranking-weights\"",
-    "verb": "GET",
-    "path": "\"categories\"",
+    "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"ranking-weights\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "path": "\"categories/:id\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": "HttpStatus.NO_CONTENT",
+    "verb": "DELETE"
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "path": "\"categories\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "GET"
+  },
+  {
+    "controller": "\"ranking-weights\"",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"events\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"ranking-weights\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"settings\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"ranking-weights\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"categories/:id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"ranking-weights\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"categories\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"ranking-weights\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"events/:id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"ranking-weights\"",
-    "verb": "PUT",
-    "path": "\"settings\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"settings\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "PUT"
   },
   {
     "controller": "\"ranking\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"records\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"replay-analysis\"",
-    "verb": "POST",
+    "guards": ["ReplayWorkerGuard"],
     "path": "\"claim\"",
+    "permissions": [],
     "status": "HttpStatus.OK",
-    "guards": ["ReplayWorkerGuard"],
-    "permissions": []
+    "verb": "POST"
   },
   {
     "controller": "\"replay-analysis\"",
-    "verb": "POST",
+    "guards": ["ReplayWorkerGuard"],
     "path": "\"jobs/:id/failure\"",
+    "permissions": [],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["ReplayWorkerGuard"],
-    "permissions": []
+    "verb": "POST"
   },
   {
     "controller": "\"replay-analysis\"",
-    "verb": "POST",
-    "path": "\"jobs/:id/result\"",
-    "status": "HttpStatus.NO_CONTENT",
     "guards": ["ReplayWorkerGuard"],
-    "permissions": []
+    "path": "\"jobs/:id/result\"",
+    "permissions": [],
+    "status": "HttpStatus.NO_CONTENT",
+    "verb": "POST"
   },
   {
     "controller": "\"replies\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"forum.moderate\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"forum.moderate\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"replies\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"replies\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/hide\"",
+    "permissions": ["\"forum.moderate\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"forum.moderate\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"replies\"",
-    "verb": "POST",
+    "guards": ["AuthGuard"],
     "path": "\":id/report\"",
+    "permissions": [],
     "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard"],
-    "permissions": []
+    "verb": "POST"
   },
   {
     "controller": "\"replies\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": "HttpStatus.CREATED",
     "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"roster-proposals\"",
-    "verb": "GET",
     "path": "\"\"",
-    "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\"", "\"teams.manage\"", "\"tournaments.manage\""]
+    "permissions": [],
+    "status": "HttpStatus.CREATED",
+    "verb": "POST"
   },
   {
     "controller": "\"roster-proposals\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "path": "\"\"",
+    "permissions": ["\"players.manage\"", "\"teams.manage\"", "\"tournaments.manage\""],
+    "status": null,
+    "verb": "GET"
+  },
+  {
+    "controller": "\"roster-proposals\"",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/approve\"",
+    "permissions": ["\"players.manage\"", "\"teams.manage\"", "\"tournaments.manage\""],
     "status": "HttpStatus.OK",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\"", "\"teams.manage\"", "\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"roster-proposals\"",
-    "verb": "POST",
-    "path": "\":id/reject\"",
-    "status": "HttpStatus.OK",
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"players.manage\"", "\"teams.manage\"", "\"tournaments.manage\""]
+    "path": "\":id/reject\"",
+    "permissions": ["\"players.manage\"", "\"teams.manage\"", "\"tournaments.manage\""],
+    "status": "HttpStatus.OK",
+    "verb": "POST"
   },
   {
     "controller": "\"search\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"search\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"players\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"search\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"teams\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"search\"",
-    "verb": "GET",
-    "path": "\"tournaments\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\"tournaments\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"sitemap\"",
-    "verb": "GET",
-    "path": "\":kind\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\":kind\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"stats\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"players\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"storage/r2\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"upload-url\"",
+    "permissions": ["\"images.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"images.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"storage/r2\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"upload\"",
+    "permissions": ["\"images.manage\""],
     "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"images.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"streamers\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"streamers.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"streamers.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"streamers\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"streamers.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"streamers.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"streamers\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"live\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"streamers\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"streamers.manage\""],
     "status": "HttpStatus.CREATED",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"streamers.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"team\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/aliases/:aliasId\"",
+    "permissions": ["\"teams.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"team\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/contract/:contractId\"",
+    "permissions": ["\"teams.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"team\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"teams.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
-    "path": "\":id/contract\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\":id/contract\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/earnings\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/former-players\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/tournaments\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/trophies\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"slug/:slug\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"team\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/contract/:contractId\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"team\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"team\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/aliases\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"team\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/contract\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"team\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"team\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"sync\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"team\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/aliases/:aliasId\"",
+    "permissions": ["\"teams.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"teams.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments/:id/stats-games\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":matchId/:number/replays/:replayId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"tournaments/:id/stats-games\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":matchId/:number\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"tournaments/:id/stats-games\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments/:id/stats-games\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":matchId/:number/replays\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments/:id/stats-games\"",
-    "verb": "POST",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments/:id/stats-players\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments/:id/stats-players\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"link\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/awards/:awardId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "DELETE",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": "HttpStatus.NO_CONTENT",
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "DELETE"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
-    "path": "\":id/awards\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\":id/awards\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/deletion-summary\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
-    "path": "\":id/matches\"",
-    "status": null,
     "guards": [],
-    "permissions": []
+    "path": "\":id/matches\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/player-stats\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id/prizes\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/streams\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\":id\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"leagues\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/lineups\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/streams\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"matches/team/:teamId\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": [],
     "path": "\"player/:playerId\"",
+    "permissions": [],
     "status": null,
-    "guards": [],
-    "permissions": []
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "GET",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"without-matches\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "GET"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"leagues/:leagueId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PATCH",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PATCH"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/awards\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/bracket\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/matches\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/sync\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":tournamentId/enable-pickems\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"leagues\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"sync/additions\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "POST",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"sync/pandascore/:pandascoreId\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "POST"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/prizes\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/source\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\":id/streams\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"awards/:awardId/source\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"leagues/:leagueId/source\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/bracket\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/forfeit\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/lineups\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/source\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/streams\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
+    "guards": ["AuthGuard", "PermissionGuard"],
     "path": "\"matches/:matchId/vods\"",
+    "permissions": ["\"tournaments.manage\""],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "verb": "PUT"
   },
   {
     "controller": "\"tournaments\"",
-    "verb": "PUT",
-    "path": "\"matches/:matchId/winner\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"tournaments.manage\""]
+    "path": "\"matches/:matchId/winner\"",
+    "permissions": ["\"tournaments.manage\""],
+    "status": null,
+    "verb": "PUT"
   },
   {
     "controller": "\"transfers\"",
-    "verb": "GET",
-    "path": "\"\"",
-    "status": null,
     "guards": [],
-    "permissions": []
-  },
-  {
-    "controller": "\"user\"",
-    "verb": "GET",
-    "path": "\"profile\"",
-    "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"user\"",
-    "verb": "PATCH",
-    "path": "\"profile\"",
-    "status": null,
-    "guards": ["AuthGuard"],
-    "permissions": []
-  },
-  {
-    "controller": "\"users\"",
-    "verb": "GET",
     "path": "\"\"",
+    "permissions": [],
     "status": null,
-    "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"users.manage\""]
+    "verb": "GET"
+  },
+  {
+    "controller": "\"user\"",
+    "guards": ["AuthGuard"],
+    "path": "\"profile\"",
+    "permissions": [],
+    "status": null,
+    "verb": "GET"
+  },
+  {
+    "controller": "\"user\"",
+    "guards": ["AuthGuard"],
+    "path": "\"profile\"",
+    "permissions": [],
+    "status": null,
+    "verb": "PATCH"
   },
   {
     "controller": "\"users\"",
-    "verb": "PATCH",
-    "path": "\":id/role\"",
-    "status": null,
     "guards": ["AuthGuard", "PermissionGuard"],
-    "permissions": ["\"users.manage\""]
+    "path": "\"\"",
+    "permissions": ["\"users.manage\""],
+    "status": null,
+    "verb": "GET"
+  },
+  {
+    "controller": "\"users\"",
+    "guards": ["AuthGuard", "PermissionGuard"],
+    "path": "\":id/role\"",
+    "permissions": ["\"users.manage\""],
+    "status": null,
+    "verb": "PATCH"
   }
 ]

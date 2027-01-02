@@ -13,6 +13,7 @@ import { mikroOrmEntities } from "../src/mikro-orm.entities.ts";
 import type { TournamentQueries } from "../src/tournament/application/ports.ts";
 import { TOURNAMENT_QUERIES } from "../src/tournament/infrastructure/competition-queries.tokens.ts";
 import { verifyCompetitionImport } from "./scenarios/competition-import.mts";
+import { verifyContentVersion } from "./scenarios/content-version.mts";
 import {
   verifyCompetitionSyncLookups,
   verifyPandascoreAdoption,
@@ -3335,6 +3336,13 @@ describe("backend integration", () => {
         "the world ranking follows the players to their team and applies the weights staff edit",
         async () => {
           await verifyRanking({ memberCookie, orm, request, staffCookie });
+        },
+      );
+
+      await check(
+        "the content version changes with every committed public write, whatever wrote it, and only then",
+        async () => {
+          await verifyContentVersion({ RequestContext, app, orm, request, staffCookie });
         },
       );
 

@@ -48,6 +48,33 @@ describe(GenerationCache, () => {
     expect(computed()).toBe(1);
   });
 
+  it("follows a generation owned elsewhere", async () => {
+    const redis = memoryRedis();
+    const content = { version: "v1" };
+    let computed = 0;
+
+    const cache = new GenerationCache(redis, {
+      generation: async () => content.version,
+      name: "top",
+      schema,
+      ttlSeconds: 3600,
+    });
+
+    const compute = async () => {
+      computed += 1;
+
+      return { value: computed };
+    };
+
+    await cache.read("world", compute);
+    await expect(cache.read("world", compute)).resolves.toStrictEqual({ value: 1 });
+
+    content.version = "v2";
+
+    await expect(cache.read("world", compute)).resolves.toStrictEqual({ value: 2 });
+    expect(redis.writes.map(({ key }) => key)).toStrictEqual(["top:v1:world", "top:v2:world"]);
+  });
+
   it("recomputes every variant after an invalidation", async () => {
     const { cache, compute } = setup();
 

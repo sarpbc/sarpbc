@@ -16,7 +16,7 @@ export const useCookieConsent = () => {
     },
     { flush: "sync", immediate: import.meta.client },
   );
-  const visible = useState<boolean>("cookieConsentVisible", () => !choice.value);
+  const visible = useState<boolean>("cookieConsentVisible", () => false);
 
   const open = () => {
     visible.value = true;
