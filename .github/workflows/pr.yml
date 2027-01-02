@@ -219,16 +219,19 @@ jobs:
       packages: write
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.admin == 'true') }}
     runs-on: ubuntu-latest
+    env:
+      APP_RELEASE: ${{ github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
       - name: Build images
-        run: docker compose -f docker-compose.boot.yml build
-        env:
-          APP_RELEASE: ${{ github.sha }}
+        run: docker buildx bake --file docker-compose.boot.yml --load
 
       - name: Start the stack
         run: docker compose -f docker-compose.boot.yml up --wait --no-build
@@ -243,10 +246,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          for app in back front admin; do
-            docker tag "sarpbc-$app:boot" "ghcr.io/sarpbc/$app:sha-$GITHUB_SHA"
-            docker push "ghcr.io/sarpbc/$app:sha-$GITHUB_SHA"
-          done
+          docker buildx bake --file docker-compose.boot.yml --push \
+            --set "back.tags=ghcr.io/sarpbc/back:sha-$GITHUB_SHA" \
+            --set "front.tags=ghcr.io/sarpbc/front:sha-$GITHUB_SHA" \
+            --set "admin.tags=ghcr.io/sarpbc/admin:sha-$GITHUB_SHA"
 
   frontend:
     name: Frontend typecheck
