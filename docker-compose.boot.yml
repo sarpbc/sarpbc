@@ -1,0 +1,100 @@
+name: sarpbc-boot
+
+services:
+  postgres:
+    image: postgres:18.0-alpine
+    environment:
+      POSTGRES_USER: sarpbc
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: sarpbc
+    volumes:
+      - ${BOOT_DUMP:-/dev/null}:/docker-entrypoint-initdb.d/dump.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sarpbc", "-d", "sarpbc"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 30m
+
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  back:
+    image: sarpbc-back:boot
+    build:
+      context: .
+      dockerfile: apps/back/Dockerfile
+      args:
+        APP_RELEASE: ${APP_RELEASE:-unknown}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: sarpbc
+      DB_PASSWORD: password
+      DB_NAME: sarpbc
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PORT: 4001
+      BETTER_AUTH_SECRET: boot-check-only-secret-key-0123456789abcdef
+      API_URL: https://api.sarpbc.org
+      FRONT_URL: https://sarpbc.org
+      ADMIN_URL: https://admin.sarpbc.org
+      PANDASCORE_API_TOKEN: boot-check
+      PANDASCORE_SYNC_ON_BOOT: "false"
+      GOOGLE_CLIENT_ID: boot-check
+      GOOGLE_CLIENT_SECRET: boot-check
+    ports:
+      - "4001:4001"
+    healthcheck:
+      interval: 2s
+      retries: 60
+
+  front:
+    image: sarpbc-front:boot
+    build:
+      context: .
+      dockerfile: apps/front/Dockerfile
+      args:
+        APP_RELEASE: ${APP_RELEASE:-unknown}
+    depends_on:
+      back:
+        condition: service_healthy
+    environment:
+      NUXT_PUBLIC_API_BASE: http://localhost:4001
+      NUXT_API_BASE_SERVER: http://back:4001
+      NUXT_PUBLIC_ADMIN_URL: http://localhost:4002
+    ports:
+      - "4000:4000"
+    healthcheck:
+      interval: 2s
+      retries: 30
+
+  admin:
+    image: sarpbc-admin:boot
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        APP_RELEASE: ${APP_RELEASE:-unknown}
+    depends_on:
+      back:
+        condition: service_healthy
+    environment:
+      NUXT_PUBLIC_API_BASE: http://localhost:4001
+      NUXT_API_BASE_SERVER: http://back:4001
+      NUXT_PUBLIC_PUBLIC_SITE_URL: http://localhost:4000
+    ports:
+      - "4002:4002"
+    healthcheck:
+      interval: 2s
+      retries: 30

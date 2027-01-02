@@ -57,6 +57,7 @@ jobs:
             backend:
               - 'apps/back/**'
               - '.dockerignore'
+              - 'docker-compose.boot.yml'
               - 'packages/types/**'
               - 'packages/utils/**'
               - 'package.json'
@@ -210,95 +211,45 @@ jobs:
           FRONT_URL: http://localhost:4000
           ADMIN_URL: http://localhost:4002
 
-  back-image:
-    name: Boot back image
+  boot:
+    name: Boot production images
     needs: changes
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.backend == 'true') }}
+    permissions:
+      contents: read
+      packages: write
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.admin == 'true') }}
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18.0-alpine
-        env:
-          POSTGRES_USER: sarpbc
-          POSTGRES_PASSWORD: password
-          POSTGRES_DB: sarpbc
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U sarpbc -d sarpbc"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-      redis:
-        image: redis:7.4-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.4.1
+      - name: Build images
+        run: docker compose -f docker-compose.boot.yml build
+        env:
+          APP_RELEASE: ${{ github.sha }}
 
-      - name: Build image
-        uses: docker/build-push-action@v7.4.0
-        with:
-          context: .
-          file: apps/back/Dockerfile
-          load: true
-          push: false
-          tags: sarpbc-back:boot
-
-      - name: Start container
-        run: |
-          docker run -d --name back --network host \
-            -e DB_HOST=localhost \
-            -e DB_PORT=5432 \
-            -e DB_USER=sarpbc \
-            -e DB_PASSWORD=password \
-            -e DB_NAME=sarpbc \
-            -e REDIS_HOST=localhost \
-            -e REDIS_PORT=6379 \
-            -e PORT=4001 \
-            -e BETTER_AUTH_SECRET=boot-check-only-secret-key-0123456789abcdef \
-            -e API_URL=https://api.sarpbc.org \
-            -e FRONT_URL=https://sarpbc.org \
-            -e ADMIN_URL=https://admin.sarpbc.org \
-            -e PANDASCORE_API_TOKEN=boot-check \
-            -e PANDASCORE_SYNC_ON_BOOT=false \
-            -e GOOGLE_CLIENT_ID=boot-check \
-            -e GOOGLE_CLIENT_SECRET=boot-check \
-            sarpbc-back:boot
-
-      - name: Wait until ready
-        run: |
-          for attempt in $(seq 1 60); do
-            if curl -fsS -o /dev/null http://localhost:4001/health/ready; then
-              echo "Ready after attempt $attempt."
-              exit 0
-            fi
-            if [ "$(docker inspect -f '{{.State.Running}}' back)" != "true" ]; then
-              echo "The container stopped before it was ready."
-              exit 1
-            fi
-            sleep 2
-          done
-          echo "The container was not ready in time."
-          exit 1
+      - name: Start the stack
+        run: docker compose -f docker-compose.boot.yml up --wait --no-build
 
       - name: Container logs
         if: always()
-        run: docker logs back
+        run: docker compose -f docker-compose.boot.yml logs --no-color
+
+      - name: Publish images
+        if: github.event_name == 'push' && github.repository == 'sarpbc/sarpbc'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for app in back front admin; do
+            docker tag "sarpbc-$app:boot" "ghcr.io/sarpbc/$app:sha-$GITHUB_SHA"
+            docker push "ghcr.io/sarpbc/$app:sha-$GITHUB_SHA"
+          done
 
   frontend:
-    name: Frontend typecheck and build
+    name: Frontend typecheck
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.frontend == 'true') }}
     runs-on: ubuntu-latest
@@ -322,14 +273,8 @@ jobs:
       - name: Typecheck
         run: pnpm --filter front run typecheck
 
-      - name: Build
-        run: pnpm --filter front run build
-        env:
-          CI: true
-          NODE_OPTIONS: --max-old-space-size=8192
-
   admin:
-    name: Admin typecheck and build
+    name: Admin typecheck
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.admin == 'true') }}
     runs-on: ubuntu-latest
@@ -352,12 +297,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm --filter admin run typecheck
-
-      - name: Build
-        run: pnpm --filter admin run build
-        env:
-          CI: true
-          NODE_OPTIONS: --max-old-space-size=8192
 
   catalog:
     name: Catalog typecheck and build
@@ -453,7 +392,7 @@ jobs:
 
   ci:
     name: CI
-    needs: [changes, quality, backend, back-image, frontend, admin, catalog, clipper, replay-worker]
+    needs: [changes, quality, backend, boot, frontend, admin, catalog, clipper, replay-worker]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -480,7 +419,7 @@ jobs:
           check changes "${{ needs.changes.result }}"
           check quality "${{ needs.quality.result }}"
           check backend "${{ needs.backend.result }}"
-          check back-image "${{ needs.back-image.result }}"
+          check boot "${{ needs.boot.result }}"
           check frontend "${{ needs.frontend.result }}"
           check admin "${{ needs.admin.result }}"
           check catalog "${{ needs.catalog.result }}"

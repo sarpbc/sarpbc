@@ -1,38 +1,35 @@
 name: Docker
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/replay-worker/**"
+      - ".github/workflows/docker.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "apps/*/Dockerfile"
       - "apps/replay-worker/**"
-      - ".dockerignore"
-      - ".nvmrc"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "package.json"
-      - "apps/*/package.json"
-      - "packages/*/package.json"
-      - ".npmrc"
-      - "apps/back/entrypoint.sh"
       - ".github/workflows/docker.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    name: Build ${{ matrix.app }} image
+    name: Build replay-worker image
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [back, front, admin, replay-worker]
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.event_name == 'push' && github.repository == 'sarpbc/sarpbc' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -42,9 +39,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
 
+      - name: Log in to the registry
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
       - name: Build image
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
-          file: apps/${{ matrix.app }}/Dockerfile
-          push: false
+          file: apps/replay-worker/Dockerfile
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: |
+            ghcr.io/sarpbc/replay-worker:sha-${{ github.sha }}
+            ghcr.io/sarpbc/replay-worker:latest

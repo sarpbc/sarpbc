@@ -59,6 +59,7 @@ COPY --from=build --chown=app:app /app/node_modules ./node_modules
 COPY --from=build --chown=app:app /app/apps/back ./apps/back
 
 LABEL org.opencontainers.image.revision="${APP_RELEASE}"
+LABEL org.opencontainers.image.source="https://github.com/sarpbc/sarpbc"
 
 USER app
 
@@ -66,5 +67,8 @@ WORKDIR /app/apps/back
 
 ENTRYPOINT ["/app/apps/back/entrypoint.sh"]
 EXPOSE 4001
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --start-interval=2s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT ?? 4001) + '/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
 CMD ["pnpm", "run", "start:prod"]
