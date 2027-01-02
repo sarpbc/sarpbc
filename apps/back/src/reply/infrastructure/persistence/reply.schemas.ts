@@ -28,11 +28,7 @@ export const ReplySchema = defineEntity({
 
 export const ReplyReportSchema = defineEntity({
   class: ReplyReport,
-  indexes: [
-    { options: { unique: true }, properties: ["reply", "reporter"] },
-    { properties: ["reply"] },
-    { properties: ["createdAt"] },
-  ],
+  indexes: [{ properties: ["reply"] }, { properties: ["createdAt"] }],
   properties: {
     createdAt: p
       .datetime()
@@ -43,4 +39,5 @@ export const ReplyReportSchema = defineEntity({
     reply: p.manyToOne(Reply).deleteRule("cascade"),
     reporter: p.manyToOne(User),
   },
+  uniques: [{ properties: ["reply", "reporter"] }],
 });

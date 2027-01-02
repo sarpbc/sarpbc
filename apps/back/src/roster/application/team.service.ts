@@ -89,6 +89,10 @@ export class TeamService {
         );
       }
 
+      if (dto.slug !== undefined && dto.slug !== team.slug && (await teams.findBySlug(dto.slug))) {
+        throw new ConflictError(`A team with slug "${dto.slug}" already exists`);
+      }
+
       if (dto.active === false && team.players.length > 0) {
         throw new InvalidInputError(
           `Remove the ${team.players.length} current players before marking "${team.name}" inactive`,

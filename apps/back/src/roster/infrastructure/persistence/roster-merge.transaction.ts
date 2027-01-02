@@ -71,6 +71,7 @@ const rosterReferences = (em: EntityManager, others: RosterMergeParticipants) =>
       });
     },
     moveTeam: async (from, to) => {
+      await em.nativeUpdate(TeamRow, { id: from }, { pandascoreId: null });
       await em.nativeUpdate(TeamRow, { mergedInto: from }, { mergedInto: to });
       await em.nativeUpdate(TeamAliasRow, { team: from }, { team: to });
       await mergeOpenContracts("team", from, to);

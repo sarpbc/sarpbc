@@ -13,6 +13,7 @@ type Row = Player | Team | TeamAlias | Contract;
 
 interface Where {
   pandascoreId?: number;
+  slug?: string;
   player?: string;
   endDate?: Date | null;
 }
@@ -22,7 +23,13 @@ const matches = (row: Row, entity: EntityClass, where: Where) => {
     return entity === Contract && row.player.id === where.player && row.endDate === where.endDate;
   }
 
-  return row instanceof entity && row.pandascoreId === where.pandascoreId;
+  if (!(row instanceof entity)) {
+    return false;
+  }
+
+  return "pandascoreId" in where
+    ? row.pandascoreId === where.pandascoreId
+    : "slug" in row && row.slug === where.slug;
 };
 
 const fakeEntityManager = () => {
@@ -109,6 +116,16 @@ describe(RosterSyncWriter, () => {
     const [firstRow, secondRow] = em.persisted;
     expect(firstRow).toBe(secondRow);
     expect(firstRow.slug).toBe("secret");
+  });
+
+  it("gives a new team its own slug when another team holds the provider's", async () => {
+    em.rows.push(Object.assign(new Team(), { id: "holder", pandascoreId: 30, slug: "shared" }));
+    await new RosterSyncWriter(manager).upsertTeam({
+      name: "Newcomer",
+      pandascoreId: 31,
+      slug: "shared",
+    });
+    expect(em.persisted.at(-1)?.slug).toBe("shared-31");
   });
 
   it("preserves local artwork", async () => {

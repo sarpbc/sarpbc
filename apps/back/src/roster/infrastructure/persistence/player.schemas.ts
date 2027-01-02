@@ -11,7 +11,7 @@ import { PlayerPhoto } from "./player-photo.entity";
 
 export const TeamSchema = defineEntity({
   class: Team,
-  indexes: [{ properties: ["name"] }, { properties: ["slug"] }],
+  indexes: [{ properties: ["name"] }],
   properties: {
     active: p.boolean().default(true),
     aliases: p
@@ -29,9 +29,9 @@ export const TeamSchema = defineEntity({
     mergedInto: p.manyToOne(Team).nullable().deleteRule("restrict"),
     name: p.string(),
     national: p.boolean().default(false),
-    pandascoreId: p.integer().nullable(),
+    pandascoreId: p.integer().nullable().unique(),
     players: p.oneToMany(Player).mappedBy("team"),
-    slug: p.string(),
+    slug: p.string().unique(),
     source: p.string().$type<DataSource>().default("manual"),
     sourceUrl: p.text().nullable(),
     staffFields: p.json().$type<TeamStaffField[]>().default([]),
@@ -56,7 +56,7 @@ export const TeamAliasSchema = defineEntity({
 
 export const PlayerSchema = defineEntity({
   class: Player,
-  indexes: [{ properties: ["name"] }, { properties: ["slug"] }],
+  indexes: [{ properties: ["name"] }],
   properties: {
     birthday: p.datetime().type("date").nullable(),
     contractRole: p
@@ -77,7 +77,7 @@ export const PlayerSchema = defineEntity({
     pandascoreId: p.integer().nullable().unique(),
     photos: p.oneToMany(PlayerPhoto).mappedBy("player"),
     role: p.string().nullable(),
-    slug: p.string(),
+    slug: p.string().unique(),
     source: p.string().$type<DataSource>().default("manual"),
     sourceUrl: p.text().nullable(),
     staffFields: p.json().$type<PlayerStaffField[]>().default([]),

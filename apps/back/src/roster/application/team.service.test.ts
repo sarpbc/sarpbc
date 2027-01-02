@@ -168,4 +168,10 @@ describe("Roster workflows", () => {
     await expect(service.create({ name: "Vitality" })).rejects.toBeInstanceOf(ConflictError);
     expect(saveTeam).not.toHaveBeenCalled();
   });
+
+  it("rejects renaming a team to a slug another team holds", async () => {
+    stores.teams.findBySlug = async () => Object.assign(new Team(), { id: "other" });
+    await expect(service.update(team.id, { slug: "taken" })).rejects.toBeInstanceOf(ConflictError);
+    expect(saveTeam).not.toHaveBeenCalled();
+  });
 });

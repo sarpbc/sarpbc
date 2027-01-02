@@ -15,7 +15,7 @@ export const ImageSchema = defineEntity({
       .type("timestamptz")
       .onCreate(() => new Date()),
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
-    imageId: p.string().length(255),
+    imageId: p.string().length(255).unique(),
     url: p.string().length(500),
   },
 });
