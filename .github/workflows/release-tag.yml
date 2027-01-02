@@ -94,3 +94,18 @@ jobs:
               --tag "ghcr.io/sarpbc/$app:latest" \
               "ghcr.io/sarpbc/$app:sha-$SHA"
           done
+
+      - name: Deploy
+        if: steps.tag.outputs.created == 'true'
+        env:
+          DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          APPLICATIONS: ${{ vars.DOKPLOY_APPLICATIONS }}
+        shell: bash
+        run: |
+          for application in $APPLICATIONS; do
+            curl --fail-with-body --silent --show-error --request POST "$DOKPLOY_URL/api/application.deploy" \
+              --header "x-api-key: $DOKPLOY_API_KEY" \
+              --header "content-type: application/json" \
+              --data "{\"applicationId\":\"$application\"}"
+          done

@@ -54,3 +54,15 @@ jobs:
           tags: |
             ghcr.io/sarpbc/replay-worker:sha-${{ github.sha }}
             ghcr.io/sarpbc/replay-worker:latest
+
+      - name: Deploy
+        if: env.PUBLISH == 'true'
+        env:
+          DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          APPLICATION: ${{ vars.DOKPLOY_REPLAY_WORKER }}
+        run: |
+          curl --fail-with-body --silent --show-error --request POST "$DOKPLOY_URL/api/application.deploy" \
+            --header "x-api-key: $DOKPLOY_API_KEY" \
+            --header "content-type: application/json" \
+            --data "{\"applicationId\":\"$APPLICATION\"}"
